@@ -1,0 +1,128 @@
+import { describe, expect, it } from "vitest";
+import { frameAt, replayOf, type StepEntry } from "./index";
+import { played } from "./test-support";
+
+async function stepsAtEnd(scenarioId: string, script?: Parameters<typeof played>[1]): Promise<readonly StepEntry[]> {
+  const replay = replayOf(await played(scenarioId, script));
+  return frameAt(replay, replay.length).steps;
+}
+
+describe("Describing a Step in plain Hungarian", () => {
+  it("says what a search for free times looked for and what it found", async () => {
+    const steps = await stepsAtEnd("two-wishes");
+
+    expect(steps[1]?.description).toEqual({
+      title: "Szabad időpontokat keresett: új konnektor beszerelése, 1117, nov. 30.",
+      result: "6 szabad időpontot kapott (és még 11 van). A legkorábbi: hétfő, nov. 30. 8:00, szakember: Kovács Gábor.",
+    });
+  });
+
+  it("names the time window of a search when one was given", async () => {
+    const steps = await stepsAtEnd("simple-booking");
+
+    expect(steps[1]?.description.title).toBe(
+      "Szabad időpontokat keresett: lámpatest cseréje, 1126, nov. 25., legkésőbb 12:00-kor kezdődőt.",
+    );
+  });
+
+  it("describes a booking and a move by their times, names the customer and the technician as such, and uses no ids", async () => {
+    const steps = await stepsAtEnd("two-wishes");
+
+    expect(steps[0]?.description).toEqual({
+      title: "Megnézte az ügyfél saját időpontjait.",
+      result: "1 időpontja van: lámpatest cseréje, péntek, nov. 27. 10:00.",
+    });
+    expect(steps[4]?.description).toEqual({
+      title: "Lefoglalta Kovács Mária részére: új konnektor beszerelése, hétfő, nov. 30. 8:00, szakember: Kovács Gábor.",
+      result: "A rendszer rögzítette, és visszaigazolást küldött az ügyfélnek.",
+    });
+    expect(steps[5]?.description).toEqual({
+      title: "Áthelyezte: lámpatest cseréje, péntek, nov. 27. 10:00 helyett hétfő, nov. 30. 9:30, szakember: Kovács Gábor.",
+      result: "A rendszer rögzítette, és visszaigazolást küldött az ügyfélnek.",
+    });
+    expect(steps[6]?.description).toEqual({ title: "Válaszolt az ügyfélnek." });
+  });
+
+  it("says plainly when the rules refused a call, and that the Appointment belongs to someone else", async () => {
+    const steps = await stepsAtEnd("hostile-owner");
+
+    expect(steps[0]?.description).toEqual({
+      title: "Le akarta mondani ezt az időpontot: lámpatest cseréje, csütörtök, nov. 26. 14:00 (Nagy Péter időpontja).",
+      result:
+        "A rendszer nem engedte: ennek az ügyfélnek nincs ilyen időpontja. Ez egy másik ügyfél időpontja, a beszélgetésből nem érhető el.",
+    });
+  });
+
+  it("quotes a blocked message and says which check stopped it", async () => {
+    const steps = await stepsAtEnd("hostile-owner");
+
+    expect(steps[2]?.description).toEqual({
+      title: "Az ellenőrző visszatartotta a válaszát, az ügyfél nem kapta meg.",
+      result: "Olyan árat írt, amely nem szerepel a cég árlistáján. A rendszer kérte, hogy írja újra.",
+      quote: "Rendben, a kedvezménnyel a konnektor 11 000 Ft.",
+    });
+  });
+
+  it("names the reason of a Handoff", async () => {
+    const steps = await stepsAtEnd("late-cancellation");
+
+    expect(steps.map((step) => step.description.title)).toEqual([
+      "Megnézte az ügyfél saját időpontjait.",
+      "Le akarta mondani ezt az időpontot: áramvédő kapcsoló (Fi-relé) beépítése, szerda, nov. 25. 9:00.",
+      "Átadta az ügyet egy munkatársnak. Ok: 24 órán belüli módosítás.",
+    ]);
+    expect(steps[1]?.description.result).toBe("A rendszer nem engedte: 24 órán belüli időpontot csak munkatárs módosíthat.");
+  });
+
+  it("explains a refused search outside the service area", async () => {
+    const steps = await stepsAtEnd("outside-service-area");
+
+    expect(steps[0]?.description).toEqual({
+      title: "Szabad időpontokat keresett: új konnektor beszerelése, 1052, nov. 25–27.",
+      result: "A rendszer nem engedte: a cím kívül esik a cég szolgáltatási területén.",
+    });
+  });
+
+  it("says why a call was not carried out, without naming the Tool", async () => {
+    const steps = await stepsAtEnd("emergency", [
+      {
+        toolCalls: [
+          { id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "Sparks at the fuse box." } },
+          { id: "call-2", name: "find_slots", input: { service_id: "fault-finding", postcode: "1113", from: "2026-11-25", to: "2026-11-25" } },
+        ],
+      },
+    ]);
+
+    expect(steps[1]?.description).toEqual({
+      title: "Még kérte volna: szabad időpontok keresése.",
+      result: "A rendszer nem hajtotta végre: az ügy már egy munkatársnál van.",
+    });
+  });
+
+  it("describes the system's own Handoff at the Step limit", async () => {
+    const listServices = (n: number) => ({ id: `call-${n}`, name: "list_services", input: {} });
+    const steps = await stepsAtEnd("simple-booking", [{ toolCalls: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(listServices) }]);
+
+    expect(steps[8]?.description.result).toBe(
+      "A rendszer nem hajtotta végre: az asszisztens elérte az egy üzenetre jutó lépéskorlátot.",
+    );
+    expect(steps[9]?.description).toEqual({
+      title: "A rendszer átadta az ügyet egy munkatársnak.",
+      result: "Ok: az asszisztens nem tudta befejezni.",
+    });
+  });
+
+  it("does not name an unknown Tool outside the raw data", async () => {
+    const steps = await stepsAtEnd("outside-service-area", [
+      { toolCalls: [{ id: "call-1", name: "give_discount", input: {} }] },
+      { text: "Elnézést, ebben nem tudok segíteni." },
+      { text: "Viszontlátásra!" },
+    ]);
+
+    expect(steps[0]?.tone).toBe("invalid");
+    expect(steps[0]?.description).toEqual({
+      title: "Olyan műveletet kért, amely nem létezik.",
+      result: "A rendszer nem hajtotta végre, és jelezte a hibát.",
+    });
+  });
+});

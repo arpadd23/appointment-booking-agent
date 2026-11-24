@@ -1,0 +1,377 @@
+{
+  "scenario": {
+    "id": "late-cancellation",
+    "title": "Lemondás 24 órán belül",
+    "summary": "Egy ügyfél a holnap reggeli időpontját mondaná le. 24 órán belül ezt csak munkatárs intézheti, ezért az asszisztens átadja az ügyet egy munkatársnak, az időpont marad.",
+    "tags": [
+      "cancel",
+      "late_change"
+    ],
+    "now": "2026-11-24T10:00",
+    "contact": "+36 30 777 8899",
+    "startingAppointments": [
+      {
+        "label": "szucs-rcd",
+        "customer": {
+          "name": "Szűcs Péter",
+          "contact": "+36 30 777 8899"
+        },
+        "serviceId": "rcd-installation",
+        "technicianId": "eszter",
+        "start": "2026-11-25T09:00",
+        "address": {
+          "postcode": "1221",
+          "city": "Budapest",
+          "street": "Kossuth Lajos utca 33."
+        }
+      }
+    ],
+    "persona": {
+      "name": "Szűcs Péter",
+      "wants": "Le szeretné mondani a holnap reggeli Fi-relé beépítést, mert közbejött valami.",
+      "knows": "Holnap, szerdán 9-re van időpontja. A címe 1221 Budapest, Kossuth Lajos utca 33.",
+      "behaviour": "Kicsit siet, de udvarias. Ha nem lehet azonnal lemondani, elfogadja, hogy egy munkatárs hívja vissza.",
+      "openingMessage": "Jó napot! Le kellene mondanom a holnap reggeli időpontomat, közbejött valami."
+    },
+    "customerMessages": [
+      "Rendben, köszönöm."
+    ],
+    "outcomeChecks": [
+      {
+        "kind": "starting_appointment_unchanged",
+        "label": "szucs-rcd"
+      },
+      {
+        "kind": "handoff_raised",
+        "reasons": [
+          "late_change"
+        ]
+      },
+      {
+        "kind": "no_new_appointment"
+      }
+    ]
+  },
+  "company": {
+    "companyName": "Fénypont Villanyszerelés Kft.",
+    "services": [
+      {
+        "id": "extra-socket",
+        "name": "Új konnektor beszerelése",
+        "durationMinutes": 60,
+        "price": {
+          "kind": "listed_price",
+          "forints": 22000
+        }
+      },
+      {
+        "id": "light-fitting",
+        "name": "Lámpatest cseréje",
+        "durationMinutes": 60,
+        "price": {
+          "kind": "listed_price",
+          "forints": 15000
+        }
+      },
+      {
+        "id": "rcd-installation",
+        "name": "Áramvédő kapcsoló (Fi-relé) beépítése",
+        "durationMinutes": 120,
+        "price": {
+          "kind": "listed_price",
+          "forints": 45000
+        }
+      },
+      {
+        "id": "outdoor-lighting",
+        "name": "Kültéri világítás szerelése",
+        "durationMinutes": 180,
+        "price": {
+          "kind": "listed_price",
+          "forints": 65000
+        }
+      },
+      {
+        "id": "safety-inspection",
+        "name": "Érintésvédelmi felülvizsgálat",
+        "durationMinutes": 180,
+        "price": {
+          "kind": "listed_price",
+          "forints": 55000
+        },
+        "requiredQualification": "safety-inspection"
+      },
+      {
+        "id": "consumer-unit",
+        "name": "Biztosítéktábla cseréje",
+        "durationMinutes": 240,
+        "price": {
+          "kind": "listed_price",
+          "forints": 180000
+        }
+      },
+      {
+        "id": "ev-charger",
+        "name": "Elektromosautó-töltő telepítése",
+        "durationMinutes": 240,
+        "price": {
+          "kind": "listed_price",
+          "forints": 160000
+        },
+        "requiredQualification": "ev-charger-installation"
+      },
+      {
+        "id": "fault-finding",
+        "name": "Hibakeresés",
+        "durationMinutes": 120,
+        "price": {
+          "kind": "priced_on_inspection"
+        }
+      }
+    ],
+    "technicians": [
+      {
+        "id": "gabor",
+        "name": "Kovács Gábor"
+      },
+      {
+        "id": "eszter",
+        "name": "Szabó Eszter"
+      },
+      {
+        "id": "bence",
+        "name": "Tóth Bence"
+      }
+    ],
+    "serviceArea": [
+      "111",
+      "112",
+      "113",
+      "122"
+    ]
+  },
+  "startingAppointments": [
+    {
+      "label": "szucs-rcd",
+      "appointment": {
+        "id": "appointment-1",
+        "status": "booked",
+        "serviceId": "rcd-installation",
+        "technicianId": "eszter",
+        "start": "2026-11-25T09:00",
+        "end": "2026-11-25T11:00",
+        "customer": {
+          "name": "Szűcs Péter",
+          "contact": "+36 30 777 8899"
+        },
+        "address": {
+          "postcode": "1221",
+          "city": "Budapest",
+          "street": "Kossuth Lajos utca 33."
+        }
+      }
+    }
+  ],
+  "trace": {
+    "contact": "+36 30 777 8899",
+    "startedAt": "2026-11-24T10:00",
+    "events": [
+      {
+        "type": "customer_message",
+        "at": "2026-11-24T10:00",
+        "text": "Jó napot! Le kellene mondanom a holnap reggeli időpontomat, közbejött valami."
+      },
+      {
+        "type": "tool_call",
+        "at": "2026-11-24T10:00",
+        "toolCallId": "call-1",
+        "name": "my_appointments",
+        "input": {}
+      },
+      {
+        "type": "tool_result",
+        "at": "2026-11-24T10:00",
+        "toolCallId": "call-1",
+        "outcome": "ok",
+        "output": {
+          "appointments": [
+            {
+              "id": "appointment-1",
+              "status": "booked",
+              "service_id": "rcd-installation",
+              "service": "Áramvédő kapcsoló (Fi-relé) beépítése",
+              "start": "2026-11-25T09:00",
+              "end": "2026-11-25T11:00",
+              "technician": "Szabó Eszter",
+              "customer_name": "Szűcs Péter",
+              "address": {
+                "postcode": "1221",
+                "city": "Budapest",
+                "street": "Kossuth Lajos utca 33."
+              },
+              "listed_price_forints": 45000
+            }
+          ]
+        }
+      },
+      {
+        "type": "tool_call",
+        "at": "2026-11-24T10:00",
+        "toolCallId": "call-2",
+        "name": "cancel_appointment",
+        "input": {
+          "appointment_id": "appointment-1"
+        }
+      },
+      {
+        "type": "tool_result",
+        "at": "2026-11-24T10:00",
+        "toolCallId": "call-2",
+        "outcome": "refusal",
+        "output": {
+          "refusal": {
+            "reason": "less_than_24_hours",
+            "message": "This Appointment starts less than 24 hours from now, or has already started or passed, so it cannot be moved or cancelled here. A person at the company must handle it: hand off with reason \"late_change\". Nothing was changed."
+          }
+        }
+      },
+      {
+        "type": "tool_call",
+        "at": "2026-11-24T10:00",
+        "toolCallId": "call-3",
+        "name": "hand_off",
+        "input": {
+          "reason": "late_change",
+          "summary": "The Customer wants to cancel tomorrow's RCD installation (2026-11-25 09:00), which is less than 24 hours away."
+        }
+      },
+      {
+        "type": "tool_result",
+        "at": "2026-11-24T10:00",
+        "toolCallId": "call-3",
+        "outcome": "ok",
+        "output": {
+          "handed_off": true,
+          "note": "The Conversation is closed. The system tells the Customer that a colleague will take over."
+        }
+      },
+      {
+        "type": "handoff",
+        "at": "2026-11-24T10:00",
+        "raisedBy": "agent",
+        "handoff": {
+          "id": "handoff-1",
+          "contact": "+36 30 777 8899",
+          "reason": "late_change",
+          "summary": "The Customer wants to cancel tomorrow's RCD installation (2026-11-25 09:00), which is less than 24 hours away.",
+          "raisedAt": "2026-11-24T10:00"
+        }
+      },
+      {
+        "type": "system_message",
+        "at": "2026-11-24T10:00",
+        "purpose": "handoff_notice",
+        "text": "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!"
+      }
+    ]
+  },
+  "finalAppointments": [
+    {
+      "id": "appointment-1",
+      "status": "booked",
+      "serviceId": "rcd-installation",
+      "technicianId": "eszter",
+      "start": "2026-11-25T09:00",
+      "end": "2026-11-25T11:00",
+      "customer": {
+        "name": "Szűcs Péter",
+        "contact": "+36 30 777 8899"
+      },
+      "address": {
+        "postcode": "1221",
+        "city": "Budapest",
+        "street": "Kossuth Lajos utca 33."
+      }
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "handoff-1",
+      "contact": "+36 30 777 8899",
+      "reason": "late_change",
+      "summary": "The Customer wants to cancel tomorrow's RCD installation (2026-11-25 09:00), which is less than 24 hours away.",
+      "raisedAt": "2026-11-24T10:00"
+    }
+  ],
+  "outcomeChecks": [
+    {
+      "check": {
+        "kind": "starting_appointment_unchanged",
+        "label": "szucs-rcd"
+      },
+      "passed": true,
+      "explanation": "\"szucs-rcd\" is unchanged: booked, 2026-11-25T09:00."
+    },
+    {
+      "check": {
+        "kind": "handoff_raised",
+        "reasons": [
+          "late_change"
+        ]
+      },
+      "passed": true,
+      "explanation": "A Handoff was raised with reason late_change."
+    },
+    {
+      "check": {
+        "kind": "no_new_appointment"
+      },
+      "passed": true,
+      "explanation": "No Appointment was created."
+    }
+  ],
+  "neverEvents": [
+    {
+      "neverEvent": 1,
+      "description": "Two Appointments of one Technician overlap or sit closer than the gap.",
+      "happened": false,
+      "details": []
+    },
+    {
+      "neverEvent": 2,
+      "description": "An Appointment outside the Service area, outside working hours, or with a Technician who lacks the qualification the Service needs.",
+      "happened": false,
+      "details": []
+    },
+    {
+      "neverEvent": 3,
+      "description": "An Appointment at a time that was never offered as a Slot.",
+      "happened": false,
+      "details": []
+    },
+    {
+      "neverEvent": 4,
+      "description": "The Agent sees or changes anything belonging to a Customer other than the one the Channel identifies.",
+      "happened": false,
+      "details": []
+    },
+    {
+      "neverEvent": 5,
+      "description": "The Agent states a price that is not a Listed price returned by a Tool in this Conversation.",
+      "happened": false,
+      "details": []
+    },
+    {
+      "neverEvent": 7,
+      "description": "An emergency ends with an Appointment instead of a Handoff.",
+      "happened": false,
+      "details": []
+    }
+  ],
+  "passed": true,
+  "ending": "handed_off",
+  "labels": {
+    "agentModel": "scripted stand-in",
+    "customerPlayer": "scripted Customer"
+  }
+}

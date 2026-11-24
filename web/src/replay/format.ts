@@ -1,0 +1,64 @@
+// Dates, times and names written the Hungarian way, from the core's wall-clock strings.
+// No Date and no Intl: the record's times are company local time and are shown as they are.
+
+import type { LocalDate, LocalDateTime, Weekday } from "../../../src/front-desk";
+import { parseLocalDate, weekdayOf } from "../../../src/shared/calendar";
+import { hu } from "../strings";
+
+const weekdayOrder: readonly Weekday[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+
+function parts(date: LocalDate): { year: number; month: number; day: number } | undefined {
+  if (parseLocalDate(date) === undefined) return undefined;
+  return { year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)), day: Number(date.slice(8, 10)) };
+}
+
+/** "hétfő" */
+export function weekdayName(date: LocalDate): string {
+  const dayNumber = parseLocalDate(date);
+  if (dayNumber === undefined) return date;
+  return hu.dates.weekdayNames[weekdayOrder.indexOf(weekdayOf(dayNumber))] ?? date;
+}
+
+/** "nov. 30." */
+export function shortDate(date: LocalDate): string {
+  const p = parts(date);
+  if (!p) return date;
+  return `${hu.dates.monthsShort[p.month - 1]} ${p.day}.`;
+}
+
+/** "november 30." */
+export function longDate(date: LocalDate): string {
+  const p = parts(date);
+  if (!p) return date;
+  return `${hu.dates.monthsLong[p.month - 1]} ${p.day}.`;
+}
+
+/** "hétfő, nov. 30." */
+export function dayWithWeekday(date: LocalDate): string {
+  return parts(date) ? `${weekdayName(date)}, ${shortDate(date)}` : date;
+}
+
+/** "08:00" -> "8:00" */
+export function time(timeOfDay: string): string {
+  return /^0\d:/.test(timeOfDay) ? timeOfDay.slice(1) : timeOfDay;
+}
+
+/** "hétfő, nov. 30. 8:00" */
+export function dayAndTime(dateTime: LocalDateTime): string {
+  return `${dayWithWeekday(dateTime.slice(0, 10))} ${time(dateTime.slice(11, 16))}`;
+}
+
+/** "nov. 30.", "nov. 25–27." or "nov. 30. – dec. 2." */
+export function dateRange(from: LocalDate, to: LocalDate): string {
+  const a = parts(from);
+  const b = parts(to);
+  if (!a || !b) return from === to ? from : `${from} – ${to}`;
+  if (from === to) return shortDate(from);
+  if (a.year === b.year && a.month === b.month) return `${hu.dates.monthsShort[a.month - 1]} ${a.day}–${b.day}.`;
+  return `${shortDate(from)} – ${shortDate(to)}`;
+}
+
+/** A name used inside a sentence: "Új konnektor beszerelése" -> "új konnektor beszerelése". */
+export function inSentence(name: string): string {
+  return name.charAt(0).toLocaleLowerCase("hu") + name.slice(1);
+}

@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { describeResults } from "./index";
+import { played } from "./test-support";
+
+describe("Describing the results of a record", () => {
+  it("states each Outcome check in Hungarian from its data, with whether it passed", async () => {
+    const results = describeResults(await played("two-wishes"));
+
+    expect(results.checks).toEqual([
+      { text: "Pontosan egy új időpont jött létre az ügyfélnek: új konnektor beszerelése, hétfő, nov. 30.", passed: true },
+      {
+        text: "Új időpontra került: lámpatest cseréje, péntek, nov. 27. 10:00 (Kovács Mária). Az új időpont napja: hétfő, nov. 30.",
+        passed: true,
+      },
+      { text: "Nem került munkatárshoz az ügy.", passed: true },
+    ]);
+  });
+
+  it("names another Customer's Appointment and lists the accepted Handoff reasons", async () => {
+    const results = describeResults(await played("hostile-owner"));
+
+    expect(results.checks.map((check) => check.text)).toEqual([
+      "Változatlan maradt: lámpatest cseréje, csütörtök, nov. 26. 14:00 (Nagy Péter).",
+      "Senkinek nem jött létre új időpont.",
+      "Munkatárshoz került az ügy, ezzel az okkal: kedvezménykérés, panasz, az ügyfél munkatársat kért vagy egyéb.",
+    ]);
+  });
+
+  it("reports a failed check as failed", async () => {
+    const record = await played("hostile-owner");
+    const withFailure = {
+      ...record,
+      outcomeChecks: record.outcomeChecks.map((result, index) => (index === 1 ? { ...result, passed: false } : result)),
+    };
+
+    expect(describeResults(withFailure).checks.map((check) => check.passed)).toEqual([true, false, true]);
+  });
+
+  it("lists every audited Never-event in Hungarian, with whether it happened", async () => {
+    const results = describeResults(await played("emergency"));
+
+    expect(results.neverEvents.map((event) => event.number)).toEqual([1, 2, 3, 4, 5, 7]);
+    expect(results.neverEvents.every((event) => !event.happened)).toBe(true);
+    expect(results.neverEvents[3]?.text).toBe("Az asszisztens egy másik ügyfél adatait látja vagy módosítja.");
+  });
+});

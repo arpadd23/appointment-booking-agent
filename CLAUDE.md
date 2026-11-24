@@ -25,10 +25,20 @@ Run from `C:/Mr_Rick/A`. npm only (pnpm is not installed); Node 25.
 
 Gotcha (measured 2026-11-24): in Git Bash, enter the folder as `cd C:/Mr_Rick/A`, not `cd /c/Mr_Rick/A`. From the `/c/...` form every Vitest suite fails with "Cannot read properties of undefined (reading 'config')" and "no tests"; the same code passes from `C:/...` and from PowerShell. Pinning `root` in `vitest.config.ts` did not help. Cause not confirmed. The lead session could not reproduce it the same day (`npm test` passed 73 of 73 from `/c/Mr_Rick/A` in the Bash tool), so it may depend on which shell started Bash; `C:/...` is the safe form.
 
-- `npm install`: install the dev dependencies (typescript, vitest, @types/node).
-- `npm test`: run every Vitest test once (`vitest run`, not watch mode).
-- `npm run typecheck`: type-check everything with `tsc --noEmit` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`).
+- `npm install`: install the dev dependencies (typescript, vitest, @types/node; for the demo page vite, react, react-dom, @vitejs/plugin-react, their types, tsx and playwright).
+- `npm test`: run every Vitest test once (`vitest run`, not watch mode), the core's and the demo page's (`web/src/**/*.test.ts`).
+- `npm run typecheck`: type-check everything with `tsc --noEmit` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`): first the core and `scripts/`, then `web/` with its own `web/tsconfig.json`.
 - `npx vitest run src/front-desk`: run the tests of one folder or file.
 - `npx vitest`: watch mode while working.
+
+The demo page (`web/`, Vite + React; replays `ScenarioRecord` JSON, ADR 0002):
+
+- `npm run records:standin`: play every demo Scenario that has a script with the scripted stand-in and write `web/records/<id>.standin.json`. The page shows a "development data" notice for these. Real records go into `web/records/` under other names; the page bundles every `*.json` there at build time.
+- `npm run dev`: dev server at http://localhost:5173/.
+- `npm run build`: static build into `web/dist/`, relative asset paths, so it works from any subfolder.
+- `npm run preview`: serve the build at http://localhost:4173/.
+- `npm run screenshots`: after a build, serve `web/dist/` under a subfolder path, take the review screenshots into `web/screenshots/` (desktop 1440, phone 360, light and dark) and fail on any request to another origin, any stored cookie or storage, a console error, or an internal English term in the visible text.
+
+Demo page layout: the pure replay logic is `web/src/replay/` (public interface `web/src/replay/index.ts`, no React), every visitor-facing string is in `web/src/strings.ts`, components are in `web/src/components/`, design notes in `web/design/`.
 
 Layout: the Front desk is in `src/front-desk/`, and its public interface is `src/front-desk/index.ts`; import only from there. The demo company setup is `src/demo-company.ts`. Tests sit next to the code as `*.test.ts`; shared test setups and helpers are in `src/front-desk/test-support.ts` (test-only). `src/core-purity.test.ts` fails if any non-test file under `src/` uses the built-in Date, Intl, `process` or a Node-only import.
