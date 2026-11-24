@@ -1,8 +1,9 @@
-import { RateLimitError } from "@anthropic-ai/sdk";
+import { APIConnectionError, RateLimitError } from "@anthropic-ai/sdk";
 import type { BetaUsage, MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { demoScenarios, type ScenarioRecord } from "../src/scenarios";
 import { STAND_IN_AGENT_MODEL } from "../web/src/replay/record-labels";
@@ -55,9 +56,11 @@ function setup(api: FakeMessagesApi = fakeClaude()) {
   const out: string[] = [];
   const err: string[] = [];
   let apiCreated = 0;
+  const credentials: unknown[] = [];
   const deps: CliDeps = {
-    createApi: () => {
+    createApi: (given) => {
       apiCreated++;
+      credentials.push(given);
       return api;
     },
     out: (line) => out.push(line),
@@ -67,8 +70,239 @@ function setup(api: FakeMessagesApi = fakeClaude()) {
     clock: () => 1_000,
     today: () => "2026-11-24",
   };
-  return { api, deps, out, err, recordsDir, reportsDir, apiCreated: () => apiCreated };
+  return { api, deps, out, err, recordsDir, reportsDir, apiCreated: () => apiCreated, credentials };
 }
+
+/** A made-up value; it does not look like a real key. */
+const fakeKey = "placeholder-key-for-this-test-only";
+
+/** Writes a key file into a new temporary folder outside the repository and returns its path. */
+function keyFile(content: string | Buffer, name = "anthropic.env"): string {
+  const folder = mkdtempSync(join(tmpdir(), "key-file-"));
+  folders.push(folder);
+  const file = join(folder, name);
+  writeFileSync(file, content);
+  return file;
+}
+
+/** Runs body with ANTHROPIC_API_KEY set to value (or unset), and restores it afterwards. */
+async function withEnvKey(value: string | undefined, body: () => Promise<void>): Promise<void> {
+  const previous = process.env["ANTHROPIC_API_KEY"];
+  if (value === undefined) delete process.env["ANTHROPIC_API_KEY"];
+  else process.env["ANTHROPIC_API_KEY"] = value;
+  try {
+    await body();
+  } finally {
+    if (previous === undefined) delete process.env["ANTHROPIC_API_KEY"];
+    else process.env["ANTHROPIC_API_KEY"] = previous;
+  }
+}
+
+const run = ["--budget-usd", "15", "--only", "simple-booking"];
+
+describe("The command: --key-file", () => {
+  it.each([
+    ["unset", undefined],
+    ["set to another value", "env-placeholder-not-a-key"],
+  ])("passes the key from the file to the client factory and leaves ANTHROPIC_API_KEY as it was (%s)", async (_, envValue) => {
+    await withEnvKey(envValue, async () => {
+      const { deps, credentials } = setup();
+
+      const code = await main([...run, "--key-file", keyFile(`ANTHROPIC_API_KEY=${fakeKey}\n`)], deps);
+
+      expect(code).toBe(0);
+      expect(credentials).toEqual([{ apiKey: fakeKey }]);
+      expect(process.env["ANTHROPIC_API_KEY"]).toBe(envValue);
+    });
+  });
+
+  it.each([
+    ["comment and blank lines", `# the key for the runner\n\n   \n# ANTHROPIC_API_KEY=commented-out\nANTHROPIC_API_KEY=${fakeKey}\n\n`],
+    ["spaces around the name and the value", `  ANTHROPIC_API_KEY \t=  ${fakeKey}  \n`],
+    ["double quotes", `ANTHROPIC_API_KEY="${fakeKey}"\n`],
+    ["single quotes", `ANTHROPIC_API_KEY='${fakeKey}'\n`],
+    ["spaces outside the quotes", `ANTHROPIC_API_KEY = "${fakeKey}" \n`],
+    ["a byte order mark", Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(`ANTHROPIC_API_KEY=${fakeKey}\n`)])],
+    ["Windows line ends", `# note\r\nANTHROPIC_API_KEY=${fakeKey}\r\nOTHER=1\r\n`],
+    ["no line end at the end", `ANTHROPIC_API_KEY=${fakeKey}`],
+    ["other settings before and after", `ANTHROPIC_BASE_URL=http://localhost\nNOT_THE_KEY=x\nANTHROPIC_API_KEY=${fakeKey}\nANTHROPIC_API_KEY_OLD=other\n`],
+  ])("reads the key from a file with %s", async (_, content) => {
+    const { deps, credentials } = setup();
+
+    expect(await main([...run, "--key-file", keyFile(content)], deps)).toBe(0);
+    expect(credentials).toEqual([{ apiKey: fakeKey }]);
+  });
+
+  const missingFile = () => join(keyFile("ANTHROPIC_API_KEY=x\n"), "..", "no-such-file.env");
+  it.each([
+    ["the file does not exist", missingFile, /does not exist/],
+    ["the file is a folder, so it cannot be read", () => join(keyFile(""), ".."), /cannot be read/],
+    ["it has no ANTHROPIC_API_KEY line", () => keyFile(`# nothing here\nOTHER_KEY=${fakeKey}\nANTHROPIC_API_KEY_OLD=${fakeKey}\n`), /no ANTHROPIC_API_KEY line/],
+    ["the value is empty", () => keyFile("ANTHROPIC_API_KEY=\n"), /ANTHROPIC_API_KEY is empty/],
+    ["the value is only spaces", () => keyFile("ANTHROPIC_API_KEY =   \n"), /ANTHROPIC_API_KEY is empty/],
+    ["the value is an empty pair of quotes", () => keyFile('ANTHROPIC_API_KEY=""\n'), /ANTHROPIC_API_KEY is empty/],
+  ])("refuses, as a usage error and before any client exists, when %s; the message names the file", async (_, file, reason) => {
+    const { api, deps, err, out, recordsDir, reportsDir, apiCreated } = setup();
+    const path = file();
+
+    const code = await main([...run, "--key-file", path], deps);
+
+    expect(code).toBe(2);
+    expect(apiCreated()).toBe(0);
+    expect(api.requests).toEqual([]);
+    expect(err[0]).toContain(path);
+    expect(err[0]).toMatch(reason);
+    expect(out).toEqual([]);
+    expect(records(recordsDir)).toEqual([]);
+    expect(records(reportsDir)).toEqual([]);
+  });
+
+  // The repository: the folder of this package.json. The files named below are never created; the
+  // location is refused before the file is opened, which is why the message is not "does not exist".
+  const repo = resolve(fileURLToPath(new URL("..", import.meta.url)));
+  const slashed = repo.split(sep).join("/");
+  const backslash = String.fromCharCode(92);
+  const swapCase = (letter: string) => (letter === letter.toLowerCase() ? letter.toUpperCase() : letter.toLowerCase());
+  const insideRepo: [string, () => string][] = [
+    ["a file in its top folder", () => `${slashed}/anthropic.env`],
+    ["a file in a folder below it", () => `${slashed}/web/records/anthropic.env`],
+    ["a path through ..", () => `${slashed}/runner/../secrets/anthropic.env`],
+    ["a path that leaves and enters it again through ..", () => `${slashed}/../${basename(repo)}/anthropic.env`],
+    ["a relative path", () => relative(process.cwd(), join(repo, "runner", "anthropic.env"))],
+    ["the repository folder itself", () => slashed],
+  ];
+  if (process.platform === "win32") {
+    insideRepo.push(
+      ["a path with the other case of the drive letter", () => `${swapCase(slashed.charAt(0))}${slashed.slice(1)}/anthropic.env`],
+      ["a path in back slashes", () => `${slashed.split("/").join(backslash)}${backslash}anthropic.env`],
+      ["a path in mixed slashes and other letter case", () => `${slashed.toUpperCase()}/runner${backslash}anthropic.env`],
+    );
+  }
+  it("knows where the repository is", () => {
+    expect(existsSync(join(repo, "package.json"))).toBe(true);
+  });
+
+  it.each(insideRepo)("refuses a key file inside the repository, written as %s, before reading it", async (_, file) => {
+    const { deps, err, out, apiCreated } = setup();
+    const path = file();
+
+    const code = await main([...run, "--key-file", path], deps);
+
+    expect(code).toBe(2);
+    expect(apiCreated()).toBe(0);
+    expect(out).toEqual([]);
+    expect(err[0]).toContain(path);
+    expect(err[0]).toMatch(/inside this project's repository/);
+  });
+
+  /** Everything the command printed and every file under the records and reports folders. */
+  const everything = (given: ReturnType<typeof setup>) => {
+    const files = (folder: string) =>
+      existsSync(folder)
+        ? readdirSync(folder, { recursive: true, withFileTypes: true })
+            .filter((entry) => entry.isFile())
+            .map((entry) => readFileSync(join(entry.parentPath, entry.name), "utf8"))
+        : [];
+    return [...given.out, ...given.err, ...files(given.recordsDir), ...files(given.reportsDir)].join("\n");
+  };
+  const fileOfKey = () => keyFile(`ANTHROPIC_API_KEY="${fakeKey}"\n`);
+
+  it("prints and writes no part of the key in a run", async () => {
+    const given = setup();
+
+    expect(await main([...run, "--plays", "2", "--key-file", fileOfKey()], given.deps)).toBe(0);
+
+    expect(records(given.recordsDir)).toHaveLength(2);
+    expect(everything(given)).not.toContain(fakeKey);
+  });
+
+  it.each([
+    ["the Agent's call fails with an API error", () => new APIConnectionError({ message: `Connection error; headers x-api-key: ${fakeKey}` })],
+    ["the Agent's call fails with an unknown error", () => new Error(`socket closed while sending x-api-key: ${fakeKey}`)],
+  ])("prints and writes no part of the key when %s whose message contains it", async (_, failure) => {
+    const given = setup(respondingApi((params) => (params.tools !== undefined ? failure() : message([text("{}")]))));
+
+    const code = await main([...run, "--no-judge", "--key-file", fileOfKey()], given.deps);
+
+    expect(code).toBe(1);
+    expect(records(given.reportsDir).length).toBeGreaterThan(0);
+    expect(everything(given)).toContain("[redacted]");
+    expect(everything(given)).not.toContain(fakeKey);
+  });
+
+  it("prints no part of the key when the client cannot be created with an error whose message contains it", async () => {
+    const given = setup();
+    const deps: CliDeps = {
+      ...given.deps,
+      createApi: () => {
+        throw new Error(`bad key ${fakeKey}`);
+      },
+    };
+
+    expect(await main([...run, "--key-file", fileOfKey()], deps)).toBe(2);
+    expect(given.err.join("\n")).toContain("Could not create the Claude client");
+    expect(everything(given)).not.toContain(fakeKey);
+  });
+
+  it("in a dry run, checks the file and says so, creates no client and prints no part of the key", async () => {
+    const given = setup();
+
+    const code = await main([...run, "--dry-run", "--key-file", fileOfKey()], given.deps);
+
+    expect(code).toBe(0);
+    expect(given.apiCreated()).toBe(0);
+    expect(given.out).toContain("key file: readable, key present");
+    expect(records(given.recordsDir)).toEqual([]);
+    expect(records(given.reportsDir)).toEqual([]);
+    expect(everything(given)).not.toContain(fakeKey);
+  });
+
+  it("in a dry run, refuses a bad file as a usage error before printing the plan", async () => {
+    const given = setup();
+    const path = keyFile("ANTHROPIC_API_KEY=''\n");
+
+    const code = await main([...run, "--dry-run", "--key-file", path], given.deps);
+
+    expect(code).toBe(2);
+    expect(given.apiCreated()).toBe(0);
+    expect(given.out).toEqual([]);
+    expect(given.err).toEqual([`--key-file ${path}: ANTHROPIC_API_KEY is empty.`, "Run with --help for the options."]);
+  });
+
+  it("in a dry run without --key-file, says nothing about a key file", async () => {
+    const given = setup();
+
+    expect(await main([...run, "--dry-run"], given.deps)).toBe(0);
+    expect(given.out.join("\n")).not.toMatch(/key file/);
+  });
+
+  it("without --key-file, gives the client factory no key, so the SDK resolves credentials as before", async () => {
+    const given = setup();
+
+    expect(await main(run, given.deps)).toBe(0);
+    expect(given.credentials).toEqual([undefined]);
+  });
+
+  it("is described by --help: what it is for, the file format, and that the file must be outside the repository", async () => {
+    const given = setup();
+
+    expect(await main(["--help"], given.deps)).toBe(0);
+
+    const printed = given.out.join(" ");
+    expect(printed).toContain("--key-file <path>");
+    expect(printed).toMatch(/not.*environment/);
+    expect(printed).toContain("ANTHROPIC_API_KEY=");
+    expect(printed).toMatch(/outside this repository/);
+  });
+
+  it("does not take a folder beside the repository whose name starts the same for the repository", async () => {
+    const { deps, err } = setup();
+    const path = `${slashed}-sibling/anthropic.env`;
+
+    expect(await main([...run, "--key-file", path], deps)).toBe(2);
+    expect(err[0]).toBe(`--key-file ${path}: the file does not exist.`);
+  });
+});
 
 const records = (folder: string) => (existsSync(folder) ? readdirSync(folder).sort() : []);
 const readRecord = (folder: string, file: string) => JSON.parse(readFileSync(join(folder, file), "utf8")) as ScenarioRecord;

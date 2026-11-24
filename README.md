@@ -20,7 +20,7 @@ Developed with Node 25 and npm; other versions are untested.
 
 ```
 npm install
-npm test            # 695 tests
+npm test            # 753 tests
 npm run dev         # the demo page at http://localhost:5173/
 ```
 
@@ -76,7 +76,7 @@ npm run scenarios:play -- --budget-usd 1 --only simple-booking --dry-run   # pri
 npm run scenarios:play -- --budget-usd 15 --model claude-opus-5-5 --plays 1
 ```
 
-Credentials come from the environment through the Anthropic SDK (`ANTHROPIC_API_KEY`). Each Play is written at once to `web/records/`, a Run can be resumed, and a report per model is written to `reports/` with the pass rate and its 95% interval, the Never-events, the Judge's findings, tokens and dollars by role.
+Credentials come from the environment through the Anthropic SDK (`ANTHROPIC_API_KEY`), or with `--key-file <path>` from a plain-text file with one `ANTHROPIC_API_KEY=<key>` line (`#` comments and other lines are ignored). The file must lie outside this repository; its key is given to the client only, never put into the environment, and `--dry-run` checks that the file is readable and holds a key. Each Play is written at once to `web/records/`, a Run can be resumed, and a report per model is written to `reports/` with the pass rate and its 95% interval, the Never-events, the Judge's findings, tokens and dollars by role.
 
 ## Results
 
@@ -84,7 +84,7 @@ Credentials come from the environment through the Anthropic SDK (`ANTHROPIC_API_
 
 What is established today, without a model:
 
-- 695 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
+- 753 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
 - Never-events 1 to 4 each have tests that fail if the rule is broken.
 - All six scripted Scenarios pass their Outcome checks with no Never-event; this shows the harness works, not how a real model behaves.
 
@@ -128,6 +128,6 @@ Ez a projekt egy AI asszisztenst mutat be, amely ügyfelekkel beszélgetve időp
 - **Az eredményt a naptár végállapota dönti el, nem a beszélgetés szövege.** 44 magyar nyelvű helyzeten mérhető, köztük vészhelyzetekkel és hét trükköző ügyféllel.
 - **Minden lépés visszanézhető.** A demóoldal rögzített beszélgetéseket játszik vissza, mellette az asszisztens lépéseivel és a változó naptárral.
 
-**Állapot (2026. november 24.):** megépítve és tesztelve (695 automatikus teszt), de valódi AI-modellel még nem mértük, ezért mért eredmény még nincs. Az oldal addig egy előre megírt forgatókönyv felvételeit mutatja, és ezt ki is írja.
+**Állapot (2026. november 24.):** megépítve és tesztelve (753 automatikus teszt), de valódi AI-modellel még nem mértük, ezért mért eredmény még nincs. Az oldal addig egy előre megírt forgatókönyv felvételeit mutatja, és ezt ki is írja.
 
 A cég, az ügyfelek és a naptár kitaláltak; a rendszer nincs valódi naptárra, telefonra vagy számlázóra kötve.

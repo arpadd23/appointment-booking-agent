@@ -1,8 +1,10 @@
 // The command that plays Scenarios against real Claude models and records the results. Its
 // usage is `usage` below, printed by --help. Exit codes are `exitCodes`.
 //
-// Credentials come from the environment through the SDK's default client; nothing here reads,
-// prints or writes a key.
+// Credentials come from the environment through the SDK's default client, or, with --key-file,
+// from a file outside the repository (key-file.ts), handed to the client factory and never put
+// into process.env. No key is printed or written: with a key in hand every line printed and every
+// error of the client has it replaced by "[redacted]".
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -10,9 +12,10 @@ import { createFrontDesk } from "../src/front-desk";
 import { demoCompany } from "../src/demo-company";
 import { demoScenarios, type Scenario } from "../src/scenarios";
 import { boundAssumptions, boundLines, DEFAULT_INPUT_ALLOWANCE_TOKENS } from "./budget";
-import type { MessagesApi } from "./claude-api";
+import { redactingApi, type MessagesApi } from "./claude-api";
 import { DEFAULT_CUSTOMER_MODEL } from "./customer-player";
 import { estimateCost } from "./estimate";
+import { KeyFileError, readKeyFile, redactorOf } from "./key-file";
 import { DEFAULT_JUDGE_MODEL } from "./judge";
 import {
   DEFAULT_MAX_TOKENS,
@@ -27,9 +30,15 @@ import {
 import { writeReport } from "./report";
 import { recordFileName, runBound, runScenarios, type RunSettings } from "./run";
 
+/** An API key to give the client explicitly, instead of letting the SDK read the environment. */
+export type ApiCredentials = { readonly apiKey: string };
+
 export type CliDeps = {
-  /** Builds the client; called only when something will really be played. */
-  readonly createApi: () => MessagesApi;
+  /**
+   * Builds the client; called only when something will really be played. With --key-file it is
+   * given the key from the file; without, nothing, and the SDK resolves credentials itself.
+   */
+  readonly createApi: (credentials?: ApiCredentials) => MessagesApi;
   readonly out: (line: string) => void;
   readonly err: (line: string) => void;
   /** Default web/records. */
@@ -48,7 +57,7 @@ export const exitCodes = {
   completed: 0,
   /** The Run went to the end, but at least one play ended in an error (listed in the report, not counted). */
   completedWithErrors: 1,
-  /** The arguments were refused or the client could not be created; no model was called. */
+  /** The arguments or the key file were refused, or the client could not be created; no model was called. */
   usageError: 2,
   /** The spending cap stopped a model call or kept a play from starting. Takes precedence over 1. */
   stoppedAtCap: 3,
@@ -83,7 +92,12 @@ export const usage: readonly string[] = [
   "  --only <id,id>           Only these Scenarios.",
   "  --concurrency <n>        Plays at a time (default 4).",
   "  --replay                 Play again where a record exists.",
-  "  --dry-run                Print the plan, the estimate and the bound; call nothing, write nothing.",
+  "  --key-file <path>        Read the API key from this file and give it to the client, not to the environment",
+  "                           (so no other program receives it). One ANTHROPIC_API_KEY=<key> line; # comments and",
+  "                           other lines are ignored. The file must be outside this repository. Without it, the SDK",
+  "                           finds credentials in the environment.",
+  "  --dry-run                Print the plan, the estimate and the bound; call nothing, write nothing. With",
+  "                           --key-file, also check that the file is readable and holds a key.",
   "  --help                   Print this text.",
   "",
   "Exit codes: 0 completed, 1 completed with errors, 2 usage error (nothing called), 3 stopped at the spending cap.",
@@ -96,6 +110,8 @@ type Parsed = RunSettings & {
   readonly dryRun: boolean;
   readonly maxTokens: number;
   readonly inputAllowanceTokens: number;
+  /** The path given with --key-file, when one was. */
+  readonly keyFile: string | undefined;
 };
 
 const DEFAULT_AGENT_MODEL: SupportedModel = "claude-opus-5-5";
@@ -140,6 +156,7 @@ export function parseArguments(argv: readonly string[]): Parsed {
     "--judge-effort",
     "--max-tokens",
     "--max-input-tokens",
+    "--key-file",
   ];
   const switches = ["--dry-run", "--replay", "--no-judge", "--agent-fallback"];
   for (let index = 0; index < argv.length; index++) {
@@ -194,6 +211,7 @@ export function parseArguments(argv: readonly string[]): Parsed {
     inputAllowanceTokens,
     scenarios,
     dryRun: flags.has("--dry-run"),
+    keyFile: values.get("--key-file"),
   };
 }
 
@@ -213,10 +231,13 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
     return exitCodes.completed;
   }
   let parsed: Parsed;
+  let apiKey: string | undefined;
   try {
     parsed = parseArguments(argv);
+    // Before anything is printed, any client exists or anything is called.
+    if (parsed.keyFile !== undefined) apiKey = readKeyFile(parsed.keyFile);
   } catch (error) {
-    if (error instanceof UsageError) {
+    if (error instanceof UsageError || error instanceof KeyFileError) {
       deps.err(error.message);
       deps.err("Run with --help for the options.");
       return exitCodes.usageError;
@@ -225,11 +246,16 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
   }
   const recordsDir = deps.recordsDir ?? "web/records";
   const reportsDir = deps.reportsDir ?? "reports";
-  const out = deps.out;
+  // With a key in hand, no line goes out with it; the client's errors are redacted at the source too.
+  const redact = apiKey === undefined ? (text: string) => text : redactorOf(apiKey);
+  const out = (line: string) => deps.out(redact(line));
+  const err = (line: string) => deps.err(redact(line));
   const total = parsed.scenarios.length * parsed.plays;
 
   if (parsed.dryRun) {
     out("Dry run: nothing is called and nothing is written.");
+    // The file was read and checked above; a bad one has already ended the command.
+    if (apiKey !== undefined) out("key file: readable, key present");
     out(`${parsed.scenarios.length} Scenarios x ${parsed.plays} ${parsed.plays === 1 ? "play" : "plays"} = ${total} ${total === 1 ? "play" : "plays"}.`);
     for (const line of settingsLines(parsed)) out(line);
     const existing = parsed.replay
@@ -264,9 +290,9 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
   const clock = deps.clock ?? (() => Date.now());
   let api: MessagesApi;
   try {
-    api = deps.createApi();
+    api = apiKey === undefined ? deps.createApi() : redactingApi(deps.createApi({ apiKey }), redact);
   } catch (error) {
-    deps.err(`Could not create the Claude client: ${error instanceof Error ? error.message : String(error)}`);
+    err(`Could not create the Claude client: ${error instanceof Error ? error.message : String(error)}`);
     return exitCodes.usageError;
   }
   const result = await runScenarios({
