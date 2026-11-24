@@ -3,13 +3,14 @@
 export { startConversation } from "./conversation";
 export type { Conversation, ConversationSetup, MessageToCustomer } from "./conversation";
 export { systemInstructions } from "./instructions";
-export { scriptedModel } from "./model";
+export { ModelFailure, modelFailureReason, ScriptRanOut, scriptedModel } from "./model";
 export type {
   FieldShape,
   HistoryEntry,
   InputShape,
   JsonValue,
   Model,
+  ModelFailureReason,
   ModelInput,
   ModelReply,
   ScriptedModel,
@@ -28,6 +29,7 @@ export type {
   CustomerMessageEvent,
   GuardTrippedEvent,
   HandoffEvent,
+  ModelFailedEvent,
   SystemMessageEvent,
   SystemNoteEvent,
   ToolCallEvent,

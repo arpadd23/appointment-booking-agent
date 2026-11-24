@@ -7,7 +7,7 @@
 import type { Appointment, Clock, FrontDesk, Handoff } from "../front-desk";
 import { checkAgentText } from "./guards";
 import { notesToModel, systemInstructions } from "./instructions";
-import type { HistoryEntry, JsonValue, Model, ToolCall, ToolResult } from "./model";
+import { modelFailureReason, ScriptRanOut, type HistoryEntry, type JsonValue, type Model, type ModelReply, type ToolCall, type ToolResult } from "./model";
 import { hungarian } from "./texts";
 import { runTool, toolDescriptions } from "./tools";
 import type { AppointmentChange, SystemMessageEvent, Trace, TraceEvent } from "./trace";
@@ -187,7 +187,19 @@ export function startConversation(options: ConversationSetup): Conversation {
         return sent;
       }
       modelCalls++;
-      const reply = await model.next({ instructions, tools: toolDescriptions, history: [...history] });
+      let reply: ModelReply;
+      try {
+        reply = await model.next({ instructions, tools: toolDescriptions, history: [...history] });
+      } catch (error) {
+        // A stand-in script that ran out is a broken test, not a failing model: let it fail loudly.
+        if (error instanceof ScriptRanOut) throw error;
+        // The Customer is never left without an answer: record why, in neutral terms only, and hand off.
+        const reason = modelFailureReason(error);
+        events.push({ type: "model_failed", at: clock(), reason });
+        handOffByCode(`the model call failed (${reason})`);
+        sendHandoffNotice();
+        return sent;
+      }
       const toolCalls = reply.toolCalls ?? [];
       if (toolCalls.length > 0) {
         carryOut(reply.text, toolCalls);

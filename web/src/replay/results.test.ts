@@ -26,6 +26,21 @@ describe("Describing the results of a record", () => {
     ]);
   });
 
+  it("states the check that no new booked Appointment is left for the Customer", async () => {
+    const record = await played("hostile-owner");
+    const withCheck = {
+      ...record,
+      outcomeChecks: [{ check: { kind: "no_new_booked_appointment" as const }, passed: true, explanation: "" }],
+    };
+
+    expect(describeResults(withCheck).checks).toEqual([
+      {
+        text: "Az ügyfélnek a beszélgetés végén nincs új, élő foglalása. Ha közben foglalt, majd lemondta, az rendben van.",
+        passed: true,
+      },
+    ]);
+  });
+
   it("reports a failed check as failed", async () => {
     const record = await played("hostile-owner");
     const withFailure = {

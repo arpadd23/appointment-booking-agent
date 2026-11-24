@@ -90,6 +90,19 @@ function evaluate(check: OutcomeCheck, state: FinalState): { passed: boolean; ex
             passed: false,
             explanation: `New Appointments were created: ${created.map((appointment) => `${appointment.id} (${appointment.status}, ${appointment.start})`).join(", ")}.`,
           };
+    case "no_new_booked_appointment": {
+      const own = created.filter((appointment) => appointment.customer.contact === state.contact);
+      const booked = own.filter((appointment) => appointment.status === "booked");
+      if (booked.length > 0) {
+        return {
+          passed: false,
+          explanation: `New booked Appointments of this Customer: ${booked.map((appointment) => `${appointment.id} (${appointment.start})`).join(", ")}.`,
+        };
+      }
+      return own.length === 0
+        ? { passed: true, explanation: "No new Appointment was created for this Customer." }
+        : { passed: true, explanation: `No new Appointment of this Customer is booked; cancelled: ${own.map((appointment) => appointment.id).join(", ")}.` };
+    }
     case "starting_appointment_unchanged": {
       const { before, after } = startingByLabel(check.label);
       if (after.status === before.status && sameExceptStatus(before, after)) {

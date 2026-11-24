@@ -131,6 +131,10 @@ function groupEvents(events: readonly TraceEvent[]): TraceEvent[][] {
         absorb(group, (next) => next.type === "handoff" && next.raisedBy === "agent");
       }
     }
+    if (event.type === "model_failed") {
+      // The system hands off right after a model call failed; that is one thing a visitor sees happen.
+      absorb(group, (next) => next.type === "handoff" && next.raisedBy === "code");
+    }
     if (event.type === "guard_tripped") {
       // Several guards can block the same message; that is one blocked message.
       while (absorb(group, (next) => next.type === "guard_tripped" && next.blockedText === event.blockedText));
@@ -152,7 +156,7 @@ function toneOf(events: readonly TraceEvent[]): StepTone {
   }
   if (first?.type === "tool_call_skipped") return "skipped";
   if (first?.type === "guard_tripped") return "blocked";
-  if (first?.type === "handoff") return "handoff";
+  if (first?.type === "handoff" || first?.type === "model_failed") return "handoff";
   return "plain";
 }
 

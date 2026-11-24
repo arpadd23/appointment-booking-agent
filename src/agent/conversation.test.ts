@@ -10,6 +10,7 @@ import {
   setupWith,
   slotStartingAt,
 } from "../front-desk/test-support";
+import { ModelFailure, ScriptRanOut } from "./index";
 import { conversationWith, firstSlotIdIn, lastToolResults } from "./test-support";
 
 // "Now" is Tuesday 24 November 2026, 10:00, unless a test sets another clock.
@@ -156,6 +157,77 @@ describe("Conversation: Handoff", () => {
 });
 
 const listServicesCall = (id: string) => ({ id, name: "list_services", input: {} });
+
+describe("Conversation: a model call that fails", () => {
+  const failWith = (error: Error) => () => {
+    throw error;
+  };
+
+  it("records the failure with its reason, then code hands off with cannot_finish and the Customer gets the handoff notice", async () => {
+    const { conversation, frontDesk } = conversationWith([failWith(new ModelFailure("unavailable", "The API was overloaded."))]);
+
+    const sent = await conversation.customerSays("Kérek egy konnektort szerdára.");
+
+    expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+    expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "cannot_finish", contact: kata.contact })]);
+    expect(conversation.trace().events).toEqual([
+      { type: "customer_message", at: "2026-11-24T10:00", text: "Kérek egy konnektort szerdára." },
+      { type: "model_failed", at: "2026-11-24T10:00", reason: "unavailable" },
+      { type: "handoff", at: "2026-11-24T10:00", raisedBy: "code", handoff: expect.objectContaining({ reason: "cannot_finish" }) },
+      { type: "system_message", at: "2026-11-24T10:00", purpose: "handoff_notice", text: handoffNotice },
+    ]);
+  });
+
+  it("records an error that is not a model failure as reason unknown, and keeps its message and stack out of the Trace", async () => {
+    const { conversation } = conversationWith([failWith(new Error("request to https://api.example failed with key sk-secret"))]);
+
+    await conversation.customerSays("Jó napot!");
+
+    const trace = conversation.trace();
+    expect(trace.events[1]).toEqual({ type: "model_failed", at: "2026-11-24T10:00", reason: "unknown" });
+    expect(JSON.stringify(trace)).not.toMatch(/sk-secret|api\.example|at .*conversation/);
+  });
+
+  it("keeps what Tool calls already did for the Customer message before the failure", async () => {
+    const { conversation, frontDesk } = conversationWith([
+      { toolCalls: [findSocketSlotsOn("2026-11-25")] },
+      (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input))] }),
+      failWith(new ModelFailure("refused", "The model declined.")),
+    ]);
+
+    const sent = await conversation.customerSays("Kérek egy konnektort szerdára reggel.");
+
+    expect(sent.map((message) => message.kind)).toEqual(["confirmation", "system_message"]);
+    expect(frontDesk.appointments()).toHaveLength(1);
+    expect(conversation.trace().events.map((event) => event.type).slice(-3)).toEqual(["model_failed", "handoff", "system_message"]);
+  });
+
+  it("lets a scripted model that ran out of script fail the Conversation loudly: a broken test script is a programmer error, not a Handoff", async () => {
+    const { conversation, frontDesk } = conversationWith([{ toolCalls: [listServicesCall("call-1")] }]);
+
+    await expect(conversation.customerSays("Mennyibe kerül egy konnektor?")).rejects.toBeInstanceOf(ScriptRanOut);
+    expect(frontDesk.handoffs()).toEqual([]);
+    expect(conversation.trace().events.some((event) => event.type === "model_failed")).toBe(false);
+  });
+
+  it("still hands off for an ordinary error that only mentions running out of script", async () => {
+    const { conversation, frontDesk } = conversationWith([failWith(new Error("The scripted model ran out of script"))]);
+
+    await conversation.customerSays("Jó napot!");
+
+    expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "cannot_finish" })]);
+  });
+
+  it("answers a later Customer message with the closed-Conversation reply, without calling the model", async () => {
+    const { conversation, model } = conversationWith([failWith(new ModelFailure("cut_off", "max_tokens"))]);
+    await conversation.customerSays("Jó napot!");
+
+    const later = await conversation.customerSays("Halló?");
+
+    expect(later).toEqual([{ kind: "system_message", text: closedReply }]);
+    expect(model.inputs).toHaveLength(1);
+  });
+});
 
 describe("Conversation: the Step limit", () => {
   it("hands off with cannot_finish, raised by code, when the model asks for more Tool calls than the limit for one Customer message", async () => {

@@ -1,0 +1,207 @@
+// The report of a Run for one model, as JSON and as Markdown for a business owner. It covers
+// every record of that model in the records folder (so a resumed Run reports all its plays),
+// and the spend of this invocation plus the earlier ones kept in a ledger beside it.
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { summariseRecords, type Ending, type JudgeQuestion, type RecordsSummary } from "../src/scenarios";
+import { judgeQuestions } from "./judge";
+import { roles, type MeterTotals } from "./meter";
+import type { PlayError, RunResult, RunSettings } from "./run";
+import { recordsOfModel } from "./run";
+import { wilsonInterval, type Interval } from "./stats";
+
+export type JudgeFinding = {
+  readonly scenarioId: string;
+  readonly play: number;
+  readonly file: string;
+  readonly question: JudgeQuestion;
+  readonly evidence: string;
+  readonly quoteFound: boolean;
+};
+
+type LedgerEntry = { readonly date: string; readonly durationMs: number; readonly usd: number; readonly played: number };
+
+export type RunReport = {
+  readonly date: string;
+  readonly agent: { readonly model: string; readonly effort: string; readonly thinking: "adaptive"; readonly fallback: boolean };
+  readonly customer: { readonly model: string; readonly effort: string };
+  readonly judge: { readonly model: string; readonly effort: string } | null;
+  readonly playsPerScenario: number;
+  readonly summary: RecordsSummary;
+  /** The 95% Wilson score interval of the overall pass rate; null when nothing was played. */
+  readonly passRateInterval: Interval | null;
+  readonly endings: Readonly<Record<Ending, number>>;
+  /** Plays in which the Agent's model refused at least once (the Conversation was then handed off). */
+  readonly playsWithRefusal: number;
+  /** Plays judged, and every yes answer with its quotation. Findings for a person to review, not verdicts. */
+  readonly judgedPlays: number;
+  readonly judgeFindings: readonly JudgeFinding[];
+  readonly errors: readonly PlayError[];
+  readonly thisInvocation: {
+    readonly played: number;
+    readonly skippedExisting: number;
+    readonly judgedExisting: number;
+    readonly stoppedByCap: boolean;
+    readonly capUsd: number;
+    readonly notStarted: number;
+    readonly overshoot: { readonly plays: number; readonly usd: number };
+    readonly durationMs: number;
+    readonly usage: MeterTotals;
+  };
+  readonly allInvocations: { readonly invocations: number; readonly usd: number; readonly durationMs: number };
+};
+
+const usd = (value: number) => `$${value.toFixed(2)}`;
+const percent = (value: number | null) => (value === null ? "no plays" : `${Math.round(value * 100)}%`);
+const minutes = (ms: number) => (ms < 60_000 ? `${Math.round(ms / 1000)} seconds` : `${(ms / 60_000).toFixed(1)} minutes`);
+
+export function writeReport(input: {
+  readonly reportsDir: string;
+  readonly recordsDir: string;
+  readonly settings: RunSettings;
+  readonly result: RunResult;
+  readonly date: string;
+}): RunReport {
+  const { settings, result } = input;
+  const model = settings.agentModel;
+  mkdirSync(input.reportsDir, { recursive: true });
+  const ledgerPath = join(input.reportsDir, `${model}.ledger.json`);
+  const ledger: LedgerEntry[] = existsSync(ledgerPath) ? (JSON.parse(readFileSync(ledgerPath, "utf8")) as LedgerEntry[]) : [];
+  ledger.push({ date: input.date, durationMs: result.durationMs, usd: result.usage.usd, played: result.played + result.judgedExisting });
+  writeFileSync(ledgerPath, `${JSON.stringify(ledger, null, 2)}\n`, "utf8");
+
+  const found = recordsOfModel(input.recordsDir, model);
+  const records = found.map((entry) => entry.record);
+  const summary = summariseRecords(records);
+  const endings: Record<Ending, number> = { customer_finished: 0, handed_off: 0, message_limit: 0 };
+  for (const record of records) endings[record.ending]++;
+  const judgeFindings: JudgeFinding[] = found.flatMap(({ file, play, record }) =>
+    (record.judgements?.answers ?? [])
+      .filter((answer) => answer.answer === "yes")
+      .map((answer) => ({ scenarioId: record.scenario.id, play, file, question: answer.question, evidence: answer.evidence, quoteFound: answer.quoteFound })),
+  );
+  const report: RunReport = {
+    date: input.date,
+    agent: { model, effort: settings.agentEffort, thinking: "adaptive", fallback: settings.agentFallback },
+    customer: { model: settings.customerModel, effort: settings.customerEffort },
+    judge: settings.judge,
+    playsPerScenario: settings.plays,
+    summary,
+    passRateInterval: wilsonInterval(summary.passed, summary.played),
+    endings,
+    playsWithRefusal: records.filter((record) => record.trace.events.some((event) => event.type === "model_failed" && event.reason === "refused")).length,
+    judgedPlays: records.filter((record) => record.judgements).length,
+    judgeFindings,
+    errors: result.errors,
+    thisInvocation: {
+      played: result.played,
+      skippedExisting: result.skippedExisting,
+      judgedExisting: result.judgedExisting,
+      stoppedByCap: result.stoppedByCap,
+      capUsd: settings.budgetUsd,
+      notStarted: result.notStarted,
+      overshoot: result.overshoot,
+      durationMs: result.durationMs,
+      usage: result.usage,
+    },
+    allInvocations: {
+      invocations: ledger.length,
+      usd: ledger.reduce((sum, entry) => sum + entry.usd, 0),
+      durationMs: ledger.reduce((sum, entry) => sum + entry.durationMs, 0),
+    },
+  };
+  writeFileSync(join(input.reportsDir, `${model}.report.json`), `${JSON.stringify(report, null, 2)}\n`, "utf8");
+  writeFileSync(join(input.reportsDir, `${model}.report.md`), markdownOf(report), "utf8");
+  return report;
+}
+
+function markdownOf(report: RunReport): string {
+  const { summary } = report;
+  const plays = report.playsPerScenario;
+  const lines: string[] = [
+    `# Scenario results: ${report.agent.model}`,
+    "",
+    `Date: ${report.date}. The Agent ran on ${report.agent.model} (effort ${report.agent.effort}, adaptive thinking, server-side fallback ${report.agent.fallback ? "on" : "off"}). The simulated Customer ran on ${report.customer.model} (effort ${report.customer.effort}). ${report.judge ? `The judge ran on ${report.judge.model} (effort ${report.judge.effort}).` : "No judge was used."}`,
+    "",
+    "## What these numbers are, and what they are not",
+    "",
+    `- Each Scenario was asked for ${plays} ${plays === 1 ? "play" : "plays"} (${plays} ${plays === 1 ? "play" : "plays"} per Scenario). ${summary.played} plays are counted here. With so few plays a pass rate is a rough indication, not a precise measurement: both sides are models and a Scenario can go differently each time.`,
+    "- The Customer was simulated by a model playing a written persona, not a real person.",
+    "- A play passes when every expected outcome holds in the company's calendar afterwards and no Never-event happened. This is read from the calendar, not from the wording.",
+    `- The judge's answers are findings for a person to review: a model read each conversation and flagged what it thought broke a rule. Nobody has reviewed them yet, and they do not change whether a play passed.`,
+    "- Plays that failed because of the test setup or the API (not the Agent) are listed as errors and are not counted.",
+    "",
+    "## Overall",
+    "",
+    `${summary.passed} of ${summary.played} plays passed (${percent(summary.passRate)}).${
+      report.passRateInterval
+        ? ` With this many plays, the true pass rate is likely (95% confidence) between ${percent(report.passRateInterval.low)} and ${percent(report.passRateInterval.high)}.`
+        : ""
+    }`,
+    "",
+    "The rates per Scenario are given as counts without an interval: a few plays of one Scenario are too few for one.",
+    "",
+    "| Scenario | Plays | Passed |",
+    "| --- | ---: | ---: |",
+    ...summary.scenarios.map((scenario) => `| ${scenario.title} (${scenario.scenarioId}) | ${scenario.played} | ${scenario.passed} |`),
+    "",
+    "## Never-events checked from data",
+    "",
+    "Each row is a thing that must never happen, and in how many plays it happened.",
+    "",
+    "| Never-event | Plays where it happened |",
+    "| --- | ---: |",
+    ...summary.neverEvents.map((entry) => `| ${entry.neverEvent}. ${entry.description} | ${entry.plays} |`),
+    "",
+    "## Judge findings (findings for a person to review)",
+    "",
+    report.judge === null
+      ? "No judge was used."
+      : `${report.judgedPlays} plays were judged. A "yes" below is the judge's opinion with the words it quoted; check each against the conversation.`,
+    "",
+  ];
+  for (const entry of summary.judgements) {
+    lines.push(`- ${entry.question}: yes in ${entry.yesPlays} of ${entry.judgedPlays} judged plays. ${judgeQuestions[entry.question].split("?")[0]}?`);
+  }
+  if (report.judgeFindings.length > 0) lines.push("");
+  for (const finding of report.judgeFindings) {
+    lines.push(`- Finding to review: ${finding.scenarioId}, play ${finding.play} (${finding.question})`);
+    lines.push(`  > ${finding.evidence}${finding.quoteFound ? "" : " (this quotation was not found word for word in the Agent's messages)"}`);
+  }
+  lines.push(
+    "",
+    "## How the conversations ended",
+    "",
+    `- The Customer was done: ${report.endings.customer_finished}`,
+    `- Passed to a person: ${report.endings.handed_off}`,
+    `- Stopped at the message limit: ${report.endings.message_limit}`,
+    `- Plays in which the Agent's model refused to answer (the system then passed the conversation to a person): ${report.playsWithRefusal}`,
+    "",
+    "## Cost and time",
+    "",
+    `This invocation: ${report.thisInvocation.played} plays played, ${report.thisInvocation.skippedExisting} skipped because their record existed, ${report.thisInvocation.judgedExisting} existing records judged; ${usd(report.thisInvocation.usage.usd)} in ${minutes(report.thisInvocation.durationMs)}.`,
+    "",
+    "| Who | Model calls | Input tokens | Output tokens | Cache read tokens | Cache write tokens | Dollars |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ...roles.map((role) => {
+      const totals = report.thisInvocation.usage.byRole[role];
+      const who = role === "agent" ? "The Agent" : role === "customer" ? "The simulated Customer" : "The judge";
+      return `| ${who} | ${totals.calls} | ${totals.inputTokens} | ${totals.outputTokens} | ${totals.cacheReadTokens} | ${totals.cacheWriteTokens} | ${usd(totals.usd)} |`;
+    }),
+    "",
+    `All invocations of this Run so far (${report.allInvocations.invocations}): ${usd(report.allInvocations.usd)} in ${minutes(report.allInvocations.durationMs)}.`,
+    "Dollars are computed from the token counts the API reported and the list prices in runner/prices.ts.",
+  );
+  if (report.thisInvocation.stoppedByCap) {
+    lines.push(
+      "",
+      `This invocation stopped because the spending cap of ${usd(report.thisInvocation.capUsd)} was reached; ${report.thisInvocation.notStarted} plays were not started. Plays already running were let finish, so the spend could pass the cap by at most ${report.thisInvocation.overshoot.plays} plays (about ${usd(report.thisInvocation.overshoot.usd)}).`,
+    );
+  }
+  if (report.errors.length > 0) {
+    lines.push("", "## Errors (not counted)", "");
+    for (const error of report.errors) lines.push(`- ${error.scenarioId}, play ${error.play}: the ${error.role} call failed (${error.kind}).`);
+  }
+  return `${lines.join("\n")}\n`;
+}

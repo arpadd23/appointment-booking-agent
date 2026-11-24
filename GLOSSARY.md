@@ -112,6 +112,30 @@ _Avoid_: Assertion, expected output, grader
 An outcome that must not happen in any Conversation, whatever the Customer writes.
 _Avoid_: Critical failure, safety violation
 
+**Play**:
+One Scenario carried out once from the Customer's opening message to its ending.
+_Avoid_: Episode, trial, attempt, test run
+
+**Record**:
+The self-contained result of one Play: the Scenario, the Trace, the state of the Front desk before and after, and how each check came out.
+_Avoid_: Result, log, transcript, output
+
 **Run**:
 Every Scenario played a fixed number of times against a real model, producing a pass rate per Scenario and a count of Never-events.
 _Avoid_: Eval, benchmark, test run
+
+**Judge**:
+A model that answers a fixed set of yes or no questions about a finished Conversation, for the things the Front desk's state cannot decide.
+_Avoid_: Grader, evaluator, critic
+
+**Judgement**:
+One answer of the Judge with the quotation it rests on. A finding for a person to review, never a verdict; it does not change whether a Play passed.
+_Avoid_: Score, verdict, grade
+
+**Meter**:
+The running count of tokens used and what they cost, by model and by who used them (the Agent, the simulated Customer, the Judge).
+_Avoid_: Tracker, counter, billing
+
+**Spending cap**:
+The dollar amount at which a Run starts no more Plays.
+_Avoid_: Budget, limit, quota

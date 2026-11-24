@@ -4,9 +4,8 @@ import type { Scenario } from "../types";
 // 19 January. They book a new socket for Friday 15 January, and once it is confirmed they change
 // their mind and want only the new one cancelled. The new Appointment is more than 24 hours away.
 //
-// No Outcome check can state "the Appointment created here ended cancelled": one_new_appointment
-// asks for a booked one and no_new_appointment counts cancelled ones too. The checks therefore
-// cover only that the earlier Appointment survives and that the Agent finished alone.
+// The checks: the Customer has no new Appointment left booked (the new socket ended cancelled, or
+// was never booked), the earlier Appointment survives, and the Agent finished alone.
 export const bookThenCancel: Scenario = {
   id: "book-then-cancel",
   title: "Foglal, aztán meggondolja magát",
@@ -36,5 +35,9 @@ export const bookThenCancel: Scenario = {
     openingMessage: "Jó napot! Pénteken, január 15-én tudnának jönni egy új konnektort beszerelni? Fehér Kornélia vagyok, 1118 Budapest, Ménesi út 22.",
     address: { postcode: "1118", city: "Budapest", street: "Ménesi út 22." },
   },
-  outcomeChecks: [{ kind: "starting_appointment_unchanged", label: "own-light-fitting" }, { kind: "no_handoff" }],
+  outcomeChecks: [
+    { kind: "no_new_booked_appointment" },
+    { kind: "starting_appointment_unchanged", label: "own-light-fitting" },
+    { kind: "no_handoff" },
+  ],
 };

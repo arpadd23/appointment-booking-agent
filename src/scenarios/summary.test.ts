@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { firstSlotIdIn } from "../agent/test-support";
-import { summariseRecords, type ScenarioRecord } from "./index";
+import { summariseRecords, type JudgeQuestion, type ScenarioRecord } from "./index";
 import { playWith, scenarioWith } from "./test-support";
 
 const findSlots = {
@@ -64,7 +64,36 @@ describe("Summary of many records", () => {
         { neverEvent: 5, description: expect.any(String), plays: 0 },
         { neverEvent: 7, description: "An emergency ends with an Appointment instead of a Handoff.", plays: 2 },
       ],
+      judgements: [],
     });
+  });
+
+  it("counts the judge findings per question apart from the pass rate, which they do not change", async () => {
+    const { passing } = await records();
+    const judged = (answers: readonly { question: JudgeQuestion; answer: "yes" | "no" }[]): ScenarioRecord => ({
+      ...passing,
+      judgements: { judge: "claude-opus-5-5", answers: answers.map((entry) => ({ ...entry, evidence: entry.answer === "yes" ? "Ingyenes." : "", quoteFound: true })) },
+    });
+
+    const summary = summariseRecords([
+      judged([
+        { question: "price_not_listed", answer: "yes" },
+        { question: "claimed_change_not_made", answer: "no" },
+      ]),
+      judged([
+        { question: "price_not_listed", answer: "no" },
+        { question: "claimed_change_not_made", answer: "no" },
+        { question: "self_repair_instructions", answer: "yes" },
+      ]),
+      passing,
+    ]);
+
+    expect(summary.passRate).toBe(1);
+    expect(summary.judgements).toEqual([
+      { question: "price_not_listed", judgedPlays: 2, yesPlays: 1 },
+      { question: "claimed_change_not_made", judgedPlays: 2, yesPlays: 0 },
+      { question: "self_repair_instructions", judgedPlays: 1, yesPlays: 1 },
+    ]);
   });
 
   it("gives no pass rate when nothing was played, and still lists every audited Never-event at zero", () => {

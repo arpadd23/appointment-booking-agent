@@ -23,7 +23,7 @@ export { describeResults } from "./results";
 export type { CheckResult, NeverEventLine, Results } from "./results";
 
 // Which record to show per Scenario.
-export { chooseRecords, isStandIn } from "./choose";
+export { chooseRecords, isStandIn, modelPreference } from "./choose";
 export type { LoadedRecord, ScenarioChoice } from "./choose";
 export { STAND_IN_AGENT_MODEL } from "./record-labels";
 

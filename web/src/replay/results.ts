@@ -45,6 +45,8 @@ function checkText(record: ScenarioRecord, check: OutcomeCheck): string {
     }
     case "no_new_appointment":
       return hu.outcomeChecks.noNewAppointment;
+    case "no_new_booked_appointment":
+      return hu.outcomeChecks.noNewBookedAppointment;
     case "starting_appointment_unchanged":
       return hu.outcomeChecks.startingUnchanged(startingText(record, check.label));
     case "starting_appointment_cancelled":

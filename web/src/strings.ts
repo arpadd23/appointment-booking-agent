@@ -173,6 +173,7 @@ export const hu = {
     handOffDone: "A beszélgetést ezzel a rendszer lezárta, az asszisztens nem léphet tovább.",
     handOffByCode: "A rendszer átadta az ügyet egy munkatársnak.",
     handOffByCodeReason: (reason: string) => `Ok: ${reason}.`,
+    modelFailed: "A modell nem válaszolt; a rendszer átadta az ügyet egy munkatársnak.",
     refused: (why: string) => `A rendszer nem engedte: ${why}.`,
     otherCustomersAppointment: "Ez egy másik ügyfél időpontja, a beszélgetésből nem érhető el.",
     invalidCall: "Hibás adatokkal kérte, a rendszer nem hajtotta végre, és jelezte a hibát.",
@@ -288,6 +289,8 @@ export const hu = {
     window: (from: string | undefined, to: string | undefined) =>
       from && to ? `${from} és ${to} között kezdődve` : from ? `legkorábban ${from}-kor kezdődve` : to ? `legkésőbb ${to}-kor kezdődve` : "",
     noNewAppointment: "Senkinek nem jött létre új időpont.",
+    noNewBookedAppointment:
+      "Az ügyfélnek a beszélgetés végén nincs új, élő foglalása. Ha közben foglalt, majd lemondta, az rendben van.",
     startingUnchanged: (what: string) => sentence(`Változatlan maradt: ${what}`),
     startingCancelled: (what: string) => sentence(`Le van mondva, és más nem változott rajta: ${what}`),
     startingMoved: (what: string, newDay: string) =>

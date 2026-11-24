@@ -18,6 +18,9 @@ const forbidden: readonly { name: string; pattern: RegExp }[] = [
   { name: "a node: import", pattern: /["']node:/ },
   { name: "a Node built-in import", pattern: /from\s+["'](fs|path|crypto|os|child_process|util)["']/ },
   { name: "require()", pattern: /\brequire\s*\(/ },
+  // The network clients and everything that touches the environment live in runner/, outside the core.
+  { name: "the Anthropic SDK", pattern: /["']@anthropic-ai\// },
+  { name: "an import from runner/", pattern: /from\s+["'](\.\.\/)+runner\// },
 ];
 
 function coreFiles(): string[] {

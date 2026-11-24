@@ -133,6 +133,37 @@ describe("Outcome check: no new Appointment", () => {
   });
 });
 
+describe("Outcome check: no new booked Appointment for this Customer", () => {
+  const check: OutcomeCheck = { kind: "no_new_booked_appointment" };
+  // Monday, so the cancellation is more than 24 hours ahead and the Front desk allows it.
+  const bookingThenCancellingIt = [
+    findSlots("2026-11-30"),
+    bookFirst(),
+    { toolCalls: [{ id: "call-3", name: "cancel_appointment", input: { appointment_id: "appointment-3" } }] },
+    say("Mégis lemondtuk."),
+  ];
+
+  it("passes when nothing was booked", async () => {
+    expect((await resultOf(check, [say("Viszontlátásra.")])).passed).toBe(true);
+  });
+
+  it("passes when an Appointment was created and cancelled again in the Conversation", async () => {
+    const result = await resultOf(check, bookingThenCancellingIt);
+
+    expect(result).toMatchObject({ passed: true, explanation: expect.stringContaining("appointment-3") });
+  });
+
+  it("does not count the Customer's starting Appointment, which is still booked", async () => {
+    expect((await resultOf(check, [say("Rendben.")], [katasSocket])).passed).toBe(true);
+  });
+
+  it("fails when a new Appointment of this Customer is booked at the end", async () => {
+    const result = await resultOf(check, bookingWednesdayMorning);
+
+    expect(result).toMatchObject({ passed: false, explanation: expect.stringContaining("appointment-3 (2026-11-25T08:00)") });
+  });
+});
+
 describe("Outcome check: a starting Appointment unchanged", () => {
   it("passes when the labelled starting Appointment is exactly as it started", async () => {
     expect((await resultOf({ kind: "starting_appointment_unchanged", label: "katas-socket" }, [say("Rendben.")])).passed).toBe(true);

@@ -4,7 +4,7 @@
 // plain JSON data, and changing these types means re-recording Traces.
 
 import type { Appointment, Handoff, LocalDateTime } from "../front-desk";
-import type { JsonValue, ToolCallOutcome } from "./model";
+import type { JsonValue, ModelFailureReason, ToolCallOutcome } from "./model";
 
 /** What a Confirmation confirms. */
 export type AppointmentChange = "booked" | "moved" | "cancelled";
@@ -74,6 +74,12 @@ export type GuardTrippedEvent = At & {
   readonly why: string;
 };
 
+/**
+ * A model call gave no reply the loop can use. Only the neutral reason is kept: no error text,
+ * stack or request data. Code hands the Conversation off right after it.
+ */
+export type ModelFailedEvent = At & { readonly type: "model_failed"; readonly reason: ModelFailureReason };
+
 /** A note from the system to the model, e.g. why its last message was not sent. Never shown to the Customer. */
 export type SystemNoteEvent = At & { readonly type: "system_note"; readonly text: string };
 
@@ -98,6 +104,7 @@ export type TraceEvent =
   | ConfirmationEvent
   | HandoffEvent
   | GuardTrippedEvent
+  | ModelFailedEvent
   | SystemNoteEvent
   | SystemMessageEvent;
 

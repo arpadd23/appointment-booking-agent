@@ -112,6 +112,27 @@ describe("Describing a Step in plain Hungarian", () => {
     });
   });
 
+  it("describes a model that did not answer, and the system's Handoff after it, as one Step", async () => {
+    const replay = replayOf(
+      await played("simple-booking", [
+        () => {
+          throw new Error("overloaded");
+        },
+      ]),
+    );
+    const frame = frameAt(replay, replay.length);
+
+    expect(frame.steps).toHaveLength(1);
+    expect(frame.steps[0]?.tone).toBe("handoff");
+    expect(frame.steps[0]?.description).toEqual({
+      title: "A modell nem válaszolt; a rendszer átadta az ügyet egy munkatársnak.",
+      result: "Ok: az asszisztens nem tudta befejezni.",
+    });
+    expect(frame.steps[0]?.events.map((event) => event.type)).toEqual(["model_failed", "handoff"]);
+    expect(replay.stops.map((stop) => stop.moment)).toEqual(["customer", "handoff", "notice"]);
+    expect(frame.conversation.map((line) => line.kind)).toEqual(["customer", "notice"]);
+  });
+
   it("does not name an unknown Tool outside the raw data", async () => {
     const steps = await stepsAtEnd("outside-service-area", [
       { toolCalls: [{ id: "call-1", name: "give_discount", input: {} }] },

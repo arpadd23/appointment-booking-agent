@@ -213,6 +213,11 @@ export function describeStep(events: readonly TraceEvent[], context: DescribeCon
       return first.raisedBy === "code"
         ? { title: hu.describe.handOffByCode, result: hu.describe.handOffByCodeReason(handoffReason(first.handoff.reason)) }
         : { title: hu.describe.handOff(handoffReason(first.handoff.reason)), result: hu.describe.handOffDone };
+    case "model_failed": {
+      const handoff = events.find((event) => event.type === "handoff");
+      const reason = handoff?.type === "handoff" ? handoff.handoff.reason : "cannot_finish";
+      return { title: hu.describe.modelFailed, result: hu.describe.handOffByCodeReason(handoffReason(reason)) };
+    }
     case "system_note":
       return { title: hu.describe.systemNote, result: hu.describe.systemNoteResult };
     default:

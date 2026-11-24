@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scriptedModel, toolDescriptions } from "./index";
+import { ScriptRanOut, scriptedModel, toolDescriptions } from "./index";
 
 describe("Tool descriptions", () => {
   it("describe the seven Tools, each with a description and an input shape whose required fields it defines", () => {
@@ -50,5 +50,6 @@ describe("Scripted model", () => {
     await expect(model.next(input)).rejects.toThrow(
       "The scripted model ran out of script: it was called for reply 2, but the script has only 1.",
     );
+    await expect(model.next(input)).rejects.toBeInstanceOf(ScriptRanOut);
   });
 });

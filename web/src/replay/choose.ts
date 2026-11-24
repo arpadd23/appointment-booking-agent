@@ -1,9 +1,10 @@
 // Which record the page shows for each Scenario, when several plays were recorded.
 //
 // The rule, so the page never picks a flattering play by hand:
-// 1. A record played by a real model wins over a stand-in record of the same Scenario.
-// 2. Among those, the first by file name wins (a Run writes its plays in order, so this is the
-//    first play), whether it passed or not.
+// 1. The model comes first: the models in modelPreference in that order, then any other real
+//    model, then the scripted stand-in.
+// 2. Within that model, the first record by file name wins (a Run writes its plays in order, so
+//    this is the first play), whether it passed or not.
 // 3. Plays and passes are counted over the records with the same model label as the chosen one.
 
 import type { ScenarioRecord, ScenarioTag } from "../../../src/scenarios";
@@ -27,6 +28,16 @@ export type ScenarioChoice = {
 };
 
 const groupOrder = Object.keys(hu.tagGroups) as ScenarioTag[];
+
+/** Which model's record the page shows when several models played a Scenario, most preferred first. */
+export const modelPreference: readonly string[] = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"];
+
+/** Lower is preferred: the listed models in order, then any other real model, then the stand-in. */
+function modelRank(record: ScenarioRecord): number {
+  if (isStandIn(record)) return modelPreference.length + 1;
+  const listed = modelPreference.indexOf(record.labels.agentModel);
+  return listed === -1 ? modelPreference.length : listed;
+}
 
 export function isStandIn(record: ScenarioRecord): boolean {
   return record.labels.agentModel === STAND_IN_AGENT_MODEL;
@@ -53,7 +64,9 @@ export function chooseRecords(loaded: readonly LoadedRecord[]): ScenarioChoice[]
     byScenario.set(entry.record.scenario.id, plays);
   }
   const choices = [...byScenario.values()].map((plays): ScenarioChoice => {
-    const chosen = (plays.find((entry) => !isStandIn(entry.record)) ?? plays[0]) as LoadedRecord;
+    // The plays are in file-name order, so the first with the best model rank is that model's first play.
+    const best = Math.min(...plays.map((entry) => modelRank(entry.record)));
+    const chosen = plays.find((entry) => modelRank(entry.record) === best) as LoadedRecord;
     const sameModel = plays.filter((entry) => entry.record.labels.agentModel === chosen.record.labels.agentModel);
     const { scenario } = chosen.record;
     return {

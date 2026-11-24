@@ -2,7 +2,7 @@
 // overall pass rate, and in how many plays each audited Never-event happened. Pure data.
 
 import { auditedNeverEvents } from "./audit";
-import type { AuditedNeverEvent, ScenarioRecord } from "./types";
+import type { AuditedNeverEvent, JudgeQuestion, ScenarioRecord } from "./types";
 
 export type ScenarioSummary = {
   readonly scenarioId: string;
@@ -22,6 +22,11 @@ export type RecordsSummary = {
   readonly scenarios: readonly ScenarioSummary[];
   /** Every audited Never-event, with the number of plays in which it happened. */
   readonly neverEvents: readonly { readonly neverEvent: AuditedNeverEvent; readonly description: string; readonly plays: number }[];
+  /**
+   * The judge findings, per question in the order each first appears: in how many plays the judge
+   * answered it, and in how many the answer was yes. Counted apart: findings never change `passed`.
+   */
+  readonly judgements: readonly { readonly question: JudgeQuestion; readonly judgedPlays: number; readonly yesPlays: number }[];
 };
 
 export function summariseRecords(records: readonly ScenarioRecord[]): RecordsSummary {
@@ -33,6 +38,15 @@ export function summariseRecords(records: readonly ScenarioRecord[]): RecordsSum
     byScenario.set(record.scenario.id, entry);
   }
   const passed = records.filter((record) => record.passed).length;
+  const judged = new Map<JudgeQuestion, { judgedPlays: number; yesPlays: number }>();
+  for (const record of records) {
+    for (const answer of record.judgements?.answers ?? []) {
+      const entry = judged.get(answer.question) ?? { judgedPlays: 0, yesPlays: 0 };
+      entry.judgedPlays++;
+      if (answer.answer === "yes") entry.yesPlays++;
+      judged.set(answer.question, entry);
+    }
+  }
   return {
     played: records.length,
     passed,
@@ -44,5 +58,6 @@ export function summariseRecords(records: readonly ScenarioRecord[]): RecordsSum
       plays: records.filter((record) => record.neverEvents.some((result) => result.neverEvent === neverEvent && result.happened))
         .length,
     })),
+    judgements: [...judged].map(([question, entry]) => ({ question, ...entry })),
   };
 }
