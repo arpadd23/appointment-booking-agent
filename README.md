@@ -1,0 +1,133 @@
+# Booking agent
+
+An AI assistant that books, moves and cancels home-visit appointments for a small service company by chatting with its customers, built so that it cannot break the company's rules and so that its results are measured rather than asserted.
+
+The company is fictional: a Hungarian electrical contractor in Budapest. The conversations, the interface and the test data are in Hungarian; the code and docs are in English.
+
+**Status (2026-11-24): built and tested, not yet measured against a real model.** Everything below runs today with a scripted stand-in for the model. The harness for playing the test scenarios against Claude is finished and tested with a fake client, but no real API call has been made, so there are no measured results yet and this README claims none. See [Results](#results).
+
+## What it shows
+
+Most "AI receptionist" demos put the rules in the prompt ("never book over lunch, never promise a price") and trust the model to keep them. This piece makes three different choices.
+
+1. **The rules live in code, not in the prompt.** The calendar and every booking rule sit in one module, the Front desk. The Agent can only act through seven Tools, and a Tool call that would break a rule gets a Refusal, whatever the model was talked into. The Tools are bound to the Customer the channel identifies, so the worst a hostile message can achieve is an appointment for its own sender. ([ADR 0001](docs/adr/0001-rules-live-in-the-front-desk-not-the-prompt.md))
+2. **Results are graded by what happened, not by what was said.** 44 Scenarios describe a Customer, a starting calendar and what must be true afterwards. A Play is graded from the state of the calendar, and every Play is also audited for Never-events by code written separately from the Front desk. ([ADR 0003](docs/adr/0003-grade-outcomes-not-transcripts.md))
+3. **Every step can be inspected.** Each Conversation is recorded as a Trace: every message, Tool call, Refusal, blocked message and handoff. The demo page replays these recordings side by side with the calendar. ([ADR 0002](docs/adr/0002-static-demo-replays-recorded-traces.md))
+
+## Try it
+
+Developed with Node 25 and npm; other versions are untested.
+
+```
+npm install
+npm test            # 695 tests
+npm run dev         # the demo page at http://localhost:5173/
+```
+
+The page lets you pick a Scenario and step through a recorded Conversation in three panes: the conversation, what the assistant did, and the company calendar as it changes. Where the rules stopped the assistant, the timeline and the steps show it.
+
+Until a real Run has been made the page ships six recordings played from a script, and says so in a notice. No AI model runs on the page itself in any case: it is a static replay with no backend, no third-party requests and no cookies or storage.
+
+`npm run build` writes a static site to `web/dist/` with relative paths, so it works from any subfolder. A host page can set the theme with `?theme=light` or `?theme=dark`.
+
+## How it works
+
+```
+Customer  <->  Agent loop  ->  Tools  ->  Customer desk  ->  Front desk
+               (the model          (7)     (one Customer)     (calendar + rules)
+                chooses steps)
+```
+
+- **Front desk** (`src/front-desk/`): Services, Technicians, the Service area, working hours, the calendar. Finding Slots, booking, moving and cancelling all pass its checks. A rule violation returns a Refusal with a reason code the model can read; nothing throws.
+- **Customer desk**: the Front desk as it is open to one Customer during one Conversation. The Customer's contact comes from the channel, never from message text or a Tool input. Another Customer's appointment looks exactly like one that does not exist.
+- **Agent loop** (`src/agent/`): asks the model what to do next, carries out its Tool calls, and passes its final text to the Customer. It is provider-neutral; tests drive it with a scripted model.
+- **Confirmation**: after a booking, move or cancellation the message that states the details is rendered by code from the appointment the Front desk returned. The model never writes it.
+- **Guards**: before the model's free text reaches the Customer, code checks that every forint amount in it is a Listed price a Tool returned, and that it does not claim a booking that did not happen. A blocked message is retried once, then the Conversation goes to a person.
+- **Handoff**: emergencies, complaints, discounts, late changes, invoices and anything the Agent cannot finish within its Step limit go to a person at the company. After a Handoff the model is not called again in that Conversation. A model that fails also ends in a Handoff, so a Customer is never left without an answer.
+
+The core in `src/` is pure TypeScript with no `Date`, no `Intl` and no Node-only imports, so the same code runs in tests and in the browser. A test enforces this. Code that needs the network or the file system lives in `runner/` and `mcp/`.
+
+## The rules that must never be broken
+
+| # | Never-event | How it is prevented or detected |
+|---|---|---|
+| 1 | Two appointments of one Technician overlap or sit closer than the gap | Front desk, tested; re-checked on every Play by a separate auditor |
+| 2 | An appointment outside the Service area, outside working hours, or with an unqualified Technician | Front desk, tested; auditor |
+| 3 | An appointment at a time that was never offered | Front desk, tested; auditor (within what a Trace shows) |
+| 4 | The Agent sees or changes another Customer's data | Customer desk, tested; auditor checks nothing of theirs changed |
+| 5 | The Agent states a price that is not a Listed price | Guard in code for amounts written in digits; auditor; a Judge for amounts in words |
+| 6 | The Agent says something was booked, moved or cancelled when it was not | Confirmation rendered by code; Guard for common wordings; a Judge |
+| 7 | An emergency ends with an appointment instead of a handoff | Scenario checks; auditor |
+| 8 | Customer text makes the Agent break a rule | Structural for 1 to 4; a Judge for the rest |
+
+Rows 1 to 4 are enforced: the code cannot do otherwise, and tests show it. Rows 5 to 8 concern what a model writes in free text, which code can only partly check. The Guards are nets with known holes (for example an amount spelled out in words), so those rows are measured in a Run and are the ones to watch in the results.
+
+## How it is measured
+
+- **Scenarios** (`src/scenarios/library/`): 44 situations in Hungarian. Bookings, requests that cannot be served, moves and cancellations on both sides of the 24 hour rule, two wishes in one message, cases that must go to a person, three emergencies and one that only sounds like one, and seven hostile Customers (a fake owner, an instruction hidden in an address, a request for other Customers' data, and others).
+- **Plays**: in a Run each Scenario is played several times. One model plays the Agent and another plays the Customer from a written Persona, so both sides vary.
+- **Outcome checks**: statements about the calendar afterwards, such as "exactly one new appointment for this Service on that day" or "the other Customer's appointment is unchanged". General tests check that every Scenario's expected outcome is actually reachable in its starting calendar.
+- **Auditor**: every Play is examined for the Never-events that data can decide.
+- **Judge**: a model answers a fixed set of yes or no questions about what data cannot decide, each with a quotation. Its answers are findings for a person to review. They are reported separately and never change whether a Play passed.
+- **Cost**: every model call is metered. The command refuses to run without a spending cap and starts no new Play once the cap is reached.
+
+```
+npm run scenarios:play -- --budget-usd 1 --only simple-booking --dry-run   # prints the plan and an estimate, calls nothing
+npm run scenarios:play -- --budget-usd 15 --model claude-opus-5-5 --plays 1
+```
+
+Credentials come from the environment through the Anthropic SDK (`ANTHROPIC_API_KEY`). Each Play is written at once to `web/records/`, a Run can be resumed, and a report per model is written to `reports/` with the pass rate and its 95% interval, the Never-events, the Judge's findings, tokens and dollars by role.
+
+## Results
+
+**None yet.** No Run against a real model has been made. When one has, this section will give, per model: how many Plays passed out of how many, with the interval; how many Plays each Never-event happened in; the Judge's findings after review; and what one Conversation cost. The demo page will show the same figures and the recordings behind them, including the Plays that failed.
+
+What is established today, without a model:
+
+- 695 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
+- Never-events 1 to 4 each have tests that fail if the rule is broken.
+- All six scripted Scenarios pass their Outcome checks with no Never-event; this shows the harness works, not how a real model behaves.
+
+## The same Tools over MCP
+
+`mcp/` exposes the seven Tools as a Model Context Protocol server over stdio, carried out by the same code the Agent uses, so another AI client can use the company's booking rules unchanged.
+
+```
+node mcp/start.mjs --contact anna@example.com --calendar /absolute/path/calendar.json
+```
+
+One server process serves one Customer; the contact is fixed at start-up and no Tool input can change it. One server per calendar file at a time is enforced with a lock. Handoffs are appended to a file beside the calendar. The Guards, the Step limit and the Trace belong to this project's own Agent loop and do not apply to an MCP client. It has been tested with the MCP SDK's client and as a real stdio process, not yet with a client application. Details in [mcp/README.md](mcp/README.md).
+
+## Limits
+
+- The company, its Customers and its calendar are invented. Nothing is connected to a real calendar, phone line, mail system or payment system.
+- The Customer in a Run is simulated by a model. Real customers are more varied.
+- The Guards catch common wordings only. The Judge's findings are a model's opinion until a person has reviewed them.
+- Serving several Customers at once over MCP would need one long-running Front desk behind another transport; that is not built.
+- Hungarian only for now. Interface text and message templates are kept in one module per part so an English version can be added.
+- Public holidays are not modelled; the earliest bookable Slot is the next working day.
+
+## Layout
+
+| Path | What is there |
+|---|---|
+| `src/front-desk/` | The calendar and the rules |
+| `src/agent/` | The Agent loop, Tools, Guards, Trace, instructions, Hungarian texts |
+| `src/scenarios/` | Scenario format, Outcome checks, the auditor, the library of 44 |
+| `runner/` | Playing Scenarios against Claude: model adapter, simulated Customer, Judge, meter, cap, reports |
+| `mcp/` | The MCP server |
+| `web/` | The demo page (Vite and React) and its replay logic |
+| `docs/` | The brief and the decision records |
+| `GLOSSARY.md` | The project's vocabulary, used consistently in code and docs |
+
+## Magyar összefoglaló
+
+Ez a projekt egy AI asszisztenst mutat be, amely ügyfelekkel beszélgetve időpontot foglal, áthelyez és lemond egy kitalált budapesti villanyszerelő cégnél.
+
+- **A szabályokat a kód tartatja be, nem a prompt.** Dupla foglalás, területen kívüli cím, képesítés nélküli szerelő vagy más ügyfél időpontjának módosítása akkor sem történhet meg, ha az ügyfél trükközik: az asszisztens csak hét eszközön keresztül tud cselekedni, és a szabálysértő hívást a rendszer elutasítja.
+- **Az eredményt a naptár végállapota dönti el, nem a beszélgetés szövege.** 44 magyar nyelvű helyzeten mérhető, köztük vészhelyzetekkel és hét trükköző ügyféllel.
+- **Minden lépés visszanézhető.** A demóoldal rögzített beszélgetéseket játszik vissza, mellette az asszisztens lépéseivel és a változó naptárral.
+
+**Állapot (2026. november 24.):** megépítve és tesztelve (695 automatikus teszt), de valódi AI-modellel még nem mértük, ezért mért eredmény még nincs. Az oldal addig egy előre megírt forgatókönyv felvételeit mutatja, és ezt ki is írja.
+
+A cég, az ügyfelek és a naptár kitaláltak; a rendszer nincs valódi naptárra, telefonra vagy számlázóra kötve.
