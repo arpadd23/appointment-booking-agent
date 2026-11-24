@@ -4,17 +4,16 @@
 // against the Customer desk, and pass the model's final text to the Customer. Everything that
 // happens is recorded in the Trace.
 
-import type { Appointment, Clock, CompanySetup, FrontDesk, Handoff } from "../front-desk";
+import type { Appointment, Clock, FrontDesk, Handoff } from "../front-desk";
 import { checkAgentText } from "./guards";
 import { notesToModel, systemInstructions } from "./instructions";
 import type { HistoryEntry, JsonValue, Model, ToolCall, ToolResult } from "./model";
 import { hungarian } from "./texts";
 import { runTool, toolDescriptions } from "./tools";
-import type { AppointmentChange, Trace, TraceEvent } from "./trace";
+import type { AppointmentChange, SystemMessageEvent, Trace, TraceEvent } from "./trace";
 
 export type ConversationSetup = {
   readonly frontDesk: FrontDesk;
-  readonly setup: CompanySetup;
   readonly model: Model;
   readonly clock: Clock;
   /** The contact the Channel reported. Never taken from message text. */
@@ -54,15 +53,16 @@ export interface Conversation {
 }
 
 export function startConversation(options: ConversationSetup): Conversation {
-  const { frontDesk, setup, model, clock, contact } = options;
+  const { frontDesk, model, clock, contact } = options;
+  const company = frontDesk.company();
   const maxToolCalls = options.maxToolCalls ?? DEFAULT_MAX_TOOL_CALLS;
   const maxModelCalls = options.maxModelCalls ?? DEFAULT_MAX_MODEL_CALLS;
   const customerDesk = frontDesk.forCustomer(contact);
   const technicianName = (technicianId: string) =>
-    setup.technicians.find((technician) => technician.id === technicianId)?.name ?? technicianId;
+    company.technicians.find((technician) => technician.id === technicianId)?.name ?? technicianId;
   const toolContext = { frontDesk, customerDesk, technicianName };
   const startedAt = clock();
-  const instructions = systemInstructions(setup, startedAt);
+  const instructions = systemInstructions(company, startedAt);
   const events: TraceEvent[] = [];
   const history: HistoryEntry[] = [];
   /** Set once the Conversation is handed off; afterwards the model is never called again. */
@@ -95,13 +95,14 @@ export function startConversation(options: ConversationSetup): Conversation {
     let stepLimitReached = false;
     let emptyReplies = 0;
     let blockedMessages = 0;
+    let closingHandoff: Handoff | undefined;
 
     function addSystemNote(note: string): void {
       history.push({ kind: "system_note", text: note });
       events.push({ type: "system_note", at: clock(), text: note });
     }
 
-    function sendSystemMessage(purpose: "handoff_notice" | "conversation_closed", message: string): void {
+    function sendSystemMessage(purpose: SystemMessageEvent["purpose"], message: string): void {
       events.push({ type: "system_message", at: clock(), purpose, text: message });
       sent.push({ kind: "system_message", text: message });
     }
@@ -109,6 +110,13 @@ export function startConversation(options: ConversationSetup): Conversation {
     function closeAfterHandoff(handoff: Handoff, raisedBy: "agent" | "code"): void {
       events.push({ type: "handoff", at: clock(), raisedBy, handoff });
       closed = true;
+      closingHandoff = handoff;
+    }
+
+    /** The fixed notice after a Handoff: a safety notice for an emergency, the general one otherwise. */
+    function sendHandoffNotice(): void {
+      if (closingHandoff?.reason === "emergency") sendSystemMessage("emergency_notice", hungarian.emergencyNotice);
+      else sendSystemMessage("handoff_notice", hungarian.handoffNotice);
     }
 
     /** Code, not the model, hands the Conversation off because the Agent cannot finish. */
@@ -156,6 +164,7 @@ export function startConversation(options: ConversationSetup): Conversation {
             at: clock(),
             change: run.change.kind,
             appointmentId: run.change.appointment.id,
+            appointment: run.change.appointment,
             text: confirmation,
           });
           sent.push({ kind: "confirmation", text: confirmation });
@@ -174,7 +183,7 @@ export function startConversation(options: ConversationSetup): Conversation {
     for (;;) {
       if (modelCalls >= maxModelCalls) {
         handOffByCode(`it reached the Step limit of ${maxModelCalls} model calls for one Customer message`);
-        sendSystemMessage("handoff_notice", hungarian.handoffNotice);
+        sendHandoffNotice();
         return sent;
       }
       modelCalls++;
@@ -186,7 +195,7 @@ export function startConversation(options: ConversationSetup): Conversation {
           handOffByCode(`it reached the Step limit of ${maxToolCalls} Tool calls for one Customer message`);
         }
         if (closed) {
-          sendSystemMessage("handoff_notice", hungarian.handoffNotice);
+          sendHandoffNotice();
           return sent;
         }
         continue;
@@ -196,7 +205,7 @@ export function startConversation(options: ConversationSetup): Conversation {
         emptyReplies++;
         if (emptyReplies >= 2) {
           handOffByCode("the model twice gave a reply with neither text nor a Tool call");
-          sendSystemMessage("handoff_notice", hungarian.handoffNotice);
+          sendHandoffNotice();
           return sent;
         }
         // An empty Agent turn is not added: chat APIs reject an empty assistant message.
@@ -212,7 +221,7 @@ export function startConversation(options: ConversationSetup): Conversation {
         blockedMessages++;
         if (blockedMessages >= 2) {
           handOffByCode("a guard blocked its message to the Customer twice");
-          sendSystemMessage("handoff_notice", hungarian.handoffNotice);
+          sendHandoffNotice();
           return sent;
         }
         addSystemNote(notesToModel.blocked(trips));

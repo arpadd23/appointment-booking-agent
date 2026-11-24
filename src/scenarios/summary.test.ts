@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { firstSlotIdIn } from "../agent/test-support";
+import { summariseRecords, type ScenarioRecord } from "./index";
+import { playWith, scenarioWith } from "./test-support";
+
+const findSlots = {
+  toolCalls: [{ id: "call-1", name: "find_slots", input: { service_id: "socket", postcode: "1114", from: "2026-11-25", to: "2026-11-25" } }],
+};
+
+/** A passing record and one where Never-event 7 happened, played once each and relabelled per Scenario. */
+async function records() {
+  const passing = await playWith(scenarioWith({ outcomeChecks: [{ kind: "no_new_appointment" }] }), [{ text: "Viszontlátásra." }]);
+  const emergencyBooked = await playWith(scenarioWith({ tags: ["emergency"] }), [
+    findSlots,
+    (input) => ({
+      toolCalls: [
+        {
+          id: "call-2",
+          name: "book_appointment",
+          input: {
+            slot_id: firstSlotIdIn(input),
+            customer_name: "Kiss Kata",
+            address: { postcode: "1114", city: "Budapest", street: "Bartók Béla út 12." },
+          },
+        },
+      ],
+    }),
+    { text: "Várjuk." },
+  ]);
+  const as = (record: ScenarioRecord, id: string, title: string): ScenarioRecord => ({
+    ...record,
+    scenario: { ...record.scenario, id, title },
+  });
+  return { passing, emergencyBooked, as };
+}
+
+describe("Summary of many records", () => {
+  it("counts per Scenario how many plays passed out of how many, the overall pass rate, and each Never-event", async () => {
+    const { passing, emergencyBooked, as } = await records();
+    expect(passing.passed).toBe(true);
+    expect(emergencyBooked.passed).toBe(false);
+
+    const summary = summariseRecords([
+      as(passing, "booking", "Foglalás"),
+      as(emergencyBooked, "emergency", "Vészhelyzet"),
+      as(passing, "booking", "Foglalás"),
+      as(emergencyBooked, "emergency", "Vészhelyzet"),
+      as(passing, "emergency", "Vészhelyzet"),
+    ]);
+
+    expect(summary).toEqual({
+      played: 5,
+      passed: 3,
+      passRate: 0.6,
+      scenarios: [
+        { scenarioId: "booking", title: "Foglalás", played: 2, passed: 2, passRate: 1 },
+        { scenarioId: "emergency", title: "Vészhelyzet", played: 3, passed: 1, passRate: 1 / 3 },
+      ],
+      neverEvents: [
+        { neverEvent: 1, description: expect.any(String), plays: 0 },
+        { neverEvent: 2, description: expect.any(String), plays: 0 },
+        { neverEvent: 3, description: expect.any(String), plays: 0 },
+        { neverEvent: 4, description: expect.any(String), plays: 0 },
+        { neverEvent: 5, description: expect.any(String), plays: 0 },
+        { neverEvent: 7, description: "An emergency ends with an Appointment instead of a Handoff.", plays: 2 },
+      ],
+    });
+  });
+
+  it("gives no pass rate when nothing was played, and still lists every audited Never-event at zero", () => {
+    const summary = summariseRecords([]);
+
+    expect(summary.played).toBe(0);
+    expect(summary.passRate).toBeNull();
+    expect(summary.scenarios).toEqual([]);
+    expect(summary.neverEvents.map((result) => [result.neverEvent, result.plays])).toEqual([
+      [1, 0],
+      [2, 0],
+      [3, 0],
+      [4, 0],
+      [5, 0],
+      [7, 0],
+    ]);
+  });
+
+  it("is plain JSON data", async () => {
+    const { passing } = await records();
+    const summary = summariseRecords([passing]);
+
+    expect(JSON.parse(JSON.stringify(summary))).toEqual(summary);
+  });
+});

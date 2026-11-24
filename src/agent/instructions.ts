@@ -3,7 +3,7 @@
 // The instructions explain the rules so the Agent works well; they do not enforce them. The
 // Front desk enforces the booking rules and code guards the free text (ADR 0001).
 
-import type { CompanySetup, LocalDateTime, Weekday } from "../front-desk";
+import type { Company, LocalDateTime, Weekday } from "../front-desk";
 import { formatLocalDate, parseLocalDateTime, weekdayOf } from "../shared/calendar";
 import type { GuardName, GuardTrip } from "./guards";
 
@@ -32,10 +32,10 @@ function calendarSection(now: LocalDateTime): string {
   ].join("\n");
 }
 
-/** The system instructions for one Conversation, built from the company setup and the clock reading. */
-export function systemInstructions(setup: CompanySetup, now: LocalDateTime): string {
+/** The system instructions for one Conversation, built from the company the Front desk describes and the clock reading. */
+export function systemInstructions(company: Company, now: LocalDateTime): string {
   return [
-    `You are the Agent of ${setup.companyName}, a company that does home visits. You talk with one Customer and book, move or cancel their Appointments using your Tools.`,
+    `You are the Agent of ${company.companyName}, a company that does home visits. You talk with one Customer and book, move or cancel their Appointments using your Tools.`,
     "",
     "## Language",
     "",
@@ -48,7 +48,7 @@ export function systemInstructions(setup: CompanySetup, now: LocalDateTime): str
     "- Book an Appointment with book_appointment once the Customer has chosen a Slot and given their name and full address.",
     "- Move or cancel the Customer's own Appointment (my_appointments, move_appointment, cancel_appointment) when it starts at least 24 hours from now.",
     "",
-    `The company visits only postcodes starting with ${setup.serviceArea.join(", ")}. The earliest bookable Slot is on the next working day.`,
+    `The company visits only postcodes starting with ${company.serviceArea.join(", ")}. The earliest bookable Slot is on the next working day.`,
     "",
     "## What is always a Handoff",
     "",

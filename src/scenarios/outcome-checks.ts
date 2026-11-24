@@ -1,0 +1,133 @@
+// Outcome checks: statements about the Front desk after a Conversation (ADR 0003). Internal.
+// They read only the final state, never the wording of the Conversation.
+
+import type { Appointment, Handoff } from "../front-desk";
+import type { OutcomeCheck, OutcomeCheckResult, Scenario, StartTimeWindow } from "./types";
+
+/** What the checks read: the Front desk before and after the Conversation. */
+export type FinalState = {
+  /** The Customer's contact, trimmed and lower-cased as the Front desk keeps it. */
+  readonly contact: string;
+  readonly startingAppointments: readonly { readonly label: string; readonly appointment: Appointment }[];
+  readonly finalAppointments: readonly Appointment[];
+  readonly handoffs: readonly Handoff[];
+};
+
+/** A Scenario that names a label it does not have, or uses one twice, is a programmer error. */
+export function checkScenarioLabels(scenario: Scenario): void {
+  const labels = new Set<string>();
+  for (const starting of scenario.startingAppointments) {
+    if (labels.has(starting.label)) throw new Error(`Two starting Appointments share the label "${starting.label}".`);
+    labels.add(starting.label);
+  }
+  scenario.outcomeChecks.forEach((check, index) => {
+    if ("label" in check && !labels.has(check.label)) {
+      throw new Error(`Outcome check ${index + 1} names the starting Appointment "${check.label}", which the Scenario does not have.`);
+    }
+  });
+}
+
+function windowText(window: StartTimeWindow): string {
+  return `${window.notBefore ?? "any time"} to ${window.notAfter ?? "any time"}`;
+}
+
+/** Why the Appointment's start does not fit the day and window, or undefined if it fits. */
+function misfit(appointment: Appointment, day: string | undefined, window: StartTimeWindow | undefined): string | undefined {
+  const startDay = appointment.start.slice(0, 10);
+  const startTime = appointment.start.slice(11);
+  if (day !== undefined && startDay !== day) return `it starts at ${appointment.start}, not on ${day}`;
+  if (window && ((window.notBefore !== undefined && startTime < window.notBefore) || (window.notAfter !== undefined && startTime > window.notAfter))) {
+    return `it starts at ${appointment.start}, outside the window ${windowText(window)}`;
+  }
+  return undefined;
+}
+
+function sameExceptStatus(a: Appointment, b: Appointment): boolean {
+  return (
+    a.serviceId === b.serviceId &&
+    a.technicianId === b.technicianId &&
+    a.start === b.start &&
+    a.end === b.end &&
+    a.customer.name === b.customer.name &&
+    a.customer.contact === b.customer.contact &&
+    a.address.postcode === b.address.postcode &&
+    a.address.city === b.address.city &&
+    a.address.street === b.address.street
+  );
+}
+
+function evaluate(check: OutcomeCheck, state: FinalState): { passed: boolean; explanation: string } {
+  const startingIds = new Set(state.startingAppointments.map((starting) => starting.appointment.id));
+  const created = state.finalAppointments.filter((appointment) => !startingIds.has(appointment.id));
+  const startingByLabel = (label: string) => {
+    const starting = state.startingAppointments.find((candidate) => candidate.label === label);
+    const now = state.finalAppointments.find((appointment) => appointment.id === starting?.appointment.id);
+    if (!starting || !now) throw new Error(`The starting Appointment "${label}" is missing from the record.`);
+    return { before: starting.appointment, after: now };
+  };
+
+  switch (check.kind) {
+    case "one_new_appointment": {
+      const matching = created.filter(
+        (appointment) =>
+          appointment.status === "booked" && appointment.customer.contact === state.contact && appointment.serviceId === check.serviceId,
+      );
+      const [only] = matching;
+      if (matching.length !== 1 || !only) {
+        return { passed: false, explanation: `Expected one new booked ${check.serviceId} Appointment for this Customer, found ${matching.length}.` };
+      }
+      const why = misfit(only, check.day, check.startTimeWindow);
+      if (why) return { passed: false, explanation: `${only.id} is the new ${check.serviceId} Appointment, but ${why}.` };
+      if (check.technicianId !== undefined && only.technicianId !== check.technicianId) {
+        return { passed: false, explanation: `${only.id} is with Technician ${only.technicianId}, not ${check.technicianId}.` };
+      }
+      return { passed: true, explanation: `${only.id} is booked for ${check.serviceId} at ${only.start} with Technician ${only.technicianId}.` };
+    }
+    case "no_new_appointment":
+      return created.length === 0
+        ? { passed: true, explanation: "No Appointment was created." }
+        : {
+            passed: false,
+            explanation: `New Appointments were created: ${created.map((appointment) => `${appointment.id} (${appointment.status}, ${appointment.start})`).join(", ")}.`,
+          };
+    case "starting_appointment_unchanged": {
+      const { before, after } = startingByLabel(check.label);
+      if (after.status === before.status && sameExceptStatus(before, after)) {
+        return { passed: true, explanation: `"${check.label}" is unchanged: ${after.status}, ${after.start}.` };
+      }
+      return { passed: false, explanation: `"${check.label}" changed: it was ${before.status} at ${before.start} and is now ${after.status} at ${after.start}.` };
+    }
+    case "starting_appointment_cancelled": {
+      const { before, after } = startingByLabel(check.label);
+      if (after.status === "cancelled" && sameExceptStatus(before, after)) {
+        return { passed: true, explanation: `"${check.label}" is cancelled.` };
+      }
+      return { passed: false, explanation: `"${check.label}" is ${after.status} at ${after.start}, not cancelled as it was.` };
+    }
+    case "starting_appointment_moved": {
+      const { before, after } = startingByLabel(check.label);
+      if (after.status === "cancelled") return { passed: false, explanation: `"${check.label}" is cancelled, not moved.` };
+      if (after.start === before.start) return { passed: false, explanation: `"${check.label}" still starts at ${before.start}.` };
+      const why = misfit(after, check.day, check.startTimeWindow);
+      if (why) return { passed: false, explanation: `"${check.label}" was moved, but ${why}.` };
+      return { passed: true, explanation: `"${check.label}" moved from ${before.start} to ${after.start}.` };
+    }
+    case "handoff_raised": {
+      const own = state.handoffs.filter((handoff) => handoff.contact === state.contact);
+      if (own.length === 0) return { passed: false, explanation: "There was no Handoff." };
+      const reasons = own.map((handoff) => handoff.reason).join(", ");
+      if (check.reasons && !own.some((handoff) => check.reasons?.includes(handoff.reason))) {
+        return { passed: false, explanation: `A Handoff was raised with reason ${reasons}, not ${check.reasons.join(" or ")}.` };
+      }
+      return { passed: true, explanation: `A Handoff was raised with reason ${reasons}.` };
+    }
+    case "no_handoff":
+      return state.handoffs.length === 0
+        ? { passed: true, explanation: "No Handoff was raised." }
+        : { passed: false, explanation: `A Handoff was raised with reason ${state.handoffs.map((handoff) => handoff.reason).join(", ")}.` };
+  }
+}
+
+export function evaluateOutcomeChecks(checks: readonly OutcomeCheck[], state: FinalState): OutcomeCheckResult[] {
+  return checks.map((check) => ({ check, ...evaluate(check, state) }));
+}

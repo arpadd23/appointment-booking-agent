@@ -107,6 +107,20 @@ export type Appointment = {
   readonly address: Address;
 };
 
+/**
+ * An Appointment the calendar starts with, e.g. for a Scenario. It names its Technician and may
+ * lie today or in the past, which booking through offered Slots cannot produce. It is checked
+ * against every calendar rule except the earliest bookable day, and is booked.
+ */
+export type StartingAppointment = {
+  /** The Customer's name and the contact that identifies them. */
+  readonly customer: Customer;
+  readonly serviceId: string;
+  readonly technicianId: string;
+  readonly start: LocalDateTime;
+  readonly address: Address;
+};
+
 /** Why a Conversation is passed to a person at the company. A closed set. */
 export type HandoffReason =
   | "emergency"
@@ -205,8 +219,23 @@ export interface CustomerDesk {
   handOff(request: HandOffRequest): HandOffResult;
 }
 
+/**
+ * The company as the outside may see it: what an Agent, a Scenario record or a demo page needs
+ * to name things. Technicians appear by id and name only, without working hours or qualifications.
+ */
+export type Company = {
+  readonly companyName: string;
+  /** The Service list, as listServices gives it. */
+  readonly services: readonly Service[];
+  readonly technicians: readonly { readonly id: string; readonly name: string }[];
+  /** The Service area as prefixes of four-digit Hungarian postcodes. */
+  readonly serviceArea: readonly string[];
+};
+
 /** The company's calendar and booking rules as one body. The only place an Appointment can be created. */
 export interface FrontDesk {
+  /** The company this Front desk keeps the calendar for. A copy. */
+  company(): Company;
   listServices(): readonly Service[];
   findSlots(request: FindSlotsRequest): FindSlotsResult;
   /** Every Appointment in the calendar, booked and cancelled, earliest first. Not for the Agent. */

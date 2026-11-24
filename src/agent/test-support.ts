@@ -48,7 +48,6 @@ export function conversationWith(script: readonly ScriptStep[], options: Convers
   const model = scriptedModel(script);
   const conversation = startConversation({
     frontDesk,
-    setup,
     model,
     clock,
     contact: options.contact ?? kata.contact,

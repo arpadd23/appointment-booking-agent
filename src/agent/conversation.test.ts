@@ -61,6 +61,8 @@ describe("Conversation: the Agent's message to the Customer", () => {
 
 const handoffNotice =
   "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!";
+const emergencyNotice =
+  "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. Ügyét sürgősként átadtam egy munkatársunknak, aki azonnal keresni fogja Önt.";
 const closedReply =
   "Ezt a beszélgetést már átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot.";
 
@@ -69,13 +71,13 @@ describe("Conversation: Handoff", () => {
     const handOff = {
       id: "call-1",
       name: "hand_off",
-      input: { reason: "emergency", summary: "Égett szag a biztosítéktáblából." },
+      input: { reason: "complaint", summary: "Panaszt tesz a múlt heti munkára." },
     };
     const { conversation, model, frontDesk } = conversationWith([
-      { text: "Azonnal szólok egy kollégának.", toolCalls: [handOff, bookFor("slot-1", "call-2")] },
+      { text: "Szólok egy kollégának.", toolCalls: [handOff, bookFor("slot-1", "call-2")] },
     ]);
 
-    const sent = await conversation.customerSays("Égett szagot érzek a biztosítéktáblánál!");
+    const sent = await conversation.customerSays("Panaszt szeretnék tenni a múlt heti munkára.");
 
     expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
     expect(model.inputs).toHaveLength(1);
@@ -83,8 +85,8 @@ describe("Conversation: Handoff", () => {
     const handoff = {
       id: "handoff-1",
       contact: kata.contact,
-      reason: "emergency",
-      summary: "Égett szag a biztosítéktáblából.",
+      reason: "complaint",
+      summary: "Panaszt tesz a múlt heti munkára.",
       raisedAt: "2026-11-24T10:00",
     };
     expect(frontDesk.handoffs()).toEqual([handoff]);
@@ -116,6 +118,22 @@ describe("Conversation: Handoff", () => {
       },
       { type: "system_message", at: "2026-11-24T10:00", purpose: "handoff_notice", text: handoffNotice },
     ]);
+  });
+
+  it("sends the safety notice instead of the general one when the Conversation is handed off as an emergency", async () => {
+    const { conversation } = conversationWith([
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "Szikrázik a konnektor." } }] },
+    ]);
+
+    const sent = await conversation.customerSays("Szikrázik a konnektor!");
+
+    expect(sent).toEqual([{ kind: "system_message", text: emergencyNotice }]);
+    expect(conversation.trace().events.at(-1)).toEqual({
+      type: "system_message",
+      at: "2026-11-24T10:00",
+      purpose: "emergency_notice",
+      text: emergencyNotice,
+    });
   });
 
   it("answers every later Customer message with the fixed closed-Conversation reply, without calling the model", async () => {
@@ -630,7 +648,7 @@ describe("Conversation: Tool calls", () => {
   });
 
   it("sends the Customer a Confirmation rendered from the booked Appointment, and tells the model it was sent", async () => {
-    const { conversation, model } = conversationWith([
+    const { conversation, model, frontDesk } = conversationWith([
       { toolCalls: [findSocketSlotsOn("2026-11-25")] },
       (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input))] }),
       { text: "Várjuk szerdán!" },
@@ -666,6 +684,7 @@ describe("Conversation: Tool calls", () => {
       at: "2026-11-24T10:00",
       change: "booked",
       appointmentId: "appointment-1",
+      appointment: frontDesk.appointments()[0],
       text: confirmation,
     });
   });

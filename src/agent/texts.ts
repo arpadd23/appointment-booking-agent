@@ -106,6 +106,16 @@ const changeClaims: readonly string[] = [
   "kitöröltük",
 ];
 
+/** Every forint amount the text writes with digits next to a currency marker, in whole forints, in order. */
+function forintAmountsIn(text: string): number[] {
+  return [...text.matchAll(forintAmount)].map((match) => {
+    const digits = (match[1] ?? "").replace(/[\s.]/g, "");
+    const decimals = match[2] ?? "";
+    const thousands = match[3] === undefined ? 1 : 1000;
+    return Math.round(Number(decimals === "" ? digits : `${digits}.${decimals}`) * thousands);
+  });
+}
+
 /** 18000 -> "18 000 Ft" */
 function forints(amount: number): string {
   return `${String(amount).replace(/\B(?=(\d{3})+$)/g, " ")} Ft`;
@@ -128,9 +138,12 @@ function confirmation(details: ConfirmationDetails): string {
 export const hungarian = {
   confirmation,
   forints,
-  forintAmount,
+  forintAmountsIn,
   changeClaims,
-  /** Sent by code after any Handoff, whoever raised it. */
+  /** Sent by code after a Handoff with reason "emergency", instead of the general notice. A default for the Owner to review. */
+  emergencyNotice:
+    "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. Ügyét sürgősként átadtam egy munkatársunknak, aki azonnal keresni fogja Önt.",
+  /** Sent by code after any other Handoff, whoever raised it. */
   handoffNotice: "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!",
   /** Sent by code to every Customer message after a Handoff. */
   conversationClosed: "Ezt a beszélgetést már átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot.",

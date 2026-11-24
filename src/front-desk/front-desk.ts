@@ -42,6 +42,7 @@ import type {
   Refusal,
   Service,
   Slot,
+  StartingAppointment,
   Technician,
 } from "./types";
 
@@ -122,7 +123,15 @@ function isQualifiedFor(technician: Technician, service: Service): boolean {
   );
 }
 
-export function createFrontDesk(setup: CompanySetup, clock: Clock): FrontDesk {
+/**
+ * `startingAppointments` fill the calendar before anything else happens, in the given order.
+ * One that breaks a calendar rule is a programmer error and throws, naming which one and why.
+ */
+export function createFrontDesk(
+  setup: CompanySetup,
+  clock: Clock,
+  startingAppointments: readonly StartingAppointment[] = [],
+): FrontDesk {
   checkSetup(setup);
   const services = setup.services.map(copyService);
   const technicians = setup.technicians;
@@ -370,7 +379,73 @@ export function createFrontDesk(setup: CompanySetup, clock: Clock): FrontDesk {
     };
   }
 
+  /**
+   * Puts one starting Appointment in the calendar after checking every calendar rule except the
+   * earliest bookable day. Throws for a broken one: it is a programmer error, not a Refusal.
+   */
+  function addStartingAppointment(starting: StartingAppointment, position: number): void {
+    const problem = (why: string) =>
+      new Error(
+        `Starting Appointment ${position} (${starting.customer.name || "no name"}, ${starting.serviceId} at ${starting.start}): ${why}.`,
+      );
+    const name = starting.customer.name.trim();
+    if (name === "") throw problem("it needs the Customer's name");
+    const contact = normaliseContact(starting.customer.contact);
+    if (contact === "") throw problem("it needs a contact");
+    const service = serviceById(starting.serviceId);
+    if (!service) throw problem(`Service "${starting.serviceId}" is not on the Service list`);
+    const technician = technicians.find((candidate) => candidate.id === starting.technicianId);
+    if (!technician) throw problem(`Technician "${starting.technicianId}" does not exist`);
+    if (!isQualifiedFor(technician, service)) {
+      throw problem(`Technician "${technician.id}" lacks the qualification "${service.requiredQualification}" the Service needs`);
+    }
+    const start = parseLocalDateTime(starting.start);
+    if (!start) throw problem(`its start "${starting.start}" cannot be read; write YYYY-MM-DDTHH:MM`);
+    const endOfDayMinute = start.minute + service.durationMinutes;
+    if (!fitsWorkingHours(technician, start.day, start.minute, endOfDayMinute)) {
+      throw problem(`it is outside the working hours of Technician "${technician.id}"`);
+    }
+    const postcode = normalisePostcode(starting.address.postcode);
+    if (postcode === undefined) throw problem(`"${starting.address.postcode}" is not a four-digit Hungarian postcode`);
+    if (!isInServiceArea(postcode, setup.serviceArea)) throw problem(`postcode ${postcode} is outside the Service area`);
+    if (starting.address.street.trim() === "" || starting.address.city.trim() === "") {
+      throw problem("the address needs a street and a city");
+    }
+    const startMinute = absoluteMinute(start.day, start.minute);
+    const endMinute = startMinute + service.durationMinutes;
+    const clash = calendar.find(
+      (entry) =>
+        entry.technicianId === technician.id &&
+        !(endMinute + gapMinutes <= entry.startMinute || entry.endMinute + gapMinutes <= startMinute),
+    );
+    if (clash) {
+      // Starting Appointments are numbered in order, so appointment-N is starting Appointment N.
+      throw problem(`it overlaps or sits closer than the gap to starting Appointment ${clash.id.slice("appointment-".length)}`);
+    }
+    calendar.push({
+      id: `appointment-${++appointmentCount}`,
+      status: "booked",
+      serviceId: service.id,
+      technicianId: technician.id,
+      start: formatLocalDateTime(start.day, start.minute),
+      end: formatLocalDateTime(start.day, endOfDayMinute),
+      startMinute,
+      endMinute,
+      customer: { name, contact },
+      address: { postcode, city: starting.address.city, street: starting.address.street },
+    });
+  }
+
+  startingAppointments.forEach((starting, index) => addStartingAppointment(starting, index + 1));
+  sortCalendar();
+
   return {
+    company: () => ({
+      companyName: setup.companyName,
+      services: services.map(copyService),
+      technicians: technicians.map((technician) => ({ id: technician.id, name: technician.name })),
+      serviceArea: [...setup.serviceArea],
+    }),
     listServices: () => services.map(copyService),
     findSlots,
     appointments: () => calendar.map(toAppointment),

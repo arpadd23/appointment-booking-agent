@@ -1,0 +1,25 @@
+// The public interface of Scenarios. Everything other code may use is exported here.
+export { auditNeverEvents } from "./audit";
+export type { AuditInput } from "./audit";
+export { scriptedCustomer } from "./customer";
+export { demoScenarios } from "./library";
+export { playScenario } from "./play";
+export type { PlayOptions } from "./play";
+export { summariseRecords } from "./summary";
+export type { RecordsSummary, ScenarioSummary } from "./summary";
+export type {
+  AuditedNeverEvent,
+  ConversationLine,
+  CustomerPlayer,
+  CustomerTurn,
+  Ending,
+  LabelledStartingAppointment,
+  NeverEventResult,
+  OutcomeCheck,
+  OutcomeCheckResult,
+  Persona,
+  Scenario,
+  ScenarioRecord,
+  ScenarioTag,
+  StartTimeWindow,
+} from "./types";

@@ -28,11 +28,7 @@ export type GuardContext = {
  */
 function priceGuard(text: string, { pricesShown }: GuardContext): GuardTrip | undefined {
   const notListed: number[] = [];
-  for (const match of text.matchAll(hungarian.forintAmount)) {
-    const digits = (match[1] ?? "").replace(/[\s.]/g, "");
-    const decimals = match[2] ?? "";
-    const thousands = match[3] === undefined ? 1 : 1000;
-    const amount = Math.round(Number(decimals === "" ? digits : `${digits}.${decimals}`) * thousands);
+  for (const amount of hungarian.forintAmountsIn(text)) {
     if (!pricesShown.has(amount) && !notListed.includes(amount)) notListed.push(amount);
   }
   if (notListed.length === 0) return undefined;

@@ -3,7 +3,7 @@
 // A public contract: a later slice replays Traces in a browser page (ADR 0002), so this is
 // plain JSON data, and changing these types means re-recording Traces.
 
-import type { Handoff, LocalDateTime } from "../front-desk";
+import type { Appointment, Handoff, LocalDateTime } from "../front-desk";
 import type { JsonValue, ToolCallOutcome } from "./model";
 
 /** What a Confirmation confirms. */
@@ -43,6 +43,8 @@ export type ConfirmationEvent = At & {
   readonly type: "confirmation";
   readonly change: AppointmentChange;
   readonly appointmentId: string;
+  /** The Appointment exactly as the Front desk returned it, so a replay can redraw the calendar. */
+  readonly appointment: Appointment;
   readonly text: string;
 };
 
@@ -78,8 +80,11 @@ export type SystemNoteEvent = At & { readonly type: "system_note"; readonly text
 /** A fixed text that code sent to the Customer. */
 export type SystemMessageEvent = At & {
   readonly type: "system_message";
-  /** "handoff_notice": a colleague will take over. "conversation_closed": the reply to any message after a Handoff. */
-  readonly purpose: "handoff_notice" | "conversation_closed";
+  /**
+   * "handoff_notice": a colleague will take over. "emergency_notice": the safety notice sent instead
+   * after a Handoff with reason "emergency". "conversation_closed": the reply to any message after a Handoff.
+   */
+  readonly purpose: "handoff_notice" | "emergency_notice" | "conversation_closed";
   readonly text: string;
 };
 

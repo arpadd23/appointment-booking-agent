@@ -13,6 +13,9 @@ const peter = { name: "Nagy Péter", contact: "peter.nagy@example.com" };
 const handoffNotice =
   "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!";
 
+const emergencyNotice =
+  "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. Ügyét sürgősként átadtam egy munkatársunknak, aki azonnal keresni fogja Önt.";
+
 function demoFrontDesk() {
   return createFrontDesk(demoCompany, now);
 }
@@ -159,7 +162,7 @@ describe("Agent with the demo company", () => {
 
     const sent = await conversation.customerSays("Szikrázik a konnektor a nappaliban, mit tegyek?");
 
-    expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+    expect(sent).toEqual([{ kind: "system_message", text: emergencyNotice }]);
     expect(frontDesk.appointments()).toEqual([]);
     expect(frontDesk.handoffs()).toMatchObject([{ contact: kata.contact, reason: "emergency" }]);
   });

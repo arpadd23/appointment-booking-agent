@@ -560,3 +560,34 @@ describe("Front desk: the Service list", () => {
     ]);
   });
 });
+
+describe("Front desk: the company", () => {
+  it("describes the company as the outside may see it: name, Services, Technicians by id and name only, Service area", () => {
+    const frontDesk = createFrontDesk(twoTechniciansOneQualified({ serviceArea: ["111", "122"] }), fixedClock("2026-11-24T10:00"));
+
+    expect(frontDesk.company()).toEqual({
+      companyName: "Test Electrical",
+      services: frontDesk.listServices(),
+      technicians: [
+        { id: "ann", name: "Ann" },
+        { id: "bela", name: "Béla" },
+      ],
+      serviceArea: ["111", "122"],
+    });
+  });
+
+  it("is not changed by changing the description it handed out", () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const handedOut = frontDesk.company();
+
+    (handedOut.technicians[0] as { name: string }).name = "Changed";
+    (handedOut.serviceArea as string[]).push("999");
+    (handedOut.services[0] as { name: string }).name = "Changed";
+
+    expect(frontDesk.company()).toMatchObject({
+      technicians: [{ id: "ann", name: "Ann" }],
+      serviceArea: ["111"],
+      services: [{ name: "Extra socket" }],
+    });
+  });
+});

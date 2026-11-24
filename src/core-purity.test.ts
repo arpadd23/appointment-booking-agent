@@ -36,6 +36,10 @@ describe("Core purity", () => {
         "agent/conversation.ts",
         "agent/tools.ts",
         "agent/model.ts",
+        "scenarios/play.ts",
+        "scenarios/audit.ts",
+        "scenarios/library/emergency.ts",
+        "scenarios/scripts/index.ts",
       ]),
     );
   });
