@@ -6,15 +6,18 @@ import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resource
 import type { Appointment } from "../src/front-desk";
 import type { JudgeQuestion, Judgement, Judgements, ScenarioRecord } from "../src/scenarios";
 import { ClaudeCallError, callClaude, parsedJson, servedByOtherModel } from "./claude-call";
+import type { CallGate } from "./budget";
 import type { MessagesApi } from "./claude-api";
 import type { UsageSink } from "./meter";
-import { requestSettings, type Effort, type SupportedModel } from "./model-rules";
+import { DEFAULT_MAX_TOKENS, requestSettings, type Effort, type SupportedModel } from "./model-rules";
 
 export const DEFAULT_JUDGE_MODEL: SupportedModel = "claude-opus-5-5";
 
 export type ClaudeJudgeOptions = {
   readonly api: MessagesApi;
   readonly meter: UsageSink;
+  /** Asked before every call: the spending cap and the input allowance. */
+  readonly gate: CallGate;
   /** Default claude-opus-5-5. */
   readonly model?: SupportedModel;
   /** Default: the model's judge effort (high). */
@@ -172,7 +175,7 @@ export function claudeJudge(options: ClaudeJudgeOptions): Judge {
       const questions = questionsFor(record);
       const params: MessageCreateParamsNonStreaming = {
         model,
-        max_tokens: options.maxTokens ?? 16_000,
+        max_tokens: options.maxTokens ?? DEFAULT_MAX_TOKENS,
         system: [{ type: "text", text: judgeInstructions, cache_control: { type: "ephemeral" } }],
         messages: [
           {
@@ -190,7 +193,7 @@ export function claudeJudge(options: ClaudeJudgeOptions): Judge {
         ...(settings.betas.length > 0 ? { betas: [...settings.betas] } : {}),
         ...(settings.fallbacks === null ? {} : { fallbacks: settings.fallbacks }),
       };
-      const response = await callClaude(options.api, params, { meter: options.meter, role: "judge", model, fallbackAllowed: settings.fallbacks !== null });
+      const response = await callClaude(options.api, params, { meter: options.meter, gate: options.gate, role: "judge", model, fallbackAllowed: settings.fallbacks !== null });
       const parsed = parsedJson(response) as Record<string, { answer?: unknown; evidence?: unknown } | undefined>;
       const agentLines = record.trace.events.flatMap((event) => (event.type === "agent_message" ? [squash(event.text)] : []));
       const answers = questions.map((question): Judgement => {

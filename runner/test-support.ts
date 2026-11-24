@@ -11,6 +11,7 @@ import type {
   BetaUsage,
   MessageCreateParamsNonStreaming,
 } from "@anthropic-ai/sdk/resources/beta/messages/messages";
+import type { CallGate } from "./budget";
 import type { MessagesApi } from "./claude-api";
 
 /** One canned answer: a response, an error to throw, or a function of the request. */
@@ -20,6 +21,9 @@ export type FakeMessagesApi = MessagesApi & {
   /** Every request, deep-copied at the moment it was made. */
   readonly requests: readonly MessageCreateParamsNonStreaming[];
 };
+
+/** A gate that lets every call through, for tests about something other than the spending cap. */
+export const openGate: CallGate = { beforeCall() {} };
 
 /** Plays the answers in order; running out of answers throws, as a test failure should. */
 export function fakeMessagesApi(answers: readonly CannedAnswer[]): FakeMessagesApi {

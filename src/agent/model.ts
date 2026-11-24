@@ -112,10 +112,23 @@ export function modelFailureReason(error: unknown): ModelFailureReason {
 export type ScriptStep = ModelReply | ((input: ModelInput) => ModelReply);
 
 /**
+ * A stop that is about the harness running the Conversation, not about this Conversation: the
+ * Agent loop rethrows it instead of recording a model failure and handing off, because a Handoff
+ * would put in the Trace something the Agent's Conversation did not do. Every other error a Model
+ * throws still becomes a Handoff raised by code.
+ */
+export class HarnessStop extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "HarnessStop";
+  }
+}
+
+/**
  * Thrown by the scripted stand-in when it is called after its script has run out. A programmer
  * error in a test or a stand-in script: the Agent loop lets it propagate instead of handing off.
  */
-export class ScriptRanOut extends Error {
+export class ScriptRanOut extends HarnessStop {
   constructor(message: string) {
     super(message);
     this.name = "ScriptRanOut";

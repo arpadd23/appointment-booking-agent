@@ -137,5 +137,5 @@ The running count of tokens used and what they cost, by model and by who used th
 _Avoid_: Tracker, counter, billing
 
 **Spending cap**:
-The dollar amount at which a Run starts no more Plays.
+The dollar amount at which a Run makes no more model calls. It is asked before every call; a Play in progress when it is reached is abandoned and leaves no Record.
 _Avoid_: Budget, limit, quota

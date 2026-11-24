@@ -6,7 +6,7 @@ export { inputSchema } from "./json-schema";
 export type { JsonSchema } from "./json-schema";
 export type { Conversation, ConversationSetup, MessageToCustomer } from "./conversation";
 export { systemInstructions } from "./instructions";
-export { ModelFailure, modelFailureReason, ScriptRanOut, scriptedModel } from "./model";
+export { HarnessStop, ModelFailure, modelFailureReason, ScriptRanOut, scriptedModel } from "./model";
 export type {
   FieldShape,
   HistoryEntry,

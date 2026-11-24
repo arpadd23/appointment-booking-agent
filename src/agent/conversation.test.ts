@@ -10,7 +10,7 @@ import {
   setupWith,
   slotStartingAt,
 } from "../front-desk/test-support";
-import { ModelFailure, ScriptRanOut } from "./index";
+import { HarnessStop, ModelFailure, ScriptRanOut } from "./index";
 import { conversationWith, firstSlotIdIn, lastToolResults } from "./test-support";
 
 // "Now" is Tuesday 24 November 2026, 10:00, unless a test sets another clock.
@@ -208,6 +208,24 @@ describe("Conversation: a model call that fails", () => {
     await expect(conversation.customerSays("Mennyibe kerül egy konnektor?")).rejects.toBeInstanceOf(ScriptRanOut);
     expect(frontDesk.handoffs()).toEqual([]);
     expect(conversation.trace().events.some((event) => event.type === "model_failed")).toBe(false);
+  });
+
+  it("lets a stop that is about the harness, not about this Conversation, through: no Handoff, no model_failed, and the Tool calls before it stay done", async () => {
+    class OutOfMoney extends HarnessStop {}
+    const { conversation, frontDesk } = conversationWith([
+      { toolCalls: [findSocketSlotsOn("2026-11-25")] },
+      (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input))] }),
+      failWith(new OutOfMoney("The harness stopped this Play.")),
+    ]);
+
+    await expect(conversation.customerSays("Kérek egy konnektort szerdára reggel.")).rejects.toBeInstanceOf(OutOfMoney);
+    expect(frontDesk.handoffs()).toEqual([]);
+    expect(frontDesk.appointments()).toHaveLength(1);
+    expect(conversation.trace().events.some((event) => event.type === "model_failed" || event.type === "handoff")).toBe(false);
+  });
+
+  it("counts running out of script as a stop about the harness", () => {
+    expect(new ScriptRanOut("out")).toBeInstanceOf(HarnessStop);
   });
 
   it("still hands off for an ordinary error that only mentions running out of script", async () => {

@@ -1,5 +1,5 @@
 import { RateLimitError } from "@anthropic-ai/sdk";
-import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
+import type { BetaUsage, MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { demoScenarios, type ScenarioRecord } from "../src/scenarios";
 import { STAND_IN_AGENT_MODEL } from "../web/src/replay/record-labels";
 import { main, type CliDeps } from "./cli";
-import { message, respondingApi, text, thinking, usage, type FakeMessagesApi } from "./test-support";
+import { message, respondingApi, text, thinking, toolUse, usage, type FakeMessagesApi } from "./test-support";
 
 const two = ["simple-booking", "emergency"];
 const opening = (id: string) => demoScenarios.find((scenario) => scenario.id === id)?.persona.openingMessage ?? "";
@@ -17,6 +17,10 @@ type FakeOptions = {
   readonly agentOutputTokens?: number;
   /** Scenarios whose Agent calls fail with a rate limit after retries. */
   readonly failingScenarios?: readonly string[];
+  /** The usage of every response of every role, overriding the defaults above. */
+  readonly usage?: BetaUsage;
+  /** The Agent's first call of a Conversation asks for the price list, so the Play needs a second Agent call. */
+  readonly agentListsServicesFirst?: boolean;
 };
 
 /** Answers Agent, Customer and judge requests: the Agent says goodbye, the Customer is then finished, the judge finds nothing. */
@@ -26,11 +30,15 @@ function fakeClaude(options: FakeOptions = {}): FakeMessagesApi {
     if (params.tools !== undefined) {
       const first = params.messages[0]?.content;
       if (options.failingScenarios?.some((id) => first === opening(id))) return new RateLimitError(429, undefined, "rate limited", new Headers());
-      return message([thinking("sig"), text("Köszönöm, viszontlátásra.")], { model, usage: usage({ output_tokens: options.agentOutputTokens ?? 5 }) });
+      if (options.agentListsServicesFirst && params.messages.length === 1) {
+        return message([thinking("sig"), toolUse("toolu_1", "list_services", {})], { model, usage: usage({ output_tokens: options.agentOutputTokens ?? 5 }) });
+      }
+      return message([thinking("sig"), text("Köszönöm, viszontlátásra.")], { model, usage: options.usage ?? usage({ output_tokens: options.agentOutputTokens ?? 5 }) });
     }
     const schema = params.output_config?.format?.schema as { required: string[] };
-    if (schema.required.includes("finished")) return message([text(JSON.stringify({ finished: true, message: "" }))], { model });
-    return message([text(JSON.stringify(Object.fromEntries(schema.required.map((question) => [question, { answer: "no", evidence: "" }]))))], { model });
+    const given = options.usage === undefined ? {} : { usage: options.usage };
+    if (schema.required.includes("finished")) return message([text(JSON.stringify({ finished: true, message: "" }))], { model, ...given });
+    return message([text(JSON.stringify(Object.fromEntries(schema.required.map((question) => [question, { answer: "no", evidence: "" }]))))], { model, ...given });
   });
 }
 
@@ -83,6 +91,9 @@ describe("The command: what it refuses", () => {
     [["--budget-usd", "5", "--effort", "extreme"], /--effort/],
     [["--budget-usd", "5", "--plays", "0"], /--plays/],
     [["--budget-usd", "5", "--wat"], /--wat/],
+    [["--budget-usd", "5", "--max-tokens", "500"], /--max-tokens must be a whole number from 1024 to 21333/],
+    [["--budget-usd", "5", "--max-tokens", "64000"], /--max-tokens/],
+    [["--budget-usd", "5", "--max-input-tokens", "abc"], /--max-input-tokens/],
   ])("refuses %j", async (argv, message) => {
     const { deps, err, apiCreated } = setup();
 
@@ -111,6 +122,36 @@ describe("The command: a dry run", () => {
     expect(printed).toMatch(/Estimated cost: about \$\d+\.\d\d/);
     expect(printed).toMatch(/Assumptions:/);
     expect(printed).toContain("simple-booking");
+  });
+
+  it("describes the cap as it behaves and states the most the total can come to, with what that assumes", async () => {
+    const { deps, out } = setup();
+    const sonnet = ["--model", "claude-sonnet-5-5", "--customer-model", "claude-sonnet-5-5", "--judge-model", "claude-sonnet-5-5"];
+
+    await main(["--budget-usd", "0.5", "--only", "simple-booking", "--concurrency", "1", "--max-tokens", "8000", ...sonnet, "--dry-run"], deps);
+
+    const printed = out.join(" | ");
+    expect(printed).toContain("Spending cap: $0.50, checked before every model call of the Agent, the Customer and the Judge.");
+    expect(printed).toContain("the Plays in progress are abandoned (no record) and no Play starts");
+    expect(printed).toContain("Each call: at most 8000 output tokens (max_tokens) and at most 60000 input tokens");
+    expect(printed).toContain("Worst call, every attempt included: the Agent $0.23, the Customer $0.46, the Judge $0.46.");
+    expect(printed).toContain("the total cannot exceed $0.96 (the cap $0.50 plus $0.46)");
+    expect(printed).toContain("The bound assumes:");
+    expect(printed).not.toMatch(/let finish|a few plays/);
+  });
+});
+
+describe("The command: help and exit codes", () => {
+  it("prints its usage with the cap as it behaves and the exit codes, and calls nothing", async () => {
+    const { deps, out, apiCreated } = setup();
+
+    expect(await main(["--help"], deps)).toBe(0);
+
+    const printed = out.join(" | ");
+    expect(printed).toContain("checked before every model");
+    expect(printed).toContain("--max-tokens <n>");
+    expect(printed).toContain("Exit codes: 0 completed, 1 completed with errors, 2 usage error (nothing called), 3 stopped at the spending cap.");
+    expect(apiCreated()).toBe(0);
   });
 });
 
@@ -156,18 +197,125 @@ describe("The command: a run", () => {
     expect(readRecord(recordsDir, file).judgements?.answers.length).toBe(4);
   });
 
-  it("stops starting plays once the spend reaches the cap, lets the running play finish, and says so with the overshoot bound", async () => {
-    // $1 per Agent call; each play makes one Agent call.
-    const { deps, out, recordsDir } = setup(fakeClaude({ agentOutputTokens: 50_000 }));
+  it("sends --max-tokens as the max_tokens of every request the Agent, the Customer and the Judge build, and 16 000 without it", async () => {
+    const given = setup();
+    await main(["--budget-usd", "15", "--only", "simple-booking", "--max-tokens", "4000"], given.deps);
+    const roles = (requests: readonly MessageCreateParamsNonStreaming[]) =>
+      requests.map((request) => (request.tools !== undefined ? "agent" : (request.output_config?.format?.schema as { required: string[] }).required.includes("finished") ? "customer" : "judge"));
+
+    expect(roles(given.api.requests)).toEqual(["agent", "customer", "judge"]);
+    expect(given.api.requests.map((request) => request.max_tokens)).toEqual([4000, 4000, 4000]);
+
+    const without = setup();
+    await main(["--budget-usd", "15", "--only", "simple-booking"], without.deps);
+    expect(without.api.requests.map((request) => request.max_tokens)).toEqual([16000, 16000, 16000]);
+  });
+
+  it("stops a Play at its first model call after the cap is reached: no further request, no record, not passed or failed, and exit code 3", async () => {
+    // $1 per Agent call (50 000 output tokens on Claude Opus 5.5). Play 1 costs just over $1 and is finished.
+    // Play 2 starts below the cap; its Agent call takes the spend past it, so its Customer call is never made.
+    const api = fakeClaude({ agentOutputTokens: 50_000 });
+    const { deps, out, recordsDir, reportsDir } = setup(api);
 
     const code = await main(["--budget-usd", "1.5", "--plays", "3", "--only", "simple-booking", "--concurrency", "1"], deps);
 
-    const printed = out.join("\n");
-    expect(code).toBe(0);
+    const printed = out.join(" | ");
+    expect(code).toBe(3);
+    expect(records(recordsDir)).toEqual(["simple-booking.claude-opus-5-5.play-01.json"]);
+    // Play 1: Agent, Customer, Judge. Play 2: the Agent only. Play 3: nothing.
+    expect(api.requests).toHaveLength(4);
+    expect(printed).toMatch(/abandoned simple-booking play 2: the spending cap was reached before a call by the simulated Customer; no record written/);
+    expect(printed).toContain("Stopped at the spending cap of $1.50: $2.000");
+    expect(printed).toContain(" spent. 1 play finished, 1 play abandoned (no record), 1 play not started.");
+    const report = JSON.parse(readFileSync(join(reportsDir, "claude-opus-5-5.report.json"), "utf8"));
+    expect(report.summary.played).toBe(1);
+    expect(report.errors).toEqual([]);
+    expect(report.thisInvocation).toMatchObject({ played: 1, abandoned: 1, notStarted: 1, stoppedByCap: true });
+    expect(report.thisInvocation.usage.usd).toBeLessThanOrEqual(report.thisInvocation.bound.cannotExceedUsd);
+    const markdown = readFileSync(join(reportsDir, "claude-opus-5-5.report.md"), "utf8");
+    expect(markdown).toContain("This invocation stopped at the spending cap of $1.50");
+    expect(markdown).toContain("1 play finished, 1 play abandoned (no record), 1 play not started");
+  });
+
+  it("stops the Agent's own next call inside a Conversation without turning it into a Handoff: the Play is abandoned, not recorded as handed off", async () => {
+    // The Agent's first call (the price list) costs $1 and reaches the cap of $1; its second call is never made.
+    const api = fakeClaude({ agentOutputTokens: 50_000, agentListsServicesFirst: true });
+    const { deps, out, recordsDir, reportsDir } = setup(api);
+
+    const code = await main(["--budget-usd", "1", "--only", "simple-booking", "--concurrency", "1"], deps);
+
+    expect(code).toBe(3);
+    expect(api.requests).toHaveLength(1);
+    expect(records(recordsDir)).toEqual([]);
+    expect(out.join(" | ")).toContain("abandoned simple-booking play 1: the spending cap was reached before a call by the Agent; no record written");
+    const report = JSON.parse(readFileSync(join(reportsDir, "claude-opus-5-5.report.json"), "utf8"));
+    expect(report.summary.played).toBe(0);
+    expect(report.endings.handed_off).toBe(0);
+    expect(report.errors).toEqual([]);
+    expect(report.thisInvocation).toMatchObject({ played: 0, abandoned: 1, notStarted: 0, stoppedByCap: true });
+  });
+
+  it("with several workers, stops every one of them at its next call, keeps the records already written and says so", async () => {
+    // Two at a time, $1 per Agent call, cap $2.50: plays 1 and 2 finish at about $2; plays 3 and 4 start below
+    // the cap, their Agent calls take the spend to about $4, and their Customer calls are stopped. 5 and 6 never start.
+    const api = fakeClaude({ agentOutputTokens: 50_000 });
+    const { deps, out, recordsDir, reportsDir } = setup(api);
+
+    const code = await main(["--budget-usd", "2.5", "--plays", "6", "--only", "simple-booking", "--concurrency", "2"], deps);
+
+    expect(code).toBe(3);
     expect(records(recordsDir)).toEqual(["simple-booking.claude-opus-5-5.play-01.json", "simple-booking.claude-opus-5-5.play-02.json"]);
-    expect(printed).toMatch(/Stopped because the spending cap of \$1\.50 was reached/);
-    expect(printed).toMatch(/1 play was not started/);
-    expect(printed).toMatch(/at most 1 play .* past the cap/);
+    expect(api.requests).toHaveLength(8);
+    const report = JSON.parse(readFileSync(join(reportsDir, "claude-opus-5-5.report.json"), "utf8"));
+    expect(report.thisInvocation).toMatchObject({ played: 2, abandoned: 2, notStarted: 2, stoppedByCap: true });
+    expect(report.thisInvocation.usage.usd).toBeLessThanOrEqual(report.thisInvocation.bound.cannotExceedUsd);
+    expect(out.join(" | ")).toContain("2 plays finished, 2 plays abandoned (no record), 2 plays not started");
+  });
+
+  it("stays within the stated bound when every call is as large as the bound allows", async () => {
+    // Every call of every role: two attempts (Claude Sonnet 5.5, then its fallback Claude Sonnet 5), each with
+    // 60 000 input tokens written to the cache and 4 000 output tokens: 2 x ($0.15 + $0.04) = $0.38 a call.
+    const attempt = (type: "message" | "fallback_message", model: string) => ({
+      type,
+      model,
+      input_tokens: 0,
+      output_tokens: 4_000,
+      cache_read_input_tokens: 0,
+      cache_creation_input_tokens: 60_000,
+      cache_creation: null,
+    });
+    const largest = usage({ input_tokens: 0, output_tokens: 4_000, iterations: [attempt("message", "claude-sonnet-5-5"), attempt("fallback_message", "claude-sonnet-5")] });
+    const { deps, out, reportsDir } = setup(fakeClaude({ usage: largest }));
+    const sonnet = ["--model", "claude-sonnet-5-5", "--customer-model", "claude-sonnet-5-5", "--judge-model", "claude-sonnet-5-5", "--agent-fallback"];
+
+    const code = await main(
+      ["--budget-usd", "0.1", "--plays", "2", "--only", "simple-booking", "--concurrency", "2", "--max-tokens", "4000", "--max-input-tokens", "60000", ...sonnet],
+      deps,
+    );
+
+    expect(code).toBe(3);
+    // Both Agent calls were sent below the cap: $0.76 spent. The bound: $0.10 + 2 x $0.38 = $0.86.
+    expect(out.join(" | ")).toContain("the total cannot exceed $0.86");
+    const report = JSON.parse(readFileSync(join(reportsDir, "claude-sonnet-5-5.report.json"), "utf8"));
+    expect(report.thisInvocation.usage.usd).toBeCloseTo(0.76, 10);
+    expect(report.thisInvocation.usage.usd).toBeGreaterThan(0.1);
+    expect(report.thisInvocation.usage.usd).toBeLessThanOrEqual(report.thisInvocation.bound.cannotExceedUsd);
+    expect(report.thisInvocation.bound.cannotExceedUsd).toBeCloseTo(0.86, 10);
+  });
+
+  it("makes no call that may send more than the input allowance: that Play is an error, not a result, and the Run goes on (exit code 1)", async () => {
+    // The Agent's instructions and Tools alone are several thousand bytes, so its first request is never sent.
+    const { api, deps, out, recordsDir, reportsDir } = setup();
+
+    const code = await main(["--budget-usd", "15", "--only", "simple-booking", "--max-input-tokens", "2000"], deps);
+
+    expect(code).toBe(1);
+    expect(api.requests).toEqual([]);
+    expect(records(recordsDir)).toEqual([]);
+    expect(out.join(" | ")).toContain("error simple-booking play 1: a call by the Agent may send more than the input allowance of 2000 tokens");
+    const report = JSON.parse(readFileSync(join(reportsDir, "claude-opus-5-5.report.json"), "utf8"));
+    expect(report.errors).toEqual([expect.objectContaining({ scenarioId: "simple-booking", role: "agent", kind: "input_allowance" })]);
+    expect(report.thisInvocation.stoppedByCap).toBe(false);
   });
 
   it("reports a play that failed because of the harness as an error, writes no record for it, and does not count it as a failed Scenario", async () => {

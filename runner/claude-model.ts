@@ -21,16 +21,19 @@ import {
   type ToolCall,
   type ToolDescription,
 } from "../src/agent";
-import { ClaudeCallError, callClaude, readReply } from "./claude-call";
+import type { CallGate } from "./budget";
+import { API_OVERHEAD_TOKENS, ClaudeCallError, callClaude, jsonBytes, readReply, responseSize } from "./claude-call";
 import type { MessagesApi } from "./claude-api";
 import type { Role, UsageSink } from "./meter";
-import { requestSettings, type Effort, type SupportedModel } from "./model-rules";
+import { DEFAULT_MAX_TOKENS, requestSettings, type Effort, type SupportedModel } from "./model-rules";
 
 export type ClaudeModelOptions = {
   readonly api: MessagesApi;
   readonly model: SupportedModel;
   /** Where every response's usage goes. */
   readonly meter: UsageSink;
+  /** Asked before every call: the spending cap and the input allowance. */
+  readonly gate: CallGate;
   /** Whom the calls are for, for the meter. Default "agent". */
   readonly role?: Role;
   /** Default: the model's default for the role (model-rules.ts). */
@@ -40,8 +43,6 @@ export type ClaudeModelOptions = {
   /** Default 16 000: room for thinking as well as the reply. */
   readonly maxTokens?: number;
 };
-
-const DEFAULT_MAX_TOKENS = 16_000;
 
 /** The Tools as strict tool definitions; the last one carries the cache breakpoint that covers them all. */
 function toolDefinitions(tools: readonly ToolDescription[]): BetaTool[] {
@@ -163,6 +164,8 @@ export function claudeModel(options: ClaudeModelOptions): Model {
   const given: GivenReply[] = [];
   /** The prefix of the first request; it must not change within the Conversation. */
   let prefix: string | undefined;
+  /** The last request's message count, and the input and output tokens the API reported for it. */
+  let last: { readonly messageCount: number; readonly promptTokens: number; readonly outputTokens: number } | undefined;
 
   return {
     async next(input: ModelInput): Promise<ModelReply> {
@@ -185,7 +188,23 @@ export function claudeModel(options: ClaudeModelOptions): Model {
         betas: [...settings.betas],
         ...(settings.fallbacks === null ? {} : { fallbacks: settings.fallbacks }),
       };
-      const response: BetaMessage = await callClaude(api, params, { meter, role, model, fallbackAllowed: settings.fallbacks !== null });
+      // The history is append-only, so this request is the last one, plus the reply it got (at
+      // most its output tokens, thinking included), plus what came after (Tool results, notes,
+      // Customer messages: at most one token a byte). A first request replays no thinking, so
+      // callClaude bounds it by its size alone.
+      const bound =
+        last === undefined
+          ? undefined
+          : last.promptTokens + last.outputTokens + jsonBytes(params.messages.slice(last.messageCount)) + API_OVERHEAD_TOKENS;
+      const response: BetaMessage = await callClaude(api, params, {
+        meter,
+        gate: options.gate,
+        role,
+        model,
+        fallbackAllowed: settings.fallbacks !== null,
+        ...(bound === undefined ? {} : { promptTokensAtMost: bound }),
+      });
+      last = { messageCount: params.messages.length, ...responseSize(response, role, model) };
       const reply = readReply(response);
       given.push({ reply, content: structuredClone(response.content) });
       return reply;

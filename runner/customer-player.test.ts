@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { ConversationLine, Persona } from "../src/scenarios";
+import { createSpendingCap, SpendingCapReached } from "./budget";
 import { ClaudeCallError } from "./claude-call";
 import { claudeCustomer, customerInstructions } from "./customer-player";
 import { createMeter } from "./meter";
-import { fakeMessagesApi, message, text, thinking, usage, type CannedAnswer } from "./test-support";
+import { fakeMessagesApi, message, openGate, text, thinking, usage, type CannedAnswer } from "./test-support";
 
 const persona: Persona = {
   name: "Kiss Kata",
@@ -24,7 +25,7 @@ const answer = (value: { finished: boolean; message: string }) => message([think
 function customerWith(answers: readonly CannedAnswer[]) {
   const api = fakeMessagesApi(answers);
   const meter = createMeter();
-  return { api, meter, player: claudeCustomer({ api, meter }) };
+  return { api, meter, player: claudeCustomer({ api, meter, gate: openGate }) };
 }
 
 describe("The model-played Customer", () => {
@@ -138,5 +139,17 @@ describe("The model-played Customer", () => {
     const { player } = customerWith([message([], { stopReason: "refusal", model: "claude-haiku-5-5" })]);
 
     await expect(player.next({ persona, conversation: soFar })).rejects.toBeInstanceOf(ClaudeCallError);
+  });
+});
+
+describe("The model-played Customer: the spending cap", () => {
+  it("makes no call once the Meter has reached the cap", async () => {
+    const api = fakeMessagesApi([answer({ finished: true, message: "" })]);
+    const meter = createMeter();
+    meter.record({ role: "agent", model: "claude-haiku-5-5", usage: { inputTokens: 0, outputTokens: 2_000_000, cacheReadTokens: 0, cacheWrite5mTokens: 0, cacheWrite1hTokens: 0 } });
+    const player = claudeCustomer({ api, meter, gate: createSpendingCap({ capUsd: 1, meter, inputAllowanceTokens: 100_000 }) });
+
+    await expect(player.next({ persona, conversation: soFar })).rejects.toBeInstanceOf(SpendingCapReached);
+    expect(api.requests).toEqual([]);
   });
 });

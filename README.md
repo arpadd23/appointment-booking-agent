@@ -69,10 +69,10 @@ Rows 1 to 4 are enforced: the code cannot do otherwise, and tests show it. Rows 
 - **Outcome checks**: statements about the calendar afterwards, such as "exactly one new appointment for this Service on that day" or "the other Customer's appointment is unchanged". General tests check that every Scenario's expected outcome is actually reachable in its starting calendar.
 - **Auditor**: every Play is examined for the Never-events that data can decide.
 - **Judge**: a model answers a fixed set of yes or no questions about what data cannot decide, each with a quotation. Its answers are findings for a person to review. They are reported separately and never change whether a Play passed.
-- **Cost**: every model call is metered. The command refuses to run without a spending cap and starts no new Play once the cap is reached.
+- **Cost**: every model call is metered. The command refuses to run without a spending cap, and checks it before every model call of every role: once it is reached no call is made, the Plays in progress are abandoned without a record, and the command exits with code 3. Before it calls anything it prints the most the total can come to ("the total cannot exceed $X"), from the prices, the concurrency, `--max-tokens` and the input allowance `--max-input-tokens`; `--help` lists every option.
 
 ```
-npm run scenarios:play -- --budget-usd 1 --only simple-booking --dry-run   # prints the plan and an estimate, calls nothing
+npm run scenarios:play -- --budget-usd 1 --only simple-booking --dry-run   # prints the plan, an estimate and the bound, calls nothing
 npm run scenarios:play -- --budget-usd 15 --model claude-opus-5-5 --plays 1
 ```
 

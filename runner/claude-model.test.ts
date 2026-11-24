@@ -14,10 +14,11 @@ import { describe, expect, it } from "vitest";
 import { startConversation, systemInstructions, toolDescriptions } from "../src/agent";
 import { createFrontDesk } from "../src/front-desk";
 import { fixedClock, kata, setupWith } from "../src/front-desk/test-support";
+import { createSpendingCap, InputAllowanceExceeded, SpendingCapReached } from "./budget";
 import { ClaudeCallError } from "./claude-call";
 import { claudeModel, NO_NEW_CUSTOMER_MESSAGE, type ClaudeModelOptions } from "./claude-model";
 import { createMeter } from "./meter";
-import { fakeMessagesApi, message, text, thinking, toolUse, usage, type CannedAnswer } from "./test-support";
+import { fakeMessagesApi, message, openGate, text, thinking, toolUse, usage, type CannedAnswer } from "./test-support";
 
 // The small test setup: one Technician, one Service ("socket", 18 000 Ft), Service area 111.
 // "Now" is Tuesday 24 November 2026, 10:00.
@@ -28,7 +29,7 @@ function conversationWithClaude(answers: readonly CannedAnswer[], options: Parti
   const clock = fixedClock("2026-11-24T10:00");
   const setup = setupWith();
   const frontDesk = createFrontDesk(setup, clock);
-  const model = claudeModel({ api, model: "claude-opus-5-5", meter, role: "agent", ...options });
+  const model = claudeModel({ api, model: "claude-opus-5-5", meter, role: "agent", gate: openGate, ...options });
   const conversation = startConversation({ frontDesk, model, clock, contact: kata.contact });
   return { api, meter, frontDesk, conversation, instructions: systemInstructions(frontDesk.company(), "2026-11-24T10:00") };
 }
@@ -249,7 +250,7 @@ describe("Claude-backed Model: System notes and replies the loop did not keep", 
 
   it("refuses, without a request, a history in which a system message would be followed by anything but an assistant turn", async () => {
     const api = fakeMessagesApi([]);
-    const model = claudeModel({ api, model: "claude-opus-5-5", meter: createMeter() });
+    const model = claudeModel({ api, model: "claude-opus-5-5", meter: createMeter(), gate: openGate });
 
     const call = model.next({
       instructions: "x",
@@ -267,7 +268,7 @@ describe("Claude-backed Model: System notes and replies the loop did not keep", 
 
   it("refuses a history whose Agent turn is not a reply this model gave", async () => {
     const api = fakeMessagesApi([]);
-    const model = claudeModel({ api, model: "claude-opus-5-5", meter: createMeter() });
+    const model = claudeModel({ api, model: "claude-opus-5-5", meter: createMeter(), gate: openGate });
 
     const call = model.next({
       instructions: "x",
@@ -391,7 +392,7 @@ describe("Claude-backed Model: responses the loop cannot use", () => {
   async function failureOf(answer: CannedAnswer, options: Partial<ClaudeModelOptions> = {}) {
     const api = fakeMessagesApi([answer]);
     const meter = createMeter();
-    const model = claudeModel({ api, model: "claude-opus-5-5", meter, ...options });
+    const model = claudeModel({ api, model: "claude-opus-5-5", meter, gate: openGate, ...options });
     const error = await model
       .next({ instructions: "x", tools: toolDescriptions, history: [{ kind: "customer_message", text: "Szia" }] })
       .then(
@@ -456,7 +457,7 @@ describe("Claude-backed Model: responses the loop cannot use", () => {
 
   it("rejects a Conversation whose instructions change between calls, which would edit the history", async () => {
     const api = fakeMessagesApi([message([text("Jó napot!")])]);
-    const model = claudeModel({ api, model: "claude-opus-5-5", meter: createMeter() });
+    const model = claudeModel({ api, model: "claude-opus-5-5", meter: createMeter(), gate: openGate });
     const history = [{ kind: "customer_message" as const, text: "Szia" }];
     await model.next({ instructions: "one", tools: toolDescriptions, history });
 
@@ -472,5 +473,48 @@ describe("Claude-backed Model: responses the loop cannot use", () => {
 
     expect(sent.map((entry) => entry.kind)).toEqual(["system_message"]);
     expect(conversation.trace().events.find((event) => event.type === "model_failed")).toMatchObject({ reason: "unavailable" });
+  });
+});
+
+describe("Claude-backed Model: the spending cap", () => {
+  it("makes no call once the Meter has reached the cap, and the Conversation lets the stop through instead of handing off", async () => {
+    // The first reply costs exactly $1 on Claude Opus 5.5 (50 000 output tokens at $20); the cap is $1.
+    const meter = createMeter();
+    const { api, conversation, frontDesk } = conversationWithClaude(
+      [message([thinking("sig-1"), toolUse("toolu_1", "list_services", {})], { usage: usage({ input_tokens: 0, output_tokens: 50_000 }) }), message([text("never sent")])],
+      { meter, gate: createSpendingCap({ capUsd: 1, meter, inputAllowanceTokens: 100_000 }) },
+    );
+
+    await expect(conversation.customerSays("Mennyibe kerül egy konnektor?")).rejects.toBeInstanceOf(SpendingCapReached);
+
+    expect(api.requests).toHaveLength(1);
+    expect(frontDesk.handoffs()).toEqual([]);
+    expect(conversation.trace().events.some((event) => event.type === "model_failed" || event.type === "handoff")).toBe(false);
+    expect(meter.totalUsd()).toBe(1);
+  });
+
+  it("makes no first call whose request is larger than the input allowance, counting a byte as a token", async () => {
+    const meter = createMeter();
+    const { api, conversation } = conversationWithClaude([message([text("never sent")])], {
+      meter,
+      gate: createSpendingCap({ capUsd: 1, meter, inputAllowanceTokens: 1_000 }),
+    });
+
+    await expect(conversation.customerSays("Jó napot!")).rejects.toBeInstanceOf(InputAllowanceExceeded);
+    expect(api.requests).toHaveLength(0);
+  });
+
+  it("makes no later call whose input may be larger than the allowance: the input the API reported last time, plus that reply, plus what is new", async () => {
+    const meter = createMeter();
+    const { api, conversation } = conversationWithClaude(
+      [
+        message([thinking("sig-1"), toolUse("toolu_1", "list_services", {})], { usage: usage({ input_tokens: 0, cache_creation_input_tokens: 39_000, output_tokens: 500 }) }),
+        message([text("never sent")]),
+      ],
+      { meter, gate: createSpendingCap({ capUsd: 100, meter, inputAllowanceTokens: 40_000 }) },
+    );
+
+    await expect(conversation.customerSays("Mennyibe kerül egy konnektor?")).rejects.toBeInstanceOf(InputAllowanceExceeded);
+    expect(api.requests).toHaveLength(1);
   });
 });

@@ -20,6 +20,7 @@ import {
 } from "@anthropic-ai/sdk";
 import type { BetaMessage, MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { ModelFailure, type JsonValue, type ModelFailureReason, type ModelReply, type ToolCall } from "../src/agent";
+import type { CallGate } from "./budget";
 import type { MessagesApi } from "./claude-api";
 import type { MeterEntry, Role, UsageSink } from "./meter";
 
@@ -143,16 +144,55 @@ export function servedByOtherModel(response: BetaMessage, requestedModel: string
   return fallbackServed || fallbackBlock || !response.model.startsWith(requestedModel);
 }
 
+/**
+ * Input tokens the API may add around what a request carries: its own instructions for Tools and
+ * structured output, and the framing of each message. An assumption, set generously; the API does
+ * not publish it.
+ */
+export const API_OVERHEAD_TOKENS = 2_000;
+
+/** UTF-8 bytes of a value as JSON. */
+export function jsonBytes(value: unknown): number {
+  return Buffer.byteLength(JSON.stringify(value), "utf8");
+}
+
+/**
+ * The most input tokens a request can be billed for, from the request alone: its JSON in UTF-8
+ * bytes (a token stands for at least one byte of text, and the JSON adds keys, quotes and
+ * settings the model never reads), plus the API overhead. Valid only for a request that replays
+ * no thinking, whose tokens its signature does not show; such a request gives its own bound.
+ */
+export function promptTokensAtMost(params: MessageCreateParamsNonStreaming): number {
+  return jsonBytes(params) + API_OVERHEAD_TOKENS;
+}
+
+/** The prompt tokens (input, cache reads and writes) and output tokens of a response, the larger attempt of each where there were several. */
+export function responseSize(response: BetaMessage, role: Role, requestedModel: string): { readonly promptTokens: number; readonly outputTokens: number } {
+  const entries = meterEntries(response, role, requestedModel);
+  return {
+    promptTokens: Math.max(
+      ...entries.map(({ usage }) => usage.inputTokens + usage.cacheReadTokens + usage.cacheWrite5mTokens + usage.cacheWrite1hTokens),
+    ),
+    outputTokens: Math.max(...entries.map(({ usage }) => usage.outputTokens)),
+  };
+}
+
 export type CallContext = {
   readonly meter: UsageSink;
+  /** Asked before the request is sent: the spending cap and the input allowance. */
+  readonly gate: CallGate;
+  /** The caller's own bound on the input tokens, for a request that replays thinking. Default: promptTokensAtMost(params). */
+  readonly promptTokensAtMost?: number;
   readonly role: Role;
   readonly model: string;
   /** With a fallback asked for, a reply served by the fallback model is accepted; otherwise it is an error. */
   readonly fallbackAllowed: boolean;
 };
 
-/** Sends one request; meters the response; rejects with a ClaudeCallError for anything the caller cannot use. */
+/** Asks the gate; sends one request; meters the response; rejects with a ClaudeCallError for anything the caller cannot use. */
 export async function callClaude(api: MessagesApi, params: MessageCreateParamsNonStreaming, context: CallContext): Promise<BetaMessage> {
+  // Throws, and nothing is sent, when the cap is reached or the input may be larger than the allowance.
+  context.gate.beforeCall({ role: context.role, promptTokensAtMost: context.promptTokensAtMost ?? promptTokensAtMost(params) });
   let response: BetaMessage;
   try {
     response = await api.create(params);

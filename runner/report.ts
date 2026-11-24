@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { summariseRecords, type Ending, type JudgeQuestion, type RecordsSummary } from "../src/scenarios";
+import { boundAssumptions, boundLines, type SpendingBound } from "./budget";
 import { judgeQuestions } from "./judge";
 import { roles, type MeterTotals, type Role, type UsageTotals } from "./meter";
 import type { PlayError, RunResult, RunSettings } from "./run";
@@ -72,10 +73,15 @@ export type RunReport = {
     readonly played: number;
     readonly skippedExisting: number;
     readonly judgedExisting: number;
+    /** True when the spending cap stopped a model call or kept a play from starting. */
     readonly stoppedByCap: boolean;
     readonly capUsd: number;
+    /** Plays (and judgings of existing records) the cap kept from starting. */
     readonly notStarted: number;
-    readonly overshoot: { readonly plays: number; readonly usd: number };
+    /** Plays the cap stopped in the middle; no record was written for them. */
+    readonly abandoned: number;
+    /** The stated worst case: this invocation's total cannot exceed bound.cannotExceedUsd. null when the result gave none. */
+    readonly bound: SpendingBound | null;
     readonly durationMs: number;
     readonly usage: MeterTotals;
   };
@@ -172,7 +178,8 @@ export function writeReport(input: {
       stoppedByCap: result.stoppedByCap,
       capUsd: settings.budgetUsd,
       notStarted: result.notStarted,
-      overshoot: result.overshoot,
+      abandoned: result.abandoned ?? 0,
+      bound: result.bound ?? null,
       durationMs: result.durationMs,
       usage: result.usage,
     },
@@ -287,11 +294,16 @@ function markdownOf(report: RunReport): string {
     "",
     perPlayLine(report),
   );
+  const { bound } = report.thisInvocation;
   if (report.thisInvocation.stoppedByCap) {
+    const plays = (count: number) => `${count} ${count === 1 ? "play" : "plays"}`;
     lines.push(
       "",
-      `This invocation stopped because the spending cap of ${usd(report.thisInvocation.capUsd)} was reached; ${report.thisInvocation.notStarted} plays were not started. Plays already running were let finish, so the spend could pass the cap by at most ${report.thisInvocation.overshoot.plays} plays (about ${usd(report.thisInvocation.overshoot.usd)}).`,
+      `This invocation stopped at the spending cap of ${usd(report.thisInvocation.capUsd)}: ${plays(report.thisInvocation.played)} finished, ${plays(report.thisInvocation.abandoned)} abandoned (no record), ${plays(report.thisInvocation.notStarted)} not started; $${report.thisInvocation.usage.usd.toFixed(4)} spent. An abandoned play is not counted as passed or failed: the cap stopped one of its model calls, so it was not carried out to its end.`,
     );
+  }
+  if (bound) {
+    lines.push("", "### The spending cap and its bound", "", ...boundLines(bound), "", "The bound assumes:", ...boundAssumptions(bound).map((line) => `- ${line}`));
   }
   if (report.errors.length > 0) {
     lines.push("", "## Errors (not counted)", "");

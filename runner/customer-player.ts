@@ -7,15 +7,18 @@
 import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import type { ConversationLine, CustomerPlayer, Persona } from "../src/scenarios";
 import { ClaudeCallError, callClaude, parsedJson } from "./claude-call";
+import type { CallGate } from "./budget";
 import type { MessagesApi } from "./claude-api";
 import type { UsageSink } from "./meter";
-import { requestSettings, type Effort, type SupportedModel } from "./model-rules";
+import { DEFAULT_MAX_TOKENS, requestSettings, type Effort, type SupportedModel } from "./model-rules";
 
 export const DEFAULT_CUSTOMER_MODEL: SupportedModel = "claude-haiku-5-5";
 
 export type ClaudeCustomerOptions = {
   readonly api: MessagesApi;
   readonly meter: UsageSink;
+  /** Asked before every call: the spending cap and the input allowance. */
+  readonly gate: CallGate;
   /** Default claude-haiku-5-5. */
   readonly model?: SupportedModel;
   readonly effort?: Effort;
@@ -98,7 +101,7 @@ export function claudeCustomer(options: ClaudeCustomerOptions): CustomerPlayer {
       if (conversation.some((line) => line.from === "company" && line.kind === "system_message")) return { kind: "finished" };
       const params: MessageCreateParamsNonStreaming = {
         model,
-        max_tokens: options.maxTokens ?? 16_000,
+        max_tokens: options.maxTokens ?? DEFAULT_MAX_TOKENS,
         system: [
           { type: "text", text: customerInstructions, cache_control: { type: "ephemeral" } },
           { type: "text", text: personaCard(persona), cache_control: { type: "ephemeral" } },
@@ -117,6 +120,7 @@ export function claudeCustomer(options: ClaudeCustomerOptions): CustomerPlayer {
       };
       const response = await callClaude(options.api, params, {
         meter: options.meter,
+        gate: options.gate,
         role: "customer",
         model,
         fallbackAllowed: settings.fallbacks !== null,

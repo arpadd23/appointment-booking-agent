@@ -1,8 +1,5 @@
-// The command that plays Scenarios against real Claude models and records the results:
-//
-//   npm run scenarios:play -- --budget-usd 15 [--model claude-opus-5-5] [--plays 1]
-//     [--only id,id] [--concurrency 4] [--effort medium] [--dry-run] [--replay] [--no-judge]
-//     [--agent-fallback] [--customer-model ...] [--customer-effort ...] [--judge-model ...] [--judge-effort ...]
+// The command that plays Scenarios against real Claude models and records the results. Its
+// usage is `usage` below, printed by --help. Exit codes are `exitCodes`.
 //
 // Credentials come from the environment through the SDK's default client; nothing here reads,
 // prints or writes a key.
@@ -12,13 +9,23 @@ import { join } from "node:path";
 import { createFrontDesk } from "../src/front-desk";
 import { demoCompany } from "../src/demo-company";
 import { demoScenarios, type Scenario } from "../src/scenarios";
+import { boundAssumptions, boundLines, DEFAULT_INPUT_ALLOWANCE_TOKENS } from "./budget";
 import type { MessagesApi } from "./claude-api";
 import { DEFAULT_CUSTOMER_MODEL } from "./customer-player";
 import { estimateCost } from "./estimate";
 import { DEFAULT_JUDGE_MODEL } from "./judge";
-import { isEffort, isSupportedModel, requestSettings, supportedModels, type Effort, type SupportedModel } from "./model-rules";
+import {
+  DEFAULT_MAX_TOKENS,
+  isEffort,
+  isSupportedModel,
+  MAX_NON_STREAMING_TOKENS,
+  requestSettings,
+  supportedModels,
+  type Effort,
+  type SupportedModel,
+} from "./model-rules";
 import { writeReport } from "./report";
-import { recordFileName, runScenarios, type RunSettings } from "./run";
+import { recordFileName, runBound, runScenarios, type RunSettings } from "./run";
 
 export type CliDeps = {
   /** Builds the client; called only when something will really be played. */
@@ -35,9 +42,61 @@ export type CliDeps = {
   readonly today?: () => string;
 };
 
+/** What the command's exit code says. */
+export const exitCodes = {
+  /** Every play asked for was played, skipped or judged; nothing failed. Also a dry run and --help. */
+  completed: 0,
+  /** The Run went to the end, but at least one play ended in an error (listed in the report, not counted). */
+  completedWithErrors: 1,
+  /** The arguments were refused or the client could not be created; no model was called. */
+  usageError: 2,
+  /** The spending cap stopped a model call or kept a play from starting. Takes precedence over 1. */
+  stoppedAtCap: 3,
+} as const;
+
+/** The smallest --max-tokens: room for some thinking and a short reply. */
+const MIN_MAX_TOKENS = 1_024;
+/** The smallest --max-input-tokens. The first Agent request of a Conversation alone is bounded at about 10 500 (measured 2026-11-24). */
+const MIN_INPUT_ALLOWANCE_TOKENS = 1_000;
+const MAX_INPUT_ALLOWANCE_TOKENS = 1_000_000;
+
+export const usage: readonly string[] = [
+  "npm run scenarios:play -- --budget-usd <dollars> [options]",
+  "",
+  "Plays Scenarios against Claude models and writes a record per play and a report per model.",
+  "",
+  "  --budget-usd <dollars>   Required: the spending cap of this invocation. It is checked before every model",
+  "                           call of the Agent, the simulated Customer and the Judge. Once the total has",
+  "                           reached it no call is made: the Plays in progress are abandoned (no record) and",
+  "                           no Play starts. The total passes the cap only by the calls already sent, at most",
+  "                           one per Play in progress; the command prints the most the total can come to",
+  "                           ('the total cannot exceed $X') before anything is called.",
+  `  --max-tokens <n>         max_tokens of every request of every role (default ${DEFAULT_MAX_TOKENS}; ${MIN_MAX_TOKENS} to ${MAX_NON_STREAMING_TOKENS}).`,
+  `  --max-input-tokens <n>   The most input tokens one call may send (default ${DEFAULT_INPUT_ALLOWANCE_TOKENS}; ${MIN_INPUT_ALLOWANCE_TOKENS} to ${MAX_INPUT_ALLOWANCE_TOKENS}).`,
+  "                           A call that may send more is not made, and its Play is reported as an error.",
+  "  --model <model>          The model of the Agent (default claude-opus-5-5).",
+  "  --effort <level>         The effort of the Agent: low, medium, high, xhigh or max.",
+  "  --agent-fallback         Ask for the server-side refusal fallback for the Agent (off by default).",
+  "  --customer-model <model>, --customer-effort <level>, --judge-model <model>, --judge-effort <level>",
+  "  --no-judge               Play without the Judge.",
+  "  --plays <n>              Plays per Scenario (default 1).",
+  "  --only <id,id>           Only these Scenarios.",
+  "  --concurrency <n>        Plays at a time (default 4).",
+  "  --replay                 Play again where a record exists.",
+  "  --dry-run                Print the plan, the estimate and the bound; call nothing, write nothing.",
+  "  --help                   Print this text.",
+  "",
+  "Exit codes: 0 completed, 1 completed with errors, 2 usage error (nothing called), 3 stopped at the spending cap.",
+];
+
 class UsageError extends Error {}
 
-type Parsed = RunSettings & { readonly scenarios: readonly Scenario[]; readonly dryRun: boolean };
+type Parsed = RunSettings & {
+  readonly scenarios: readonly Scenario[];
+  readonly dryRun: boolean;
+  readonly maxTokens: number;
+  readonly inputAllowanceTokens: number;
+};
 
 const DEFAULT_AGENT_MODEL: SupportedModel = "claude-opus-5-5";
 
@@ -57,10 +116,31 @@ function positiveInteger(flag: string, value: string): number {
   return number;
 }
 
+function integerFromTo(flag: string, value: string, low: number, high: number): number {
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < low || number > high) {
+    throw new UsageError(`${flag} must be a whole number from ${low} to ${high}, not "${value}".`);
+  }
+  return number;
+}
+
 export function parseArguments(argv: readonly string[]): Parsed {
   const values = new Map<string, string>();
   const flags = new Set<string>();
-  const valued = ["--model", "--plays", "--budget-usd", "--only", "--concurrency", "--effort", "--customer-model", "--customer-effort", "--judge-model", "--judge-effort"];
+  const valued = [
+    "--model",
+    "--plays",
+    "--budget-usd",
+    "--only",
+    "--concurrency",
+    "--effort",
+    "--customer-model",
+    "--customer-effort",
+    "--judge-model",
+    "--judge-effort",
+    "--max-tokens",
+    "--max-input-tokens",
+  ];
   const switches = ["--dry-run", "--replay", "--no-judge", "--agent-fallback"];
   for (let index = 0; index < argv.length; index++) {
     const arg = argv[index] as string;
@@ -75,6 +155,13 @@ export function parseArguments(argv: readonly string[]): Parsed {
   if (budgetText === undefined) throw new UsageError("--budget-usd is required: the most dollars this invocation may spend. There is no default.");
   const budgetUsd = Number(budgetText);
   if (!Number.isFinite(budgetUsd) || budgetUsd <= 0) throw new UsageError(`--budget-usd must be a positive number of dollars, not "${budgetText}".`);
+  const maxTokens = integerFromTo("--max-tokens", values.get("--max-tokens") ?? String(DEFAULT_MAX_TOKENS), MIN_MAX_TOKENS, MAX_NON_STREAMING_TOKENS);
+  const inputAllowanceTokens = integerFromTo(
+    "--max-input-tokens",
+    values.get("--max-input-tokens") ?? String(DEFAULT_INPUT_ALLOWANCE_TOKENS),
+    MIN_INPUT_ALLOWANCE_TOKENS,
+    MAX_INPUT_ALLOWANCE_TOKENS,
+  );
   const agentModel = modelArg("--model", values.get("--model") ?? DEFAULT_AGENT_MODEL);
   const customerModel = modelArg("--customer-model", values.get("--customer-model") ?? DEFAULT_CUSTOMER_MODEL);
   const judgeModel = modelArg("--judge-model", values.get("--judge-model") ?? DEFAULT_JUDGE_MODEL);
@@ -103,6 +190,8 @@ export function parseArguments(argv: readonly string[]): Parsed {
     budgetUsd,
     concurrency: positiveInteger("--concurrency", values.get("--concurrency") ?? "4"),
     replay: flags.has("--replay"),
+    maxTokens,
+    inputAllowanceTokens,
     scenarios,
     dryRun: flags.has("--dry-run"),
   };
@@ -111,20 +200,26 @@ export function parseArguments(argv: readonly string[]): Parsed {
 function settingsLines(parsed: Parsed): string[] {
   return [
     `Agent: ${parsed.agentModel}, effort ${parsed.agentEffort}, adaptive thinking, server-side fallback ${parsed.agentFallback ? "on" : "off"}.`,
-    `Customer: ${parsed.customerModel}, effort ${parsed.customerEffort} (simulated).`,
-    parsed.judge ? `Judge: ${parsed.judge.model}, effort ${parsed.judge.effort}.` : "Judge: none.",
-    `Spending cap: $${parsed.budgetUsd.toFixed(2)}; up to ${parsed.concurrency} plays at a time.`,
+    `Customer: ${parsed.customerModel}, effort ${parsed.customerEffort} (simulated), server-side fallback on.`,
+    parsed.judge ? `Judge: ${parsed.judge.model}, effort ${parsed.judge.effort}, server-side fallback on.` : "Judge: none.",
+    `Up to ${parsed.concurrency} ${parsed.concurrency === 1 ? "play" : "plays"} at a time.`,
+    ...boundLines(runBound(parsed)),
   ];
 }
 
 export async function main(argv: readonly string[], deps: CliDeps): Promise<number> {
+  if (argv.includes("--help")) {
+    for (const line of usage) deps.out(line);
+    return exitCodes.completed;
+  }
   let parsed: Parsed;
   try {
     parsed = parseArguments(argv);
   } catch (error) {
     if (error instanceof UsageError) {
       deps.err(error.message);
-      return 2;
+      deps.err("Run with --help for the options.");
+      return exitCodes.usageError;
     }
     throw error;
   }
@@ -159,7 +254,9 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
       company,
     });
     for (const line of estimate.lines) out(line);
-    return 0;
+    out("The bound assumes:");
+    for (const line of boundAssumptions(runBound(parsed))) out(`- ${line}`);
+    return exitCodes.completed;
   }
 
   out(`Playing ${parsed.scenarios.length} Scenarios x ${parsed.plays} ${parsed.plays === 1 ? "play" : "plays"} = ${total} ${total === 1 ? "play" : "plays"}.`);
@@ -170,7 +267,7 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
     api = deps.createApi();
   } catch (error) {
     deps.err(`Could not create the Claude client: ${error instanceof Error ? error.message : String(error)}`);
-    return 2;
+    return exitCodes.usageError;
   }
   const result = await runScenarios({
     ...parsed,
@@ -188,8 +285,9 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
     date: deps.today?.() ?? new Date().toISOString().slice(0, 10),
   });
   out(
-    `Done: ${result.played} played, ${result.skippedExisting} skipped, ${result.errors.length} errors; ${report.summary.passed} of ${report.summary.played} recorded plays passed; this invocation spent $${result.usage.usd.toFixed(4)}.`,
+    `Done: ${result.played} played, ${result.skippedExisting} skipped, ${result.abandoned ?? 0} abandoned at the spending cap, ${result.errors.length} errors; ${report.summary.passed} of ${report.summary.played} recorded plays passed; this invocation spent $${result.usage.usd.toFixed(4)}.`,
   );
   out(`Report: ${reportsDir}/${parsed.agentModel}.report.md and .json`);
-  return result.errors.length > 0 ? 1 : 0;
+  if (result.stoppedByCap) return exitCodes.stoppedAtCap;
+  return result.errors.length > 0 ? exitCodes.completedWithErrors : exitCodes.completed;
 }

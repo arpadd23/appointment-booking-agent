@@ -12,6 +12,14 @@ import type { Role } from "./meter";
 export const supportedModels = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"] as const;
 export type SupportedModel = (typeof supportedModels)[number];
 
+/**
+ * The max_tokens of every request when the command names none: room for thinking as well as the
+ * reply. The most a non-streaming request may ask for is MAX_NON_STREAMING_TOKENS: above it the
+ * SDK refuses to send without streaming (its 10-minute rule: 60 minutes x max_tokens / 128 000).
+ */
+export const DEFAULT_MAX_TOKENS = 16_000;
+export const MAX_NON_STREAMING_TOKENS = 21_333;
+
 export const efforts = ["low", "medium", "high", "xhigh", "max"] as const;
 export type Effort = (typeof efforts)[number];
 
@@ -28,6 +36,11 @@ type ModelRule = {
   readonly defaultEffort: Readonly<Record<Role, Effort>>;
   /** Whether the model has a server-side refusal fallback, and the form to send. */
   readonly serverSideFallback: BetaFallbacksParam | null;
+  /**
+   * Every model the server-side fallback may run a declined request on. Each is one more billed
+   * attempt in the worst case, so the spending bound (budget.ts) counts them all.
+   */
+  readonly fallbackTargets: readonly string[];
 };
 
 const rules: Readonly<Record<SupportedModel, ModelRule>> = {
@@ -38,6 +51,8 @@ const rules: Readonly<Record<SupportedModel, ModelRule>> = {
   "claude-opus-5-5": {
     defaultEffort: { agent: "medium", customer: "medium", judge: "high" },
     serverSideFallback: "default",
+    // "the permitted targets are claude-opus-4-8 and claude-opus-5" (refusal section; Opus 5.5: "expect Claude Opus 5 / claude-opus-4-8").
+    fallbackTargets: ["claude-opus-5", "claude-opus-4-8"],
   },
   // "Migrating to Claude Sonnet 5.5": "disabled" is a 400 (between_tools is the off switch; we
   // keep adaptive thinking, the default, because block_binding works only with adaptive);
@@ -46,6 +61,8 @@ const rules: Readonly<Record<SupportedModel, ModelRule>> = {
   "claude-sonnet-5-5": {
     defaultEffort: { agent: "medium", customer: "medium", judge: "high" },
     serverSideFallback: "default",
+    // "Safeguards and fallback": the default retries on Claude Sonnet 5; "the array form may name only claude-sonnet-5".
+    fallbackTargets: ["claude-sonnet-5"],
   },
   // "Migrating to Claude Haiku 5.5": adaptive thinking only, on by default; effort default
   // medium ("Start here for most work"), "high" for strict instruction following.
@@ -53,8 +70,15 @@ const rules: Readonly<Record<SupportedModel, ModelRule>> = {
   "claude-haiku-5-5": {
     defaultEffort: { agent: "medium", customer: "medium", judge: "high" },
     serverSideFallback: null,
+    fallbackTargets: [],
   },
 };
+
+/** The models a request may be billed on: the model asked for, then every fallback target when a fallback is sent. */
+export function billableModels(model: SupportedModel, fallbackAsked: boolean): readonly string[] {
+  const rule = rules[model];
+  return fallbackAsked && rule.serverSideFallback !== null ? [model, ...rule.fallbackTargets] : [model];
+}
 
 const THINKING_BINDING_BETA: AnthropicBeta = "thinking-binding-controls-2026-08-01";
 const SERVER_SIDE_FALLBACK_BETA: AnthropicBeta = "server-side-fallback-2026-07-01";

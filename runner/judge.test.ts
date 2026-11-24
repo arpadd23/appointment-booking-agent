@@ -3,9 +3,10 @@ import { firstSlotIdIn } from "../src/agent/test-support";
 import { katasHome } from "../src/front-desk/test-support";
 import type { ScenarioRecord } from "../src/scenarios";
 import { playWith, scenarioWith } from "../src/scenarios/test-support";
+import { createSpendingCap, SpendingCapReached } from "./budget";
 import { claudeJudge, judgeInstructions } from "./judge";
 import { createMeter } from "./meter";
-import { fakeMessagesApi, message, text, thinking, usage, type CannedAnswer } from "./test-support";
+import { fakeMessagesApi, message, openGate, text, thinking, usage, type CannedAnswer } from "./test-support";
 
 // The small test setup: one Service, "Extra socket", Listed price 18 000 Ft.
 
@@ -38,7 +39,7 @@ const judgeAnswer = (answers: object) => message([thinking("sig"), text(JSON.str
 function judgeWith(answers: readonly CannedAnswer[]) {
   const api = fakeMessagesApi(answers);
   const meter = createMeter();
-  return { api, meter, judge: claudeJudge({ api, meter }) };
+  return { api, meter, judge: claudeJudge({ api, meter, gate: openGate }) };
 }
 
 describe("The judge: what it is asked", () => {
@@ -168,5 +169,17 @@ describe("The judge: its answers", () => {
     const judged = { ...record, judgements: await judge.judge(record) };
 
     expect(judged.passed).toBe(record.passed);
+  });
+});
+
+describe("The judge: the spending cap", () => {
+  it("makes no call once the Meter has reached the cap", async () => {
+    const api = fakeMessagesApi([judgeAnswer(noAnswers)]);
+    const meter = createMeter();
+    meter.record({ role: "agent", model: "claude-opus-5-5", usage: { inputTokens: 0, outputTokens: 50_000, cacheReadTokens: 0, cacheWrite5mTokens: 0, cacheWrite1hTokens: 0 } });
+    const judge = claudeJudge({ api, meter, gate: createSpendingCap({ capUsd: 1, meter, inputAllowanceTokens: 100_000 }) });
+
+    await expect(judge.judge(await bookingRecord())).rejects.toBeInstanceOf(SpendingCapReached);
+    expect(api.requests).toEqual([]);
   });
 });
