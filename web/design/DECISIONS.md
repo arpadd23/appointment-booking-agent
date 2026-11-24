@@ -51,18 +51,20 @@
 - **Play chooser.** When a model has several plays, small buttons 1, 2, 3 with a tick or a cross let
   the visitor watch a failed play too. The first play is the default, passed or not (no
   cherry-picking), and the page says so.
-- **Measured results: a dot chart plus one table, counts and no interval.** The Owner decided
-  (2026-11-24) that no confidence interval of the pass rate is shown: the Scenarios were chosen in
-  advance, so the results show coverage of them, and a success rate for real customer traffic cannot
-  be estimated from them. The chart puts each model's share of plays passed as a dot on a 0 to 100%
-  line, labelled with the model name and the count ("44/44", never a percentage as a rate), so
-  identity never rests on colour (one colour for all models). Under each row one sentence states the
-  result in the Owner's words: for one play per Scenario "44/44 előre meghatározott teszthelyzetben
-  teljesült az elvárt kimenet, helyzetenként egy futásban. 18 eset emberhez átadással zárult.", for
-  several the plays out of plays with the number of Scenarios; it is built from the report's numbers.
+- **Measured results: one sentence per model plus one table, counts and no interval.** The Owner
+  decided (2026-11-24) that no confidence interval of the pass rate is shown: the Scenarios were
+  chosen in advance, so the results show coverage of them, and a success rate for real customer
+  traffic cannot be estimated from them. A dot chart of the share passed was dropped the same day
+  (Owner: with a single point it adds nothing; the count sentence is clear on its own). Above the
+  table, a list with one item per model gives the model name and one sentence in the Owner's words:
+  for one play per Scenario "44/44 előre meghatározott teszthelyzetben teljesült az elvárt kimenet,
+  helyzetenként egy futásban. 18 eset emberhez átadással zárult.", for several the plays out of plays
+  with the number of Scenarios; it is built from the report's numbers.
   The table compares models side by side: passed (as "44 / 44"), cost of one Conversation, Scenarios
   and plays, each audited Never-event (a tick and "egyszer sem", or a cross and "N lejátszásban"),
-  endings, declined answers, plays lost to technical errors, date. On a phone the table restacks
+  endings, declined answers, plays lost to technical errors, date. Endings show the count out of the
+  plays with the share beside it, in the Owner's wording (2026-11-24): "Ügyfél általi lezárás
+  26/44 (59%)", "Emberhez átadás 18/44 (41%)"; a zero stays "0". On a phone the table restacks
   (label on its own line, one column per model) instead of scrolling sideways. Under it, the report's
   caveats in plain words: the Customer was a model, the situations were chosen in advance and played
   once (or N times) so the result shows coverage and not a success rate for real customers, what the

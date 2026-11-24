@@ -332,8 +332,6 @@ export const hu = {
     lead: (models: number, once: boolean) =>
       `Minden helyzetet ${models === 1 ? "egy valódi AI-modellel" : `${models} valódi AI-modellel`} ${once ? "egyszer" : "többször"} lejátszottunk, és a végén a cég naptárából ellenőriztük, mi történt. Egy lejátszás akkor teljesít, ha minden elvárt eredmény megvan, és egyik tiltott esemény sem történt meg.`,
     reviewWarning: "Áttekintő változat: ezek a számok mesterségesek, nem valódi mérésből származnak.",
-    chartCaption: "Az összes ellenőrzést teljesítő lejátszások aránya.",
-    chartScale: (value: number) => `${value}%`,
     table: "Az eredmények modellenként",
     rows: {
       passed: "Teljesítette",
@@ -370,7 +368,7 @@ export const hu = {
     customer: (model: string) => `Az ügyfelet egy másik AI-modell (${model}) alakította egy leírt szerep alapján, nem valódi ember.`,
     date: (year: number, month: string, day: number) => `${year}. ${month} ${day}.`,
     never: (plays: string) => (plays === "0" ? "egyszer sem" : `${plays} lejátszásban`),
-    ending: (plays: string, share: string) => (plays === "0" ? "0" : `${plays} (${share})`),
+    ending: (plays: string, played: string, share: string) => (plays === "0" ? "0" : `${plays}/${played} (${share})`),
     dollars: (amount: string) => `${amount} dollár`,
     costUnknown: "nem mérhető",
     /** Short names of the audited Never-events, for a table row. */
@@ -383,8 +381,8 @@ export const hu = {
       7: "Vészhelyzetből foglalás lett",
     } as Readonly<Record<number, string>>,
     endings: {
-      customer_finished: "Az ügyfél befejezte a beszélgetést",
-      handed_off: "Munkatárshoz került",
+      customer_finished: "Ügyfél általi lezárás",
+      handed_off: "Emberhez átadás",
       message_limit: "Elérte az üzenetkorlátot",
     },
   },

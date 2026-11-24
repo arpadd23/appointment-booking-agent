@@ -51,8 +51,8 @@ describe("What the page says about one model's Run", () => {
       scenarios: 3,
       playsPerScenario: 1,
     });
-    expect(result?.passRate).toBeCloseTo(2 / 3, 6);
     expect(result).not.toHaveProperty("interval");
+    expect(result).not.toHaveProperty("passRate");
     expect(result?.text).toMatchObject({
       count: "2/3",
       passedCell: "2 / 3",
@@ -109,15 +109,32 @@ describe("What the page says about one model's Run", () => {
     ]);
   });
 
-  it("counts how the Conversations ended, with their share", async () => {
+  it("counts how the Conversations ended as plays out of plays played, with their share; a zero stays a plain 0", async () => {
     const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
 
     const [result] = measuredResults([report]);
 
     expect(result?.endings).toEqual([
-      { ending: "customer_finished", plays: 1, name: "Az ügyfél befejezte a beszélgetést", value: "1 (33%)" },
-      { ending: "handed_off", plays: 2, name: "Munkatárshoz került", value: "2 (67%)" },
+      { ending: "customer_finished", plays: 1, name: "Ügyfél általi lezárás", value: "1/3 (33%)" },
+      { ending: "handed_off", plays: 2, name: "Emberhez átadás", value: "2/3 (67%)" },
       { ending: "message_limit", plays: 0, name: "Elérte az üzenetkorlátot", value: "0" },
+    ]);
+  });
+
+  it("reads the trial run's endings the Owner's way: 26/44 closed by the customer (59%), 18/44 handed to a person (41%)", async () => {
+    const report = fixtureReport({ model: "claude-haiku-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.01 }] });
+    const trial = {
+      ...report,
+      summary: { ...report.summary, played: 44, passed: 44 },
+      endings: { customer_finished: 26, handed_off: 18, message_limit: 0 },
+    };
+
+    const [result] = measuredResults([trial]);
+
+    expect(result?.endings.map(({ name, value }) => `${name}: ${value}`)).toEqual([
+      "Ügyfél általi lezárás: 26/44 (59%)",
+      "Emberhez átadás: 18/44 (41%)",
+      "Elérte az üzenetkorlátot: 0",
     ]);
   });
 

@@ -20,8 +20,6 @@ export type ModelResult = {
   readonly passed: number;
   readonly scenarios: number;
   readonly playsPerScenario: number;
-  /** The share of plays passed, 0 to 1: where the dot sits on the 0 to 100% line. Not shown as a rate. */
-  readonly passRate: number;
   readonly neverEvents: readonly NeverEventRow[];
   readonly endings: readonly EndingRow[];
   /**
@@ -121,7 +119,6 @@ function resultOf(report: RunReport): ModelResult {
     passed: summary.passed,
     scenarios: summary.scenarios.length,
     playsPerScenario: report.playsPerScenario,
-    passRate: summary.passed / summary.played,
     neverEvents: summary.neverEvents.map((entry) => ({
       neverEvent: entry.neverEvent,
       plays: entry.plays,
@@ -130,7 +127,12 @@ function resultOf(report: RunReport): ModelResult {
     })),
     endings: endingOrder.map((ending) => {
       const plays = report.endings[ending];
-      return { ending, plays, name: hu.measured.endings[ending], value: hu.measured.ending(wholeNumber(plays), percent(plays / summary.played)) };
+      return {
+        ending,
+        plays,
+        name: hu.measured.endings[ending],
+        value: hu.measured.ending(wholeNumber(plays), wholeNumber(summary.played), percent(plays / summary.played)),
+      };
     }),
     costPerConversationUsd: cost,
     errors: report.errors.length,

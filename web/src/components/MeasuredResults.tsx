@@ -7,44 +7,6 @@ import { CheckIcon, CrossIcon, WarningIcon } from "./Icons";
 
 type Props = { readonly results: readonly ModelResult[]; readonly reviewBuild: boolean };
 
-const scale = [0, 25, 50, 75, 100] as const;
-
-/** The share of plays passed of each model as a dot on a 0 to 100% line, labelled with the count. */
-function PassChart({ results }: { readonly results: readonly ModelResult[] }) {
-  return (
-    <figure className="pass-chart">
-      <ol className="pass-rows">
-        {results.map((result) => (
-          <li key={result.model} className="pass-row">
-            <span className="pass-name">{result.name}</span>
-            <span className="pass-track" aria-hidden="true">
-              {scale.map((value) => (
-                <span key={value} className="pass-grid" style={{ left: `${value}%` }} />
-              ))}
-              <span className="pass-dot" style={{ left: `${result.passRate * 100}%` }} />
-            </span>
-            <span className="pass-value">
-              <strong>{result.text.count}</strong>
-            </span>
-            <p className="pass-sentence">{result.text.sentence}</p>
-          </li>
-        ))}
-      </ol>
-      <div className="pass-scale" aria-hidden="true">
-        <span />
-        <span className="pass-scale-track">
-          {scale.map((value) => (
-            <span key={value} style={{ left: `${value}%` }}>
-              {hu.measured.chartScale(value)}
-            </span>
-          ))}
-        </span>
-      </div>
-      <figcaption>{hu.measured.chartCaption}</figcaption>
-    </figure>
-  );
-}
-
 function NeverCell({ plays, value }: { readonly plays: number; readonly value: string }) {
   return (
     <span className={plays === 0 ? "cell-mark cell-mark--ok" : "cell-mark cell-mark--failed"}>
@@ -72,7 +34,14 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
         </p>
       )}
 
-      <PassChart results={results} />
+      <ul className="measured-summary">
+        {results.map((result) => (
+          <li key={result.model}>
+            <strong className="measured-summary-name">{result.name}</strong>{" "}
+            <span className="measured-summary-sentence">{result.text.sentence}</span>
+          </li>
+        ))}
+      </ul>
 
       <div className="measured-table-wrap">
         <table className="measured-table" style={{ "--models": results.length } as CSSProperties}>
