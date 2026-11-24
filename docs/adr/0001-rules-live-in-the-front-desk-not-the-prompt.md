@@ -1,0 +1,17 @@
+# Booking rules live in the Front desk, not in the Agent's prompt
+
+This piece uses a real agent: the model reads untrusted Customer messages and also holds Tools. The source material it answers puts the rules ("never book over lunch, never promise a price") in the prompt and trusts the model to keep them. We put every rule that matters in the Front desk instead. A Tool call that would break a rule gets a Refusal, whatever the model was talked into. The prompt explains the rules so the Agent works well; it does not enforce them.
+
+The Tools are also scoped to the Customer the Channel identifies, so the worst a hostile message can achieve is an Appointment for its own sender, which is cancellable.
+
+We accept an agent here, unlike in the sibling piece B, because the steps really do change per Conversation: book, move, cancel, two requests in one message, a question halfway through. A fixed workflow would need a branch for every combination.
+
+## Considered options
+
+- **Rules in the prompt only.** Rejected: a rule the model can be argued out of is not a rule, and it cannot be unit-tested.
+- **Fixed workflow with model steps for reading only** (as in B). Rejected for this job: Conversations do not follow one path.
+
+## Consequences
+
+- Every booking rule is tested without a model.
+- Money and wording that the Front desk cannot check structurally (what the Agent says in free text) still need a guard and a measured Run; see the Never-events in the brief.

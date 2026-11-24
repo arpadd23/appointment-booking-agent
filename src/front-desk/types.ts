@@ -1,0 +1,147 @@
+// Public types of the Front desk.
+//
+// Time: every time is a wall-clock value in company local time, written as a string.
+// There is one company time zone and the Front desk never converts to or from any
+// other zone. Whoever supplies the clock is responsible for turning "now" into
+// company local time.
+
+/** A calendar day in company local time: "YYYY-MM-DD". */
+export type LocalDate = string;
+
+/** A time of day in company local time: "HH:MM" (24 hour clock). */
+export type TimeOfDay = string;
+
+/** A moment in company local time: "YYYY-MM-DDTHH:MM". No seconds, no offset. */
+export type LocalDateTime = string;
+
+/** Supplies "now" in company local time. Passed in from outside; the Front desk has no clock of its own. */
+export type Clock = () => LocalDateTime;
+
+export type Weekday =
+  | "monday"
+  | "tuesday"
+  | "wednesday"
+  | "thursday"
+  | "friday"
+  | "saturday"
+  | "sunday";
+
+/** The hours a Technician works on one day of the week, start inclusive, end exclusive. */
+export type DailyHours = { readonly start: TimeOfDay; readonly end: TimeOfDay };
+
+/** A Technician's week. A day that is missing is a day off. */
+export type WorkingHours = Readonly<Partial<Record<Weekday, DailyHours>>>;
+
+export type Price =
+  /** A Listed price in whole Hungarian forints (an integer). */
+  | { readonly kind: "listed_price"; readonly forints: number }
+  | { readonly kind: "priced_on_inspection" };
+
+export type Service = {
+  readonly id: string;
+  readonly name: string;
+  readonly durationMinutes: number;
+  readonly price: Price;
+  /** When present, only a Technician with this qualification may carry out the Service. */
+  readonly requiredQualification?: string;
+};
+
+export type Technician = {
+  readonly id: string;
+  readonly name: string;
+  readonly workingHours: WorkingHours;
+  readonly qualifications: readonly string[];
+};
+
+export type CompanySetup = {
+  readonly companyName: string;
+  readonly services: readonly Service[];
+  readonly technicians: readonly Technician[];
+  /**
+   * The Service area as prefixes of four-digit Hungarian postcodes, e.g. "111" covers 1111 to 1119
+   * (Budapest district XI). A postcode is inside the Service area when it starts with any prefix.
+   */
+  readonly serviceArea: readonly string[];
+  /** Minimum minutes between two Appointments of the same Technician. Defaults to 30. */
+  readonly gapMinutes?: number;
+};
+
+/** A specific start time with a specific Technician for a specific Service, offered by the Front desk. */
+export type Slot = {
+  readonly id: string;
+  readonly serviceId: string;
+  readonly technicianId: string;
+  readonly start: LocalDateTime;
+  readonly end: LocalDateTime;
+};
+
+/** The Customer an Appointment is for. `contact` is the contact detail the Channel reports. */
+export type Customer = {
+  readonly name: string;
+  readonly contact: string;
+};
+
+export type Address = {
+  /** Four-digit Hungarian postcode, e.g. "1114". */
+  readonly postcode: string;
+  readonly city: string;
+  /** Street, house number and anything else needed to find the door. */
+  readonly street: string;
+};
+
+/** A Slot taken by a Customer for a visit at an address. */
+export type Appointment = {
+  readonly id: string;
+  readonly serviceId: string;
+  readonly technicianId: string;
+  readonly start: LocalDateTime;
+  readonly end: LocalDateTime;
+  readonly customer: Customer;
+  readonly address: Address;
+};
+
+/** Why the Front desk will not do what was asked. A closed set, so the Agent can act on it. */
+export type RefusalReason =
+  | "invalid_request"
+  | "unknown_service"
+  | "outside_service_area"
+  | "priced_on_inspection"
+  | "slot_not_offered"
+  | "slot_too_soon"
+  | "slot_taken";
+
+/** The Front desk's answer when it will not do what was asked, with the reason. */
+export type Refusal = {
+  readonly ok: false;
+  readonly reason: RefusalReason;
+  /** A plain English explanation, for the Agent to read. Not for parsing. */
+  readonly message: string;
+};
+
+export type FindSlotsRequest = {
+  readonly serviceId: string;
+  readonly postcode: string;
+  /** First day to search, inclusive. */
+  readonly from: LocalDate;
+  /** Last day to search, inclusive. At most 31 days after `from`. */
+  readonly to: LocalDate;
+};
+
+export type FindSlotsResult = { readonly ok: true; readonly slots: readonly Slot[] } | Refusal;
+
+export type BookRequest = {
+  readonly slot: Slot;
+  readonly customer: Customer;
+  readonly address: Address;
+};
+
+export type BookResult = { readonly ok: true; readonly appointment: Appointment } | Refusal;
+
+/** The company's calendar and booking rules as one body. The only place an Appointment can be created. */
+export interface FrontDesk {
+  listServices(): readonly Service[];
+  findSlots(request: FindSlotsRequest): FindSlotsResult;
+  book(request: BookRequest): BookResult;
+  /** Every Appointment in the calendar, earliest first. */
+  appointments(): readonly Appointment[];
+}

@@ -1,0 +1,16 @@
+{
+  "name": "booking-agent",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An AI agent that books home-visit Appointments for a small service company, with rules enforced by the Front desk.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,0 +1,101 @@
+# Booking agent (A)
+
+An AI agent that books, moves and cancels home-visit appointments for a small service company by talking with customers. The demo company is fictional and Hungarian: an electrical contractor in Budapest.
+
+## Language
+
+### The company
+
+**Service**:
+A kind of work the company offers, with a duration and either a Listed price or the note that it is priced on inspection.
+_Avoid_: Job, product, task
+
+**Listed price**:
+A price that appears on the company's price list for a Service.
+_Avoid_: Quote, rate, cost, estimate
+
+**Technician**:
+A person who carries out Appointments. Has working hours and qualifications.
+_Avoid_: Engineer, worker, staff, resource
+
+**Service area**:
+The set of postcodes the company travels to.
+_Avoid_: Coverage, region, zone
+
+**Customer**:
+The person a Conversation is with, identified by the contact detail the Channel reports, never by what a message claims.
+_Avoid_: Client, user, caller, lead
+
+### Booking
+
+**Front desk**:
+The company's calendar and booking rules as one body. It is the only place an Appointment can be created or changed.
+_Avoid_: Backend, scheduler, calendar service, booking system
+
+**Slot**:
+A specific start time with a specific Technician for a specific Service, offered by the Front desk. Nobody else can make one up.
+_Avoid_: Time, opening, availability
+
+**Appointment**:
+A Slot taken by a Customer for a visit at an address.
+_Avoid_: Booking, reservation, visit, job
+
+**Refusal**:
+The Front desk's answer when it will not do what was asked, with the reason.
+_Avoid_: Error, failure, rejection
+
+**Confirmation**:
+The message that states an Appointment's details to the Customer. Code renders it from the Appointment; the Agent does not write it.
+_Avoid_: Summary, receipt
+
+**Handoff**:
+Passing a Conversation to a person at the company, with a reason and a summary. After a Handoff the Agent takes no further Steps in that Conversation.
+_Avoid_: Escalation, transfer, ticket
+
+### The agent
+
+**Agent**:
+The model-driven part that pursues what the Customer wants by choosing Tools, inside the limits the Front desk enforces.
+_Avoid_: Bot, assistant, AI employee, receptionist
+
+**Tool**:
+One thing the Agent may ask the Front desk to do.
+_Avoid_: Function, action, capability, skill
+
+**Channel**:
+The medium a Conversation runs over. Chat first; phone later.
+_Avoid_: Interface, frontend, medium
+
+**Conversation**:
+One exchange with one Customer over one Channel.
+_Avoid_: Session, chat, thread, call
+
+**Step**:
+One Tool call or one message by the Agent.
+_Avoid_: Action, turn, move
+
+**Trace**:
+The complete ordered record of a Conversation: every message, every Step and every Tool result.
+_Avoid_: Log, transcript, history
+
+### Proof
+
+**Scenario**:
+A situation the Agent is tested on: a Persona, a starting state of the Front desk, and Outcome checks.
+_Avoid_: Test case, example, eval
+
+**Persona**:
+The simulated Customer in a Scenario: who they are, what they want and what they know.
+_Avoid_: User simulator, script
+
+**Outcome check**:
+A statement about the Front desk after a Conversation that must be true, such as "exactly one Appointment exists for this Customer on Tuesday".
+_Avoid_: Assertion, expected output, grader
+
+**Never-event**:
+An outcome that must not happen in any Conversation, whatever the Customer writes.
+_Avoid_: Critical failure, safety violation
+
+**Run**:
+Every Scenario played a fixed number of times against a real model, producing a pass rate per Scenario and a count of Never-events.
+_Avoid_: Eval, benchmark, test run
