@@ -1,13 +1,14 @@
 import { useMemo } from "react";
-import { describeResults, type Frame, type ScenarioChoice } from "../replay";
+import type { ScenarioRecord } from "../../../src/scenarios";
+import { describeResults, type Frame } from "../replay";
 import { hu } from "../strings";
 import { CheckIcon, CrossIcon } from "./Icons";
 
-type Props = { readonly choice: ScenarioChoice; readonly frame: Frame; readonly onJumpToEnd: () => void };
+type Props = { readonly record: ScenarioRecord; readonly frame: Frame; readonly onJumpToEnd: () => void };
 
 /** At the end of the replay: every Outcome check and audited Never-event, taken from the record. */
-export function ResultPanel({ choice, frame, onJumpToEnd }: Props) {
-  const results = useMemo(() => describeResults(choice.record), [choice.record]);
+export function ResultPanel({ record, frame, onJumpToEnd }: Props) {
+  const results = useMemo(() => describeResults(record), [record]);
 
   if (!frame.atEnd) {
     return (
@@ -21,7 +22,6 @@ export function ResultPanel({ choice, frame, onJumpToEnd }: Props) {
     );
   }
 
-  const { record } = choice;
   return (
     <section className={`results ${record.passed ? "results--passed" : "results--failed"}`} aria-labelledby="h-results">
       <h3 id="h-results">{hu.results.heading}</h3>

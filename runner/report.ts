@@ -1,12 +1,14 @@
 // The report of a Run for one model, as JSON and as Markdown for a business owner. It covers
 // every record of that model in the records folder (so a resumed Run reports all its plays),
-// and the spend of this invocation plus the earlier ones kept in a ledger beside it.
+// and the spend of this invocation plus the earlier ones kept in a ledger beside it. The ledger
+// keeps each invocation's dollars and tokens by role and by model, so the report can give the
+// dollars per play over the whole Run, for the Agent, the simulated Customer and the judge apart.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { summariseRecords, type Ending, type JudgeQuestion, type RecordsSummary } from "../src/scenarios";
 import { judgeQuestions } from "./judge";
-import { roles, type MeterTotals } from "./meter";
+import { roles, type MeterTotals, type Role, type UsageTotals } from "./meter";
 import type { PlayError, RunResult, RunSettings } from "./run";
 import { recordsOfModel } from "./run";
 import { wilsonInterval, type Interval } from "./stats";
@@ -20,7 +22,35 @@ export type JudgeFinding = {
   readonly quoteFound: boolean;
 };
 
-type LedgerEntry = { readonly date: string; readonly durationMs: number; readonly usd: number; readonly played: number };
+/**
+ * One invocation. `played` is plays played plus existing records judged (kept for older ledgers).
+ * Entries written before 2026-11-24 have no breakdown: no `byRole`, `byModel`, `plays` or `judged`.
+ */
+type LedgerEntry = {
+  readonly date: string;
+  readonly durationMs: number;
+  readonly usd: number;
+  readonly played: number;
+  /** Plays played in this invocation (records written). */
+  readonly plays?: number;
+  /** Plays the judge was asked to judge in this invocation: new plays when a judge was on, plus existing records judged. */
+  readonly judged?: number;
+  readonly byRole?: Readonly<Record<Role, UsageTotals>>;
+  readonly byModel?: Readonly<Record<string, UsageTotals>>;
+};
+
+const zeroTotals: UsageTotals = { calls: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, usd: 0 };
+
+function addTotals(a: UsageTotals, b: UsageTotals): UsageTotals {
+  return {
+    calls: a.calls + b.calls,
+    inputTokens: a.inputTokens + b.inputTokens,
+    outputTokens: a.outputTokens + b.outputTokens,
+    cacheReadTokens: a.cacheReadTokens + b.cacheReadTokens,
+    cacheWriteTokens: a.cacheWriteTokens + b.cacheWriteTokens,
+    usd: a.usd + b.usd,
+  };
+}
 
 export type RunReport = {
   readonly date: string;
@@ -49,7 +79,26 @@ export type RunReport = {
     readonly durationMs: number;
     readonly usage: MeterTotals;
   };
-  readonly allInvocations: { readonly invocations: number; readonly usd: number; readonly durationMs: number };
+  readonly allInvocations: {
+    readonly invocations: number;
+    readonly usd: number;
+    readonly durationMs: number;
+    /** Tokens and dollars by who used them and by model, summed over the invocations that kept a breakdown. */
+    readonly byRole: Readonly<Record<Role, UsageTotals>>;
+    readonly byModel: Readonly<Record<string, UsageTotals>>;
+    /** Plays played and plays judged, summed over the invocations that kept a breakdown. */
+    readonly played: number;
+    readonly judged: number;
+    /** Invocations kept without a breakdown (older ledgers). When above 0, the sums above miss their spend. */
+    readonly withoutBreakdown: number;
+  };
+  /**
+   * Dollars per play over every invocation of this Run for this model: the Agent and the simulated
+   * Customer per play played, the judge per play judged. An upper bound: a play that ended in an
+   * error was paid for but gave no record. null when the ledger cannot say (an invocation without
+   * a breakdown, or nothing played or judged).
+   */
+  readonly usdPerPlay: { readonly agent: number | null; readonly customer: number | null; readonly judge: number | null };
 };
 
 const usd = (value: number) => `$${value.toFixed(2)}`;
@@ -68,8 +117,30 @@ export function writeReport(input: {
   mkdirSync(input.reportsDir, { recursive: true });
   const ledgerPath = join(input.reportsDir, `${model}.ledger.json`);
   const ledger: LedgerEntry[] = existsSync(ledgerPath) ? (JSON.parse(readFileSync(ledgerPath, "utf8")) as LedgerEntry[]) : [];
-  ledger.push({ date: input.date, durationMs: result.durationMs, usd: result.usage.usd, played: result.played + result.judgedExisting });
+  ledger.push({
+    date: input.date,
+    durationMs: result.durationMs,
+    usd: result.usage.usd,
+    played: result.played + result.judgedExisting,
+    plays: result.played,
+    judged: settings.judge ? result.played + result.judgedExisting : 0,
+    byRole: result.usage.byRole,
+    byModel: result.usage.byModel,
+  });
   writeFileSync(ledgerPath, `${JSON.stringify(ledger, null, 2)}\n`, "utf8");
+
+  const broken = ledger.filter((entry) => entry.byRole === undefined || entry.plays === undefined || entry.judged === undefined);
+  const kept = ledger.filter((entry) => !broken.includes(entry));
+  const byRole = Object.fromEntries(
+    roles.map((role) => [role, kept.reduce((sum, entry) => addTotals(sum, entry.byRole?.[role] ?? zeroTotals), zeroTotals)]),
+  ) as Record<Role, UsageTotals>;
+  const byModel: Record<string, UsageTotals> = {};
+  for (const entry of kept) {
+    for (const [name, totals] of Object.entries(entry.byModel ?? {})) byModel[name] = addTotals(byModel[name] ?? zeroTotals, totals);
+  }
+  const playedAll = kept.reduce((sum, entry) => sum + (entry.plays ?? 0), 0);
+  const judgedAll = kept.reduce((sum, entry) => sum + (entry.judged ?? 0), 0);
+  const perPlay = (usd: number, plays: number) => (broken.length > 0 || plays === 0 ? null : usd / plays);
 
   const found = recordsOfModel(input.recordsDir, model);
   const records = found.map((entry) => entry.record);
@@ -109,11 +180,32 @@ export function writeReport(input: {
       invocations: ledger.length,
       usd: ledger.reduce((sum, entry) => sum + entry.usd, 0),
       durationMs: ledger.reduce((sum, entry) => sum + entry.durationMs, 0),
+      byRole,
+      byModel,
+      played: playedAll,
+      judged: judgedAll,
+      withoutBreakdown: broken.length,
+    },
+    usdPerPlay: {
+      agent: perPlay(byRole.agent.usd, playedAll),
+      customer: perPlay(byRole.customer.usd, playedAll),
+      judge: perPlay(byRole.judge.usd, judgedAll),
     },
   };
   writeFileSync(join(input.reportsDir, `${model}.report.json`), `${JSON.stringify(report, null, 2)}\n`, "utf8");
   writeFileSync(join(input.reportsDir, `${model}.report.md`), markdownOf(report), "utf8");
   return report;
+}
+
+function perPlayLine(report: RunReport): string {
+  const { agent, customer, judge } = report.usdPerPlay;
+  if (agent === null || customer === null) {
+    return report.allInvocations.withoutBreakdown > 0
+      ? `Dollars per play: not known, because ${report.allInvocations.withoutBreakdown} earlier invocation(s) were kept without a breakdown by role.`
+      : "Dollars per play: not known, because no play was played.";
+  }
+  const each = (value: number) => `$${value.toFixed(4)}`;
+  return `Dollars per play over all invocations of this Run: the Agent ${each(agent)} and the simulated Customer ${each(customer)} per play played, ${judge === null ? "no judge" : `the judge ${each(judge)} per play judged`}.`;
 }
 
 function markdownOf(report: RunReport): string {
@@ -192,6 +284,8 @@ function markdownOf(report: RunReport): string {
     "",
     `All invocations of this Run so far (${report.allInvocations.invocations}): ${usd(report.allInvocations.usd)} in ${minutes(report.allInvocations.durationMs)}.`,
     "Dollars are computed from the token counts the API reported and the list prices in runner/prices.ts.",
+    "",
+    perPlayLine(report),
   );
   if (report.thisInvocation.stoppedByCap) {
     lines.push(

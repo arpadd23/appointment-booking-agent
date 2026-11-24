@@ -23,7 +23,12 @@ rules held. Tokens live as CSS custom properties at the top of `web/src/styles.c
 | `--pass` green | `#2D6A4F` | `#8FD3B0` | a passed check, "did not happen" |
 
 Coral is not "error" here: on this page it is the colour of a rule holding. Every coloured state
-also carries a word and an icon, never colour alone.
+also carries a word and an icon, never colour alone. A failed play is the one other use of coral
+(a cross, the word, and the count), because it too is something a reviewer must see at once; a
+dashed coral box is reserved for the review-build notice that its data is artificial.
+
+Theme: the dark values apply when the system asks for dark, unless the address says `?theme=light`;
+`?theme=dark` applies them on any system. `main.tsx` sets `data-theme` on `<html>`.
 
 ## Type
 
@@ -38,6 +43,8 @@ text, 600 headings and labels. Line height 1.5 for text, 1.2 for headings. Prose
 
 4 px base: 4, 8, 12, 16, 24, 32, 48. Breakpoints: below 760 px one pane at a time (tabs); 760 to
 1099 px two columns (conversation and Steps) with the calendar below; from 1100 px three columns.
+Wording pairs: where a label needs a full and a short form (model names, tallies), both are in the
+markup as `.wide-only` and `.narrow-only` and CSS shows one, so a screen reader reads one.
 Radius: 2 px on controls and calendar bars, 6 px on the Confirmation slip (the one object that is a
 "document"), none on panes. No shadows except the sticky phone control bar (a 1 px line plus a
 faint lift, so it reads as above the content).
@@ -50,7 +57,13 @@ replay still advances, because the visitor started it.
 
 ## Components
 
-Buttons (icon plus hidden label, 44 px targets on touch), the timeline (a native range input over
+Buttons (icon plus hidden label, 44 px targets on touch), the picker (shelves with an underline for
+the open one, Scenario buttons with a pass count; the selected one gets a teal inset bar and the soft
+teal ground), the model chooser (one button per model with its tally; a teal underline marks the
+chosen one) and the play chooser (small numbered buttons, a failed play dashed in coral), the
+measured-results chart (one teal dot per model on a 0 to 100% line, the 95% interval as a soft teal
+band with a teal edge, labels in ink) and its table (row labels muted, values in ink, ticks and
+crosses with words), the timeline (a native range input over
 a row of marks, one per Stop, shaped by kind: refusals and blocked messages rise above the line),
 Step entries with a tone rail, the Confirmation slip, notices, the calendar (one lane per
 Technician per day, an agenda list under it), the result lists with pass and fail words.

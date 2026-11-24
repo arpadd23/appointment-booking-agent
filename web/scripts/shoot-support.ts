@@ -1,0 +1,239 @@
+// Shared by the screenshot scripts: serve a built page from a subfolder path, open it in headless
+// Chromium, and collect problems (requests to another origin, failed requests, console errors,
+// stored data, internal English terms in the visible text).
+
+import { readFile } from "node:fs/promises";
+import { mkdirSync } from "node:fs";
+import { createServer } from "node:http";
+import { extname } from "node:path";
+import { chromium, type Browser, type Page } from "playwright";
+
+/** A subfolder, as on the portfolio site; the page must work from here with relative paths. */
+export const BASE = "/portfolio/demo/booking-agent/";
+
+const types: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+  ".json": "application/json",
+};
+
+export type Session = {
+  readonly browser: Browser;
+  readonly origin: string;
+  readonly pageUrl: string;
+  readonly problems: string[];
+  open(options: OpenOptions): Promise<Page>;
+  /** Checks for overflow, then saves the page, the whole page, or one element. */
+  shoot(page: Page, name: string, fullPage?: boolean, selector?: string): Promise<void>;
+  /** Checks that the page stored nothing, then closes it. */
+  close(page: Page): Promise<void>;
+  /** Checks storage after everything ran, closes the browser and the server, and prints the verdict. Returns the exit code. */
+  finish(): Promise<number>;
+};
+
+export type OpenOptions = {
+  readonly width: number;
+  readonly height: number;
+  readonly scheme: "light" | "dark";
+  readonly scenarioId?: string;
+  /** Added to the address before the hash, e.g. "?theme=dark". */
+  readonly query?: string;
+  readonly reducedMotion?: boolean;
+};
+
+/** `dist` and `out` are folder paths ending in a slash. */
+export async function startSession(dist: string, out: string): Promise<Session> {
+  const server = createServer(async (request, response) => {
+    const path = decodeURIComponent((request.url ?? "/").split("?")[0] ?? "/");
+    if (!path.startsWith(BASE)) {
+      response.writeHead(404).end("outside the subfolder");
+      return;
+    }
+    const relative = path.slice(BASE.length) || "index.html";
+    if (relative.includes("..")) {
+      response.writeHead(400).end();
+      return;
+    }
+    try {
+      const body = await readFile(`${dist}${relative}`);
+      response.writeHead(200, { "content-type": types[extname(relative)] ?? "application/octet-stream" }).end(body);
+    } catch {
+      response.writeHead(404).end("not found");
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  const port = typeof address === "object" && address ? address.port : 0;
+  const origin = `http://127.0.0.1:${port}`;
+  const pageUrl = `${origin}${BASE}`;
+  mkdirSync(out, { recursive: true });
+
+  const problems: string[] = [];
+  const requested = new Set<string>();
+  const failed = new Set<string>();
+  const pages: Page[] = [];
+  const browser = await chromium.launch();
+
+  async function open(options: OpenOptions): Promise<Page> {
+    const context = await browser.newContext({
+      viewport: { width: options.width, height: options.height },
+      colorScheme: options.scheme,
+      reducedMotion: options.reducedMotion ? "reduce" : "no-preference",
+      deviceScaleFactor: options.width < 500 ? 2 : 1,
+    });
+    const page = await context.newPage();
+    pages.push(page);
+    page.on("request", (request) => requested.add(request.url()));
+    page.on("requestfailed", (request) => failed.add(`${request.url()} (${request.failure()?.errorText ?? "?"})`));
+    page.on("response", (response) => {
+      if (response.status() >= 400) failed.add(`${response.url()} (HTTP ${response.status()})`);
+    });
+    page.on("console", (message) => {
+      if (message.type() === "error" || message.type() === "warning") problems.push(`console ${message.type()}: ${message.text()}`);
+    });
+    page.on("pageerror", (error) => problems.push(`page error: ${error.message}`));
+    await page.goto(`${pageUrl}${options.query ?? ""}${options.scenarioId ? `#${options.scenarioId}` : ""}`, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator(".panes").first().waitFor({ state: "attached" });
+    return page;
+  }
+
+  let overflowChecks = 0;
+  /** Every capture first checks that nothing is wider than the screen (see overflowsOf). */
+  async function shoot(page: Page, name: string, fullPage = false, selector?: string): Promise<void> {
+    const found = await overflowsOf(page);
+    overflowChecks++;
+    for (const problem of found) problems.push(`${name}: ${problem}`);
+    if (selector) await page.locator(selector).screenshot({ path: `${out}${name}.png` });
+    else await page.screenshot({ path: `${out}${name}.png`, fullPage });
+    console.log(`saved ${name}.png${found.length > 0 ? ` (${found.length} overflow problems)` : ""}`);
+  }
+
+  let storageChecks = 0;
+  async function checkStorage(page: Page): Promise<void> {
+    const stored = await page.evaluate(async () => ({
+      local: localStorage.length,
+      session: sessionStorage.length,
+      cookie: document.cookie,
+      indexedDb: "databases" in indexedDB ? (await indexedDB.databases()).length : -1,
+    }));
+    const cookies = await page.context().cookies();
+    if (stored.local + stored.session !== 0 || stored.cookie !== "" || stored.indexedDb > 0 || cookies.length > 0) {
+      problems.push(`the page stored something: ${JSON.stringify(stored)}, ${cookies.length} cookies`);
+    }
+    storageChecks++;
+  }
+
+  async function close(page: Page): Promise<void> {
+    await checkStorage(page);
+    await page.context().close();
+  }
+
+  async function finish(): Promise<number> {
+    for (const page of pages) if (!page.isClosed()) await checkStorage(page);
+    console.log(`overflow: ${overflowChecks} captures checked for text or a document wider than the screen`);
+    console.log(`storage: ${storageChecks} pages checked, nothing stored (no cookie, localStorage, sessionStorage or IndexedDB) unless listed below`);
+    await browser.close();
+    server.close();
+    const foreign = [...requested].filter((url) => !url.startsWith(origin));
+    console.log(`requests: ${requested.size} distinct URLs, ${foreign.length} to another origin`);
+    if (foreign.length > 0) problems.push(`requests to another origin: ${foreign.join(", ")}`);
+    if (failed.size > 0) problems.push(`failed requests: ${[...failed].join(", ")}`);
+    if (problems.length > 0) {
+      console.error(`PROBLEMS (${problems.length}):`);
+      for (const problem of problems) console.error(`  ${problem}`);
+      return 1;
+    }
+    console.log("RESULT: no problems found");
+    return 0;
+  }
+
+  return { browser, origin, pageUrl, problems, open, shoot, close, finish };
+}
+
+/**
+ * What sticks out past the screen: the document wider than the viewport, or any visible element
+ * with its own text whose box reaches past the left or right edge. Allowed only inside an element
+ * marked `data-scrollable` (a deliberate sideways scroller with a visible cue).
+ */
+export async function overflowsOf(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const found: string[] = [];
+    const scrollWidth = document.documentElement.scrollWidth;
+    if (scrollWidth > width) found.push(`the document is ${scrollWidth} px wide in a ${width} px viewport`);
+    for (const element of document.body.querySelectorAll("*")) {
+      if (element.closest("[data-scrollable], .visually-hidden, script, style, option, optgroup")) continue;
+      const ownText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim() !== "");
+      if (!ownText || element.getClientRects().length === 0) continue;
+      if (getComputedStyle(element).visibility === "hidden") continue;
+      const box = element.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) continue;
+      if (box.right > width + 0.5 || box.left < -0.5) {
+        // No helper functions in here: the browser does not have the bundler helpers they would need.
+        const text = (element.textContent ?? "").trim().slice(0, 40);
+        const classes = typeof element.className === "string" && element.className.trim() !== "" ? `.${element.className.trim().split(/ +/).join(".")}` : "";
+        found.push(`<${element.tagName.toLowerCase()}${classes}> spans ${Math.round(box.left)}..${Math.round(box.right)} px of ${width}: "${text}"`);
+      }
+    }
+    return found;
+  });
+}
+
+/** Moves the replay to a position with the keyboard, as a visitor would. */
+export async function goTo(page: Page, position: number | "end"): Promise<void> {
+  await page.locator("body").click({ position: { x: 2, y: 2 } });
+  await page.keyboard.press("Home");
+  if (position === "end") await page.keyboard.press("End");
+  else for (let step = 0; step < position; step++) await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(400);
+}
+
+/** Scrolls the page so this element sits at the top, as a visitor reading it would. */
+export async function scrollToTop(page: Page, selector: string): Promise<void> {
+  await page.evaluate((target) => {
+    const element = [...document.querySelectorAll<HTMLElement>(target)].find((candidate) => candidate.offsetParent !== null);
+    if (element) window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 8);
+  }, selector);
+  await page.waitForTimeout(300);
+}
+
+/** Opens a Scenario by its address, as a link to it would, and waits until its record is loaded. */
+export async function openScenario(page: Page, scenarioId: string): Promise<void> {
+  const url = new URL(page.url());
+  url.hash = scenarioId;
+  await page.goto(url.toString(), { waitUntil: "networkidle" });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator(".panes").first().waitFor({ state: "attached" });
+}
+
+/**
+ * Internal project terms, Tool names and raw model ids must not reach the visitor outside the raw
+ * data. Message texts are left out: a Customer may write anything.
+ */
+export async function internalTermsVisible(page: Page): Promise<string[]> {
+  const visible = await page.evaluate(() => {
+    const copy = document.body.cloneNode(true) as HTMLElement;
+    for (const hidden of copy.querySelectorAll(".raw, .said, .step-quote, .slip-body, script")) hidden.remove();
+    return copy.innerText + [...copy.querySelectorAll("option, optgroup")].map((node) => ` ${node.textContent ?? ""} ${node.getAttribute("label") ?? ""}`).join("");
+  });
+  const terms =
+    "Front desk|Slot|Handoff|Trace|Guard|Agent|Tool|Customer|Scenario|Never-event|Judge|stand-in|scripted|claude-[a-z0-9-]+|find_slots|book_appointment|move_appointment|cancel_appointment|my_appointments|list_services|hand_off";
+  return [...new Set([...visible.matchAll(new RegExp(`(?<![A-Za-z_])(${terms})(?![A-Za-z_])`, "g"))].map((match) => match[1] ?? ""))];
+}
+
+/** Where the first line of the conversation starts, and the viewport's height, in CSS pixels. */
+export async function firstLineTop(page: Page): Promise<{ top: number | null; viewport: number }> {
+  return page.evaluate(() => {
+    const line = [...document.querySelectorAll<HTMLElement>(".transcript .line")].find((candidate) => candidate.offsetParent !== null);
+    return { top: line ? Math.round(line.getBoundingClientRect().top + window.scrollY) : null, viewport: window.innerHeight };
+  });
+}
+
+/** The page's background colour, to check the theme. */
+export async function background(page: Page): Promise<string> {
+  return page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+}

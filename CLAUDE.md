@@ -33,17 +33,19 @@ Gotcha (measured 2026-11-24): in Git Bash, enter the folder as `cd C:/Mr_Rick/A`
 
 The demo page (`web/`, Vite + React; replays `ScenarioRecord` JSON, ADR 0002):
 
-- `npm run records:standin`: play every demo Scenario that has a script with the scripted stand-in and write `web/records/<id>.standin.json`. The page shows a "development data" notice for these. Real records go into `web/records/` under other names; the page bundles every `*.json` there at build time.
+- `npm run records:standin`: play every demo Scenario that has a script with the scripted stand-in and write `web/records/<id>.standin.json`. The page shows a "development data" notice for these. Real records go into `web/records/` under the runner's names (`<scenario>.<model>.play-NN.json`). At build time `web/vite-data.ts` puts only a small index of them (title, tags, model, passed) into the page's script; each record becomes its own chunk, loaded when a visitor opens it. Run reports are read from `reports/*.report.json`; without one the results section is absent.
 - `npm run dev`: dev server at http://localhost:5173/.
 - `npm run build`: static build into `web/dist/`, relative asset paths, so it works from any subfolder.
 - `npm run preview`: serve the build at http://localhost:4173/.
-- `npm run screenshots`: after a build, serve `web/dist/` under a subfolder path, take the review screenshots into `web/screenshots/` (desktop 1440, phone 360, light and dark) and fail on any request to another origin, any stored cookie or storage, a console error, or an internal English term in the visible text.
+- `npm run screenshots`: after a build, serve `web/dist/` under a subfolder path, take the review screenshots into `web/screenshots/` (desktop 1440, phone 360, light and dark) and fail on any request to another origin, any stored cookie or storage, a console error, an internal English term in the visible text, a document or text box wider than the screen, or a first conversation line below the first screen.
+- `npm run screenshots:review`: the same checks on a review build with ARTIFICIAL data (44 Scenarios x 3 models x 3 plays, relabelled stand-in plays, and reports made by the runner's report code with made-up dollars). The data and its build live in a temporary folder outside the repository (`DEMO_REVIEW_DATA`; `web/vite.config.ts` refuses a folder inside it), the page shows a notice that the data is artificial, screenshots go to `web/screenshots/review-*.png`, and the folder is deleted at the end (`-- --keep` keeps it). It never touches `web/records`, `reports/` or `web/dist`.
+- A host site sets the page's theme in its address: `?theme=light` or `?theme=dark` (otherwise the system setting). Nothing is stored.
 
 The MCP server (`mcp/`, the Agent's Tools for another MCP client; read `mcp/README.md`):
 
 - `node mcp/start.mjs --contact <contact> [--calendar <file>]`: start the stdio server for one Customer. The contact can come from `BOOKING_CUSTOMER_CONTACT` and the file from `BOOKING_CALENDAR_FILE` instead. Do not start it through `npm run`: npm writes its own lines to standard output and breaks the protocol.
 - `npx vitest run mcp`: its tests. One of them starts the real process.
 
-Demo page layout: the pure replay logic is `web/src/replay/` (public interface `web/src/replay/index.ts`, no React), every visitor-facing string is in `web/src/strings.ts`, components are in `web/src/components/`, design notes in `web/design/`.
+Demo page layout: the pure replay logic is `web/src/replay/` (public interface `web/src/replay/index.ts`, no React), the measured-results logic `web/src/measured/`, the host's address options `web/src/embed/`; every visitor-facing string is in `web/src/strings.ts`, including the model display names (`hu.models`); the featured Scenarios are listed in `web/src/replay/featured.ts` and the model order in `modelPreference` (`web/src/replay/catalogue.ts`); components are in `web/src/components/`, design notes in `web/design/`.
 
 Layout: the Front desk is in `src/front-desk/`, and its public interface is `src/front-desk/index.ts`; import only from there. The demo company setup is `src/demo-company.ts`. Tests sit next to the code as `*.test.ts`; shared test setups and helpers are in `src/front-desk/test-support.ts` (test-only). `src/core-purity.test.ts` fails if any non-test file under `src/` uses the built-in Date, Intl, `process` or a Node-only import.

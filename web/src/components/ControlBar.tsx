@@ -3,6 +3,8 @@ import { hu } from "../strings";
 import { BackIcon, ForwardIcon, PauseIcon, PlayIcon, RestartIcon } from "./Icons";
 
 type Props = {
+  /** Above the panes on wide screens, below them on a phone; CSS shows the one that fits. */
+  readonly placement: "top" | "bottom";
   readonly replay: Replay;
   readonly position: number;
   readonly playing: boolean;
@@ -22,12 +24,12 @@ function captionOf(stop: Stop | undefined): { moment: Moment | undefined; text: 
 }
 
 /** Play, pause, step, and the timeline: one mark per Stop, shaped by what kind of moment it is. */
-export function ControlBar({ replay, position, playing, onTogglePlay, onGoTo }: Props) {
+export function ControlBar({ placement, replay, position, playing, onTogglePlay, onGoTo }: Props) {
   const caption = captionOf(replay.stops[position - 1]);
   const atEnd = position >= replay.length;
 
   return (
-    <div className="controls" role="region" aria-label={hu.controls.region}>
+    <div className={`controls controls--${placement}`} role="region" aria-label={hu.controls.region}>
       <div className="controls-row">
         <div className="buttons">
           <button type="button" className="icon-button" onClick={() => onGoTo(0)} aria-label={hu.controls.replayFromStart} title={hu.controls.replayFromStart}>
@@ -91,7 +93,6 @@ export function ControlBar({ replay, position, playing, onTogglePlay, onGoTo }: 
       <p className={`caption${caption.moment ? ` caption--${caption.moment}` : ""}`} aria-live="polite">
         {caption.text}
       </p>
-
     </div>
   );
 }

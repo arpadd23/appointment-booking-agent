@@ -1,0 +1,100 @@
+// Build-time data for the page, as one virtual module, `virtual:demo-data`:
+//
+// - `scenarios` and `records`: a small index of every record in the records folder (title, tags,
+//   model, passed), so the page can list hundreds of records without loading their Traces. The
+//   page groups them itself (web/src/records.ts); this file imports nothing from the page.
+// - `loaders`: one dynamic import per record file. Each record becomes its own small file in the
+//   build and is fetched (same origin, relative path) only when a visitor opens it.
+// - `reports`: every `*.report.json` in the reports folder, parsed. Only that pattern: the runner's
+//   ledgers and Markdown reports are not read.
+// - `reviewBuild`: true only for a review build with artificial data (see vite.config.ts).
+//
+// Which folders are read is decided in vite.config.ts and nowhere else.
+
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Plugin } from "vite";
+import type { ScenarioRecord } from "../src/scenarios";
+
+const VIRTUAL_ID = "virtual:demo-data";
+/** Rollup's convention: a leading NUL marks a virtual module so no other plugin tries to load it. */
+const RESOLVED_ID = `${String.fromCharCode(0)}${VIRTUAL_ID}`;
+
+export type DemoDataFolders = {
+  readonly recordsDir: string;
+  readonly reportsDir: string;
+  readonly reviewBuild: boolean;
+};
+
+/** Enough of the shape to replay it; a file that is not a record is skipped with a warning, not fatal. */
+function looksLikeRecord(value: unknown): value is ScenarioRecord {
+  if (typeof value !== "object" || value === null) return false;
+  const record = value as Partial<ScenarioRecord>;
+  return (
+    typeof record.scenario?.id === "string" &&
+    Array.isArray(record.scenario.tags) &&
+    Array.isArray(record.scenario.outcomeChecks) &&
+    Array.isArray(record.trace?.events) &&
+    Array.isArray(record.startingAppointments) &&
+    Array.isArray(record.outcomeChecks) &&
+    Array.isArray(record.neverEvents) &&
+    typeof record.passed === "boolean" &&
+    typeof record.labels?.agentModel === "string"
+  );
+}
+
+function jsonFiles(folder: string, suffix: string): string[] {
+  return existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith(suffix)).sort() : [];
+}
+
+/** A path an import can use on any platform: forward slashes. */
+function importPath(path: string): string {
+  return path.split(String.fromCharCode(92)).join("/");
+}
+
+export function demoData(folders: DemoDataFolders): Plugin {
+  return {
+    name: "demo-data",
+    resolveId(id) {
+      return id === VIRTUAL_ID ? RESOLVED_ID : undefined;
+    },
+    load(id) {
+      if (id !== RESOLVED_ID) return undefined;
+      const scenarios: Record<string, { title: string; summary: string; tags: readonly string[]; checks: readonly { kind: string }[] }> = {};
+      const records: [file: string, scenarioId: string, agentModel: string, passed: boolean][] = [];
+      const loaders: string[] = [];
+      for (const file of jsonFiles(folders.recordsDir, ".json")) {
+        const path = join(folders.recordsDir, file);
+        this.addWatchFile(path);
+        const value: unknown = JSON.parse(readFileSync(path, "utf8"));
+        if (!looksLikeRecord(value)) {
+          this.warn(`Skipped ${file}: it is not a Scenario record.`);
+          continue;
+        }
+        const { scenario } = value;
+        scenarios[scenario.id] ??= {
+          title: scenario.title,
+          summary: scenario.summary,
+          tags: scenario.tags,
+          checks: scenario.outcomeChecks.map((check) => ({ kind: check.kind })),
+        };
+        records.push([file, scenario.id, value.labels.agentModel, value.passed]);
+        loaders.push(`  ${JSON.stringify(file)}: () => import(${JSON.stringify(importPath(path))}),`);
+      }
+      const reports = jsonFiles(folders.reportsDir, ".report.json").map((file) => {
+        const path = join(folders.reportsDir, file);
+        this.addWatchFile(path);
+        return JSON.parse(readFileSync(path, "utf8")) as unknown;
+      });
+      return [
+        `export const reviewBuild = ${JSON.stringify(folders.reviewBuild)};`,
+        `export const scenarios = ${JSON.stringify(scenarios)};`,
+        `export const records = ${JSON.stringify(records)};`,
+        `export const reports = ${JSON.stringify(reports)};`,
+        `export const loaders = {`,
+        ...loaders,
+        `};`,
+      ].join("\n");
+    },
+  };
+}

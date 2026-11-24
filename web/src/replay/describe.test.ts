@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ModelFailure } from "../../../src/agent";
 import { frameAt, replayOf, type StepEntry } from "./index";
 import { played } from "./test-support";
 
@@ -125,12 +126,29 @@ describe("Describing a Step in plain Hungarian", () => {
     expect(frame.steps).toHaveLength(1);
     expect(frame.steps[0]?.tone).toBe("handoff");
     expect(frame.steps[0]?.description).toEqual({
-      title: "A modell nem válaszolt; a rendszer átadta az ügyet egy munkatársnak.",
+      title: "Az AI-modell nem adott használható választ, ezért a rendszer átadta az ügyet egy munkatársnak.",
       result: "Ok: az asszisztens nem tudta befejezni.",
     });
     expect(frame.steps[0]?.events.map((event) => event.type)).toEqual(["model_failed", "handoff"]);
     expect(replay.stops.map((stop) => stop.moment)).toEqual(["customer", "handoff", "notice"]);
     expect(frame.conversation.map((line) => line.kind)).toEqual(["customer", "notice"]);
+  });
+
+  it("says when the model declined to answer, which is the only model failure a Run keeps as a record", async () => {
+    const replay = replayOf(
+      await played("simple-booking", [
+        () => {
+          throw new ModelFailure("refused", "declined");
+        },
+      ]),
+    );
+    const frame = frameAt(replay, replay.length);
+
+    expect(frame.steps.map((step) => [step.tone, step.description.title])).toEqual([
+      ["handoff", "Az AI-modell nem volt hajlandó válaszolni, ezért a rendszer átadta az ügyet egy munkatársnak."],
+    ]);
+    expect(frame.steps[0]?.events.map((event) => event.type)).toEqual(["model_failed", "handoff"]);
+    expect(frame.changed).toEqual({ conversation: true, steps: false, calendar: false });
   });
 
   it("does not name an unknown Tool outside the raw data", async () => {

@@ -68,8 +68,11 @@
   --pane-height: clamp(400px, calc(100vh - 190px), 720px);
 }
 
+/* Dark: the system setting, unless the host asked for light in the address (?theme=light); or the
+   host asked for dark (?theme=dark). main.tsx sets data-theme on <html> from the address. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --bg: #11181c;
     --surface: #18232a;
     --sunken: #141e23;
@@ -86,6 +89,29 @@
     --pass: #8fd3b0;
     --other: #4a5961;
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11181c;
+  --surface: #18232a;
+  --sunken: #141e23;
+  --ink: #e4eaec;
+  --muted: #9aaab1;
+  --line: #2b3840;
+  --accent: #86b9d0;
+  --on-accent: #0e171b;
+  --accent-soft: #1d3540;
+  --held: #e89a84;
+  --held-soft: #3a2420;
+  --person: #d9b26a;
+  --person-soft: #30291a;
+  --pass: #8fd3b0;
+  --other: #4a5961;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 *,
@@ -134,6 +160,11 @@ input {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Two wordings of one label, a full one and one for a narrow screen; CSS shows one. */
+.narrow-only {
+  display: none;
 }
 
 .visually-hidden {
@@ -205,7 +236,8 @@ input {
   color: var(--accent);
 }
 
-.stand-in {
+/* A notice about the data itself: amber, like a hand-over to a person, because a person has to know it. */
+.notice-box {
   display: flex;
   gap: var(--s3);
   align-items: flex-start;
@@ -214,64 +246,153 @@ input {
   border: 1px solid var(--person);
   border-radius: 2px;
   max-width: 68ch;
+  font-size: 15px;
 }
 
-.stand-in .icon {
+.notice-box .icon {
   color: var(--person);
   margin-top: 2px;
 }
 
-.stand-in h2 {
-  font-size: 16px;
+.notice-box strong {
   font-weight: 600;
 }
 
-.stand-in p {
-  font-size: 15px;
+/* Artificial review data: the strongest warning the page has, coral and dashed. */
+.notice-box--review {
+  background: var(--held-soft);
+  border: 2px dashed var(--held);
 }
 
-.empty-page {
+.notice-box--review .icon {
+  color: var(--held);
+}
+
+.no-model a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.lead--bottom {
+  display: none;
+}
+
+.empty-page,
+.loading {
   margin-top: var(--s6);
+  color: var(--muted);
 }
 
 /* ---------- Scenario picker ---------- */
 
 .picker {
-  margin-top: var(--s6);
-  padding-top: var(--s4);
+  margin-top: var(--s5);
+  padding-top: var(--s3);
   border-top: 1px solid var(--line);
+}
+
+.picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s4);
+  margin-bottom: var(--s3);
 }
 
 .picker-title {
   font-size: 16px;
   font-weight: 600;
-  margin-bottom: var(--s3);
 }
 
-.picker-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s3) var(--s5);
-}
-
-.picker-group {
-  display: grid;
-  gap: var(--s1);
-}
-
-.picker-group-name {
-  font-size: 13px;
+.picker-tally {
+  font-size: 14px;
   color: var(--muted);
 }
 
-.picker-group ul {
+/* Shelves: the featured few, the failing ones, then one per group. An underline marks the open one. */
+.shelves {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2);
+  gap: 0 var(--s1);
+  border-bottom: 1px solid var(--line);
 }
 
-.picker-item {
-  min-height: 40px;
+.shelf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px var(--s2) 4px;
+  margin-bottom: -1px;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.shelf:hover {
+  color: var(--ink);
+}
+
+.shelf[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+.shelf-count {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.shelf--featured {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.shelf--failing,
+.shelf-failing {
+  color: var(--held);
+}
+
+.shelf--failing[aria-pressed="true"] {
+  color: var(--held);
+  border-bottom-color: var(--held);
+}
+
+.shelf .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.shelf-failing {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title status" "group status";
+  align-items: center;
+  gap: 0 var(--s3);
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
   padding: var(--s2) var(--s3);
   background: var(--surface);
   border: 1px solid var(--line);
@@ -280,22 +401,60 @@ input {
   text-align: left;
 }
 
-.picker-item:hover {
+.pick:hover {
   border-color: var(--accent);
 }
 
-.picker-item[aria-pressed="true"] {
-  background: var(--accent);
+.pick[aria-pressed="true"] {
   border-color: var(--accent);
-  color: var(--on-accent);
+  box-shadow: inset 4px 0 0 var(--accent);
+  background: var(--accent-soft);
+}
+
+.pick-title {
+  grid-area: title;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.pick[aria-pressed="true"] .pick-title {
   font-weight: 600;
 }
 
-.picker-select {
+.pick-group {
+  grid-area: group;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pick-status {
+  grid-area: status;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pick-status .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.pick-status--ok {
+  color: var(--pass);
+}
+
+.pick-status--failed {
+  color: var(--held);
+}
+
+.picker-narrow {
   display: none;
 }
 
-.picker-select select {
+.picker-narrow select {
   width: 100%;
   min-height: 44px;
   padding: var(--s2) var(--s3);
@@ -304,8 +463,158 @@ input {
   border-radius: 2px;
 }
 
+/* ---------- Whose recording ---------- */
+
+/* Wide screens: the model chooser and the play chooser side by side, each with its label on top. */
+.recording {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--s3) var(--s6);
+  margin-top: var(--s1);
+}
+
+.recording:empty {
+  display: none;
+}
+
+.recording-label {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.models {
+  display: grid;
+  gap: var(--s1);
+}
+
+.model-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.model-option {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.model-option:hover {
+  border-color: var(--accent);
+}
+
+.model-option[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 -3px 0 var(--accent);
+  background: var(--accent-soft);
+}
+
+.model-name {
+  font-weight: 600;
+}
+
+.tally {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  font-size: 14px;
+}
+
+.tally .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.tally--ok .icon {
+  color: var(--pass);
+}
+
+.tally--failed {
+  color: var(--held);
+  font-weight: 600;
+}
+
+.recorded-by {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.recorded-by--stand-in {
+  width: fit-content;
+  padding: 0 var(--s2);
+  background: var(--person-soft);
+  color: var(--ink);
+  border-left: 3px solid var(--person);
+}
+
+.plays {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  max-width: 30rem;
+}
+
+.plays > .recording-label {
+  flex-basis: 100%;
+}
+
+.play-option {
+  min-height: 44px;
+}
+
+.play-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 52px;
+  min-height: 36px;
+  padding: var(--s1) var(--s2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.play-option .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.play-option--ok .icon {
+  color: var(--pass);
+}
+
+.play-option--failed {
+  color: var(--held);
+  border-style: dashed;
+  border-color: var(--held);
+}
+
+.play-option[aria-pressed="true"] {
+  border-color: var(--accent);
+  border-style: solid;
+  box-shadow: inset 0 -3px 0 var(--accent);
+  font-weight: 600;
+}
+
 .plays-note {
-  margin-top: var(--s2);
+  flex: 1 1 16rem;
+  margin-left: var(--s2);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.company {
   font-size: 14px;
   color: var(--muted);
 }
@@ -313,14 +622,23 @@ input {
 /* ---------- Scenario ---------- */
 
 .scenario {
-  margin-top: var(--s5);
+  margin-top: var(--s4);
   display: flex;
   flex-direction: column;
 }
 
+/* minmax(0, 1fr): no child (a wrapping row of buttons, say) may make the head wider than the page. */
 .scenario-head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s2);
+}
+
+.recording > * {
+  min-width: 0;
+}
+
+.scenario-head h2 {
   max-width: 76ch;
 }
 
@@ -334,21 +652,12 @@ input {
   max-width: 68ch;
 }
 
-.meta {
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.model--stand-in {
-  display: inline-block;
-  margin-top: var(--s1);
-  padding: 0 var(--s2);
-  background: var(--person-soft);
-  color: var(--ink);
-  border-left: 3px solid var(--person);
-}
-
 /* ---------- Controls and timeline ---------- */
+
+/* Two placements in the markup, so reading order matches what is seen; one shows at a time. */
+.controls--bottom {
+  display: none;
+}
 
 .controls {
   position: sticky;
@@ -572,8 +881,13 @@ input {
   border-left-color: var(--accent);
 }
 
+/* The legend and the keys share one line when there is room. */
 .timeline-help {
-  margin-top: var(--s4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s5);
+  margin-top: var(--s3);
 }
 
 .legend {
@@ -591,7 +905,6 @@ input {
 }
 
 .keyboard-hint {
-  margin-top: var(--s1);
   font-size: 13px;
   color: var(--muted);
 }
@@ -638,6 +951,10 @@ input {
 .pane-empty {
   color: var(--muted);
   max-width: 44ch;
+}
+
+.cal-legend + .pane-empty {
+  margin-bottom: var(--s3);
 }
 
 /* Conversation: a transcript, not chat bubbles. */
@@ -1225,6 +1542,219 @@ input {
   cursor: pointer;
 }
 
+/* ---------- Measured results ---------- */
+
+.measured {
+  margin-top: var(--s7);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: var(--s4);
+}
+
+.measured h2 {
+  font-size: 23px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.measured-lead {
+  max-width: 68ch;
+}
+
+.pass-chart {
+  margin: 0;
+  padding: var(--s4) var(--s5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.pass-rows {
+  display: grid;
+  gap: var(--s4);
+}
+
+.pass-row,
+.pass-scale {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) 7.5rem;
+  align-items: center;
+  gap: var(--s1) var(--s4);
+}
+
+.pass-name {
+  font-weight: 600;
+}
+
+.pass-track,
+.pass-scale-track {
+  position: relative;
+  height: 24px;
+}
+
+.pass-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid var(--line);
+}
+
+.pass-grid {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-left: 1px solid var(--line);
+}
+
+.pass-band {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+}
+
+.pass-dot {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.pass-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.pass-value strong {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.pass-range {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pass-sentence {
+  grid-column: 2 / -1;
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 76ch;
+}
+
+.pass-scale {
+  margin-top: var(--s2);
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pass-scale-track {
+  height: 16px;
+}
+
+.pass-scale-track span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.pass-scale-track span:first-child {
+  transform: none;
+}
+
+.pass-scale-track span:last-child {
+  transform: translateX(-100%);
+}
+
+.pass-chart figcaption {
+  margin-top: var(--s3);
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 76ch;
+}
+
+.measured-table-wrap {
+  overflow-x: auto;
+}
+
+.measured-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.measured-table th,
+.measured-table td {
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.measured-table thead th {
+  font-weight: 600;
+  border-bottom: 2px solid var(--ink);
+}
+
+.measured-table tbody th {
+  font-weight: 400;
+  color: var(--muted);
+  width: 34%;
+}
+
+.measured-table .row-section th {
+  padding-top: var(--s4);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.measured-table .row-sub {
+  padding-left: var(--s5);
+}
+
+.cell-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.cell-mark .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.cell-mark--ok .icon {
+  color: var(--pass);
+}
+
+.cell-mark--failed {
+  color: var(--held);
+  font-weight: 600;
+}
+
+.measured-notes h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.measured-notes ul {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s2);
+  padding-left: var(--s4);
+  list-style: disc;
+  max-width: 76ch;
+  font-size: 14px;
+  color: var(--muted);
+}
+
 .page-foot {
   margin-top: var(--s6);
   font-size: 14px;
@@ -1255,39 +1785,183 @@ input {
 /* ---------- Phone: one pane at a time, controls stick to the bottom ---------- */
 
 @media (max-width: 759px) {
+  /* The phone opens on the replay: a short title, the notices in small type, one select, the
+     Scenario, and the conversation within the first screen. The longer introduction moves to the
+     foot of the page. Everything stays in reading order; nothing is reordered with CSS. */
   .page {
-    padding-top: var(--s5);
+    padding-top: var(--s4);
   }
 
-  .picker-list {
+  .intro {
+    gap: var(--s3);
+  }
+
+  .intro h1 {
+    font-size: 23px;
+    line-height: 1.2;
+  }
+
+  .intro-side {
+    gap: var(--s2);
+  }
+
+  .lead--top {
     display: none;
   }
 
-  .picker-select {
+  .lead--bottom {
     display: block;
   }
 
+  .no-model {
+    font-size: 14px;
+    padding-left: var(--s2);
+  }
+
+  .no-model .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .notice-box {
+    gap: var(--s2);
+    padding: var(--s2) var(--s3);
+    font-size: 14px;
+  }
+
+  .notice-box .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .picker {
+    margin-top: var(--s4);
+    padding-top: var(--s3);
+  }
+
+  .picker-head {
+    display: none;
+  }
+
+  .picker-wide {
+    display: none;
+  }
+
+  .picker-narrow {
+    display: grid;
+    gap: var(--s1);
+  }
+
+  /* The select shows the Scenario itself; its label is for screen readers. */
+  .picker-narrow-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .scenario {
+    margin-top: var(--s4);
+  }
+
   .scenario-head {
-    order: 0;
+    gap: var(--s1);
+  }
+
+  .scenario-head h2 {
+    font-size: 19px;
+  }
+
+  .summary {
+    font-size: 15px;
+  }
+
+  .recording {
+    display: grid;
+    gap: var(--s2);
+  }
+
+  .plays > .recording-label {
+    flex-basis: auto;
+  }
+
+  .wide-only {
+    display: none;
+  }
+
+  .narrow-only {
+    display: inline;
+  }
+
+  /* "AI-modell" over three short buttons that share the width; "Lejátszás" beside the plays. */
+  .models {
+    gap: 2px;
+  }
+
+  .plays {
+    display: grid;
+    max-width: none;
+    grid-template-columns: 5.25rem repeat(auto-fill, minmax(48px, 1fr));
+    align-items: center;
+    gap: var(--s2);
+  }
+
+  .recording-label {
+    font-size: 13px;
+  }
+
+  .model-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    gap: var(--s1);
+  }
+
+  .model-option {
+    gap: 0;
+    padding: 2px var(--s2);
+    align-content: center;
+  }
+
+  .model-name {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .tally {
+    font-size: 13px;
+  }
+
+  .play-option {
+    min-width: 0;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .plays-note {
+    display: none;
+  }
+
+  .controls--top {
+    display: none;
   }
 
   .tabs {
-    order: 1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: var(--s4);
+    margin-top: var(--s3);
     border-bottom: 1px solid var(--line);
   }
 
   .panes {
-    order: 2;
     display: block;
     margin-top: 0;
     border-top: 0;
   }
 
-  .controls {
-    order: 3;
+  .controls--bottom {
+    display: block;
     top: auto;
     bottom: 0;
     margin-top: 0;
@@ -1298,8 +1972,86 @@ input {
   }
 
   .results {
-    order: 4;
     padding: var(--s4);
+  }
+
+  .pass-chart {
+    padding: var(--s3);
+  }
+
+  .pass-row,
+  .pass-scale {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .pass-name {
+    grid-column: 1;
+  }
+
+  .pass-value {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .pass-track {
+    grid-column: 1 / -1;
+  }
+
+  .pass-sentence {
+    grid-column: 1 / -1;
+  }
+
+  .pass-scale > span:first-child {
+    display: none;
+  }
+
+  .pass-scale-track {
+    grid-column: 1 / -1;
+  }
+
+  /* The table restacks: each label on its own line, then one aligned column per model. */
+  .measured-table,
+  .measured-table thead,
+  .measured-table tbody {
+    display: block;
+  }
+
+  .measured-table tr {
+    display: grid;
+    grid-template-columns: repeat(var(--models, 1), minmax(0, 1fr));
+    column-gap: var(--s2);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .measured-table th,
+  .measured-table td {
+    padding: var(--s1) 0;
+    border-bottom: 0;
+    font-size: 14px;
+  }
+
+  .measured-table thead td {
+    display: none;
+  }
+
+  .measured-table tbody th,
+  .measured-table .row-section th {
+    grid-column: 1 / -1;
+    width: auto;
+    padding-top: var(--s2);
+    padding-bottom: 0;
+  }
+
+  .measured-table tbody td {
+    padding-bottom: var(--s2);
+  }
+
+  .measured-table .row-sub {
+    padding-left: var(--s3);
+  }
+
+  .measured-table .row-section {
+    border-bottom: 0;
   }
 
   .tab {
@@ -1376,6 +2128,7 @@ input {
 
   .caption {
     font-size: 14px;
+    -webkit-line-clamp: 1;
   }
 
   .timeline-help {
@@ -1415,7 +2168,8 @@ input {
     height: 44px;
   }
 
-  .picker-item {
+  .shelf,
+  .play-option {
     min-height: 44px;
   }
 }

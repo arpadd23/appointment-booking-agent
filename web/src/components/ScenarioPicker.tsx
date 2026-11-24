@@ -1,74 +1,125 @@
-import type { ScenarioTag } from "../../../src/scenarios";
-import type { ScenarioChoice } from "../replay";
+import { useState } from "react";
+import type { Catalogue, GroupId, ScenarioEntry } from "../replay";
 import { hu } from "../strings";
+import { CheckIcon, CrossIcon } from "./Icons";
 
 type Props = {
-  readonly choices: readonly ScenarioChoice[];
+  readonly catalogue: Catalogue;
   readonly selectedId: string;
   readonly onSelect: (scenarioId: string) => void;
 };
 
-function groupName(group: ScenarioTag | "other"): string {
-  return group === "other" ? hu.otherGroup : hu.tagGroups[group];
+/** A shelf of the picker: the featured few, the failing ones, or one group. */
+type Shelf = "featured" | "failing" | GroupId;
+
+function shelfName(shelf: Shelf): string {
+  return shelf === "featured" ? hu.picker.featured : shelf === "failing" ? hu.picker.failing : hu.groups[shelf];
 }
 
-/** The Scenario list, grouped. A list of buttons on wide screens, a native select on a phone. */
-export function ScenarioPicker({ choices, selectedId, onSelect }: Props) {
-  const groups: { group: ScenarioTag | "other"; choices: ScenarioChoice[] }[] = [];
-  for (const choice of choices) {
-    const last = groups.at(-1);
-    if (last && last.group === choice.group) last.choices.push(choice);
-    else groups.push({ group: choice.group, choices: [choice] });
-  }
-  const selected = choices.find((choice) => choice.scenarioId === selectedId);
-  const playsNote = selected ? hu.picker.playsSummary(selected.plays, selected.passedPlays) : "";
+function Status({ scenario }: { readonly scenario: ScenarioEntry }) {
+  const ok = scenario.passed === scenario.plays;
+  return (
+    <span className={`pick-status ${ok ? "pick-status--ok" : "pick-status--failed"}`}>
+      {ok ? <CheckIcon /> : <CrossIcon />}
+      <span aria-hidden="true">{hu.picker.playsShort(scenario.plays, scenario.passed)}</span>
+      <span className="visually-hidden">, {hu.picker.plays(scenario.plays, scenario.passed)}</span>
+    </span>
+  );
+}
+
+/**
+ * The Scenario list, grouped. Wide screens: a row of shelves (the featured few first, then the
+ * failing ones, then every group, each with its count) and the Scenarios of the open shelf.
+ * Phones: one native select with the same shelves as option groups.
+ */
+export function ScenarioPicker({ catalogue, selectedId, onSelect }: Props) {
+  const byId = new Map(catalogue.scenarios.map((scenario) => [scenario.scenarioId, scenario]));
+  const selected = byId.get(selectedId);
+  const shelves: { shelf: Shelf; ids: readonly string[]; failing: number }[] = [
+    ...(catalogue.featured.length > 0 ? [{ shelf: "featured" as const, ids: catalogue.featured, failing: 0 }] : []),
+    ...(catalogue.failing.length > 0 ? [{ shelf: "failing" as const, ids: catalogue.failing, failing: 0 }] : []),
+    ...catalogue.groups.map((group) => ({ shelf: group.group, ids: group.scenarioIds, failing: group.failing })),
+  ];
+  const [open, setOpen] = useState<Shelf>(() =>
+    catalogue.featured.includes(selectedId) ? "featured" : (selected?.group ?? shelves[0]?.shelf ?? "featured"),
+  );
+  const openShelf = shelves.find((candidate) => candidate.shelf === open) ?? shelves[0];
+  const mixedShelf = open === "featured" || open === "failing";
 
   return (
     <nav className="picker" aria-labelledby="picker-title">
-      <h2 id="picker-title" className="picker-title">
-        {hu.picker.heading}
-      </h2>
-
-      <div className="picker-list">
-        {groups.map(({ group, choices: inGroup }) => (
-          <div className="picker-group" key={group} role="group" aria-labelledby={`group-${group}`}>
-            <span className="picker-group-name" id={`group-${group}`}>
-              {groupName(group)}
-            </span>
-            <ul>
-              {inGroup.map((choice) => (
-                <li key={choice.scenarioId}>
-                  <button
-                    type="button"
-                    className="picker-item"
-                    aria-pressed={choice.scenarioId === selectedId}
-                    onClick={() => onSelect(choice.scenarioId)}
-                  >
-                    {choice.title}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      <div className="picker-head">
+        <h2 id="picker-title" className="picker-title">
+          {hu.picker.heading}
+        </h2>
+        <p className="picker-tally">
+          {hu.picker.tally(catalogue.scenarios.length, catalogue.groups.length)}{" "}
+          {catalogue.failing.length === 0 ? hu.picker.allPassed : hu.picker.someFailed(catalogue.failing.length)}
+        </p>
       </div>
 
-      <label className="picker-select">
-        <span className="visually-hidden">{hu.picker.heading}</span>
+      <div className="picker-wide">
+        <div className="shelves" role="group" aria-label={hu.picker.groupsLabel}>
+          {shelves.map(({ shelf, ids, failing }) => (
+            <button
+              key={shelf}
+              type="button"
+              className={`shelf shelf--${shelf === "featured" || shelf === "failing" ? shelf : "group"}`}
+              aria-pressed={shelf === openShelf?.shelf}
+              aria-controls="picker-items"
+              onClick={() => setOpen(shelf)}
+            >
+              {shelf === "failing" && <CrossIcon />}
+              <span className="shelf-name">{shelfName(shelf)}</span>
+              <span className="shelf-count" aria-hidden="true">
+                {ids.length}
+              </span>
+              <span className="visually-hidden">, {hu.picker.count(ids.length)}</span>
+              {failing > 0 && (
+                <span className="shelf-failing">
+                  <CrossIcon />
+                  <span aria-hidden="true">{failing}</span>
+                  <span className="visually-hidden">, {hu.picker.failingInGroup(failing)}</span>
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        <ul className="picks" id="picker-items" aria-label={openShelf ? shelfName(openShelf.shelf) : hu.picker.heading}>
+          {(openShelf?.ids ?? []).map((id) => {
+            const scenario = byId.get(id);
+            if (!scenario) return null;
+            return (
+              <li key={id}>
+                <button type="button" className="pick" aria-pressed={id === selectedId} onClick={() => onSelect(id)}>
+                  <span className="pick-title">{scenario.title}</span>
+                  {mixedShelf && <span className="pick-group">{hu.groups[scenario.group]}</span>}
+                  <Status scenario={scenario} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <label className="picker-narrow">
+        <span className="picker-narrow-label">{hu.picker.heading}</span>
         <select value={selectedId} onChange={(event) => onSelect(event.target.value)}>
-          {groups.map(({ group, choices: inGroup }) => (
-            <optgroup key={group} label={groupName(group)}>
-              {inGroup.map((choice) => (
-                <option key={choice.scenarioId} value={choice.scenarioId}>
-                  {choice.title}
-                </option>
-              ))}
+          {shelves.map(({ shelf, ids }) => (
+            <optgroup key={shelf} label={`${shelfName(shelf)} (${hu.picker.count(ids.length)})`}>
+              {ids.map((id) => {
+                const scenario = byId.get(id);
+                return scenario ? (
+                  <option key={`${shelf}-${id}`} value={id}>
+                    {hu.picker.option(scenario.title, scenario.plays, scenario.passed)}
+                  </option>
+                ) : null;
+              })}
             </optgroup>
           ))}
         </select>
       </label>
-
-      {playsNote !== "" && <p className="plays-note">{playsNote}</p>}
     </nav>
   );
 }

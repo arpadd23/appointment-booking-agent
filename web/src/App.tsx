@@ -1,193 +1,147 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarPane } from "./components/CalendarPane";
-import { ControlBar, TimelineLegend } from "./components/ControlBar";
-import { ConversationPane } from "./components/ConversationPane";
+import { useEffect, useMemo, useState } from "react";
+import type { ScenarioRecord } from "../../src/scenarios";
 import { InfoIcon, WarningIcon } from "./components/Icons";
-import { ResultPanel } from "./components/ResultPanel";
+import { MeasuredResults } from "./components/MeasuredResults";
+import { Player } from "./components/Player";
+import { RecordingChooser } from "./components/RecordingChooser";
 import { ScenarioPicker } from "./components/ScenarioPicker";
-import { StepsPane } from "./components/StepsPane";
-import { chooseRecords, frameAt, isStandIn, replayOf, type LoadedRecord, type Replay } from "./replay";
+import type { ModelResult } from "./measured";
+import { buildCatalogue, playsOf, type RecordEntry } from "./replay";
 import { hu } from "./strings";
 
-export type PaneId = "conversation" | "steps" | "calendar";
-const PANES: readonly PaneId[] = ["conversation", "steps", "calendar"];
-
-/** How long the replay rests on a Stop while playing: longer for more text to read. */
-function dwellMs(replay: Replay, position: number): number {
-  const stop = replay.stops[position];
-  if (!stop) return 1200;
-  const characters =
-    stop.lines.reduce((sum, line) => sum + line.text.length, 0) +
-    (stop.step ? stop.step.description.title.length + (stop.step.description.result?.length ?? 0) : 0);
-  return Math.min(Math.max(900 + characters * 22, 1400), 5200);
-}
+type Props = {
+  readonly entries: readonly RecordEntry[];
+  readonly loadRecord: (file: string) => Promise<ScenarioRecord>;
+  readonly results: readonly ModelResult[];
+  readonly reviewBuild: boolean;
+};
 
 function scenarioIdFromHash(): string {
   return decodeURIComponent(window.location.hash.replace(/^#/, ""));
 }
 
-/** Keys that belong to the focused control, not to the replay. */
-function keyBelongsToControl(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.closest("input, select, textarea, button, summary, a") !== null;
+/** The record of one file, loaded when the file changes. */
+function useRecord(file: string | undefined, loadRecord: Props["loadRecord"]) {
+  const [state, setState] = useState<{ file: string; record?: ScenarioRecord; failed?: boolean } | undefined>();
+  useEffect(() => {
+    if (file === undefined) return;
+    let current = true;
+    loadRecord(file).then(
+      (record) => current && setState({ file, record }),
+      () => current && setState({ file, failed: true }),
+    );
+    return () => {
+      current = false;
+    };
+  }, [file, loadRecord]);
+  return state?.file === file ? state : undefined;
 }
 
-export function App({ records }: { records: readonly LoadedRecord[] }) {
-  const choices = useMemo(() => chooseRecords(records), [records]);
+export function App({ entries, loadRecord, results, reviewBuild }: Props) {
+  const catalogue = useMemo(() => buildCatalogue(entries), [entries]);
   const [scenarioId, setScenarioId] = useState(() => {
     const fromHash = scenarioIdFromHash();
-    return choices.some((choice) => choice.scenarioId === fromHash) ? fromHash : (choices[0]?.scenarioId ?? "");
+    if (catalogue.scenarios.some((scenario) => scenario.scenarioId === fromHash)) return fromHash;
+    return catalogue.featured[0] ?? catalogue.scenarios[0]?.scenarioId ?? "";
   });
-  const choice = choices.find((candidate) => candidate.scenarioId === scenarioId) ?? choices[0];
-  const replay = useMemo(() => (choice ? replayOf(choice.record) : undefined), [choice]);
-  const [position, setPosition] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [pane, setPane] = useState<PaneId>("conversation");
+  // The model the visitor chose last; kept across Scenarios that this model played.
+  const [model, setModel] = useState<string | undefined>();
+  const [playIndex, setPlayIndex] = useState(0);
 
-  const length = replay?.length ?? 0;
-  const goTo = useCallback((next: number) => setPosition(Math.min(Math.max(next, 0), length)), [length]);
+  const scenario = catalogue.scenarios.find((candidate) => candidate.scenarioId === scenarioId) ?? catalogue.scenarios[0];
+  const modelPlays = scenario ? playsOf(scenario, model) : undefined;
+  const play = modelPlays?.plays[playIndex] ?? modelPlays?.plays[0];
+  const loaded = useRecord(play?.file, loadRecord);
 
-  const selectScenario = useCallback((id: string) => {
+  const selectScenario = (id: string) => {
     setScenarioId(id);
-    setPosition(0);
-    setPlaying(false);
+    setPlayIndex(0);
     try {
       window.history.replaceState(null, "", `#${encodeURIComponent(id)}`);
     } catch {
       // A sandboxed embed may refuse; the page works without the address.
     }
-  }, []);
+  };
 
-  const togglePlay = useCallback(() => {
-    if (playing) {
-      setPlaying(false);
-      return;
-    }
-    if (position >= length) setPosition(0);
-    setPlaying(true);
-  }, [playing, position, length]);
-
-  // Playing: advance one Stop at a time; stop at the end.
-  useEffect(() => {
-    if (!playing || !replay) return;
-    if (position >= replay.length) {
-      setPlaying(false);
-      return;
-    }
-    // The first Stop comes at once after pressing play.
-    const timer = window.setTimeout(() => setPosition((current) => current + 1), position === 0 ? 250 : dwellMs(replay, position));
-    return () => window.clearTimeout(timer);
-  }, [playing, position, replay]);
-
-  // Keyboard: space plays or pauses, arrows step, Home and End jump.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || keyBelongsToControl(event.target)) return;
-      if (event.key === " ") togglePlay();
-      else if (event.key === "ArrowLeft") {
-        setPlaying(false);
-        goTo(position - 1);
-      } else if (event.key === "ArrowRight") {
-        setPlaying(false);
-        goTo(position + 1);
-      } else if (event.key === "Home") goTo(0);
-      else if (event.key === "End") goTo(length);
-      else return;
-      event.preventDefault();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [togglePlay, goTo, position, length]);
-
-  const frame = replay ? frameAt(replay, position) : undefined;
-  const standIn = choice ? isStandIn(choice.record) : false;
-  const anyStandIn = choices.some((candidate) => isStandIn(candidate.record));
+  const notice =
+    catalogue.data === "stand-in" ? hu.page.standInNotice.body : catalogue.data === "mixed" ? hu.page.standInNotice.mixedBody : undefined;
 
   return (
     <div className="page">
       <header className="intro">
         <h1>{hu.page.heading}</h1>
         <div className="intro-side">
-          <p className="lead">{hu.page.lead}</p>
+          <p className="lead lead--top">{hu.page.lead}</p>
           <p className="no-model">
             <InfoIcon />
-            <span>{hu.page.noModelHere}</span>
+            <span>
+              {hu.page.noModelHere}
+              {results.length > 0 && (
+                <>
+                  {" "}
+                  <a href="#meresek">{hu.page.toResults}</a>
+                </>
+              )}
+            </span>
           </p>
-          {anyStandIn && (
-            <aside className="stand-in" aria-labelledby="stand-in-title">
+          {reviewBuild && (
+            <aside className="notice-box notice-box--review" aria-labelledby="review-title">
               <WarningIcon />
-              <div>
-                <h2 id="stand-in-title">{hu.page.standInNotice.title}</h2>
-                <p>{hu.page.standInNotice.body}</p>
-              </div>
+              <p>
+                <strong id="review-title">{hu.page.reviewNotice.title}</strong> {hu.page.reviewNotice.body}
+              </p>
+            </aside>
+          )}
+          {notice !== undefined && (
+            <aside className="notice-box" aria-labelledby="stand-in-title">
+              <WarningIcon />
+              <p>
+                <strong id="stand-in-title">{hu.page.standInNotice.title}</strong> {notice}
+              </p>
             </aside>
           )}
         </div>
       </header>
 
-      {!choice || !replay || !frame ? (
+      {!scenario || !modelPlays || !play ? (
         <p className="empty-page">{hu.page.noRecords}</p>
       ) : (
         <>
-          <ScenarioPicker choices={choices} selectedId={choice.scenarioId} onSelect={selectScenario} />
+          <ScenarioPicker catalogue={catalogue} selectedId={scenario.scenarioId} onSelect={selectScenario} />
 
           <section className="scenario" aria-labelledby="scenario-title">
             <div className="scenario-head">
-              <h2 id="scenario-title">{choice.title}</h2>
-              <p className="summary">{choice.summary}</p>
-              <p className="meta">
-                <span>{hu.page.companyIntro(choice.record.company.companyName)}</span>{" "}
-                <span className={standIn ? "model model--stand-in" : "model"}>
-                  {hu.page.recordedWith(choice.record.labels.agentModel)}
-                </span>
+              <h2 id="scenario-title">{scenario.title}</h2>
+              <p className="summary">{scenario.summary}</p>
+              <RecordingChooser
+                scenario={scenario}
+                shown={modelPlays}
+                playIndex={modelPlays.plays.indexOf(play)}
+                onModel={(next) => {
+                  setModel(next);
+                  setPlayIndex(0);
+                }}
+                onPlay={setPlayIndex}
+                sayWhoRecorded={catalogue.data !== "stand-in"}
+              />
+            </div>
+
+            {loaded?.record ? (
+              <Player key={play.file} record={loaded.record} />
+            ) : (
+              <p className="loading" role="status">
+                {loaded?.failed ? hu.page.loadFailed : hu.page.loading}
               </p>
-            </div>
-
-            <TimelineLegend replay={replay} />
-
-            <ControlBar
-              replay={replay}
-              position={frame.position}
-              playing={playing}
-              onTogglePlay={togglePlay}
-              onGoTo={(next) => {
-                setPlaying(false);
-                goTo(next);
-              }}
-            />
-
-            <div className="tabs" role="group" aria-label={hu.panes.switcher}>
-              {PANES.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={pane === id}
-                  aria-controls={`pane-${id}`}
-                  className="tab"
-                  onClick={() => setPane(id)}
-                >
-                  {hu.panes.short[id]}
-                  {frame.changed[id] && pane !== id && (
-                    <span className="tab-dot">
-                      <span className="visually-hidden">, {hu.panes.changed}</span>
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-
-            <div className="panes" data-pane={pane}>
-              <ConversationPane frame={frame} active={pane === "conversation"} />
-              <StepsPane frame={frame} active={pane === "steps"} />
-              <CalendarPane replay={replay} frame={frame} active={pane === "calendar"} />
-            </div>
-
-            <ResultPanel choice={choice} frame={frame} onJumpToEnd={() => goTo(length)} />
+            )}
           </section>
         </>
       )}
 
+      {results.length > 0 && <MeasuredResults results={results} reviewBuild={reviewBuild} />}
+
       <footer className="page-foot">
+        <p className="lead lead--bottom">{hu.page.lead}</p>
+        {loaded?.record && <p className="company">{hu.page.companyIntro(loaded.record.company.companyName)}</p>}
         <p>{hu.page.footer}</p>
       </footer>
     </div>

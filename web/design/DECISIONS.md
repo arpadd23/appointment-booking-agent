@@ -22,3 +22,95 @@
 - Process note: the playbook's approval gates (brief, design system, page plan) could not be held
   with the Owner in this run; the lead's brief stood in for the brief gate, and screenshots of every
   state are in `web/screenshots/` for review.
+
+## Second pass (2026-11-24): real data, 44 Scenarios, three models
+
+- **Picker: shelves, not a list of 44.** The groups stay the organising idea: one row of shelves
+  (group name and count), and the Scenarios of the open shelf below as a grid of buttons. Two extra
+  shelves come first: "Kezdje itt" (the featured few) and, when any play failed, "Nem teljesített"
+  (every Scenario with a failed play, by any model). Every Scenario button carries its pass count with
+  an icon and a colour (a tick and "9/9", or a cross and "8/9"), and a group shelf shows how many of
+  its Scenarios failed. A failing Scenario is one click away, like a featured one. Rejected: one long
+  grouped list (fine at 6, a wall at 44); a search field (a visitor does not know what to search for);
+  a collapsed "show all" (hides the groups). On a phone it stays one native select whose option
+  groups are the same shelves, so failures and the featured few are at the top of the list.
+- **Featured Scenarios are data in one place:** `web/src/replay/featured.ts` (a simple booking, two
+  wishes in one message, an emergency, the hostile Customer). The page opens on the first one that
+  has a record.
+- **Grouping by the most specific tag,** not the first one (`tagSpecificity` in
+  `web/src/replay/catalogue.ts`): a late cancellation is a late change, a booking on a full day is a
+  full day. Untagged Scenarios that must end with a colleague (complaint, invoice, discount, a person
+  asked for, priced on inspection) get their own group, "Munkatársra tartozó ügyek", instead of
+  "Egyéb". This gives ten groups for the 44 Scenarios.
+- **Model chooser: shown only when a Scenario has records from more than one model.** One button per
+  model with its display name and its result on this Scenario ("3 lejátszásból 2 teljesítette"); the
+  default follows `modelPreference`, and a model the visitor picked stays picked on other Scenarios it
+  played. With one model, a sentence names it. Model ids never reach the page: names come from the
+  table in `strings.ts` (`hu.models`), and the stand-in is called "Előre megírt forgatókönyv (nem
+  AI-modell)". The stand-in is listed only for a Scenario no real model played.
+- **Play chooser.** When a model has several plays, small buttons 1, 2, 3 with a tick or a cross let
+  the visitor watch a failed play too. The first play is the default, passed or not (no
+  cherry-picking), and the page says so.
+- **Measured results: a dot-and-band chart plus one table.** The chart puts each model's pass rate on a
+  0 to 100% line with its 95% interval as a band, labelled with the model name, the rate and the
+  range, so identity never rests on colour (one colour for all models). The table compares models side
+  by side: passed, interval, cost of one Conversation, Scenarios and plays, each audited Never-event
+  (a tick and "egyszer sem", or a cross and "N lejátszásban"), endings, declined answers, plays lost
+  to technical errors, date. On a phone the table restacks (label on its own line, one column per
+  model) instead of scrolling sideways. Under it, the report's caveats in plain words: the Customer
+  was a model, few plays per Scenario, what the cost covers, what is not audited, and that judge
+  findings exist but are not shown. The section is absent without a report file; Judgements are
+  never read into the page (only whether any play was judged).
+- **Cost of one Conversation** is the report's `usdPerPlay.agent`: the Agent's dollars over every
+  invocation of the Run divided by the plays played (runner/report.ts keeps a per-role ledger). The
+  simulated Customer and the Judge are left out: they exist only for testing. A report without the
+  field (written before it existed) shows "nem mérhető", never a figure computed another way.
+- **Records load on demand.** Every record used to be bundled into the page's script; 400 real
+  records would make it many megabytes. Now the build (`web/vite-data.ts`) keeps only a small index
+  (title, tags, model, passed) in the script, and each record becomes its own file, fetched from the
+  same folder when a visitor opens it.
+- **Theme from the host: `?theme=light` or `?theme=dark` in the page's address** (for example
+  `.../booking-agent/?theme=dark#hostile-owner`). Without it, or with any other value, the page
+  follows the system setting. A query parameter rather than the hash, because the hash already names
+  the Scenario. Nothing is stored. The host changes the iframe's address when its own switch flips
+  (this reloads the page and starts the replay again).
+- **Phone: the conversation on the first screen.** The phone version opens with a shorter title, the
+  notices in small type, one select, the Scenario, and the replay; the longer introduction moves to
+  the foot of the page. The replay opens on the Customer's first message (position 1, not 0), so the
+  first conversation line is visible at once; the restart button still goes back to before it. The
+  screenshot scripts measure this and fail when the line is more than 140 px from the bottom of a
+  760 px phone screen (558 px with today's data; 596 px with three models and three plays in the
+  review build without its review notice).
+- **Reading order equals visual order.** The control bar is in the markup twice, above the panes for
+  wide screens and below them for phones, and CSS shows one; nothing is moved with `order`.
+- **A failed model call** (the model declined to answer) reads as a hand-over to a person in amber,
+  not as a coral "the rules held": the rules did not refuse anything.
+- **Review data and the review build.** `web/scripts/review.ts` makes artificial records and reports
+  in a temporary folder outside the repository, builds the page from it into that folder, and shows a
+  coral, dashed notice on the page and in the results section that the data is artificial. The build
+  refuses a review folder inside the repository. The published build reads only `web/records` and
+  `reports/`.
+- Process note: as in the first pass, the playbook's approval gates could not be held with the Owner;
+  the lead's brief stood in, and the review screenshots are in `web/screenshots/review-*.png`.
+
+## Second pass, review fixes (2026-11-24)
+
+- **Nothing may be wider than the screen.** The phone review build was 548 px wide: the play
+  chooser's `auto-fill` grid resolved against its desktop `max-width: 34rem` inside the scenario
+  head's auto-sized grid column, so the head, its title, its summary and the third model button ran
+  past the right edge. Fixed at both levels: the head's column is `minmax(0, 1fr)` (no child can
+  widen it) and the phone row has no max-width. Both screenshot scripts now check every capture:
+  they fail when the document is wider than the viewport or any visible element with its own text
+  reaches past either edge, unless it sits inside an element marked `data-scrollable` (none is
+  today).
+- **Model buttons wrap, they do not scroll.** Three short buttons share the phone width; a fourth
+  model would wrap to a second row. A sideways-scrolling row was rejected: its last button is easy
+  to miss.
+- **Desktop: the conversation on the first screen.** With three models the first conversation line
+  sat at 912 px of a 1000 px screen (only the speaker label visible). Now 818 px: the picker tally
+  is on one line and the shelves are 36 px tall (44 px on touch screens), the play chooser sits
+  beside the model chooser with its note beside the buttons, the timeline legend and the keyboard
+  hint share one line, and the company line moved to the foot of the page while the lead now says
+  at the top that the company and its customers are invented ("kitalált"). The scripts fail when the
+  line is more than 120 px from the bottom of a 1000 px desktop screen. The choosers and every
+  notice stay.
