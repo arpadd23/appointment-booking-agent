@@ -61,8 +61,8 @@ Buttons (icon plus hidden label, 44 px targets on touch), the picker (shelves wi
 the open one, Scenario buttons with a pass count; the selected one gets a teal inset bar and the soft
 teal ground), the model chooser (one button per model with its tally; a teal underline marks the
 chosen one) and the play chooser (small numbered buttons, a failed play dashed in coral), the
-measured-results chart (one teal dot per model on a 0 to 100% line, the 95% interval as a soft teal
-band with a teal edge, labels in ink) and its table (row labels muted, values in ink, ticks and
+measured-results chart (one teal dot per model on a 0 to 100% line, no band, the count such as
+"44/44" and the labels in ink) and its table (row labels muted, values in ink, ticks and
 crosses with words), the timeline (a native range input over
 a row of marks, one per Stop, shaped by kind: refusals and blocked messages rise above the line),
 Step entries with a tone rail, the Confirmation slip, notices, the calendar (one lane per

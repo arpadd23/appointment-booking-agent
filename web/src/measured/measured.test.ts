@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { played } from "../replay/test-support";
-import { measuredResults, readReports } from "./index";
+import { measuredPageText, measuredResults, readReports } from "./index";
 import { fixtureReport, withOutcome } from "./test-support";
 
 async function threePlays() {
@@ -22,6 +22,14 @@ describe("Reading the Run reports the build found", () => {
     expect(reports.map((report) => report.agent.model)).toEqual(["claude-opus-5-5", "claude-haiku-5-5"]);
   });
 
+  it("reads a report with or without the pass-rate interval earlier reports carried", async () => {
+    const report = fixtureReport({ model: "claude-haiku-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.01 }] });
+    const earlier = { ...report, passRateInterval: { low: 0.2077, high: 0.9385 } };
+
+    expect(readReports([report])).toHaveLength(1);
+    expect(readReports([earlier])).toHaveLength(1);
+  });
+
   it("drops a report with no plays: there is nothing measured to show", async () => {
     const empty = fixtureReport({ model: "claude-opus-5-5", records: [], invocations: [{ played: 0, agentUsd: 0 }] });
 
@@ -30,7 +38,7 @@ describe("Reading the Run reports the build found", () => {
 });
 
 describe("What the page says about one model's Run", () => {
-  it("states the pass rate with its 95% interval, the size of the Run, and the date, in plain Hungarian", async () => {
+  it("states the counts, the size of the Run, and the date, in plain Hungarian, with no interval and no rate", async () => {
     const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.0936 }] });
 
     const [result] = measuredResults([report]);
@@ -44,17 +52,46 @@ describe("What the page says about one model's Run", () => {
       playsPerScenario: 1,
     });
     expect(result?.passRate).toBeCloseTo(2 / 3, 6);
-    expect(result?.interval.low).toBeCloseTo(0.2077, 4);
-    expect(result?.interval.high).toBeCloseTo(0.9385, 4);
+    expect(result).not.toHaveProperty("interval");
     expect(result?.text).toMatchObject({
-      passRate: "67%",
-      headline: "3 lejátszásból 2 teljesítette az összes ellenőrzést.",
-      interval: "21–94%",
-      intervalSentence: "Ennyi lejátszásból a valódi arány csak durván becsülhető: 95%-os valószínűséggel 21% és 94% között van.",
+      count: "2/3",
+      passedCell: "2 / 3",
       scope: "3 helyzet, helyzetenként 1 lejátszás, összesen 3 lejátszás.",
       date: "2026. november 24.",
       customer: "Az ügyfelet egy másik AI-modell (Claude Haiku 5.5) alakította egy leírt szerep alapján, nem valódi ember.",
     });
+    expect(JSON.stringify(result?.text)).not.toMatch(/%|95|tartomány/);
+  });
+
+  it("says the trial run's result in the Owner's words: one play per predefined situation, and how many ended with a person", async () => {
+    const report = fixtureReport({ model: "claude-haiku-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.01 }] });
+    const trial = {
+      ...report,
+      summary: { ...report.summary, played: 44, passed: 44 },
+      endings: { customer_finished: 26, handed_off: 18, message_limit: 0 },
+    };
+
+    const [result] = measuredResults([trial]);
+
+    expect(result?.text.sentence).toBe(
+      "44/44 előre meghatározott teszthelyzetben teljesült az elvárt kimenet, helyzetenként egy futásban. 18 eset emberhez átadással zárult.",
+    );
+  });
+
+  it("says the result of several plays per situation as plays out of plays, with the number of situations", async () => {
+    const records = await threePlays();
+    const report = fixtureReport({
+      model: "claude-opus-5-5",
+      records: [...records, ...records, ...records],
+      playsPerScenario: 3,
+      invocations: [{ played: 9, agentUsd: 0.09 }],
+    });
+
+    const [result] = measuredResults([report]);
+
+    expect(result?.text.sentence).toBe(
+      "9 futásból 6 esetben teljesült az elvárt kimenet: 3 előre meghatározott teszthelyzet, helyzetenként 3 futás. 6 futás emberhez átadással zárult.",
+    );
   });
 
   it("lists every audited Never-event with the number of plays it happened in, by a short name", async () => {
@@ -168,5 +205,40 @@ describe("What the page says about one model's Run", () => {
     });
 
     expect(measuredResults([report])[0]?.errors).toBe(1);
+  });
+});
+
+describe("What the page says about all shown Runs", () => {
+  it("says every situation was played once, and that the result shows coverage, not a success rate for real customers", async () => {
+    const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
+
+    const text = measuredPageText(measuredResults([report]));
+
+    expect(text.lead).toBe(
+      "Minden helyzetet egy valódi AI-modellel egyszer lejátszottunk, és a végén a cég naptárából ellenőriztük, mi történt. Egy lejátszás akkor teljesít, ha minden elvárt eredmény megvan, és egyik tiltott esemény sem történt meg.",
+    );
+    expect(text.coverage).toBe(
+      "A helyzeteket előre választottuk ki, és mindegyiket egyszer játszottuk le. Az eredmény azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi. Valódi ügyfélforgalomra megbízható sikerarányt ebből nem lehet becsülni, mert az AI-modell és az ügyfelet alakító modell is minden alkalommal kicsit másképp viselkedhet, a valódi ügyfelek pedig mást is kérhetnek.",
+    );
+  });
+
+  it("says the situations were played several times when any shown Run played them more than once", async () => {
+    const records = await threePlays();
+    const once = fixtureReport({ model: "claude-haiku-5-5", records, invocations: [{ played: 3, agentUsd: 0.01 }] });
+    const thrice = fixtureReport({
+      model: "claude-opus-5-5",
+      records: [...records, ...records, ...records],
+      playsPerScenario: 3,
+      invocations: [{ played: 9, agentUsd: 0.09 }],
+    });
+
+    const text = measuredPageText(measuredResults(readReports([once, thrice])));
+
+    expect(text.lead).toBe(
+      "Minden helyzetet 2 valódi AI-modellel többször lejátszottunk, és a végén a cég naptárából ellenőriztük, mi történt. Egy lejátszás akkor teljesít, ha minden elvárt eredmény megvan, és egyik tiltott esemény sem történt meg.",
+    );
+    expect(text.coverage).toBe(
+      "A helyzeteket előre választottuk ki, és mindegyiket 1–3 alkalommal játszottuk le. Az eredmény azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi. Valódi ügyfélforgalomra megbízható sikerarányt ebből nem lehet becsülni, mert az AI-modell és az ügyfelet alakító modell is minden alkalommal kicsit másképp viselkedhet, a valódi ügyfelek pedig mást is kérhetnek.",
+    );
   });
 });

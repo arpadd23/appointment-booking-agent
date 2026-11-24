@@ -51,15 +51,23 @@
 - **Play chooser.** When a model has several plays, small buttons 1, 2, 3 with a tick or a cross let
   the visitor watch a failed play too. The first play is the default, passed or not (no
   cherry-picking), and the page says so.
-- **Measured results: a dot-and-band chart plus one table.** The chart puts each model's pass rate on a
-  0 to 100% line with its 95% interval as a band, labelled with the model name, the rate and the
-  range, so identity never rests on colour (one colour for all models). The table compares models side
-  by side: passed, interval, cost of one Conversation, Scenarios and plays, each audited Never-event
-  (a tick and "egyszer sem", or a cross and "N lejátszásban"), endings, declined answers, plays lost
-  to technical errors, date. On a phone the table restacks (label on its own line, one column per
-  model) instead of scrolling sideways. Under it, the report's caveats in plain words: the Customer
-  was a model, few plays per Scenario, what the cost covers, what is not audited, and that judge
-  findings exist but are not shown. The section is absent without a report file; Judgements are
+- **Measured results: a dot chart plus one table, counts and no interval.** The Owner decided
+  (2026-11-24) that no confidence interval of the pass rate is shown: the Scenarios were chosen in
+  advance, so the results show coverage of them, and a success rate for real customer traffic cannot
+  be estimated from them. The chart puts each model's share of plays passed as a dot on a 0 to 100%
+  line, labelled with the model name and the count ("44/44", never a percentage as a rate), so
+  identity never rests on colour (one colour for all models). Under each row one sentence states the
+  result in the Owner's words: for one play per Scenario "44/44 előre meghatározott teszthelyzetben
+  teljesült az elvárt kimenet, helyzetenként egy futásban. 18 eset emberhez átadással zárult.", for
+  several the plays out of plays with the number of Scenarios; it is built from the report's numbers.
+  The table compares models side by side: passed (as "44 / 44"), cost of one Conversation, Scenarios
+  and plays, each audited Never-event (a tick and "egyszer sem", or a cross and "N lejátszásban"),
+  endings, declined answers, plays lost to technical errors, date. On a phone the table restacks
+  (label on its own line, one column per model) instead of scrolling sideways. Under it, the report's
+  caveats in plain words: the Customer was a model, the situations were chosen in advance and played
+  once (or N times) so the result shows coverage and not a success rate for real customers, what the
+  cost covers, what is not audited, and that judge findings exist but are not shown. The lead says
+  "egyszer" when every shown Run played each situation once, "többször" otherwise. The section is absent without a report file; Judgements are
   never read into the page (only whether any play was judged).
 - **Cost of one Conversation** is the report's `usdPerPlay.agent`: the Agent's dollars over every
   invocation of the Run divided by the plays played (runner/report.ts keeps a per-role ledger). The

@@ -586,12 +586,10 @@ describe("The command: the report", () => {
       thisInvocation: { played: 2, durationMs: 0, usage: { byRole: { agent: expect.any(Object), customer: expect.any(Object), judge: expect.any(Object) } } },
     });
     expect(report.summary.neverEvents.map((entry: { neverEvent: number }) => entry.neverEvent)).toEqual([1, 2, 3, 4, 5, 7]);
-    // Both plays fail with this fake: 0 of 2, whose 95% Wilson interval is 0 to 0.6576.
-    expect(report.passRateInterval.low).toBe(0);
-    expect(report.passRateInterval.high).toBeCloseTo(0.6576, 4);
+    // Both plays fail with this fake: 0 of 2, given as a count only.
+    expect(report).not.toHaveProperty("passRateInterval");
     const markdown = readFileSync(join(reportsDir, "claude-opus-5-5.report.md"), "utf8");
-    expect(markdown).toContain("0 of 2 plays passed (0%). With this many plays, the true pass rate is likely (95% confidence) between 0% and 66%.");
-    expect(markdown).toContain("The rates per Scenario are given as counts without an interval: a few plays of one Scenario are too few for one.");
+    expect(markdown).toContain("\n0 of 2 plays passed.\n");
     for (const words of ["claude-opus-5-5", "2026-11-24", "simulated", "findings for a person to review", "1 play per Scenario", "Never-event"]) {
       expect(markdown).toContain(words);
     }

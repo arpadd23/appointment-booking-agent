@@ -1608,15 +1608,6 @@ input {
   border-left: 1px solid var(--line);
 }
 
-.pass-band {
-  position: absolute;
-  top: 7px;
-  bottom: 7px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent);
-  border-radius: 2px;
-}
-
 .pass-dot {
   position: absolute;
   top: 50%;
@@ -1635,11 +1626,6 @@ input {
 .pass-value strong {
   font-size: 19px;
   font-weight: 600;
-}
-
-.pass-range {
-  font-size: 14px;
-  color: var(--muted);
 }
 
 .pass-sentence {

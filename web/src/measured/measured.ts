@@ -20,10 +20,8 @@ export type ModelResult = {
   readonly passed: number;
   readonly scenarios: number;
   readonly playsPerScenario: number;
-  /** 0 to 1. */
+  /** The share of plays passed, 0 to 1: where the dot sits on the 0 to 100% line. Not shown as a rate. */
   readonly passRate: number;
-  /** The 95% Wilson interval of the pass rate, 0 to 1. */
-  readonly interval: { readonly low: number; readonly high: number };
   readonly neverEvents: readonly NeverEventRow[];
   readonly endings: readonly EndingRow[];
   /**
@@ -39,10 +37,12 @@ export type ModelResult = {
   readonly declinedPlays: number;
   /** The same, written out for the page. */
   readonly text: {
-    readonly passRate: string;
-    readonly headline: string;
-    readonly interval: string;
-    readonly intervalSentence: string;
+    /** Plays passed out of plays played, as "44/44". */
+    readonly count: string;
+    /** The same for the table, as "44 / 44". */
+    readonly passedCell: string;
+    /** The result in one sentence: the predefined situations, plays per situation, and the hand-offs. */
+    readonly sentence: string;
     readonly scope: string;
     readonly date: string;
     readonly customer: string;
@@ -59,7 +59,7 @@ function isObject(value: unknown): value is Json {
 /** Enough of a report's shape to show it; anything else is skipped. */
 function looksLikeReport(value: unknown): value is RunReport {
   if (!isObject(value)) return false;
-  const { agent, customer, summary, endings, thisInvocation, allInvocations, passRateInterval } = value;
+  const { agent, customer, summary, endings, thisInvocation, allInvocations } = value;
   return (
     typeof value["date"] === "string" &&
     typeof value["playsPerScenario"] === "number" &&
@@ -72,8 +72,8 @@ function looksLikeReport(value: unknown): value is RunReport {
     typeof summary["passed"] === "number" &&
     Array.isArray(summary["scenarios"]) &&
     Array.isArray(summary["neverEvents"]) &&
-    (passRateInterval === null || (isObject(passRateInterval) && typeof passRateInterval["low"] === "number")) &&
     isObject(endings) &&
+    typeof endings["handed_off"] === "number" &&
     isObject(thisInvocation) &&
     typeof thisInvocation["played"] === "number" &&
     isObject(thisInvocation["usage"]) &&
@@ -91,17 +91,25 @@ function rank(model: string): number {
 export function readReports(values: readonly unknown[]): RunReport[] {
   return values
     .filter(looksLikeReport)
-    .filter((report) => report.summary.played > 0 && report.passRateInterval !== null)
+    .filter((report) => report.summary.played > 0)
     .sort((a, b) => rank(a.agent.model) - rank(b.agent.model) || (a.agent.model < b.agent.model ? -1 : 1));
+}
+
+/** The Owner's wording of a Run's result (2026-11-24): coverage of predefined situations, not a rate. */
+function sentenceOf(report: RunReport): string {
+  const { summary } = report;
+  const passed = wholeNumber(summary.passed);
+  const played = wholeNumber(summary.played);
+  const handedOff = wholeNumber(report.endings.handed_off);
+  return report.playsPerScenario === 1
+    ? hu.measured.resultOnce(passed, played, handedOff)
+    : hu.measured.resultSeveral(played, passed, wholeNumber(summary.scenarios.length), wholeNumber(report.playsPerScenario), handedOff);
 }
 
 const endingOrder: readonly Ending[] = ["customer_finished", "handed_off", "message_limit"];
 
 function resultOf(report: RunReport): ModelResult {
   const { summary } = report;
-  const interval = report.passRateInterval ?? { low: 0, high: 1 };
-  const low = Math.round(interval.low * 100);
-  const high = Math.round(interval.high * 100);
   // An older report has no usdPerPlay; its JSON still reaches here, so check at run time.
   const perPlay: unknown = (report as { readonly usdPerPlay?: unknown }).usdPerPlay;
   const agentPerPlay = isObject(perPlay) ? perPlay["agent"] : undefined;
@@ -114,7 +122,6 @@ function resultOf(report: RunReport): ModelResult {
     scenarios: summary.scenarios.length,
     playsPerScenario: report.playsPerScenario,
     passRate: summary.passed / summary.played,
-    interval,
     neverEvents: summary.neverEvents.map((entry) => ({
       neverEvent: entry.neverEvent,
       plays: entry.plays,
@@ -130,10 +137,9 @@ function resultOf(report: RunReport): ModelResult {
     judged: report.judgedPlays > 0,
     declinedPlays: report.playsWithRefusal,
     text: {
-      passRate: percent(summary.passed / summary.played),
-      headline: hu.measured.headline(wholeNumber(summary.played), wholeNumber(summary.passed)),
-      interval: hu.measured.interval(low, high),
-      intervalSentence: hu.measured.intervalSentence(low, high),
+      count: hu.measured.count(wholeNumber(summary.passed), wholeNumber(summary.played)),
+      passedCell: hu.measured.passedCell(wholeNumber(summary.passed), wholeNumber(summary.played)),
+      sentence: sentenceOf(report),
       scope: hu.measured.scope(wholeNumber(summary.scenarios.length), wholeNumber(report.playsPerScenario), wholeNumber(summary.played)),
       date: dateWithYear(report.date),
       customer: hu.measured.customer(modelName(report.customer.model)),
@@ -145,4 +151,14 @@ function resultOf(report: RunReport): ModelResult {
 /** One entry per report, in the order given (readReports orders them). */
 export function measuredResults(reports: readonly RunReport[]): ModelResult[] {
   return reports.map(resultOf);
+}
+
+/** The texts that speak for every shown Run at once: the lead, and the note on what the counts cover. */
+export function measuredPageText(results: readonly ModelResult[]): { readonly lead: string; readonly coverage: string } {
+  const perScenario = [...new Set(results.map((result) => result.playsPerScenario))].sort((a, b) => a - b);
+  const once = perScenario.every((plays) => plays === 1);
+  return {
+    lead: hu.measured.lead(results.length, once),
+    coverage: hu.measured.notes.coverage(once ? null : perScenario.map(wholeNumber).join("–")),
+  };
 }

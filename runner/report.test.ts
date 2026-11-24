@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { playWith, scenarioWith } from "../src/scenarios/test-support";
 import type { MeterTotals, UsageTotals } from "./meter";
-import { writeReport, type RunReport } from "./report";
+import { reportMarkdown, writeReport, type RunReport } from "./report";
 import { recordFileName, type RunResult, type RunSettings } from "./run";
 
 const model = "claude-opus-5-5";
@@ -132,5 +132,45 @@ describe("The report's spend over every invocation of a Run", () => {
     expect(markdown).toContain(
       "Dollars per play over all invocations of this Run: the Agent $0.0500 and the simulated Customer $0.0100 per play played, the judge $0.0200 per play judged.",
     );
+  });
+});
+
+describe("The report's pass count: coverage of predefined Scenarios, not an estimated rate", () => {
+  it("keeps no interval of the pass rate in the JSON it writes", async () => {
+    const folder = await folderWith(2);
+
+    const written = report(folder, result(2, 0, { agent: zero, customer: zero, judge: zero }));
+
+    const json = JSON.parse(readFileSync(join(folder.reportsDir, `${model}.report.json`), "utf8")) as Record<string, unknown>;
+    expect(json).not.toHaveProperty("passRateInterval");
+    expect(written).not.toHaveProperty("passRateInterval");
+  });
+
+  it("gives the overall result as a plain count, with no percentage and no interval", async () => {
+    const folder = await folderWith(1);
+    const base = report(folder, result(1, 0, { agent: zero, customer: zero, judge: zero }));
+
+    const markdown = reportMarkdown({ ...base, summary: { ...base.summary, played: 44, passed: 44 } });
+
+    expect(markdown).toContain("\n44 of 44 plays passed.\n");
+    for (const gone of ["100%", "95%", "confidence", "interval", "rough indication"]) expect(markdown).not.toContain(gone);
+  });
+
+  it("says the Scenarios were chosen in advance, so the counts show coverage and are not an estimate for real customer traffic", async () => {
+    const folder = await folderWith(1);
+
+    const markdown = reportMarkdown(report(folder, result(1, 0, { agent: zero, customer: zero, judge: zero })));
+
+    expect(markdown).toContain(
+      "The Scenarios were chosen in advance to cover the rules, so these counts show coverage of these Scenarios; they are not an estimate of a success rate on real customer traffic. Both sides are models and a Scenario can go differently each time.",
+    );
+  });
+
+  it("renders an earlier report JSON again, ignoring the interval it still carries", async () => {
+    const folder = await folderWith(1);
+    const base = report(folder, result(1, 0, { agent: zero, customer: zero, judge: zero }));
+    const earlier = { ...base, passRateInterval: { low: 0.92, high: 1 } };
+
+    expect(reportMarkdown(earlier)).toBe(readFileSync(join(folder.reportsDir, `${model}.report.md`), "utf8"));
   });
 });

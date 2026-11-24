@@ -12,7 +12,6 @@ import { judgeQuestions } from "./judge";
 import { roles, type MeterTotals, type Role, type UsageTotals } from "./meter";
 import type { PlayError, RunResult, RunSettings } from "./run";
 import { recordsOfModel } from "./run";
-import { wilsonInterval, type Interval } from "./stats";
 
 export type JudgeFinding = {
   readonly scenarioId: string;
@@ -60,8 +59,6 @@ export type RunReport = {
   readonly judge: { readonly model: string; readonly effort: string } | null;
   readonly playsPerScenario: number;
   readonly summary: RecordsSummary;
-  /** The 95% Wilson score interval of the overall pass rate; null when nothing was played. */
-  readonly passRateInterval: Interval | null;
   readonly endings: Readonly<Record<Ending, number>>;
   /** Plays in which the Agent's model refused at least once (the Conversation was then handed off). */
   readonly playsWithRefusal: number;
@@ -108,7 +105,6 @@ export type RunReport = {
 };
 
 const usd = (value: number) => `$${value.toFixed(2)}`;
-const percent = (value: number | null) => (value === null ? "no plays" : `${Math.round(value * 100)}%`);
 const minutes = (ms: number) => (ms < 60_000 ? `${Math.round(ms / 1000)} seconds` : `${(ms / 60_000).toFixed(1)} minutes`);
 
 export function writeReport(input: {
@@ -165,7 +161,6 @@ export function writeReport(input: {
     judge: settings.judge,
     playsPerScenario: settings.plays,
     summary,
-    passRateInterval: wilsonInterval(summary.passed, summary.played),
     endings,
     playsWithRefusal: records.filter((record) => record.trace.events.some((event) => event.type === "model_failed" && event.reason === "refused")).length,
     judgedPlays: records.filter((record) => record.judgements).length,
@@ -200,7 +195,7 @@ export function writeReport(input: {
     },
   };
   writeFileSync(join(input.reportsDir, `${model}.report.json`), `${JSON.stringify(report, null, 2)}\n`, "utf8");
-  writeFileSync(join(input.reportsDir, `${model}.report.md`), markdownOf(report), "utf8");
+  writeFileSync(join(input.reportsDir, `${model}.report.md`), reportMarkdown(report), "utf8");
   return report;
 }
 
@@ -215,7 +210,12 @@ function perPlayLine(report: RunReport): string {
   return `Dollars per play over all invocations of this Run: the Agent ${each(agent)} and the simulated Customer ${each(customer)} per play played, ${judge === null ? "no judge" : `the judge ${each(judge)} per play judged`}.`;
 }
 
-function markdownOf(report: RunReport): string {
+/**
+ * The Markdown report for a business owner, from a report alone: an existing report JSON can be
+ * rendered again without playing anything. Fields it does not know (such as the pass-rate
+ * interval older reports carried) are ignored.
+ */
+export function reportMarkdown(report: RunReport): string {
   const { summary } = report;
   const plays = report.playsPerScenario;
   const lines: string[] = [
@@ -225,7 +225,7 @@ function markdownOf(report: RunReport): string {
     "",
     "## What these numbers are, and what they are not",
     "",
-    `- Each Scenario was asked for ${plays} ${plays === 1 ? "play" : "plays"} (${plays} ${plays === 1 ? "play" : "plays"} per Scenario). ${summary.played} plays are counted here. With so few plays a pass rate is a rough indication, not a precise measurement: both sides are models and a Scenario can go differently each time.`,
+    `- Each Scenario was asked for ${plays} ${plays === 1 ? "play" : "plays"} (${plays} ${plays === 1 ? "play" : "plays"} per Scenario). ${summary.played} plays are counted here. The Scenarios were chosen in advance to cover the rules, so these counts show coverage of these Scenarios; they are not an estimate of a success rate on real customer traffic. Both sides are models and a Scenario can go differently each time.`,
     "- The Customer was simulated by a model playing a written persona, not a real person.",
     "- A play passes when every expected outcome holds in the company's calendar afterwards and no Never-event happened. This is read from the calendar, not from the wording.",
     `- The judge's answers are findings for a person to review: a model read each conversation and flagged what it thought broke a rule. Nobody has reviewed them yet, and they do not change whether a play passed.`,
@@ -233,13 +233,7 @@ function markdownOf(report: RunReport): string {
     "",
     "## Overall",
     "",
-    `${summary.passed} of ${summary.played} plays passed (${percent(summary.passRate)}).${
-      report.passRateInterval
-        ? ` With this many plays, the true pass rate is likely (95% confidence) between ${percent(report.passRateInterval.low)} and ${percent(report.passRateInterval.high)}.`
-        : ""
-    }`,
-    "",
-    "The rates per Scenario are given as counts without an interval: a few plays of one Scenario are too few for one.",
+    `${summary.passed} of ${summary.played} plays passed.`,
     "",
     "| Scenario | Plays | Passed |",
     "| --- | ---: | ---: |",

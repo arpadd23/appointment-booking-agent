@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { ModelResult } from "../measured";
-import { wholeNumber } from "../measured";
+import { measuredPageText, wholeNumber } from "../measured";
 import { modelShortName } from "../replay";
 import { hu } from "../strings";
 import { CheckIcon, CrossIcon, WarningIcon } from "./Icons";
@@ -9,7 +9,7 @@ type Props = { readonly results: readonly ModelResult[]; readonly reviewBuild: b
 
 const scale = [0, 25, 50, 75, 100] as const;
 
-/** The pass rate of each model as a dot on a 0 to 100% line, with its 95% interval as a band. */
+/** The share of plays passed of each model as a dot on a 0 to 100% line, labelled with the count. */
 function PassChart({ results }: { readonly results: readonly ModelResult[] }) {
   return (
     <figure className="pass-chart">
@@ -21,18 +21,12 @@ function PassChart({ results }: { readonly results: readonly ModelResult[] }) {
               {scale.map((value) => (
                 <span key={value} className="pass-grid" style={{ left: `${value}%` }} />
               ))}
-              <span
-                className="pass-band"
-                style={{ left: `${result.interval.low * 100}%`, width: `${(result.interval.high - result.interval.low) * 100}%` }}
-              />
               <span className="pass-dot" style={{ left: `${result.passRate * 100}%` }} />
             </span>
             <span className="pass-value">
-              <strong>{result.text.passRate}</strong> <span className="pass-range">({result.text.interval})</span>
+              <strong>{result.text.count}</strong>
             </span>
-            <p className="pass-sentence">
-              {result.text.headline} {result.text.intervalSentence}
-            </p>
+            <p className="pass-sentence">{result.text.sentence}</p>
           </li>
         ))}
       </ol>
@@ -65,12 +59,12 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
   const first = results[0];
   if (!first) return null;
   const customers = [...new Set(results.map((result) => result.text.customer))];
-  const perScenario = [...new Set(results.map((result) => wholeNumber(result.playsPerScenario)))].join("–");
+  const page = measuredPageText(results);
 
   return (
     <section className="measured" id="meresek" aria-labelledby="measured-title">
       <h2 id="measured-title">{hu.measured.heading}</h2>
-      <p className="measured-lead">{hu.measured.lead(results.length)}</p>
+      <p className="measured-lead">{page.lead}</p>
       {reviewBuild && (
         <p className="notice-box notice-box--review">
           <WarningIcon />
@@ -98,13 +92,7 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
             <tr>
               <th scope="row">{hu.measured.rows.passed}</th>
               {results.map((result) => (
-                <td key={result.model}>{hu.measured.passedCell(wholeNumber(result.passed), wholeNumber(result.played), result.text.passRate)}</td>
-              ))}
-            </tr>
-            <tr>
-              <th scope="row">{hu.measured.rows.interval}</th>
-              {results.map((result) => (
-                <td key={result.model}>{result.text.interval}</td>
+                <td key={result.model}>{result.text.passedCell}</td>
               ))}
             </tr>
             <tr>
@@ -182,7 +170,7 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
           {customers.map((sentence) => (
             <li key={sentence}>{sentence}</li>
           ))}
-          <li>{hu.measured.notes.fewPlays(perScenario)}</li>
+          <li>{page.coverage}</li>
           <li>{hu.measured.notes.cost}</li>
           {results.some((result) => result.errors > 0) && <li>{hu.measured.notes.errors}</li>}
           <li>{hu.measured.notes.notAudited}</li>

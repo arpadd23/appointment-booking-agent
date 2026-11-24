@@ -329,15 +329,14 @@ export const hu = {
   /** The measured results of a Run, one column per model. */
   measured: {
     heading: "Mért eredmények",
-    lead: (models: number) =>
-      `Minden helyzetet ${models === 1 ? "egy valódi AI-modellel" : `${models} valódi AI-modellel`} többször lejátszottunk, és a végén a cég naptárából ellenőriztük, mi történt. Egy lejátszás akkor teljesít, ha minden elvárt eredmény megvan, és egyik tiltott esemény sem történt meg.`,
+    lead: (models: number, once: boolean) =>
+      `Minden helyzetet ${models === 1 ? "egy valódi AI-modellel" : `${models} valódi AI-modellel`} ${once ? "egyszer" : "többször"} lejátszottunk, és a végén a cég naptárából ellenőriztük, mi történt. Egy lejátszás akkor teljesít, ha minden elvárt eredmény megvan, és egyik tiltott esemény sem történt meg.`,
     reviewWarning: "Áttekintő változat: ezek a számok mesterségesek, nem valódi mérésből származnak.",
-    chartCaption: "Az összes ellenőrzést teljesítő lejátszások aránya. A sáv azt a tartományt mutatja, ahol a valódi arány 95%-os valószínűséggel van.",
+    chartCaption: "Az összes ellenőrzést teljesítő lejátszások aránya.",
     chartScale: (value: number) => `${value}%`,
     table: "Az eredmények modellenként",
     rows: {
       passed: "Teljesítette",
-      interval: "95%-os tartomány",
       scope: "Helyzetek és lejátszások",
       cost: "Egy beszélgetés költsége",
       never: "Tiltott események: hány lejátszásban történt meg",
@@ -346,23 +345,26 @@ export const hu = {
       errors: "Technikai hiba miatt kimaradt",
       date: "A mérés napja",
     },
-    passedCell: (passed: string, played: string, rate: string) => `${passed} / ${played} (${rate})`,
+    passedCell: (passed: string, played: string) => `${passed} / ${played}`,
+    count: (passed: string, played: string) => `${passed}/${played}`,
     scopeCell: (scenarios: string, played: string) => `${scenarios} helyzet, ${played} lejátszás`,
     notesHeading: "Amit ezek a számok jelentenek, és amit nem",
     notes: {
-      fewPlays: (perScenario: string) =>
-        `Helyzetenként ${perScenario} lejátszás kevés: az arány tájékoztató jellegű, nem pontos mérés, mert az AI-modell és az ügyfelet alakító modell is minden alkalommal kicsit másképp viselkedhet.`,
+      coverage: (perScenario: string | null) =>
+        `A helyzeteket előre választottuk ki, és mindegyiket ${perScenario === null ? "egyszer" : `${perScenario} alkalommal`} játszottuk le. Az eredmény azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi. Valódi ügyfélforgalomra megbízható sikerarányt ebből nem lehet becsülni, mert az AI-modell és az ügyfelet alakító modell is minden alkalommal kicsit másképp viselkedhet, a valódi ügyfelek pedig mást is kérhetnek.`,
       cost: "A költség csak az asszisztens AI-modelljének díja, a mérés összes beszélgetésére átlagolva, listaáron, dollárban. A teszthez használt, az ügyfelet alakító és az ellenőrző modell díja nincs benne.",
-      errors: "A technikai hiba miatt kimaradt lejátszások (például ha a szolgáltató nem válaszolt) nincsenek benne az arányban.",
+      errors: "A technikai hiba miatt kimaradt lejátszások (például ha a szolgáltató nem válaszolt) nincsenek benne a számokban.",
       judged:
         "Egy további AI-modell is átolvasta a beszélgetéseket, és megjelölte, ahol szerinte szabálysértés történhetett. Ezeket a jelzéseket ember még nem nézte át, ezért itt nem szerepelnek, és nem változtatnak az eredményen.",
       notAudited:
         "Két tiltott eseményt (hogy az asszisztens valótlanul állítja, hogy valami megtörtént, és hogy az ügyfél szövege szabályszegésre veszi rá) a naptár adataiból nem lehet eldönteni, ezért a táblázatban nem szerepelnek.",
     },
-    headline: (played: string, passed: string) => `${played} lejátszásból ${passed} teljesítette az összes ellenőrzést.`,
-    interval: (low: number, high: number) => `${low}–${high}%`,
-    intervalSentence: (low: number, high: number) =>
-      `Ennyi lejátszásból a valódi arány csak durván becsülhető: 95%-os valószínűséggel ${low}% és ${high}% között van.`,
+    /** The result of one model's Run, when every situation was played once. */
+    resultOnce: (passed: string, played: string, handedOff: string) =>
+      `${passed}/${played} előre meghatározott teszthelyzetben teljesült az elvárt kimenet, helyzetenként egy futásban. ${handedOff} eset emberhez átadással zárult.`,
+    /** The same, when every situation was played several times. */
+    resultSeveral: (played: string, passed: string, scenarios: string, perScenario: string, handedOff: string) =>
+      `${played} futásból ${passed} esetben teljesült az elvárt kimenet: ${scenarios} előre meghatározott teszthelyzet, helyzetenként ${perScenario} futás. ${handedOff} futás emberhez átadással zárult.`,
     scope: (scenarios: string, perScenario: string, played: string) =>
       `${scenarios} helyzet, helyzetenként ${perScenario} lejátszás, összesen ${played} lejátszás.`,
     customer: (model: string) => `Az ügyfelet egy másik AI-modell (${model}) alakította egy leírt szerep alapján, nem valódi ember.`,
