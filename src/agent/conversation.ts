@@ -4,13 +4,13 @@
 // against the Customer desk, and pass the model's final text to the Customer. Everything that
 // happens is recorded in the Trace.
 
-import type { Appointment, Clock, FrontDesk, Handoff } from "../front-desk";
+import type { Clock, FrontDesk, Handoff } from "../front-desk";
 import { checkAgentText } from "./guards";
 import { notesToModel, systemInstructions } from "./instructions";
 import { modelFailureReason, ScriptRanOut, type HistoryEntry, type JsonValue, type Model, type ModelReply, type ToolCall, type ToolResult } from "./model";
 import { hungarian } from "./texts";
-import { runTool, toolDescriptions } from "./tools";
-import type { AppointmentChange, SystemMessageEvent, Trace, TraceEvent } from "./trace";
+import { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions } from "./tools";
+import type { SystemMessageEvent, Trace, TraceEvent } from "./trace";
 
 export type ConversationSetup = {
   readonly frontDesk: FrontDesk;
@@ -57,10 +57,8 @@ export function startConversation(options: ConversationSetup): Conversation {
   const company = frontDesk.company();
   const maxToolCalls = options.maxToolCalls ?? DEFAULT_MAX_TOOL_CALLS;
   const maxModelCalls = options.maxModelCalls ?? DEFAULT_MAX_MODEL_CALLS;
-  const customerDesk = frontDesk.forCustomer(contact);
-  const technicianName = (technicianId: string) =>
-    company.technicians.find((technician) => technician.id === technicianId)?.name ?? technicianId;
-  const toolContext = { frontDesk, customerDesk, technicianName };
+  const toolContext = toolContextFor(frontDesk, contact);
+  const { customerDesk } = toolContext;
   const startedAt = clock();
   const instructions = systemInstructions(company, startedAt);
   const events: TraceEvent[] = [];
@@ -71,20 +69,6 @@ export function startConversation(options: ConversationSetup): Conversation {
   const pricesShown = new Set<number>();
   /** True once the Front desk booked, moved or cancelled an Appointment in this Conversation, for the claim guard. */
   let anyChangeSucceeded = false;
-
-  /** The Confirmation for an Appointment exactly as the Front desk returned it. The model never writes it. */
-  function renderConfirmation(change: AppointmentChange, appointment: Appointment): string {
-    const service = frontDesk.listServices().find((candidate) => candidate.id === appointment.serviceId);
-    return hungarian.confirmation({
-      change,
-      serviceName: service?.name ?? appointment.serviceId,
-      start: appointment.start,
-      end: appointment.end,
-      technicianName: technicianName(appointment.technicianId),
-      address: appointment.address,
-      listedPriceForints: service?.price.kind === "listed_price" ? service.price.forints : null,
-    });
-  }
 
   async function customerSays(text: string): Promise<readonly MessageToCustomer[]> {
     events.push({ type: "customer_message", at: clock(), text });
@@ -115,8 +99,8 @@ export function startConversation(options: ConversationSetup): Conversation {
 
     /** The fixed notice after a Handoff: a safety notice for an emergency, the general one otherwise. */
     function sendHandoffNotice(): void {
-      if (closingHandoff?.reason === "emergency") sendSystemMessage("emergency_notice", hungarian.emergencyNotice);
-      else sendSystemMessage("handoff_notice", hungarian.handoffNotice);
+      const notice = handoffNotice(closingHandoff?.reason ?? "other");
+      sendSystemMessage(notice.purpose, notice.text);
     }
 
     /** Code, not the model, hands the Conversation off because the Agent cannot finish. */
@@ -158,7 +142,7 @@ export function startConversation(options: ConversationSetup): Conversation {
         for (const price of listedPricesIn(run.output)) pricesShown.add(price);
         if (run.change) {
           anyChangeSucceeded = true;
-          const confirmation = renderConfirmation(run.change.kind, run.change.appointment);
+          const confirmation = renderConfirmation(run.change.kind, run.change.appointment, toolContext);
           events.push({
             type: "confirmation",
             at: clock(),

@@ -1,6 +1,9 @@
-// The Agent's public interface. Everything other code may use is exported here; the Tool
-// dispatch, the guards and the texts behind it are not.
+// The Agent's public interface. Everything other code may use is exported here; the guards and
+// the texts behind it are not. The Tool dispatch is exported only so that another Channel's
+// adapter (the MCP server in mcp/) carries Tools out through the same code as the Agent loop.
 export { startConversation } from "./conversation";
+export { inputSchema } from "./json-schema";
+export type { JsonSchema } from "./json-schema";
 export type { Conversation, ConversationSetup, MessageToCustomer } from "./conversation";
 export { systemInstructions } from "./instructions";
 export { ModelFailure, modelFailureReason, ScriptRanOut, scriptedModel } from "./model";
@@ -20,7 +23,8 @@ export type {
   ToolDescription,
   ToolResult,
 } from "./model";
-export { toolDescriptions } from "./tools";
+export { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions } from "./tools";
+export type { ToolContext, ToolRun } from "./tools";
 export type {
   AgentMessageEvent,
   AgentTextNotSentEvent,

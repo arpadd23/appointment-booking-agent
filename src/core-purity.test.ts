@@ -21,12 +21,25 @@ const forbidden: readonly { name: string; pattern: RegExp }[] = [
   // The network clients and everything that touches the environment live in runner/, outside the core.
   { name: "the Anthropic SDK", pattern: /["']@anthropic-ai\// },
   { name: "an import from runner/", pattern: /from\s+["'](\.\.\/)+runner\// },
+  ...mcpImports(),
 ];
 
-function coreFiles(): string[] {
+/** The MCP server is an adapter outside the core: no file under src/, test or not, may use it or its SDK. */
+function mcpImports(): { name: string; pattern: RegExp }[] {
+  return [
+    { name: "the MCP SDK", pattern: /["']@modelcontextprotocol\// },
+    { name: "an import from mcp/", pattern: /["'](\.\.\/)+mcp\// },
+  ];
+}
+
+function sourceFiles(): string[] {
   return readdirSync(sourceRoot, { recursive: true, encoding: "utf8" })
     .map((file) => file.split(String.fromCharCode(92)).join("/"))
-    .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"));
+    .filter((file) => file.endsWith(".ts"));
+}
+
+function coreFiles(): string[] {
+  return sourceFiles().filter((file) => !file.endsWith(".test.ts"));
 }
 
 describe("Core purity", () => {
@@ -57,5 +70,26 @@ describe("Core purity", () => {
     }
 
     expect(violations).toEqual([]);
+  });
+
+  it("has no file under src/, tests included, that imports from mcp/ or the MCP SDK", () => {
+    const violations: string[] = [];
+    // This file is left out: it holds the patterns and the examples below as text.
+    for (const file of sourceFiles().filter((candidate) => candidate !== "core-purity.test.ts")) {
+      const source = readFileSync(new URL(file, sourceRoot), "utf8");
+      for (const { name, pattern } of mcpImports()) {
+        if (pattern.test(source)) violations.push(`${file} uses ${name}`);
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+
+  it("would notice an import from mcp/ or the MCP SDK", () => {
+    const caught = (source: string) => mcpImports().filter(({ pattern }) => pattern.test(source)).map(({ name }) => name);
+
+    expect(caught(`import { Server } from "@modelcontextprotocol/sdk/server/index.js";`)).toEqual(["the MCP SDK"]);
+    expect(caught(`import { startUp } from "../../mcp/start-up";`)).toEqual(["an import from mcp/"]);
+    expect(caught(`import { runTool } from "./tools";`)).toEqual([]);
   });
 });

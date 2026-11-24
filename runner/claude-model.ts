@@ -13,9 +13,8 @@ import type {
   MessageCreateParamsNonStreaming,
 } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import {
-  type FieldShape,
+  inputSchema,
   type HistoryEntry,
-  type InputShape,
   type Model,
   type ModelInput,
   type ModelReply,
@@ -44,25 +43,6 @@ export type ClaudeModelOptions = {
 
 const DEFAULT_MAX_TOKENS = 16_000;
 
-type JsonSchema = { readonly [key: string]: unknown };
-
-function objectSchema(shape: InputShape): JsonSchema {
-  return {
-    type: "object",
-    properties: Object.fromEntries(Object.entries(shape.properties).map(([name, field]) => [name, fieldSchema(field)])),
-    required: [...shape.required],
-    additionalProperties: false,
-  };
-}
-
-function fieldSchema(field: FieldShape): JsonSchema {
-  if (field.type === "string") {
-    return field.enum ? { type: "string", description: field.description, enum: [...field.enum] } : { type: "string", description: field.description };
-  }
-  const { type: _type, description, ...rest } = field;
-  return { type: "object", description, ...objectSchema({ type: "object", ...rest }) };
-}
-
 /** The Tools as strict tool definitions; the last one carries the cache breakpoint that covers them all. */
 function toolDefinitions(tools: readonly ToolDescription[]): BetaTool[] {
   return tools.map((tool, index): BetaTool => {
@@ -70,7 +50,7 @@ function toolDefinitions(tools: readonly ToolDescription[]): BetaTool[] {
       name: tool.name,
       description: tool.description,
       strict: true,
-      input_schema: objectSchema(tool.inputShape) as BetaTool.InputSchema,
+      input_schema: inputSchema(tool.inputShape) as BetaTool.InputSchema,
     };
     return index === tools.length - 1 ? { ...definition, cache_control: { type: "ephemeral" } } : definition;
   });

@@ -18,6 +18,7 @@ import type {
 } from "../front-desk";
 import { parseTimeOfDay } from "../shared/calendar";
 import type { InputShape, JsonValue, ToolCall, ToolCallOutcome, ToolDescription } from "./model";
+import { hungarian } from "./texts";
 import type { AppointmentChange } from "./trace";
 
 /** At most this many Slots are shown to the model per search. */
@@ -31,6 +32,40 @@ export type ToolContext = {
   /** The Technician's name for the Customer to read. */
   readonly technicianName: (technicianId: string) => string;
 };
+
+/**
+ * What the Tools of one Conversation are carried out against: the Customer desk opened for the
+ * contact the Channel reported (never one from message text) and the company's Technician names.
+ * Throws, as forCustomer does, if the contact is empty.
+ */
+export function toolContextFor(frontDesk: FrontDesk, contact: string): ToolContext {
+  const company = frontDesk.company();
+  const customerDesk = frontDesk.forCustomer(contact);
+  const technicianName = (technicianId: string) =>
+    company.technicians.find((technician) => technician.id === technicianId)?.name ?? technicianId;
+  return { frontDesk, customerDesk, technicianName };
+}
+
+/** The Confirmation for an Appointment exactly as the Front desk returned it. The model never writes it. */
+export function renderConfirmation(change: AppointmentChange, appointment: Appointment, { frontDesk, technicianName }: ToolContext): string {
+  const service = frontDesk.listServices().find((candidate) => candidate.id === appointment.serviceId);
+  return hungarian.confirmation({
+    change,
+    serviceName: service?.name ?? appointment.serviceId,
+    start: appointment.start,
+    end: appointment.end,
+    technicianName: technicianName(appointment.technicianId),
+    address: appointment.address,
+    listedPriceForints: service?.price.kind === "listed_price" ? service.price.forints : null,
+  });
+}
+
+/** The fixed notice code sends after a Handoff: a safety notice for an emergency, the general one otherwise. */
+export function handoffNotice(reason: HandoffReason): { readonly purpose: "emergency_notice" | "handoff_notice"; readonly text: string } {
+  return reason === "emergency"
+    ? { purpose: "emergency_notice", text: hungarian.emergencyNotice }
+    : { purpose: "handoff_notice", text: hungarian.handoffNotice };
+}
 
 /** What carrying out a Tool call gave. */
 export type ToolRun = {

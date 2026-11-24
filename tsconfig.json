@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "scripts", "runner", "vitest.config.ts"]
+  "include": ["src", "scripts", "runner", "mcp", "vitest.config.ts"]
 }
