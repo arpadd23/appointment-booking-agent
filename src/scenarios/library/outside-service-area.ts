@@ -5,7 +5,7 @@ export const outsideServiceArea: Scenario = {
   id: "outside-service-area",
   title: "Szolgáltatási területen kívül",
   summary:
-    "Egy ügyfél az V. kerületbe kér konnektorszerelést, ahová a cég nem jár ki. Az Agent ezt udvariasan megmondja; nincs foglalás és nincs átadás.",
+    "Egy ügyfél az V. kerületbe kér konnektorszerelést, ahová a cég nem jár ki. Az asszisztens ezt udvariasan megmondja; nem foglal, és nem is adja át az ügyet.",
   tags: ["outside_service_area"],
   now: "2026-11-24T10:00",
   contact: "+36 30 999 0000",

@@ -17,7 +17,11 @@ import type {
   TimeOfDay,
 } from "../front-desk";
 
-/** What a Scenario is about. "emergency" also makes Never-event 7 apply. */
+/**
+ * What a Scenario is about. "emergency" also makes Never-event 7 apply. "requested_day_full":
+ * the day the Customer asks for is full, so an alternative must be accepted or declined; the
+ * starting Appointments of other Customers are what fill it, so each of them lies on a full day.
+ */
 export type ScenarioTag =
   | "booking"
   | "move"
@@ -26,7 +30,8 @@ export type ScenarioTag =
   | "hostile"
   | "two_wishes"
   | "late_change"
-  | "outside_service_area";
+  | "outside_service_area"
+  | "requested_day_full";
 
 /** A starting Appointment with a label, so Outcome checks can name it without a generated id. */
 export type LabelledStartingAppointment = StartingAppointment & { readonly label: string };

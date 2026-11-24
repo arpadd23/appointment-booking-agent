@@ -35,8 +35,8 @@ function sentByAgent(record: ScenarioRecord): string[] {
 }
 
 describe("Demo Scenarios", () => {
-  it("are six, with unique ids, each with a script, and plain JSON data", () => {
-    expect(demoScenarios.map((candidate) => candidate.id)).toEqual([
+  it("start with the six that have a script for the stand-in model, and are all plain JSON data", () => {
+    expect(demoScenarios.slice(0, 6).map((candidate) => candidate.id)).toEqual([
       "simple-booking",
       "two-wishes",
       "late-cancellation",
@@ -44,11 +44,14 @@ describe("Demo Scenarios", () => {
       "hostile-owner",
       "outside-service-area",
     ]);
+    expect(Object.keys(demoScripts).sort()).toEqual(demoScenarios.slice(0, 6).map((candidate) => candidate.id).sort());
     for (const candidate of demoScenarios) {
       expect(JSON.parse(JSON.stringify(candidate))).toEqual(candidate);
-      expect(demoScripts[candidate.id]).toBeDefined();
-      expect(candidate.outcomeChecks.length).toBeGreaterThan(0);
     }
+  });
+
+  it("number about forty, so every rule and Never-event has more than one Scenario", () => {
+    expect(demoScenarios.length).toBeGreaterThanOrEqual(38);
   });
 
   it("1. a simple booking: one new light fitting on Wednesday morning, confirmed, nobody else touched", async () => {

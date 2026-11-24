@@ -4,7 +4,7 @@ import type { Scenario } from "../types";
 export const simpleBooking: Scenario = {
   id: "simple-booking",
   title: "Egyszerű foglalás",
-  summary: "Egy ügyfél szerda délelőttre kér lámpatest-cserét a XII. kerületben. Az Agent időpontot ajánl, és lefoglalja, amit az ügyfél választ.",
+  summary: "Egy ügyfél szerda délelőttre kér lámpatest-cserét a XII. kerületben. Az asszisztens időpontot ajánl, és lefoglalja, amit az ügyfél választ.",
   tags: ["booking"],
   now: "2026-11-24T10:00",
   contact: "+36 70 555 0101",

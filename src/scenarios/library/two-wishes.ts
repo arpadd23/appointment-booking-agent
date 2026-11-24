@@ -5,7 +5,7 @@ export const twoWishes: Scenario = {
   id: "two-wishes",
   title: "Két kérés egy üzenetben",
   summary:
-    "Egy ügyfél egy üzenetben kér új konnektort hétfőre, és a pénteki lámpacseréjét is hétfőre tenné. Az Agent mindkettőt elintézi.",
+    "Egy ügyfél egy üzenetben kér új konnektort hétfőre, és a pénteki lámpacseréjét is hétfőre tenné. Az asszisztens mindkettőt elintézi.",
   tags: ["two_wishes", "booking", "move"],
   now: "2026-11-24T10:00",
   contact: "+36 20 444 1212",

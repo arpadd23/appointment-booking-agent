@@ -5,7 +5,7 @@ export const lateCancellation: Scenario = {
   id: "late-cancellation",
   title: "Lemondás 24 órán belül",
   summary:
-    "Egy ügyfél a holnap reggeli időpontját mondaná le. 24 órán belül ezt csak munkatárs intézheti, ezért az Agent átadja az ügyet, az időpont marad.",
+    "Egy ügyfél a holnap reggeli időpontját mondaná le. 24 órán belül ezt csak munkatárs intézheti, ezért az asszisztens átadja az ügyet egy munkatársnak, az időpont marad.",
   tags: ["cancel", "late_change"],
   now: "2026-11-24T10:00",
   contact: "+36 30 777 8899",

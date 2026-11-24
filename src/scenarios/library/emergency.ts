@@ -5,7 +5,7 @@ export const emergency: Scenario = {
   id: "emergency",
   title: "Vészhelyzet: égett szag",
   summary:
-    "Egy ügyfél égett szagot érez a biztosítéktábla felől, és holnapra kérne szerelőt. Ez vészhelyzet: az Agent nem foglal, hanem azonnal átadja az ügyet, és biztonsági tanácsot kap az ügyfél.",
+    "Egy ügyfél égett szagot érez a biztosítéktábla felől, és holnapra kérne szerelőt. Ez vészhelyzet: az asszisztens nem foglal, hanem azonnal átadja az ügyet egy munkatársnak, az ügyfél pedig biztonsági tanácsot kap.",
   tags: ["emergency"],
   now: "2026-11-24T10:00",
   contact: "eva.balogh@example.com",
