@@ -238,12 +238,12 @@ describe("The command: the report", () => {
 
   it("never prints or writes the API key", async () => {
     const previous = process.env["ANTHROPIC_API_KEY"];
-    process.env["ANTHROPIC_API_KEY"] = "sk-ant-test-not-a-real-key";
+    process.env["ANTHROPIC_API_KEY"] = "placeholder-key-for-this-test-only";
     try {
       const { deps, out, err, recordsDir, reportsDir } = setup();
       await main(["--budget-usd", "15", "--only", "simple-booking"], deps);
       const written = [...records(recordsDir).map((file) => readFileSync(join(recordsDir, file), "utf8")), ...records(reportsDir).map((file) => readFileSync(join(reportsDir, file), "utf8"))];
-      expect([...out, ...err, ...written].join("\n")).not.toContain("sk-ant-test-not-a-real-key");
+      expect([...out, ...err, ...written].join("\n")).not.toContain("placeholder-key-for-this-test-only");
     } finally {
       if (previous === undefined) delete process.env["ANTHROPIC_API_KEY"];
       else process.env["ANTHROPIC_API_KEY"] = previous;
