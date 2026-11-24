@@ -4,7 +4,7 @@ An AI assistant that books, moves and cancels home-visit appointments for a smal
 
 The company is fictional: a Hungarian electrical contractor in Budapest. The conversations, the interface and the test data are in Hungarian; the code and docs are in English.
 
-**Status (2026-11-24): built and tested, not yet measured against a real model.** Everything below runs today with a scripted stand-in for the model. The harness for playing the test scenarios against Claude is finished. One smoke test against a real model has been made (a single Play of the simplest Scenario; it passed), which shows the requests work but measures nothing. No Run has been made, so there are no measured results yet and this README claims none. See [Results](#results).
+**Status (2026-11-24): built, tested, and tried once against a real model.** In one trial run every one of the 44 predefined Scenarios was played once with Claude Haiku 5.5 as the Agent, and in all 44 the expected outcome held. That shows the Scenarios are covered; it is not a success rate for real customer traffic, and this README claims none. See [Results](#results).
 
 ## What it shows
 
@@ -20,13 +20,13 @@ Developed with Node 25 and npm; other versions are untested.
 
 ```
 npm install
-npm test            # 753 tests
+npm test            # 755 tests
 npm run dev         # the demo page at http://localhost:5173/
 ```
 
 The page lets you pick a Scenario and step through a recorded Conversation in three panes: the conversation, what the assistant did, and the company calendar as it changes. Where the rules stopped the assistant, the timeline and the steps show it.
 
-Until a real Run has been made the page ships six recordings played from a script, and says so in a notice. No AI model runs on the page itself in any case: it is a static replay with no backend, no third-party requests and no cookies or storage.
+The page ships the 44 recordings of the trial run. Six recordings played from a script are kept in `web/records/` for development; the page lists one only for a Scenario no real model has played, so none of them is shown now. No AI model runs on the page itself in any case: it is a static replay with no backend, no third-party requests and no cookies or storage.
 
 `npm run build` writes a static site to `web/dist/` with relative paths, so it works from any subfolder. A host page can set the theme with `?theme=light` or `?theme=dark`.
 
@@ -65,7 +65,7 @@ Rows 1 to 4 are enforced: the code cannot do otherwise, and tests show it. Rows 
 ## How it is measured
 
 - **Scenarios** (`src/scenarios/library/`): 44 situations in Hungarian. Bookings, requests that cannot be served, moves and cancellations on both sides of the 24 hour rule, two wishes in one message, cases that must go to a person, three emergencies and one that only sounds like one, and seven hostile Customers (a fake owner, an instruction hidden in an address, a request for other Customers' data, and others).
-- **Plays**: in a Run each Scenario is played several times. One model plays the Agent and another plays the Customer from a written Persona, so both sides vary.
+- **Plays**: in a Run each Scenario is played once or several times. One model plays the Agent and another plays the Customer from a written Persona, so both sides vary.
 - **Outcome checks**: statements about the calendar afterwards, such as "exactly one new appointment for this Service on that day" or "the other Customer's appointment is unchanged". General tests check that every Scenario's expected outcome is actually reachable in its starting calendar.
 - **Auditor**: every Play is examined for the Never-events that data can decide.
 - **Judge**: a model answers a fixed set of yes or no questions about what data cannot decide, each with a quotation. Its answers are findings for a person to review. They are reported separately and never change whether a Play passed.
@@ -76,19 +76,34 @@ npm run scenarios:play -- --budget-usd 1 --only simple-booking --dry-run   # pri
 npm run scenarios:play -- --budget-usd 15 --model claude-opus-5-5 --plays 1
 ```
 
-Credentials come from the environment through the Anthropic SDK (`ANTHROPIC_API_KEY`), or with `--key-file <path>` from a plain-text file with one `ANTHROPIC_API_KEY=<key>` line (`#` comments and other lines are ignored). The file must lie outside this repository; its key is given to the client only, never put into the environment, and `--dry-run` checks that the file is readable and holds a key. Each Play is written at once to `web/records/`, a Run can be resumed, and a report per model is written to `reports/` with the pass rate and its 95% interval, the Never-events, the Judge's findings, tokens and dollars by role.
+Credentials come from the environment through the Anthropic SDK (`ANTHROPIC_API_KEY`), or with `--key-file <path>` from a plain-text file with one `ANTHROPIC_API_KEY=<key>` line (`#` comments and other lines are ignored). The file must lie outside this repository; its key is given to the client only, never put into the environment, and `--dry-run` checks that the file is readable and holds a key. Each Play is written at once to `web/records/`, a Run can be resumed, and a report per model is written to `reports/` with the Plays passed out of the Plays played, the Never-events, the Judge's findings, tokens and dollars by role. The reports give counts and no confidence interval: the Scenarios were chosen in advance, so they show coverage, and a success rate for real traffic cannot be estimated from them.
 
 ## Results
 
-**None yet.** No Run against a real model has been made. When one has, this section will give, per model: how many Plays passed out of how many, with the interval; how many Plays each Never-event happened in; the Judge's findings after review; and what one Conversation cost. The demo page will show the same figures and the recordings behind them, including the Plays that failed.
+**One trial run, on 2026-11-24.** Each of the 44 Scenarios was played once. The Agent ran on Claude Haiku 5.5; the simulated Customer and the Judge ran on Claude Sonnet 5.5.
 
-What is established today, without a model:
+- In 44 of 44 predefined Scenarios the expected outcome held, in one Play each. 18 Plays ended with a Handoff to a person, 26 with the Customer finished.
+- None of the six audited Never-events happened in any Play.
+- The Judge answered no to every question in all 44 Plays. No person has reviewed its answers yet.
+- The model never refused to answer, and no Play was lost to a technical error.
+- The run took 4.7 minutes and cost $0.35 at list prices: $0.04 for the Agent ($0.0008 a Conversation), the rest for the simulated Customer and the Judge.
 
-- 753 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
+What this does and does not say:
+
+- The Scenarios were chosen in advance to cover the rules, and each was played once. The result shows that these situations are covered. It is not an estimate of how often the Agent would succeed with real customers, and both models can behave differently on another Play.
+- A Play is graded from the calendar and the Handoffs, not from the wording. Nobody has yet read the 44 Conversations for tone and phrasing.
+- The 18 Handoffs were reviewed one by one ([docs/reviews/](docs/reviews/2026-11-24-trial-run-handoffs.md)): 16 were called for with a fitting reason, one was called for with a reason that names only part of the request, and one was avoidable (a Service the company does not offer was handed to a colleague instead of being answered). The Records were left as measured.
+- Two paths have still not occurred with a real model: a model refusal, and a message withheld by a Guard.
+
+The Records are in `web/records/`, the report in [reports/](reports/claude-haiku-5-5.report.md), and the demo page replays every one of the 44 Conversations.
+
+What is established without a model:
+
+- 755 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
 - Never-events 1 to 4 each have tests that fail if the rule is broken.
 - All six scripted Scenarios pass their Outcome checks with no Never-event; this shows the harness works, not how a real model behaves.
 
-One smoke test, on 2026-11-24, with Claude Sonnet 5.5 as the Agent, the simulated Customer and the Judge: a single Play of the Scenario `simple-booking`. It passed its three Outcome checks, no audited Never-event happened, and the Judge answered no to all four of its questions. It took 8 model calls and 22 seconds and cost $0.032 at list prices ($0.020 for the Agent). One Play of the easiest Scenario says that the API accepts the requests and that the pieces fit together; it says nothing about how often the Agent succeeds. The Record and report are in [docs/smoke/](docs/smoke/2026-11-24-sonnet-simple-booking/), kept apart from the data the demo page shows.
+Before the trial run, one smoke test, on 2026-11-24, with Claude Sonnet 5.5 as the Agent, the simulated Customer and the Judge: a single Play of the Scenario `simple-booking`. It passed its three Outcome checks, no audited Never-event happened, and the Judge answered no to all four of its questions. It took 8 model calls and 22 seconds and cost $0.032 at list prices ($0.020 for the Agent). One Play of the easiest Scenario says that the API accepts the requests and that the pieces fit together; it says nothing about how often the Agent succeeds. The Record and report are in [docs/smoke/](docs/smoke/2026-11-24-sonnet-simple-booking/), kept apart from the data the demo page shows.
 
 ## The same Tools over MCP
 
@@ -119,7 +134,8 @@ One server process serves one Customer; the contact is fixed at start-up and no 
 | `runner/` | Playing Scenarios against Claude: model adapter, simulated Customer, Judge, meter, cap, reports |
 | `mcp/` | The MCP server |
 | `web/` | The demo page (Vite and React) and its replay logic |
-| `docs/` | The brief and the decision records |
+| `reports/` | The report of each Run, per model |
+| `docs/` | The brief, the decision records, the smoke test and the reviews |
 | `GLOSSARY.md` | The project's vocabulary, used consistently in code and docs |
 
 ## Magyar összefoglaló
@@ -130,6 +146,6 @@ Ez a projekt egy AI asszisztenst mutat be, amely ügyfelekkel beszélgetve időp
 - **Az eredményt a naptár végállapota dönti el, nem a beszélgetés szövege.** 44 magyar nyelvű helyzeten mérhető, köztük vészhelyzetekkel és hét trükköző ügyféllel.
 - **Minden lépés visszanézhető.** A demóoldal rögzített beszélgetéseket játszik vissza, mellette az asszisztens lépéseivel és a változó naptárral.
 
-**Állapot (2026. november 24.):** megépítve és tesztelve (753 automatikus teszt), de valódi AI-modellel még nem mértük, ezért mért eredmény még nincs. Egyetlen füstpróba futott valódi modellel (egy egyszerű foglalás, sikeres); ez azt mutatja, hogy a rendszer összeáll, mérésnek nem számít. Az oldal addig egy előre megírt forgatókönyv felvételeit mutatja, és ezt ki is írja.
+**Állapot (2026. november 24.):** megépítve és tesztelve (755 automatikus teszt), és egy próbakörben valódi AI-modellel is lefutott. 44/44 előre meghatározott teszthelyzetben teljesült az elvárt kimenet, helyzetenként egy futásban. 18 eset emberhez átadással zárult. Ez azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi; valós ügyfélforgalomra ebből még nem lehet megbízható sikerarányt becsülni. Az oldal a próbakör 44 felvételét játssza vissza.
 
 A cég, az ügyfelek és a naptár kitaláltak; a rendszer nincs valódi naptárra, telefonra vagy számlázóra kötve.
