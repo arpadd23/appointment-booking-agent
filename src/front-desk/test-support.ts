@@ -61,7 +61,7 @@ export function twoTechniciansOneQualified(overrides: Partial<CompanySetup> = {}
 
 export const kata = { name: "Kiss Kata", contact: "+36 30 123 4567" };
 export const katasHome = { postcode: "1114", city: "Budapest", street: "Bartók Béla út 12." };
-export const peter = { name: "Nagy Péter", contact: "peter.nagy@example.hu" };
+export const peter = { name: "Nagy Péter", contact: "peter.nagy@example.com" };
 export const petersHome = { postcode: "1117", city: "Budapest", street: "Fehérvári út 40." };
 
 export function slotsOf(result: FindSlotsResult): readonly Slot[] {

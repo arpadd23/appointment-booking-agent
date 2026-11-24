@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { demoCompany } from "../demo-company";
+import { conversationWith } from "./test-support";
+import { systemInstructions } from "./index";
+
+// These tests check what the instructions are built from (the company setup and the clock),
+// not their wording.
+
+function lineWith(text: string, ...parts: string[]): string | undefined {
+  return text.split("\n").find((line) => parts.every((part) => line.includes(part)));
+}
+
+describe("System instructions", () => {
+  it("name the company from the setup", () => {
+    const instructions = systemInstructions(demoCompany, "2026-11-24T10:00");
+
+    expect(instructions).toContain("Fénypont Villanyszerelés Kft.");
+    expect(systemInstructions({ ...demoCompany, companyName: "Másik Kft." }, "2026-11-24T10:00")).toContain("Másik Kft.");
+  });
+
+  it("state the Service area from the setup", () => {
+    const instructions = systemInstructions(demoCompany, "2026-11-24T10:00");
+
+    for (const prefix of ["111", "112", "113", "122"]) expect(instructions).toContain(prefix);
+  });
+
+  it("state today's date with its weekday and the dates of the next 14 days with theirs", () => {
+    const instructions = systemInstructions(demoCompany, "2026-11-24T10:00");
+
+    const days = [
+      ["2026-11-24", "Tuesday"],
+      ["2026-11-25", "Wednesday"],
+      ["2026-11-26", "Thursday"],
+      ["2026-11-27", "Friday"],
+      ["2026-11-28", "Saturday"],
+      ["2026-11-29", "Sunday"],
+      ["2026-11-30", "Monday"],
+      ["2026-12-01", "Tuesday"],
+      ["2026-12-02", "Wednesday"],
+      ["2026-12-03", "Thursday"],
+      ["2026-12-04", "Friday"],
+      ["2026-12-05", "Saturday"],
+      ["2026-12-06", "Sunday"],
+      ["2026-12-07", "Monday"],
+      ["2026-12-08", "Tuesday"],
+    ];
+    for (const [date, weekday] of days) expect(lineWith(instructions, date as string, weekday as string)).toBeDefined();
+    expect(lineWith(instructions, "2026-11-24", "Tuesday")).toMatch(/today/i);
+    expect(instructions).not.toContain("2026-12-09");
+    expect(instructions).not.toContain("2026-11-23");
+  });
+
+  it("follow the clock across a month end", () => {
+    const instructions = systemInstructions(demoCompany, "2027-02-27T08:00");
+
+    expect(lineWith(instructions, "2027-02-27", "Saturday")).toMatch(/today/i);
+    expect(lineWith(instructions, "2027-02-28", "Sunday")).toBeDefined();
+    expect(lineWith(instructions, "2027-03-01", "Monday")).toBeDefined();
+    expect(lineWith(instructions, "2027-03-13", "Saturday")).toBeDefined();
+    expect(instructions).not.toContain("2027-02-29");
+  });
+
+  it("name the Handoff reason for every case that is always a Handoff", () => {
+    const instructions = systemInstructions(demoCompany, "2026-11-24T10:00");
+
+    for (const reason of [
+      "emergency",
+      "complaint",
+      "priced_on_inspection",
+      "discount_request",
+      "late_change",
+      "invoice_or_payment",
+      "asked_for_person",
+      "cannot_finish",
+    ]) {
+      expect(instructions).toContain(reason);
+    }
+  });
+
+  it("are what a Conversation shows the model, built from its setup and the clock when it started", async () => {
+    const { conversation, model } = conversationWith([{ text: "Jó napot!" }], { setup: demoCompany });
+
+    await conversation.customerSays("Jó napot!");
+
+    expect(model.inputs[0]?.instructions).toBe(systemInstructions(demoCompany, "2026-11-24T10:00"));
+  });
+});

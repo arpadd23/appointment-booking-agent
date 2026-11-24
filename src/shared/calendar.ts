@@ -1,10 +1,11 @@
-// Calendar arithmetic for the Front desk. Internal: not exported from the package.
+// Calendar arithmetic shared by the Front desk and the Agent. Internal: not part of either
+// public interface.
 //
 // A day is an integer day number (0 = 1970-01-01) and a time of day is minutes after
 // midnight, both in company local time. The arithmetic is pure integer maths on the
 // proleptic Gregorian calendar, so nothing here can read the machine's clock or time zone.
 
-import type { LocalDate, LocalDateTime, TimeOfDay, Weekday } from "./types";
+import type { LocalDate, LocalDateTime, TimeOfDay, Weekday } from "../front-desk/types";
 
 export type DayNumber = number;
 export type Minute = number;

@@ -29,7 +29,14 @@ function coreFiles(): string[] {
 describe("Core purity", () => {
   it("finds the core source files", () => {
     expect(coreFiles()).toEqual(
-      expect.arrayContaining(["demo-company.ts", "front-desk/front-desk.ts", "front-desk/calendar.ts"]),
+      expect.arrayContaining([
+        "demo-company.ts",
+        "front-desk/front-desk.ts",
+        "shared/calendar.ts",
+        "agent/conversation.ts",
+        "agent/tools.ts",
+        "agent/model.ts",
+      ]),
     );
   });
 

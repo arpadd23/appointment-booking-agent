@@ -78,6 +78,22 @@ _Avoid_: Action, turn, move
 The complete ordered record of a Conversation: every message, every Step and every Tool result.
 _Avoid_: Log, transcript, history
 
+**Customer desk**:
+The Front desk as it is open to one Customer during one Conversation. It can reach only that Customer's Appointments.
+_Avoid_: Session, scoped client, customer context
+
+**Step limit**:
+The most Steps the Agent may take for one Customer message before code hands the Conversation off.
+_Avoid_: Budget, max iterations, turn limit
+
+**Guard**:
+A check in code on text the Agent wrote, applied before the text reaches the Customer.
+_Avoid_: Filter, validator, guardrail
+
+**System note**:
+A message from code to the Agent inside a Conversation. The Customer never sees it.
+_Avoid_: System prompt, hint, feedback
+
 ### Proof
 
 **Scenario**:

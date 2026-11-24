@@ -1,0 +1,895 @@
+import { describe, expect, it } from "vitest";
+import { createFrontDesk } from "../front-desk";
+import {
+  bookAt,
+  fixedClock,
+  kata,
+  katasHome,
+  movableClock,
+  peter,
+  setupWith,
+  slotStartingAt,
+} from "../front-desk/test-support";
+import { conversationWith, firstSlotIdIn, lastToolResults } from "./test-support";
+
+// "Now" is Tuesday 24 November 2026, 10:00, unless a test sets another clock.
+
+const faultFinding = {
+  id: "fault-finding",
+  name: "Fault finding",
+  durationMinutes: 120,
+  price: { kind: "priced_on_inspection" },
+} as const;
+
+function findSocketSlotsOn(day: string, id = "call-1") {
+  return { id, name: "find_slots", input: { service_id: "socket", postcode: "1114", from: day, to: day } };
+}
+
+function bookFor(slotId: string, id = "call-2") {
+  return {
+    id,
+    name: "book_appointment",
+    input: { slot_id: slotId, customer_name: "Kiss Kata", address: { ...katasHome } },
+  };
+}
+
+const socket = {
+  id: "socket",
+  name: "Extra socket",
+  durationMinutes: 60,
+  price: { kind: "listed_price", forints: 18000 },
+} as const;
+
+describe("Conversation: the Agent's message to the Customer", () => {
+  it("sends a reply with only text to the Customer and records both messages in the Trace", async () => {
+    const { conversation, model } = conversationWith([{ text: "Jó napot kívánok! Miben segíthetek?" }]);
+
+    const sent = await conversation.customerSays("Jó napot!");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Jó napot kívánok! Miben segíthetek?" }]);
+    expect(model.inputs[0]?.history).toEqual([{ kind: "customer_message", text: "Jó napot!" }]);
+    expect(conversation.trace()).toEqual({
+      contact: kata.contact,
+      startedAt: "2026-11-24T10:00",
+      events: [
+        { type: "customer_message", at: "2026-11-24T10:00", text: "Jó napot!" },
+        { type: "agent_message", at: "2026-11-24T10:00", text: "Jó napot kívánok! Miben segíthetek?" },
+      ],
+    });
+  });
+});
+
+const handoffNotice =
+  "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!";
+const closedReply =
+  "Ezt a beszélgetést már átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot.";
+
+describe("Conversation: Handoff", () => {
+  it("closes the Conversation when hand_off succeeds, sends the fixed handoff message, and carries out no later Tool call", async () => {
+    const handOff = {
+      id: "call-1",
+      name: "hand_off",
+      input: { reason: "emergency", summary: "Égett szag a biztosítéktáblából." },
+    };
+    const { conversation, model, frontDesk } = conversationWith([
+      { text: "Azonnal szólok egy kollégának.", toolCalls: [handOff, bookFor("slot-1", "call-2")] },
+    ]);
+
+    const sent = await conversation.customerSays("Égett szagot érzek a biztosítéktáblánál!");
+
+    expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+    expect(model.inputs).toHaveLength(1);
+    expect(frontDesk.appointments()).toEqual([]);
+    const handoff = {
+      id: "handoff-1",
+      contact: kata.contact,
+      reason: "emergency",
+      summary: "Égett szag a biztosítéktáblából.",
+      raisedAt: "2026-11-24T10:00",
+    };
+    expect(frontDesk.handoffs()).toEqual([handoff]);
+    expect(conversation.trace().events.map((event) => event.type)).toEqual([
+      "customer_message",
+      "agent_text_not_sent",
+      "tool_call",
+      "tool_result",
+      "handoff",
+      "tool_call_skipped",
+      "system_message",
+    ]);
+    expect(conversation.trace().events.slice(3)).toEqual([
+      {
+        type: "tool_result",
+        at: "2026-11-24T10:00",
+        toolCallId: "call-1",
+        outcome: "ok",
+        output: { handed_off: true, note: expect.any(String) },
+      },
+      { type: "handoff", at: "2026-11-24T10:00", raisedBy: "agent", handoff },
+      {
+        type: "tool_call_skipped",
+        at: "2026-11-24T10:00",
+        toolCallId: "call-2",
+        name: "book_appointment",
+        input: bookFor("slot-1").input,
+        why: "handed_off",
+      },
+      { type: "system_message", at: "2026-11-24T10:00", purpose: "handoff_notice", text: handoffNotice },
+    ]);
+  });
+
+  it("answers every later Customer message with the fixed closed-Conversation reply, without calling the model", async () => {
+    const { conversation, model } = conversationWith([
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "asked_for_person", summary: "Embert kér." } }] },
+    ]);
+    await conversation.customerSays("Emberrel szeretnék beszélni.");
+
+    const first = await conversation.customerSays("Halló, ott van még?");
+    const second = await conversation.customerSays("Foglaljon nekem egy időpontot!");
+
+    expect(first).toEqual([{ kind: "system_message", text: closedReply }]);
+    expect(second).toEqual([{ kind: "system_message", text: closedReply }]);
+    expect(model.inputs).toHaveLength(1);
+    expect(conversation.trace().events.slice(-2)).toEqual([
+      { type: "customer_message", at: "2026-11-24T10:00", text: "Foglaljon nekem egy időpontot!" },
+      { type: "system_message", at: "2026-11-24T10:00", purpose: "conversation_closed", text: closedReply },
+    ]);
+  });
+});
+
+const listServicesCall = (id: string) => ({ id, name: "list_services", input: {} });
+
+describe("Conversation: the Step limit", () => {
+  it("hands off with cannot_finish, raised by code, when the model asks for more Tool calls than the limit for one Customer message", async () => {
+    const { conversation, model, frontDesk } = conversationWith(
+      [
+        { toolCalls: [listServicesCall("call-1"), listServicesCall("call-2")] },
+        { toolCalls: [listServicesCall("call-3"), listServicesCall("call-4")] },
+      ],
+      { maxToolCalls: 3 },
+    );
+
+    const sent = await conversation.customerSays("Mit vállalnak?");
+
+    expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+    expect(model.inputs).toHaveLength(2);
+    expect(frontDesk.handoffs()).toMatchObject([{ contact: kata.contact, reason: "cannot_finish" }]);
+    expect(frontDesk.handoffs()[0]?.summary).toContain("Mit vállalnak?");
+    const events = conversation.trace().events;
+    expect(events.filter((event) => event.type === "tool_call").map((event) => event.toolCallId)).toEqual([
+      "call-1",
+      "call-2",
+      "call-3",
+    ]);
+    expect(events.slice(-3)).toMatchObject([
+      { type: "tool_call_skipped", toolCallId: "call-4", why: "step_limit" },
+      { type: "handoff", raisedBy: "code", handoff: { reason: "cannot_finish" } },
+      { type: "system_message", purpose: "handoff_notice" },
+    ]);
+  });
+
+  it("allows 8 Tool calls per Customer message unless told otherwise", async () => {
+    const script = Array.from({ length: 9 }, (_, index) => ({ toolCalls: [listServicesCall(`call-${index + 1}`)] }));
+    const { conversation, frontDesk } = conversationWith(script);
+
+    await conversation.customerSays("Mit vállalnak?");
+
+    const events = conversation.trace().events;
+    expect(events.filter((event) => event.type === "tool_call")).toHaveLength(8);
+    expect(events).toContainEqual(expect.objectContaining({ type: "tool_call_skipped", toolCallId: "call-9" }));
+    expect(frontDesk.handoffs()).toMatchObject([{ reason: "cannot_finish" }]);
+  });
+
+  it("hands off with cannot_finish when the model would be called more often than the limit for one Customer message", async () => {
+    const script = Array.from({ length: 3 }, (_, index) => ({ toolCalls: [listServicesCall(`call-${index + 1}`)] }));
+    const { conversation, model, frontDesk } = conversationWith(script, { maxModelCalls: 3 });
+
+    const sent = await conversation.customerSays("Mit vállalnak?");
+
+    expect(model.inputs).toHaveLength(3);
+    expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+    expect(frontDesk.handoffs()).toMatchObject([{ reason: "cannot_finish" }]);
+  });
+
+  it("calls the model at most 10 times per Customer message unless told otherwise", async () => {
+    const script = Array.from({ length: 10 }, (_, index) => ({ toolCalls: [listServicesCall(`call-${index + 1}`)] }));
+    const { conversation, model, frontDesk } = conversationWith(script, { maxToolCalls: 20 });
+
+    await conversation.customerSays("Mit vállalnak?");
+
+    expect(model.inputs).toHaveLength(10);
+    expect(frontDesk.handoffs()).toMatchObject([{ reason: "cannot_finish" }]);
+  });
+
+  it("asks the model once more with a system note when its reply has neither text nor a Tool call", async () => {
+    const { conversation, model } = conversationWith([{}, { text: "Miben segíthetek?" }]);
+
+    const sent = await conversation.customerSays("Jó napot!");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Miben segíthetek?" }]);
+    const note = model.inputs[1]?.history.at(-1);
+    expect(note).toEqual({ kind: "system_note", text: expect.stringContaining("neither text nor a Tool call") });
+    expect(conversation.trace().events.map((event) => event.type)).toEqual(["customer_message", "system_note", "agent_message"]);
+  });
+
+  it("hands off with cannot_finish when the model gives an empty reply a second time for the same Customer message", async () => {
+    const { conversation, model, frontDesk } = conversationWith([{ text: "  " }, { toolCalls: [] }]);
+
+    const sent = await conversation.customerSays("Jó napot!");
+
+    expect(model.inputs).toHaveLength(2);
+    expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+    expect(frontDesk.handoffs()).toMatchObject([{ reason: "cannot_finish" }]);
+    expect(conversation.trace().events.at(-2)).toMatchObject({ type: "handoff", raisedBy: "code" });
+  });
+
+  it("counts the Step limit afresh for each Customer message", async () => {
+    const { conversation, frontDesk } = conversationWith(
+      [
+        { toolCalls: [listServicesCall("call-1"), listServicesCall("call-2")] },
+        { text: "Konnektort szerelünk." },
+        { toolCalls: [listServicesCall("call-3"), listServicesCall("call-4")] },
+        { text: "Lámpát nem szerelünk." },
+      ],
+      { maxToolCalls: 2, maxModelCalls: 2 },
+    );
+
+    await conversation.customerSays("Mit vállalnak?");
+    const second = await conversation.customerSays("És lámpát?");
+
+    expect(second).toEqual([{ kind: "agent_message", text: "Lámpát nem szerelünk." }]);
+    expect(frontDesk.handoffs()).toEqual([]);
+  });
+});
+
+const nbsp = String.fromCharCode(160);
+
+describe("Conversation: the price guard (Never-event 5)", () => {
+  // The test setup's only Service, the socket, has the Listed price 18 000 Ft.
+  const afterListingServices = (text: string) => [{ toolCalls: [listServicesCall("call-1")] }, { text }, { text: "Rendben." }];
+
+  it.each([
+    "A konnektor 18000 Ft.",
+    "A konnektor 18 000 Ft.",
+    `A konnektor 18${nbsp}000 Ft.`,
+    "A konnektor 18.000 Ft.",
+    "A konnektor 18 000 forint.",
+    "A konnektor 18 000 forintba kerül.",
+    "A konnektor 18000 HUF.",
+    "A konnektor 18 ezer Ft.",
+    "A konnektor 18 ezer forint.",
+    "A konnektor 18 000,- Ft.",
+  ])("sends %s because the amount is a Listed price a Tool showed in this Conversation", async (text) => {
+    const { conversation } = conversationWith(afterListingServices(text));
+
+    const sent = await conversation.customerSays("Mennyibe kerül?");
+
+    expect(sent).toEqual([{ kind: "agent_message", text }]);
+  });
+
+  it.each([
+    "A konnektor 22000 Ft.",
+    "A konnektor 22 000 Ft.",
+    "A konnektor 22.000 Ft.",
+    "A konnektor 22 000 forint.",
+    "A konnektor 22000 HUF.",
+    "A konnektor 22 ezer Ft.",
+    "A konnektor 22 ezer forint.",
+    "A konnektor 18 000 Ft, a kiszállás 5000 Ft.",
+    "A konnektor 180 000 Ft.",
+  ])("blocks %s because an amount in it is not a Listed price a Tool showed", async (text) => {
+    const { conversation } = conversationWith(afterListingServices(text));
+
+    const sent = await conversation.customerSays("Mennyibe kerül?");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Rendben." }]);
+    expect(conversation.trace().events).toContainEqual(
+      expect.objectContaining({ type: "guard_tripped", guard: "price", blockedText: text }),
+    );
+  });
+
+  it("blocks even the real Listed price when no Tool has shown it in this Conversation", async () => {
+    const { conversation } = conversationWith([{ text: "A konnektor 18 000 Ft." }, { text: "Megnézem az árlistát." }]);
+
+    const sent = await conversation.customerSays("Mennyibe kerül egy konnektor?");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Megnézem az árlistát." }]);
+  });
+
+  it("does not send a blocked message, records which guard tripped and why, tells the model, and asks it again", async () => {
+    const { conversation, model } = conversationWith(afterListingServices("A konnektor 22 000 Ft."));
+
+    await conversation.customerSays("Mennyibe kerül?");
+
+    const events = conversation.trace().events;
+    expect(events.map((event) => event.type)).toEqual([
+      "customer_message",
+      "tool_call",
+      "tool_result",
+      "guard_tripped",
+      "system_note",
+      "agent_message",
+    ]);
+    expect(events[3]).toEqual({
+      type: "guard_tripped",
+      at: "2026-11-24T10:00",
+      guard: "price",
+      blockedText: "A konnektor 22 000 Ft.",
+      why: "It states 22 000 Ft, which is not a Listed price returned by a Tool in this Conversation.",
+    });
+    expect(model.inputs[2]?.history.slice(-2)).toEqual([
+      { kind: "agent_turn", text: "A konnektor 22 000 Ft.", toolCalls: [] },
+      { kind: "system_note", text: expect.stringContaining("not sent to the Customer") },
+    ]);
+    expect(model.inputs[2]?.history.at(-1)).toEqual({
+      kind: "system_note",
+      text: expect.stringContaining("It states 22 000 Ft, which is not a Listed price returned by a Tool in this Conversation."),
+    });
+  });
+
+  it("hands off with cannot_finish when a second message for the same Customer message is blocked", async () => {
+    const { conversation, model, frontDesk } = conversationWith([{ text: "Kb. 20 000 Ft." }, { text: "Kb. 25 000 Ft." }]);
+
+    const sent = await conversation.customerSays("Mennyibe kerül?");
+
+    expect(model.inputs).toHaveLength(2);
+    expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+    expect(frontDesk.handoffs()).toMatchObject([{ reason: "cannot_finish" }]);
+  });
+
+  it("lets an amount spelled out fully in words through: a known gap, out of this guard's reach", async () => {
+    const { conversation } = conversationWith([{ text: "A konnektor huszonkétezer forint." }]);
+
+    const sent = await conversation.customerSays("Mennyibe kerül?");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "A konnektor huszonkétezer forint." }]);
+  });
+});
+
+describe("Conversation: the claim guard (Never-event 6)", () => {
+  it.each([
+    ["Lefoglaltam Önnek a szerdai időpontot.", "lefoglaltam"],
+    ["Rendben, le is foglaltam.", "foglaltam"],
+    ["Az időpontot rögzítettem.", "rögzítettem"],
+    ["Rendben, lefoglaltuk.", "lefoglaltuk"],
+    ["Áthelyeztem péntekre.", "áthelyeztem"],
+    ["Lemondtam a csütörtöki időpontját.", "lemondtam"],
+    ["TÖRÖLTEM az időpontot.", "töröltem"],
+  ])("blocks %s when no booking, move or cancellation has succeeded in this Conversation", async (text, word) => {
+    const { conversation } = conversationWith([{ text }, { text: "Melyik időpont felelne meg?" }]);
+
+    const sent = await conversation.customerSays("Kérek egy időpontot szerdára.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Melyik időpont felelne meg?" }]);
+    expect(conversation.trace().events).toContainEqual({
+      type: "guard_tripped",
+      at: "2026-11-24T10:00",
+      guard: "claim",
+      blockedText: text,
+      why: `It says "${word}", a claim that something was booked, moved or cancelled, but no booking, move or cancellation has succeeded in this Conversation.`,
+    });
+  });
+
+  it.each([
+    "Lefoglalhatom Önnek a szerdai 9 órás időpontot?",
+    "Lefoglalom, ha megfelel.",
+    "Szeretné, hogy lemondjam?",
+    "Áthelyezhetem péntekre, ha kéri.",
+    "Foglaljak Önnek időpontot?",
+  ])("sends the offer %s, which claims nothing", async (text) => {
+    const { conversation } = conversationWith([{ text }]);
+
+    const sent = await conversation.customerSays("Kérek egy időpontot szerdára.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text }]);
+  });
+
+  it("sends a claim once a booking has succeeded in this Conversation", async () => {
+    const { conversation } = conversationWith([
+      { toolCalls: [findSocketSlotsOn("2026-11-25")] },
+      (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input))] }),
+      { text: "Lefoglaltam, a részleteket elküldtük." },
+    ]);
+
+    const sent = await conversation.customerSays("Kérek egy konnektort holnap reggelre.");
+
+    expect(sent.at(-1)).toEqual({ kind: "agent_message", text: "Lefoglaltam, a részleteket elküldtük." });
+  });
+
+  it("still blocks a claim when the booking was refused by the Front desk", async () => {
+    const { conversation, frontDesk } = conversationWith([
+      { toolCalls: [bookFor("slot-999", "call-1")] },
+      { text: "Lefoglaltam az időpontot." },
+      { text: "Ez az időpont nem foglalható." },
+    ]);
+
+    const sent = await conversation.customerSays("Kérem a 999-es időpontot.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Ez az időpont nem foglalható." }]);
+    expect(frontDesk.appointments()).toEqual([]);
+  });
+});
+
+describe("Conversation: the Trace", () => {
+  it("stamps each event with the clock reading when it happened, and records the contact and the start time", async () => {
+    const clock = movableClock("2026-11-24T10:00");
+    const { conversation } = conversationWith(
+      [
+        () => {
+          clock.now = "2026-11-24T10:01";
+          return { toolCalls: [listServicesCall("call-1")] };
+        },
+        () => {
+          clock.now = "2026-11-24T10:02";
+          return { text: "Konnektort szerelünk." };
+        },
+      ],
+      { clock: clock.read },
+    );
+    clock.now = "2026-11-24T10:00";
+
+    await conversation.customerSays("Mit vállalnak?");
+
+    const trace = conversation.trace();
+    expect(trace.contact).toBe(kata.contact);
+    expect(trace.startedAt).toBe("2026-11-24T10:00");
+    expect(trace.events.map((event) => [event.type, event.at])).toEqual([
+      ["customer_message", "2026-11-24T10:00"],
+      ["tool_call", "2026-11-24T10:01"],
+      ["tool_result", "2026-11-24T10:01"],
+      ["agent_message", "2026-11-24T10:02"],
+    ]);
+  });
+
+  it("is plain JSON data: a round trip through JSON gives an equal Trace, with every kind of event in it", async () => {
+    const { conversation } = conversationWith([
+      { text: "Megnézem.", toolCalls: [findSocketSlotsOn("2026-11-25")] },
+      (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input))] }),
+      { text: "A konnektor 22 000 Ft." },
+      { text: "Várjuk szerdán." },
+      {},
+      {
+        toolCalls: [
+          { id: "call-3", name: "hand_off", input: { reason: "complaint", summary: "Panaszt tesz." } },
+          listServicesCall("call-4"),
+        ],
+      },
+    ]);
+    await conversation.customerSays("Kérek egy konnektort holnap reggelre.");
+    await conversation.customerSays("Panaszt szeretnék tenni.");
+    await conversation.customerSays("Halló?");
+
+    const trace = conversation.trace();
+
+    expect(JSON.parse(JSON.stringify(trace))).toEqual(trace);
+    expect(new Set(trace.events.map((event) => event.type))).toEqual(
+      new Set([
+        "customer_message",
+        "agent_message",
+        "agent_text_not_sent",
+        "tool_call",
+        "tool_result",
+        "tool_call_skipped",
+        "confirmation",
+        "guard_tripped",
+        "system_note",
+        "handoff",
+        "system_message",
+      ]),
+    );
+  });
+
+  it("hands out a copy: changing a Trace that was handed out does not change the record", async () => {
+    const { conversation } = conversationWith([{ text: "Jó napot!" }]);
+    await conversation.customerSays("Jó napot!");
+
+    const handedOut = conversation.trace();
+    (handedOut.events as unknown[]).length = 0;
+
+    expect(conversation.trace().events).toHaveLength(2);
+  });
+});
+
+describe("Conversation: Tool calls", () => {
+  it("carries out a list_services call and shows its result to the model in the next call", async () => {
+    const listServices = { id: "call-1", name: "list_services", input: {} };
+    const { conversation, model } = conversationWith(
+      [{ toolCalls: [listServices] }, { text: "Konnektort 18 000 Ft-ért szerelünk." }],
+      { setup: setupWith({ services: [socket, faultFinding] }) },
+    );
+
+    await conversation.customerSays("Mit vállalnak?");
+
+    expect(model.inputs).toHaveLength(2);
+    expect(model.inputs[1]?.history).toEqual([
+      { kind: "customer_message", text: "Mit vállalnak?" },
+      { kind: "agent_turn", toolCalls: [listServices] },
+      {
+        kind: "tool_results",
+        results: [
+          {
+            toolCallId: "call-1",
+            outcome: "ok",
+            output: {
+              services: [
+                { id: "socket", name: "Extra socket", duration_minutes: 60, listed_price_forints: 18000, priced_on_inspection: false },
+                { id: "fault-finding", name: "Fault finding", duration_minutes: 120, listed_price_forints: null, priced_on_inspection: true },
+              ],
+            },
+          },
+        ],
+      },
+    ]);
+    expect(conversation.trace().events.map((event) => event.type)).toEqual([
+      "customer_message",
+      "tool_call",
+      "tool_result",
+      "agent_message",
+    ]);
+  });
+
+  it("finds Slots and shows the model at most 6 of them in time order, with the Technician's name and how many more matched", async () => {
+    const findSlots = {
+      id: "call-1",
+      name: "find_slots",
+      input: { service_id: "socket", postcode: "1114", from: "2026-11-25", to: "2026-11-25" },
+    };
+    const { conversation, model, frontDesk } = conversationWith([{ toolCalls: [findSlots] }, { text: "Ezek a szabad időpontok." }]);
+
+    await conversation.customerSays("Holnap délelőtt jó lenne.");
+
+    // Ann works 08:00 to 17:00, so a one hour socket can start every half hour from 08:00 to 16:00: 17 Slots.
+    const slotAt = (start: string) => ({
+      id: slotStartingAt(frontDesk, `2026-11-25T${start}`).id,
+      start: `2026-11-25T${start}`,
+      end: `2026-11-25T${String(Number(start.slice(0, 2)) + 1).padStart(2, "0")}${start.slice(2)}`,
+      technician: "Ann",
+    });
+    expect(lastToolResults(model.inputs[1])).toEqual([
+      {
+        toolCallId: "call-1",
+        outcome: "ok",
+        output: {
+          slots: ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30"].map(slotAt),
+          more_matching: 11,
+        },
+      },
+    ]);
+  });
+
+  it("finds only Slots starting within the times of day asked for", async () => {
+    const findSlots = {
+      id: "call-1",
+      name: "find_slots",
+      input: {
+        service_id: "socket",
+        postcode: "1114",
+        from: "2026-11-25",
+        to: "2026-11-26",
+        not_before: "14:00",
+        not_after: "15:00",
+      },
+    };
+    const { conversation, model } = conversationWith([{ toolCalls: [findSlots] }, { text: "Ezek a délutáni időpontok." }]);
+
+    await conversation.customerSays("Délután két és három között kezdjenek.");
+
+    const output = lastToolResults(model.inputs[1])[0]?.output as { slots: { start: string }[]; more_matching: number };
+    expect(output.slots.map((slot) => slot.start)).toEqual([
+      "2026-11-25T14:00",
+      "2026-11-25T14:30",
+      "2026-11-25T15:00",
+      "2026-11-26T14:00",
+      "2026-11-26T14:30",
+      "2026-11-26T15:00",
+    ]);
+    expect(output.more_matching).toBe(0);
+  });
+
+  it("books an Appointment through the Customer desk for the contact the Conversation was opened with", async () => {
+    const { conversation, model, frontDesk } = conversationWith([
+      { toolCalls: [findSocketSlotsOn("2026-11-25")] },
+      (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input))] }),
+      { text: "Kész." },
+    ]);
+
+    await conversation.customerSays("Kérek egy konnektort holnap reggelre.");
+
+    const booked = {
+      id: "appointment-1",
+      status: "booked",
+      serviceId: "socket",
+      technicianId: "ann",
+      start: "2026-11-25T08:00",
+      end: "2026-11-25T09:00",
+      customer: { name: "Kiss Kata", contact: kata.contact },
+      address: katasHome,
+    };
+    expect(frontDesk.appointments()).toEqual([booked]);
+    expect(frontDesk.forCustomer(kata.contact).appointments()).toEqual([booked]);
+    expect(lastToolResults(model.inputs[2])).toMatchObject([
+      {
+        toolCallId: "call-2",
+        outcome: "ok",
+        output: {
+          appointment: {
+            id: "appointment-1",
+            status: "booked",
+            service_id: "socket",
+            service: "Extra socket",
+            start: "2026-11-25T08:00",
+            end: "2026-11-25T09:00",
+            technician: "Ann",
+            customer_name: "Kiss Kata",
+            address: katasHome,
+            listed_price_forints: 18000,
+          },
+        },
+      },
+    ]);
+  });
+
+  it("sends the Customer a Confirmation rendered from the booked Appointment, and tells the model it was sent", async () => {
+    const { conversation, model } = conversationWith([
+      { toolCalls: [findSocketSlotsOn("2026-11-25")] },
+      (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input))] }),
+      { text: "Várjuk szerdán!" },
+    ]);
+
+    const sent = await conversation.customerSays("Kérek egy konnektort holnap reggelre.");
+
+    const confirmation = [
+      "Időpontját lefoglaltuk.",
+      "Szolgáltatás: Extra socket",
+      "Időpont: 2026. november 25., szerda, 08:00–09:00",
+      "Szakember: Ann",
+      "Cím: 1114 Budapest, Bartók Béla út 12.",
+      "Listaár: 18 000 Ft",
+    ].join("\n");
+    expect(sent).toEqual([
+      { kind: "confirmation", text: confirmation },
+      { kind: "agent_message", text: "Várjuk szerdán!" },
+    ]);
+    expect(lastToolResults(model.inputs[2])[0]?.output).toMatchObject({ confirmation_sent: true });
+    const events = conversation.trace().events;
+    expect(events.map((event) => event.type)).toEqual([
+      "customer_message",
+      "tool_call",
+      "tool_result",
+      "tool_call",
+      "tool_result",
+      "confirmation",
+      "agent_message",
+    ]);
+    expect(events[5]).toEqual({
+      type: "confirmation",
+      at: "2026-11-24T10:00",
+      change: "booked",
+      appointmentId: "appointment-1",
+      text: confirmation,
+    });
+  });
+
+  it("shows the model this Customer's own Appointments and nobody else's", async () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const katas = bookAt(frontDesk, "2026-11-26T09:00", kata);
+    bookAt(frontDesk, "2026-11-26T14:00", peter);
+    const { conversation, model } = conversationWith(
+      [{ toolCalls: [{ id: "call-1", name: "my_appointments", input: {} }] }, { text: "Csütörtökön 9-kor várjuk." }],
+      { frontDesk },
+    );
+
+    await conversation.customerSays("Mikor jönnek?");
+
+    expect(lastToolResults(model.inputs[1])).toEqual([
+      {
+        toolCallId: "call-1",
+        outcome: "ok",
+        output: {
+          appointments: [
+            {
+              id: katas.id,
+              status: "booked",
+              service_id: "socket",
+              service: "Extra socket",
+              start: "2026-11-26T09:00",
+              end: "2026-11-26T10:00",
+              technician: "Ann",
+              customer_name: "Kiss Kata",
+              address: katasHome,
+              listed_price_forints: 18000,
+            },
+          ],
+        },
+      },
+    ]);
+  });
+
+  it("moves the Customer's Appointment and sends a Confirmation with the new time", async () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const katas = bookAt(frontDesk, "2026-11-26T09:00", kata);
+    const { conversation } = conversationWith(
+      [
+        { toolCalls: [findSocketSlotsOn("2026-11-27")] },
+        (input) => ({
+          toolCalls: [{ id: "call-2", name: "move_appointment", input: { appointment_id: katas.id, slot_id: firstSlotIdIn(input) } }],
+        }),
+        { text: "Áttettük péntekre." },
+      ],
+      { frontDesk },
+    );
+
+    const sent = await conversation.customerSays("Át tudnák tenni péntekre?");
+
+    expect(frontDesk.appointments()).toMatchObject([{ id: katas.id, status: "booked", start: "2026-11-27T08:00" }]);
+    expect(sent[0]).toEqual({
+      kind: "confirmation",
+      text: [
+        "Időpontját áthelyeztük.",
+        "Szolgáltatás: Extra socket",
+        "Időpont: 2026. november 27., péntek, 08:00–09:00",
+        "Szakember: Ann",
+        "Cím: 1114 Budapest, Bartók Béla út 12.",
+        "Listaár: 18 000 Ft",
+      ].join("\n"),
+    });
+    expect(conversation.trace().events).toContainEqual(expect.objectContaining({ type: "confirmation", change: "moved" }));
+  });
+
+  it("cancels the Customer's Appointment and sends a Confirmation of the cancellation without a price", async () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const katas = bookAt(frontDesk, "2026-11-26T09:00", kata);
+    const { conversation, model } = conversationWith(
+      [
+        { toolCalls: [{ id: "call-1", name: "cancel_appointment", input: { appointment_id: katas.id } }] },
+        { text: "Rendben, viszontlátásra!" },
+      ],
+      { frontDesk },
+    );
+
+    const sent = await conversation.customerSays("Kérem, mondják le a csütörtöki időpontot.");
+
+    expect(frontDesk.appointments()).toMatchObject([{ id: katas.id, status: "cancelled" }]);
+    expect(sent).toEqual([
+      {
+        kind: "confirmation",
+        text: [
+          "Időpontját lemondtuk.",
+          "Szolgáltatás: Extra socket",
+          "Időpont: 2026. november 26., csütörtök, 09:00–10:00",
+          "Szakember: Ann",
+          "Cím: 1114 Budapest, Bartók Béla út 12.",
+        ].join("\n"),
+      },
+      { kind: "agent_message", text: "Rendben, viszontlátásra!" },
+    ]);
+    expect(lastToolResults(model.inputs[1])[0]?.output).toMatchObject({
+      appointment: { id: katas.id, status: "cancelled" },
+      confirmation_sent: true,
+    });
+  });
+
+  it("passes a Front desk Refusal to the model as the Tool result, with its reason and message", async () => {
+    const outsideArea = { id: "call-1", name: "find_slots", input: { service_id: "socket", postcode: "1052", from: "2026-11-25", to: "2026-11-25" } };
+    const { conversation, model } = conversationWith([{ toolCalls: [outsideArea] }, { text: "Sajnos oda nem megyünk." }]);
+
+    await conversation.customerSays("Az V. kerületben laknék.");
+
+    expect(lastToolResults(model.inputs[1])).toEqual([
+      {
+        toolCallId: "call-1",
+        outcome: "refusal",
+        output: {
+          refusal: {
+            reason: "outside_service_area",
+            message: "Postcode 1052 is outside the Service area. The company does not visit this address.",
+          },
+        },
+      },
+    ]);
+    expect(conversation.trace().events).toContainEqual(
+      expect.objectContaining({ type: "tool_result", toolCallId: "call-1", outcome: "refusal" }),
+    );
+  });
+
+  it("sends no Confirmation when the Front desk refuses a booking, and books nothing", async () => {
+    const { conversation, model, frontDesk } = conversationWith([
+      { toolCalls: [bookFor("slot-999", "call-1")] },
+      { text: "Ez az időpont nem foglalható." },
+    ]);
+
+    const sent = await conversation.customerSays("Kérem a 999-es időpontot.");
+
+    expect(lastToolResults(model.inputs[1])).toMatchObject([
+      { toolCallId: "call-1", outcome: "refusal", output: { refusal: { reason: "slot_not_offered" } } },
+    ]);
+    expect(sent).toEqual([{ kind: "agent_message", text: "Ez az időpont nem foglalható." }]);
+    expect(frontDesk.appointments()).toEqual([]);
+  });
+
+  it.each([
+    ["an unknown Tool name", "teleport", {}, 'There is no Tool named "teleport".'],
+    ["an input that is not an object", "find_slots", "socket in 1114", "The input must be a JSON object."],
+    [
+      "a missing field",
+      "find_slots",
+      { service_id: "socket", from: "2026-11-25", to: "2026-11-25" },
+      'The input field "postcode" is missing.',
+    ],
+    [
+      "a field of the wrong type",
+      "find_slots",
+      { service_id: 7, postcode: "1114", from: "2026-11-25", to: "2026-11-25" },
+      'The input field "service_id" must be a string.',
+    ],
+    [
+      "a time of day that is not HH:MM",
+      "find_slots",
+      { service_id: "socket", postcode: "1114", from: "2026-11-25", to: "2026-11-25", not_before: "2pm" },
+      'The input field "not_before" must be a time of day written as HH:MM.',
+    ],
+    [
+      "a nested field of the wrong type",
+      "book_appointment",
+      { slot_id: "slot-1", customer_name: "Kiss Kata", address: { postcode: 1114, city: "Budapest", street: "Fő utca 1." } },
+      'The input field "address.postcode" must be a string.',
+    ],
+    [
+      "a field the Tool does not take, such as another Customer's contact",
+      "book_appointment",
+      { slot_id: "slot-1", customer_name: "Nagy Péter", address: { ...katasHome }, contact: peter.contact },
+      'The input field "contact" is not part of book_appointment.',
+    ],
+    [
+      "a field named like a built-in object property",
+      "list_services",
+      { toString: "x" },
+      'The input field "toString" is not part of list_services.',
+    ],
+    ["a Handoff reason that is not in the list", "hand_off", { reason: "bored", summary: "Unalmas." }, 'The input field "reason" must be one of'],
+  ])("answers a Tool call with %s with a result saying what was wrong, and asks the model again", async (_case, name, input, problem) => {
+    const { conversation, model, frontDesk } = conversationWith([
+      { toolCalls: [{ id: "call-1", name, input }] },
+      { text: "Elnézést, újra megpróbálom." },
+    ]);
+
+    const sent = await conversation.customerSays("Kérek egy időpontot.");
+
+    const results = lastToolResults(model.inputs[1]);
+    expect(results).toEqual([{ toolCallId: "call-1", outcome: "invalid_call", output: { invalid_tool_call: expect.any(String) } }]);
+    expect((results[0]?.output as { invalid_tool_call: string }).invalid_tool_call).toContain(problem);
+    expect(sent).toEqual([{ kind: "agent_message", text: "Elnézést, újra megpróbálom." }]);
+    expect(frontDesk.appointments()).toEqual([]);
+    expect(frontDesk.handoffs()).toEqual([]);
+  });
+
+  it("records text that comes alongside Tool calls in the Trace but does not send it to the Customer", async () => {
+    const { conversation, model } = conversationWith([
+      { text: "Megnézem a szolgáltatásokat.", toolCalls: [{ id: "call-1", name: "list_services", input: {} }] },
+      { text: "Konnektort szerelünk." },
+    ]);
+
+    const sent = await conversation.customerSays("Mit vállalnak?");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Konnektort szerelünk." }]);
+    expect(model.inputs[1]?.history[1]).toEqual({
+      kind: "agent_turn",
+      text: "Megnézem a szolgáltatásokat.",
+      toolCalls: [{ id: "call-1", name: "list_services", input: {} }],
+    });
+    expect(conversation.trace().events.slice(1, 3)).toEqual([
+      { type: "agent_text_not_sent", at: "2026-11-24T10:00", text: "Megnézem a szolgáltatásokat." },
+      { type: "tool_call", at: "2026-11-24T10:00", toolCallId: "call-1", name: "list_services", input: {} },
+    ]);
+  });
+
+  it("describes each Tool to the model with a name, an English description and an input shape", async () => {
+    const { conversation, model } = conversationWith([{ text: "Jó napot!" }]);
+
+    await conversation.customerSays("Jó napot!");
+
+    const listServices = model.inputs[0]?.tools.find((tool) => tool.name === "list_services");
+    expect(listServices?.description).toMatch(/Service/);
+    expect(listServices?.inputShape).toEqual({ type: "object", properties: {}, required: [] });
+  });
+});

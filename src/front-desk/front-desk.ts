@@ -15,7 +15,7 @@ import {
   weekdayOf,
   type DayNumber,
   type Minute,
-} from "./calendar";
+} from "../shared/calendar";
 import { refusals } from "./refusals";
 import { isInServiceArea, normalisePostcode } from "./service-area";
 import { checkSetup } from "./setup-check";

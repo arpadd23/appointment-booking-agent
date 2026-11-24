@@ -95,7 +95,7 @@ describe("Demo company", () => {
     const slot = slotsOf(frontDesk.findSlots(request))[0];
     if (!slot) throw new Error("expected a Slot");
 
-    const result = frontDesk.forCustomer("zoltan.horvath@example.hu").book({
+    const result = frontDesk.forCustomer("zoltan.horvath@example.com").book({
       slotId: slot.id,
       name: "Horváth Zoltán",
       address: { postcode: "1138", city: "Budapest", street: "Váci út 150." },

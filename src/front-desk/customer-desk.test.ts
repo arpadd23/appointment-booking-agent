@@ -47,18 +47,18 @@ describe("Customer desk: a Customer is identified by contact", () => {
 
     expect(frontDesk.forCustomer(kata.contact).appointments()).toEqual([katas]);
     expect(frontDesk.forCustomer(peter.contact).appointments()).toEqual([peters]);
-    expect(frontDesk.forCustomer("someone.else@example.hu").appointments()).toEqual([]);
+    expect(frontDesk.forCustomer("someone.else@example.com").appointments()).toEqual([]);
     expect(frontDesk.appointments()).toEqual([katas, peters]);
   });
 
   it("treats contacts that differ only in surrounding spaces and capital letters as the same Customer", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
-    const shouted = frontDesk.forCustomer("  Peter.Nagy@Example.HU ");
+    const shouted = frontDesk.forCustomer("  Peter.Nagy@Example.COM ");
 
     const appointment = bookFor(shouted, frontDesk, "2026-11-26T09:00", peter);
 
-    expect(appointment.customer).toEqual({ name: peter.name, contact: "peter.nagy@example.hu" });
-    expect(frontDesk.forCustomer("peter.nagy@example.hu").appointments()).toEqual([appointment]);
+    expect(appointment.customer).toEqual({ name: peter.name, contact: "peter.nagy@example.com" });
+    expect(frontDesk.forCustomer("peter.nagy@example.com").appointments()).toEqual([appointment]);
   });
 
   it("gives two desks for the same contact the same Appointments, each seeing what the other booked", () => {
@@ -275,12 +275,12 @@ describe("Customer desk: Handoff", () => {
     clock.now = "2026-11-24T10:07";
 
     const result = frontDesk
-      .forCustomer(" Peter.Nagy@Example.HU")
+      .forCustomer(" Peter.Nagy@Example.COM")
       .handOff({ reason: "emergency", summary: "Burning smell from the fuse box in the hall." });
 
     const expected = {
       id: expect.any(String),
-      contact: "peter.nagy@example.hu",
+      contact: "peter.nagy@example.com",
       reason: "emergency",
       summary: "Burning smell from the fuse box in the hall.",
       raisedAt: "2026-11-24T10:07",

@@ -2,7 +2,7 @@
 // programmer error, so this throws instead of answering with a Refusal.
 // Internal: not exported from the package.
 
-import { parseTimeOfDay } from "./calendar";
+import { parseTimeOfDay } from "../shared/calendar";
 import type { CompanySetup, Weekday } from "./types";
 
 const WEEKDAYS: readonly Weekday[] = [
