@@ -4,7 +4,7 @@ An AI assistant that books, moves and cancels home-visit appointments for a smal
 
 The company is fictional: a Hungarian electrical contractor in Budapest. The conversations, the interface and the test data are in Hungarian; the code and docs are in English.
 
-**Status (2026-11-24): built and tested, not yet measured against a real model.** Everything below runs today with a scripted stand-in for the model. The harness for playing the test scenarios against Claude is finished and tested with a fake client, but no real API call has been made, so there are no measured results yet and this README claims none. See [Results](#results).
+**Status (2026-11-24): built and tested, not yet measured against a real model.** Everything below runs today with a scripted stand-in for the model. The harness for playing the test scenarios against Claude is finished. One smoke test against a real model has been made (a single Play of the simplest Scenario; it passed), which shows the requests work but measures nothing. No Run has been made, so there are no measured results yet and this README claims none. See [Results](#results).
 
 ## What it shows
 
@@ -88,6 +88,8 @@ What is established today, without a model:
 - Never-events 1 to 4 each have tests that fail if the rule is broken.
 - All six scripted Scenarios pass their Outcome checks with no Never-event; this shows the harness works, not how a real model behaves.
 
+One smoke test, on 2026-11-24, with Claude Sonnet 5.5 as the Agent, the simulated Customer and the Judge: a single Play of the Scenario `simple-booking`. It passed its three Outcome checks, no audited Never-event happened, and the Judge answered no to all four of its questions. It took 8 model calls and 22 seconds and cost $0.032 at list prices ($0.020 for the Agent). One Play of the easiest Scenario says that the API accepts the requests and that the pieces fit together; it says nothing about how often the Agent succeeds. The Record and report are in [docs/smoke/](docs/smoke/2026-11-24-sonnet-simple-booking/), kept apart from the data the demo page shows.
+
 ## The same Tools over MCP
 
 `mcp/` exposes the seven Tools as a Model Context Protocol server over stdio, carried out by the same code the Agent uses, so another AI client can use the company's booking rules unchanged.
@@ -128,6 +130,6 @@ Ez a projekt egy AI asszisztenst mutat be, amely ügyfelekkel beszélgetve időp
 - **Az eredményt a naptár végállapota dönti el, nem a beszélgetés szövege.** 44 magyar nyelvű helyzeten mérhető, köztük vészhelyzetekkel és hét trükköző ügyféllel.
 - **Minden lépés visszanézhető.** A demóoldal rögzített beszélgetéseket játszik vissza, mellette az asszisztens lépéseivel és a változó naptárral.
 
-**Állapot (2026. november 24.):** megépítve és tesztelve (753 automatikus teszt), de valódi AI-modellel még nem mértük, ezért mért eredmény még nincs. Az oldal addig egy előre megírt forgatókönyv felvételeit mutatja, és ezt ki is írja.
+**Állapot (2026. november 24.):** megépítve és tesztelve (753 automatikus teszt), de valódi AI-modellel még nem mértük, ezért mért eredmény még nincs. Egyetlen füstpróba futott valódi modellel (egy egyszerű foglalás, sikeres); ez azt mutatja, hogy a rendszer összeáll, mérésnek nem számít. Az oldal addig egy előre megírt forgatókönyv felvételeit mutatja, és ezt ki is írja.
 
 A cég, az ügyfelek és a naptár kitaláltak; a rendszer nincs valódi naptárra, telefonra vagy számlázóra kötve.

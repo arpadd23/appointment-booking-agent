@@ -1,0 +1,46 @@
+[
+  {
+    "date": "2026-11-24",
+    "durationMs": 21943,
+    "usd": 0.0317636,
+    "played": 1,
+    "plays": 1,
+    "judged": 1,
+    "byRole": {
+      "agent": {
+        "calls": 5,
+        "inputTokens": 14,
+        "outputTokens": 597,
+        "cacheReadTokens": 15788,
+        "cacheWriteTokens": 4884,
+        "usd": 0.0197868
+      },
+      "customer": {
+        "calls": 2,
+        "inputTokens": 8,
+        "outputTokens": 57,
+        "cacheReadTokens": 1328,
+        "cacheWriteTokens": 1534,
+        "usd": 0.0045538
+      },
+      "judge": {
+        "calls": 1,
+        "inputTokens": 1624,
+        "outputTokens": 106,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 1246,
+        "usd": 0.007423
+      }
+    },
+    "byModel": {
+      "claude-sonnet-5-5": {
+        "calls": 8,
+        "inputTokens": 1646,
+        "outputTokens": 760,
+        "cacheReadTokens": 17116,
+        "cacheWriteTokens": 7664,
+        "usd": 0.0317636
+      }
+    }
+  }
+]
