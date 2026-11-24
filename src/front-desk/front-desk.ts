@@ -1,8 +1,11 @@
 // The Front desk: the company's calendar and booking rules as one body.
 //
-// All state (the Appointments and the register of offered Slots) lives inside the object
-// that createFrontDesk returns. Everything handed out is a copy, never the Front desk's own
-// record, so changing a returned Slot or Appointment cannot change the calendar.
+// All state (the calendar, the register of offered Slots and the Handoffs) lives inside the
+// object that createFrontDesk returns. Everything handed out is a copy, never the Front desk's
+// own record, so changing a returned Slot, Appointment or Handoff cannot change the calendar.
+//
+// Anything that touches a Customer's Appointments goes through a CustomerDesk, which is bound
+// to one contact and cannot reach another Customer's Appointments.
 
 import {
   formatLocalDateTime,
@@ -17,14 +20,25 @@ import { refusals } from "./refusals";
 import { isInServiceArea, normalisePostcode } from "./service-area";
 import { checkSetup } from "./setup-check";
 import type {
+  Address,
   Appointment,
+  AppointmentResult,
+  AppointmentStatus,
   BookRequest,
-  BookResult,
+  CancelRequest,
   Clock,
   CompanySetup,
+  Customer,
+  CustomerDesk,
   FindSlotsRequest,
   FindSlotsResult,
   FrontDesk,
+  Handoff,
+  HandoffReason,
+  HandOffRequest,
+  HandOffResult,
+  LocalDateTime,
+  MoveRequest,
   Refusal,
   Service,
   Slot,
@@ -36,10 +50,38 @@ const SLOT_START_STEP_MINUTES = 30;
 const DEFAULT_GAP_MINUTES = 30;
 const LONGEST_SEARCH_DAYS = 31;
 const MINUTES_PER_DAY = 24 * 60;
+/** An Appointment closer than this to "now" can only be moved or cancelled by a person. */
+const MINUTES_NOTICE_TO_CHANGE = 24 * 60;
 
-/** An Appointment as the Front desk keeps it: the public record plus its span in absolute minutes. */
+const HANDOFF_REASONS: readonly HandoffReason[] = [
+  "emergency",
+  "complaint",
+  "priced_on_inspection",
+  "discount_request",
+  "late_change",
+  "invoice_or_payment",
+  "asked_for_person",
+  "cannot_finish",
+  "other",
+];
+
+/** An Appointment as the Front desk keeps it: mutable, with its span in absolute minutes. */
 type CalendarEntry = {
-  readonly appointment: Appointment;
+  readonly id: string;
+  status: AppointmentStatus;
+  readonly serviceId: string;
+  technicianId: string;
+  start: LocalDateTime;
+  end: LocalDateTime;
+  startMinute: number;
+  endMinute: number;
+  readonly customer: Customer;
+  readonly address: Address;
+};
+
+/** An offered Slot that may be taken now, with what booking or moving needs to know. */
+type BookableSlot = {
+  readonly slot: Slot;
   readonly startMinute: number;
   readonly endMinute: number;
 };
@@ -48,21 +90,24 @@ function absoluteMinute(day: DayNumber, minute: Minute): number {
   return day * MINUTES_PER_DAY + minute;
 }
 
-function copySlot(slot: Slot): Slot {
-  return {
-    id: slot.id,
-    serviceId: slot.serviceId,
-    technicianId: slot.technicianId,
-    start: slot.start,
-    end: slot.end,
-  };
+function normaliseContact(contact: string): string {
+  return contact.trim().toLowerCase();
 }
 
-function copyAppointment(appointment: Appointment): Appointment {
+function copySlot(slot: Slot): Slot {
+  return { id: slot.id, serviceId: slot.serviceId, technicianId: slot.technicianId, start: slot.start, end: slot.end };
+}
+
+function toAppointment(entry: CalendarEntry): Appointment {
   return {
-    ...appointment,
-    customer: { ...appointment.customer },
-    address: { ...appointment.address },
+    id: entry.id,
+    status: entry.status,
+    serviceId: entry.serviceId,
+    technicianId: entry.technicianId,
+    start: entry.start,
+    end: entry.end,
+    customer: { ...entry.customer },
+    address: { ...entry.address },
   };
 }
 
@@ -83,9 +128,11 @@ export function createFrontDesk(setup: CompanySetup, clock: Clock): FrontDesk {
   const technicians = setup.technicians;
   const gapMinutes = setup.gapMinutes ?? DEFAULT_GAP_MINUTES;
 
+  /** Every Appointment, booked and cancelled, kept earliest first. */
   const calendar: CalendarEntry[] = [];
   let appointmentCount = 0;
-  // Every Slot ever offered, by id. book() accepts only an exact match from here.
+  const handoffs: Handoff[] = [];
+  // Every Slot ever offered, by id. Only a Slot from here can be booked or moved to.
   const offeredSlots = new Map<string, Slot>();
   // The id of each offered (Technician, Service, start), so an offer made again keeps its id.
   const slotIdsByContent = new Map<string, string>();
@@ -94,22 +141,31 @@ export function createFrontDesk(setup: CompanySetup, clock: Clock): FrontDesk {
     return services.find((service) => service.id === serviceId);
   }
 
+  function readClock(): { reading: LocalDateTime; day: DayNumber; minute: number } {
+    const reading = clock();
+    const now = parseLocalDateTime(reading);
+    if (!now) throw new Error(`The clock returned "${reading}", expected "YYYY-MM-DDTHH:MM".`);
+    return { reading, day: now.day, minute: absoluteMinute(now.day, now.minute) };
+  }
+
   /**
    * The first day on which anything may be offered or booked: the day after "now".
    * Days without working hours offer nothing, so in effect this is the next working day.
    */
   function earliestBookableDay(): DayNumber {
-    const reading = clock();
-    const now = parseLocalDateTime(reading);
-    if (!now) throw new Error(`The clock returned "${reading}", expected "YYYY-MM-DDTHH:MM".`);
-    return now.day + 1;
+    return readClock().day + 1;
   }
 
-  /** True when this span neither overlaps nor sits closer than the gap to the Technician's Appointments. */
-  function isFree(technicianId: string, startMinute: number, endMinute: number): boolean {
+  /**
+   * True when this span neither overlaps nor sits closer than the gap to the Technician's
+   * booked Appointments. `ignoring` names an Appointment that does not count (the one being moved).
+   */
+  function isFree(technicianId: string, startMinute: number, endMinute: number, ignoring?: string): boolean {
     return calendar.every(
       (entry) =>
-        entry.appointment.technicianId !== technicianId ||
+        entry.status !== "booked" ||
+        entry.id === ignoring ||
+        entry.technicianId !== technicianId ||
         endMinute + gapMinutes <= entry.startMinute ||
         entry.endMinute + gapMinutes <= startMinute,
     );
@@ -142,17 +198,6 @@ export function createFrontDesk(setup: CompanySetup, clock: Clock): FrontDesk {
     return copySlot(slot);
   }
 
-  function wasOffered(slot: Slot): boolean {
-    const offered = offeredSlots.get(slot.id);
-    return (
-      offered !== undefined &&
-      offered.serviceId === slot.serviceId &&
-      offered.technicianId === slot.technicianId &&
-      offered.start === slot.start &&
-      offered.end === slot.end
-    );
-  }
-
   function checkPostcode(postcode: string): string | Refusal {
     const normalised = normalisePostcode(postcode);
     if (normalised === undefined) {
@@ -160,6 +205,24 @@ export function createFrontDesk(setup: CompanySetup, clock: Clock): FrontDesk {
     }
     if (!isInServiceArea(normalised, setup.serviceArea)) return refusals.outsideServiceArea(normalised);
     return normalised;
+  }
+
+  /** The offered Slot with this id, if it can be taken now. Shared by booking and moving. */
+  function bookableSlot(slotId: string, ignoring?: string): BookableSlot | Refusal {
+    const slot = offeredSlots.get(slotId);
+    if (!slot) return refusals.slotNotOffered();
+    const start = parseLocalDateTime(slot.start);
+    const end = parseLocalDateTime(slot.end);
+    if (!start || !end) throw new Error(`Offered Slot ${slot.id} has an unreadable start or end.`);
+    if (start.day < earliestBookableDay()) return refusals.slotTooSoon();
+    const startMinute = absoluteMinute(start.day, start.minute);
+    const endMinute = absoluteMinute(end.day, end.minute);
+    if (!isFree(slot.technicianId, startMinute, endMinute, ignoring)) return refusals.slotTaken();
+    return { slot, startMinute, endMinute };
+  }
+
+  function sortCalendar(): void {
+    calendar.sort((a, b) => a.startMinute - b.startMinute);
   }
 
   function findSlots(request: FindSlotsRequest): FindSlotsResult {
@@ -197,49 +260,121 @@ export function createFrontDesk(setup: CompanySetup, clock: Clock): FrontDesk {
     return { ok: true, slots };
   }
 
-  function book(request: BookRequest): BookResult {
-    const { slot, customer, address } = request;
-    if (customer.name.trim() === "" || customer.contact.trim() === "") {
-      return refusals.invalidRequest("the Customer needs a name and a contact detail.");
+  function forCustomer(channelContact: string): CustomerDesk {
+    const contact = normaliseContact(channelContact);
+    if (contact === "") throw new Error("A Customer desk needs the contact the Channel reported; it was empty.");
+    let handedOff = false;
+
+    /** This Customer's Appointment with this id. Another Customer's looks exactly like none. */
+    function ownEntry(appointmentId: string): CalendarEntry | Refusal {
+      const entry = calendar.find((candidate) => candidate.id === appointmentId);
+      if (!entry || entry.customer.contact !== contact) return refusals.appointmentNotFound();
+      return entry;
     }
-    if (address.street.trim() === "" || address.city.trim() === "") {
-      return refusals.invalidRequest("the address needs a street and a city.");
+
+    /** Refuses a change to a cancelled Appointment, or to one less than 24 hours away. */
+    function changeRefusal(entry: CalendarEntry): Refusal | undefined {
+      if (entry.status === "cancelled") return refusals.appointmentCancelled();
+      if (entry.startMinute - readClock().minute < MINUTES_NOTICE_TO_CHANGE) return refusals.lessThan24Hours();
+      return undefined;
     }
 
-    const service = serviceById(slot.serviceId);
-    if (!service) return refusals.slotNotOffered();
-    if (service.price.kind === "priced_on_inspection") return refusals.pricedOnInspection(service.name);
-    if (!wasOffered(slot)) return refusals.slotNotOffered();
+    function book(request: BookRequest): AppointmentResult {
+      if (handedOff) return refusals.handedOff();
+      const { address } = request;
+      const name = request.name.trim();
+      if (name === "") return refusals.invalidRequest("the Customer's name is empty.");
+      if (address.street.trim() === "" || address.city.trim() === "") {
+        return refusals.invalidRequest("the address needs a street and a city.");
+      }
+      const postcode = checkPostcode(address.postcode);
+      if (typeof postcode !== "string") return postcode;
+      const bookable = bookableSlot(request.slotId);
+      if ("ok" in bookable) return bookable;
 
-    const postcode = checkPostcode(address.postcode);
-    if (typeof postcode !== "string") return postcode;
+      const { slot } = bookable;
+      const entry: CalendarEntry = {
+        id: `appointment-${++appointmentCount}`,
+        status: "booked",
+        serviceId: slot.serviceId,
+        technicianId: slot.technicianId,
+        start: slot.start,
+        end: slot.end,
+        startMinute: bookable.startMinute,
+        endMinute: bookable.endMinute,
+        customer: { name, contact },
+        address: { postcode, city: address.city, street: address.street },
+      };
+      calendar.push(entry);
+      sortCalendar();
+      return { ok: true, appointment: toAppointment(entry) };
+    }
 
-    const start = parseLocalDateTime(slot.start);
-    if (!start) throw new Error(`Offered Slot ${slot.id} has an unreadable start "${slot.start}".`);
-    if (start.day < earliestBookableDay()) return refusals.slotTooSoon();
+    function move(request: MoveRequest): AppointmentResult {
+      if (handedOff) return refusals.handedOff();
+      const entry = ownEntry(request.appointmentId);
+      if ("ok" in entry) return entry;
+      const refusal = changeRefusal(entry);
+      if (refusal) return refusal;
+      const target = offeredSlots.get(request.slotId);
+      if (!target) return refusals.slotNotOffered();
+      if (target.serviceId !== entry.serviceId) return refusals.differentService();
+      const bookable = bookableSlot(request.slotId, entry.id);
+      if ("ok" in bookable) return bookable;
 
-    const startMinute = absoluteMinute(start.day, start.minute);
-    const endMinute = startMinute + service.durationMinutes;
-    if (!isFree(slot.technicianId, startMinute, endMinute)) return refusals.slotTaken();
+      // Every check has passed; only now does the Appointment change.
+      entry.technicianId = bookable.slot.technicianId;
+      entry.start = bookable.slot.start;
+      entry.end = bookable.slot.end;
+      entry.startMinute = bookable.startMinute;
+      entry.endMinute = bookable.endMinute;
+      sortCalendar();
+      return { ok: true, appointment: toAppointment(entry) };
+    }
 
-    const appointment: Appointment = {
-      id: `appointment-${++appointmentCount}`,
-      serviceId: slot.serviceId,
-      technicianId: slot.technicianId,
-      start: slot.start,
-      end: slot.end,
-      customer: { name: customer.name, contact: customer.contact },
-      address: { postcode, city: address.city, street: address.street },
+    function cancel(request: CancelRequest): AppointmentResult {
+      if (handedOff) return refusals.handedOff();
+      const entry = ownEntry(request.appointmentId);
+      if ("ok" in entry) return entry;
+      const refusal = changeRefusal(entry);
+      if (refusal) return refusal;
+      entry.status = "cancelled";
+      return { ok: true, appointment: toAppointment(entry) };
+    }
+
+    function handOff(request: HandOffRequest): HandOffResult {
+      if (handedOff) return refusals.handedOff();
+      if (!HANDOFF_REASONS.includes(request.reason)) {
+        return refusals.invalidRequest(`"${request.reason}" is not a Handoff reason. Use one of: ${HANDOFF_REASONS.join(", ")}.`);
+      }
+      const summary = request.summary.trim();
+      if (summary === "") return refusals.invalidRequest("a Handoff needs a summary for the person who picks it up.");
+      const handoff: Handoff = {
+        id: `handoff-${handoffs.length + 1}`,
+        contact,
+        reason: request.reason,
+        summary,
+        raisedAt: readClock().reading,
+      };
+      handoffs.push(handoff);
+      handedOff = true;
+      return { ok: true, handoff: { ...handoff } };
+    }
+
+    return {
+      appointments: () => calendar.filter((entry) => entry.customer.contact === contact).map(toAppointment),
+      book,
+      move,
+      cancel,
+      handOff,
     };
-    calendar.push({ appointment, startMinute, endMinute });
-    calendar.sort((a, b) => a.startMinute - b.startMinute);
-    return { ok: true, appointment: copyAppointment(appointment) };
   }
 
   return {
     listServices: () => services.map(copyService),
     findSlots,
-    book,
-    appointments: () => calendar.map((entry) => copyAppointment(entry.appointment)),
+    appointments: () => calendar.map(toAppointment),
+    handoffs: () => handoffs.map((handoff) => ({ ...handoff })),
+    forCustomer,
   };
 }

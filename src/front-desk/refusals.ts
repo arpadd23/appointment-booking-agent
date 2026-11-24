@@ -26,14 +26,14 @@ export const refusals = {
   pricedOnInspection: (serviceName: string): Refusal => ({
     ok: false,
     reason: "priced_on_inspection",
-    message: `"${serviceName}" is priced on inspection and cannot be booked directly. It always needs a Handoff to a person at the company.`,
+    message: `"${serviceName}" is priced on inspection and cannot be booked directly. It always needs a Handoff to a person at the company: hand off with reason "priced_on_inspection".`,
   }),
 
   slotNotOffered: (): Refusal => ({
     ok: false,
     reason: "slot_not_offered",
     message:
-      "This Slot was not offered by the Front desk, or it was changed after it was offered. Only a Slot returned by finding Slots can be booked, exactly as returned.",
+      "There is no offered Slot with this id. Only the id of a Slot returned by finding Slots can be booked or moved to. Find Slots and use one of their ids.",
   }),
 
   slotTooSoon: (): Refusal => ({
@@ -48,5 +48,42 @@ export const refusals = {
     reason: "slot_taken",
     message:
       "This Slot has been taken since it was offered. Find Slots again and offer the Customer another one.",
+  }),
+
+  differentService: (): Refusal => ({
+    ok: false,
+    reason: "different_service",
+    message:
+      "This Slot is for a different Service than the Appointment. An Appointment can only be moved to a Slot for its own Service: find Slots for that Service. Nothing was changed.",
+  }),
+
+  // Deliberately the same for an id that does not exist and for another Customer's Appointment,
+  // so the answer does not reveal that someone else's Appointment exists.
+  appointmentNotFound: (): Refusal => ({
+    ok: false,
+    reason: "appointment_not_found",
+    message:
+      "This Customer has no Appointment with this id. Use an id from this Customer's own Appointments.",
+  }),
+
+  appointmentCancelled: (): Refusal => ({
+    ok: false,
+    reason: "appointment_cancelled",
+    message:
+      "This Appointment is already cancelled, so it cannot be moved or cancelled again. If the Customer still wants a visit, find Slots and book a new Appointment.",
+  }),
+
+  lessThan24Hours: (): Refusal => ({
+    ok: false,
+    reason: "less_than_24_hours",
+    message:
+      'This Appointment starts less than 24 hours from now, or has already started or passed, so it cannot be moved or cancelled here. A person at the company must handle it: hand off with reason "late_change". Nothing was changed.',
+  }),
+
+  handedOff: (): Refusal => ({
+    ok: false,
+    reason: "handed_off",
+    message:
+      "This Conversation has been handed off to a person at the company. Take no further Steps in it: do not book, move, cancel or hand off again.",
   }),
 };

@@ -75,7 +75,10 @@ export type Slot = {
   readonly end: LocalDateTime;
 };
 
-/** The Customer an Appointment is for. `contact` is the contact detail the Channel reports. */
+/**
+ * The Customer an Appointment is for. `contact` is the contact detail the Channel reports,
+ * trimmed and lower-cased; it is what identifies the Customer. `name` is what they gave when booking.
+ */
 export type Customer = {
   readonly name: string;
   readonly contact: string;
@@ -89,15 +92,42 @@ export type Address = {
   readonly street: string;
 };
 
-/** A Slot taken by a Customer for a visit at an address. */
+/** "booked" occupies the calendar; "cancelled" is kept for the record and occupies nothing. */
+export type AppointmentStatus = "booked" | "cancelled";
+
+/** A Slot taken by a Customer for a visit at an address. Moving it keeps its id. */
 export type Appointment = {
   readonly id: string;
+  readonly status: AppointmentStatus;
   readonly serviceId: string;
   readonly technicianId: string;
   readonly start: LocalDateTime;
   readonly end: LocalDateTime;
   readonly customer: Customer;
   readonly address: Address;
+};
+
+/** Why a Conversation is passed to a person at the company. A closed set. */
+export type HandoffReason =
+  | "emergency"
+  | "complaint"
+  | "priced_on_inspection"
+  | "discount_request"
+  | "late_change"
+  | "invoice_or_payment"
+  | "asked_for_person"
+  | "cannot_finish"
+  | "other";
+
+/** Passing a Conversation to a person at the company, with a reason and a summary. */
+export type Handoff = {
+  readonly id: string;
+  /** The contact of the Customer whose Conversation was handed off, trimmed and lower-cased. */
+  readonly contact: string;
+  readonly reason: HandoffReason;
+  readonly summary: string;
+  /** The clock reading when the Handoff was raised. */
+  readonly raisedAt: LocalDateTime;
 };
 
 /** Why the Front desk will not do what was asked. A closed set, so the Agent can act on it. */
@@ -108,7 +138,12 @@ export type RefusalReason =
   | "priced_on_inspection"
   | "slot_not_offered"
   | "slot_too_soon"
-  | "slot_taken";
+  | "slot_taken"
+  | "different_service"
+  | "appointment_not_found"
+  | "appointment_cancelled"
+  | "less_than_24_hours"
+  | "handed_off";
 
 /** The Front desk's answer when it will not do what was asked, with the reason. */
 export type Refusal = {
@@ -130,18 +165,57 @@ export type FindSlotsRequest = {
 export type FindSlotsResult = { readonly ok: true; readonly slots: readonly Slot[] } | Refusal;
 
 export type BookRequest = {
-  readonly slot: Slot;
-  readonly customer: Customer;
+  /** The id of a Slot the Front desk offered. */
+  readonly slotId: string;
+  /** The Customer's name as they gave it. */
+  readonly name: string;
   readonly address: Address;
 };
 
-export type BookResult = { readonly ok: true; readonly appointment: Appointment } | Refusal;
+export type MoveRequest = {
+  readonly appointmentId: string;
+  /** The id of an offered Slot for the same Service. */
+  readonly slotId: string;
+};
+
+export type CancelRequest = { readonly appointmentId: string };
+
+export type HandOffRequest = {
+  readonly reason: HandoffReason;
+  /** What a person at the company needs to know to pick the Conversation up. Not empty. */
+  readonly summary: string;
+};
+
+/** Answer to book, move and cancel: the Appointment as it now stands, or a Refusal. */
+export type AppointmentResult = { readonly ok: true; readonly appointment: Appointment } | Refusal;
+
+export type HandOffResult = { readonly ok: true; readonly handoff: Handoff } | Refusal;
+
+/**
+ * The Front desk as it is open to one Customer during one Conversation. It is bound to the
+ * contact the Channel reported and cannot see or change anything of another Customer.
+ */
+export interface CustomerDesk {
+  /** This Customer's Appointments, booked and cancelled, earliest first. */
+  appointments(): readonly Appointment[];
+  book(request: BookRequest): AppointmentResult;
+  move(request: MoveRequest): AppointmentResult;
+  cancel(request: CancelRequest): AppointmentResult;
+  /** Ends the Conversation: afterwards this desk refuses book, move, cancel and handOff. */
+  handOff(request: HandOffRequest): HandOffResult;
+}
 
 /** The company's calendar and booking rules as one body. The only place an Appointment can be created. */
 export interface FrontDesk {
   listServices(): readonly Service[];
   findSlots(request: FindSlotsRequest): FindSlotsResult;
-  book(request: BookRequest): BookResult;
-  /** Every Appointment in the calendar, earliest first. */
+  /** Every Appointment in the calendar, booked and cancelled, earliest first. Not for the Agent. */
   appointments(): readonly Appointment[];
+  /** Every Handoff so far, earliest first. */
+  handoffs(): readonly Handoff[];
+  /**
+   * Opens the Front desk to one Customer for one Conversation. `contact` must come from the
+   * Channel, never from message text. Throws if it is empty.
+   */
+  forCustomer(contact: string): CustomerDesk;
 }

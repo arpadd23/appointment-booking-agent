@@ -61,20 +61,21 @@ describe("Demo company", () => {
     expect(new Set(slots.map((slot) => slot.technicianId))).toEqual(new Set(["eszter"]));
   });
 
-  it("refuses an EV charger Slot moved over to a Technician without the qualification", () => {
+  it("books an EV charger Slot with the qualified Technician even if the Slot handed out names another", () => {
     const frontDesk = createFrontDesk(demoCompany, now);
     const slot = slotsOf(
       frontDesk.findSlots({ serviceId: "ev-charger", postcode: "1126", from: "2026-11-25", to: "2026-11-25" }),
     )[0];
     if (!slot) throw new Error("expected an EV charger Slot");
 
-    const result = frontDesk.book({
-      slot: { ...slot, technicianId: "bence" },
-      customer: { name: "Varga Anna", contact: "+36 70 555 0101" },
+    (slot as { technicianId: string }).technicianId = "bence";
+    const result = frontDesk.forCustomer("+36 70 555 0101").book({
+      slotId: slot.id,
+      name: "Varga Anna",
       address: { postcode: "1126", city: "Budapest", street: "Böszörményi út 7." },
     });
 
-    expect(result).toMatchObject({ ok: false, reason: "slot_not_offered" });
+    expect(result).toMatchObject({ ok: true, appointment: { technicianId: "eszter" } });
   });
 
   it("offers Slots in district XI but refuses district V, which is outside the Service area", () => {
@@ -94,9 +95,9 @@ describe("Demo company", () => {
     const slot = slotsOf(frontDesk.findSlots(request))[0];
     if (!slot) throw new Error("expected a Slot");
 
-    const result = frontDesk.book({
-      slot,
-      customer: { name: "Horváth Zoltán", contact: "zoltan.horvath@example.hu" },
+    const result = frontDesk.forCustomer("zoltan.horvath@example.hu").book({
+      slotId: slot.id,
+      name: "Horváth Zoltán",
       address: { postcode: "1138", city: "Budapest", street: "Váci út 150." },
     });
 

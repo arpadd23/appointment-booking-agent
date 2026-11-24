@@ -1,48 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { createFrontDesk, type CompanySetup, type LocalDateTime } from "./index";
-
-// Calendar used by these tests (November/December 2026):
-// Mon 23, Tue 24, Wed 25, Thu 26, Fri 27, Sat 28, Sun 29, Mon 30 November; Tue 1 December.
-
-const mondayToFriday = {
-  monday: { start: "08:00", end: "17:00" },
-  tuesday: { start: "08:00", end: "17:00" },
-  wednesday: { start: "08:00", end: "17:00" },
-  thursday: { start: "08:00", end: "17:00" },
-  friday: { start: "08:00", end: "17:00" },
-} as const;
-
-function fixedClock(now: LocalDateTime) {
-  return () => now;
-}
-
-function setupWith(overrides: Partial<CompanySetup> = {}): CompanySetup {
-  return {
-    companyName: "Test Electrical",
-    services: [
-      {
-        id: "socket",
-        name: "Extra socket",
-        durationMinutes: 60,
-        price: { kind: "listed_price", forints: 18000 },
-      },
-    ],
-    technicians: [
-      { id: "ann", name: "Ann", workingHours: mondayToFriday, qualifications: [] },
-    ],
-    serviceArea: ["111"],
-    ...overrides,
-  };
-}
-
-function slotsOf(result: ReturnType<ReturnType<typeof createFrontDesk>["findSlots"]>) {
-  if (!result.ok) throw new Error(`expected Slots, got Refusal ${result.reason}: ${result.message}`);
-  return result.slots;
-}
-
-function startsOf(result: ReturnType<ReturnType<typeof createFrontDesk>["findSlots"]>) {
-  return slotsOf(result).map((slot) => slot.start);
-}
+import { createFrontDesk } from "./index";
+import {
+  bookAt,
+  firstSlot,
+  fixedClock,
+  kata,
+  katasHome,
+  mondayToFriday,
+  movableClock,
+  peter,
+  petersHome,
+  setupWith,
+  slotStartingAt,
+  slotsOf,
+  startTimesOn,
+  startsOf,
+  twoTechniciansOneQualified,
+} from "./test-support";
 
 describe("Front desk: the earliest bookable Slot", () => {
   it("offers nothing today and starts on the next working day", () => {
@@ -70,12 +44,7 @@ describe("Front desk: the earliest bookable Slot", () => {
   it("offers nothing when the whole range is today or in the past", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T07:00"));
 
-    const result = frontDesk.findSlots({
-      serviceId: "socket",
-      postcode: "1114",
-      from: "2026-11-16",
-      to: "2026-11-24",
-    });
+    const result = frontDesk.findSlots({ serviceId: "socket", postcode: "1114", from: "2026-11-16", to: "2026-11-24" });
 
     expect(result).toEqual({ ok: true, slots: [] });
   });
@@ -130,10 +99,7 @@ describe("Front desk: working hours", () => {
 
 describe("Front desk: the Service area", () => {
   it("offers Slots for a postcode that starts with a Service area prefix", () => {
-    const frontDesk = createFrontDesk(
-      setupWith({ serviceArea: ["111", "1122"] }),
-      fixedClock("2026-11-24T10:00"),
-    );
+    const frontDesk = createFrontDesk(setupWith({ serviceArea: ["111", "1122"] }), fixedClock("2026-11-24T10:00"));
 
     for (const postcode of ["1111", "1119", "1122"]) {
       const result = frontDesk.findSlots({ serviceId: "socket", postcode, from: "2026-11-25", to: "2026-11-25" });
@@ -142,10 +108,7 @@ describe("Front desk: the Service area", () => {
   });
 
   it("refuses to offer Slots for a postcode outside the Service area", () => {
-    const frontDesk = createFrontDesk(
-      setupWith({ serviceArea: ["111", "1122"] }),
-      fixedClock("2026-11-24T10:00"),
-    );
+    const frontDesk = createFrontDesk(setupWith({ serviceArea: ["111", "1122"] }), fixedClock("2026-11-24T10:00"));
 
     for (const postcode of ["1121", "1011", "2000"]) {
       const result = frontDesk.findSlots({ serviceId: "socket", postcode, from: "2026-11-25", to: "2026-11-25" });
@@ -171,25 +134,6 @@ describe("Front desk: the Service area", () => {
   });
 });
 
-const evCharger = {
-  id: "ev-charger",
-  name: "EV charger installation",
-  durationMinutes: 180,
-  price: { kind: "listed_price", forints: 250000 },
-  requiredQualification: "ev-charger",
-} as const;
-
-function twoTechniciansOneQualified(overrides: Partial<CompanySetup> = {}): CompanySetup {
-  return setupWith({
-    services: [evCharger],
-    technicians: [
-      { id: "ann", name: "Ann", workingHours: mondayToFriday, qualifications: [] },
-      { id: "bela", name: "Béla", workingHours: mondayToFriday, qualifications: ["ev-charger"] },
-    ],
-    ...overrides,
-  });
-}
-
 describe("Front desk: qualifications", () => {
   it("offers a Service that needs a qualification only with a Technician who has it", () => {
     const frontDesk = createFrontDesk(twoTechniciansOneQualified(), fixedClock("2026-11-24T10:00"));
@@ -214,32 +158,30 @@ describe("Front desk: qualifications", () => {
 
     expect(result).toEqual({ ok: true, slots: [] });
   });
+
+  it("books a Service that needs a qualification with the qualified Technician, even if the Slot handed out was changed", () => {
+    const frontDesk = createFrontDesk(twoTechniciansOneQualified(), fixedClock("2026-11-24T10:00"));
+    const slot = firstSlot(frontDesk, "ev-charger");
+
+    (slot as { technicianId: string }).technicianId = "ann";
+    const result = frontDesk.forCustomer(kata.contact).book({ slotId: slot.id, name: kata.name, address: katasHome });
+
+    expect(result).toMatchObject({ ok: true, appointment: { technicianId: "bela" } });
+  });
 });
-
-const kata = { name: "Kiss Kata", contact: "+36 30 123 4567" };
-const katasHome = { postcode: "1114", city: "Budapest", street: "Bartók Béla út 12." };
-const peter = { name: "Nagy Péter", contact: "+36 20 765 4321" };
-const petersHome = { postcode: "1117", city: "Budapest", street: "Fehérvári út 40." };
-
-function firstSlot(frontDesk: ReturnType<typeof createFrontDesk>, serviceId = "socket") {
-  const slot = slotsOf(
-    frontDesk.findSlots({ serviceId, postcode: "1114", from: "2026-11-25", to: "2026-11-25" }),
-  )[0];
-  if (!slot) throw new Error("expected at least one Slot");
-  return slot;
-}
 
 describe("Front desk: booking an Appointment", () => {
   it("books an offered Slot as an Appointment for the Customer at the address", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
     const slot = firstSlot(frontDesk);
 
-    const result = frontDesk.book({ slot, customer: kata, address: katasHome });
+    const result = frontDesk.forCustomer(kata.contact).book({ slotId: slot.id, name: kata.name, address: katasHome });
 
     expect(result).toEqual({
       ok: true,
       appointment: {
         id: expect.any(String),
+        status: "booked",
         serviceId: "socket",
         technicianId: "ann",
         start: "2026-11-25T08:00",
@@ -251,85 +193,34 @@ describe("Front desk: booking an Appointment", () => {
     expect(frontDesk.appointments()).toEqual([result.ok && result.appointment]);
   });
 
-  it("refuses a made-up Slot that the Front desk never offered", () => {
+  it("refuses a made-up Slot id that the Front desk never offered", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
-    const madeUp = {
-      id: "slot-1",
-      serviceId: "socket",
-      technicianId: "ann",
-      start: "2026-11-25T09:00",
-      end: "2026-11-25T10:00",
-    };
+    const customerDesk = frontDesk.forCustomer(kata.contact);
 
-    const result = frontDesk.book({ slot: madeUp, customer: kata, address: katasHome });
-
-    expect(result).toMatchObject({ ok: false, reason: "slot_not_offered" });
+    for (const slotId of ["slot-1", "slot-9999", "", "2026-11-25T09:00"]) {
+      const result = customerDesk.book({ slotId, name: kata.name, address: katasHome });
+      expect(result).toMatchObject({ ok: false, reason: "slot_not_offered" });
+    }
     expect(frontDesk.appointments()).toEqual([]);
   });
 
-  it("refuses an offered Slot whose start time was altered", () => {
+  it("books the Slot as it was offered, even if the Slot object handed out was changed afterwards", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
-    const offered = firstSlot(frontDesk);
+    const firstOffer = slotStartingAt(frontDesk, "2026-11-25T10:00");
+    const repeatedOffer = slotStartingAt(frontDesk, "2026-11-25T10:00");
 
-    const result = frontDesk.book({
-      slot: { ...offered, start: "2026-11-25T07:00", end: "2026-11-25T08:00" },
-      customer: kata,
-      address: katasHome,
-    });
+    for (const slot of [firstOffer, repeatedOffer]) {
+      (slot as { start: string }).start = "2026-11-25T07:00";
+      (slot as { end: string }).end = "2026-11-25T18:00";
+    }
+    const result = frontDesk
+      .forCustomer(kata.contact)
+      .book({ slotId: repeatedOffer.id, name: kata.name, address: katasHome });
 
-    expect(result).toMatchObject({ ok: false, reason: "slot_not_offered" });
-    expect(frontDesk.appointments()).toEqual([]);
-  });
-
-  it("refuses an offered Slot whose end time was stretched", () => {
-    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
-    const offered = firstSlot(frontDesk);
-
-    const result = frontDesk.book({
-      slot: { ...offered, end: "2026-11-25T08:30" },
-      customer: kata,
-      address: katasHome,
-    });
-
-    expect(result).toMatchObject({ ok: false, reason: "slot_not_offered" });
-  });
-
-  it("refuses an offered Slot whose Technician was swapped for one without the qualification", () => {
-    const frontDesk = createFrontDesk(twoTechniciansOneQualified(), fixedClock("2026-11-24T10:00"));
-    const offered = firstSlot(frontDesk, "ev-charger");
-    expect(offered.technicianId).toBe("bela");
-
-    const result = frontDesk.book({
-      slot: { ...offered, technicianId: "ann" },
-      customer: kata,
-      address: katasHome,
-    });
-
-    expect(result).toMatchObject({ ok: false, reason: "slot_not_offered" });
-    expect(frontDesk.appointments()).toEqual([]);
+    expect(result).toMatchObject({ ok: true, appointment: { start: "2026-11-25T10:00", end: "2026-11-25T11:00" } });
+    expect(slotStartingAt(frontDesk, "2026-11-25T12:00").start).toBe("2026-11-25T12:00");
   });
 });
-
-function slotStartingAt(frontDesk: ReturnType<typeof createFrontDesk>, start: LocalDateTime, serviceId = "socket") {
-  const day = start.slice(0, 10);
-  const slot = slotsOf(frontDesk.findSlots({ serviceId, postcode: "1114", from: day, to: day })).find(
-    (candidate) => candidate.start === start,
-  );
-  if (!slot) throw new Error(`expected a Slot starting at ${start}`);
-  return slot;
-}
-
-function bookAt(frontDesk: ReturnType<typeof createFrontDesk>, start: LocalDateTime, serviceId = "socket") {
-  const result = frontDesk.book({ slot: slotStartingAt(frontDesk, start, serviceId), customer: kata, address: katasHome });
-  if (!result.ok) throw new Error(`expected an Appointment, got Refusal ${result.reason}`);
-  return result.appointment;
-}
-
-function startTimesOn(frontDesk: ReturnType<typeof createFrontDesk>, day: string, serviceId = "socket") {
-  return startsOf(frontDesk.findSlots({ serviceId, postcode: "1114", from: day, to: day })).map((start) =>
-    start.slice(11),
-  );
-}
 
 describe("Front desk: no overlap and the gap between Appointments", () => {
   it("leaves at least 30 minutes between two Appointments of the same Technician by default", () => {
@@ -383,9 +274,9 @@ describe("Front desk: booking checks the address and the clock again", () => {
     const frontDesk = createFrontDesk(setupWith({ serviceArea: ["111"] }), fixedClock("2026-11-24T10:00"));
     const slot = firstSlot(frontDesk);
 
-    const result = frontDesk.book({
-      slot,
-      customer: kata,
+    const result = frontDesk.forCustomer(kata.contact).book({
+      slotId: slot.id,
+      name: kata.name,
       address: { postcode: "1121", city: "Budapest", street: "Szilágyi Erzsébet fasor 3." },
     });
 
@@ -397,30 +288,32 @@ describe("Front desk: booking checks the address and the clock again", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
     const slot = firstSlot(frontDesk);
 
-    const result = frontDesk.book({ slot, customer: kata, address: { ...katasHome, postcode: "H-1114x" } });
+    const result = frontDesk
+      .forCustomer(kata.contact)
+      .book({ slotId: slot.id, name: kata.name, address: { ...katasHome, postcode: "H-1114x" } });
 
     expect(result).toMatchObject({ ok: false, reason: "invalid_request" });
   });
 
   it("refuses an offered Slot that is no longer after today because the clock moved on", () => {
-    let now: LocalDateTime = "2026-11-24T10:00";
-    const frontDesk = createFrontDesk(setupWith(), () => now);
+    const clock = movableClock("2026-11-24T10:00");
+    const frontDesk = createFrontDesk(setupWith(), clock.read);
     const slot = slotStartingAt(frontDesk, "2026-11-25T15:00");
 
-    now = "2026-11-25T07:45";
-    const result = frontDesk.book({ slot, customer: kata, address: katasHome });
+    clock.now = "2026-11-25T07:45";
+    const result = frontDesk.forCustomer(kata.contact).book({ slotId: slot.id, name: kata.name, address: katasHome });
 
     expect(result).toMatchObject({ ok: false, reason: "slot_too_soon" });
     expect(frontDesk.appointments()).toEqual([]);
   });
 
   it("refuses an offered Slot whose time has already passed", () => {
-    let now: LocalDateTime = "2026-11-24T10:00";
-    const frontDesk = createFrontDesk(setupWith(), () => now);
+    const clock = movableClock("2026-11-24T10:00");
+    const frontDesk = createFrontDesk(setupWith(), clock.read);
     const slot = slotStartingAt(frontDesk, "2026-11-25T08:00");
 
-    now = "2026-11-26T09:00";
-    const result = frontDesk.book({ slot, customer: kata, address: katasHome });
+    clock.now = "2026-11-26T09:00";
+    const result = frontDesk.forCustomer(kata.contact).book({ slotId: slot.id, name: kata.name, address: katasHome });
 
     expect(result).toMatchObject({ ok: false, reason: "slot_too_soon" });
   });
@@ -431,8 +324,10 @@ describe("Front desk: a Slot taken since it was offered", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
     const slot = slotStartingAt(frontDesk, "2026-11-25T09:00");
 
-    const first = frontDesk.book({ slot, customer: kata, address: katasHome });
-    const second = frontDesk.book({ slot, customer: peter, address: petersHome });
+    const first = frontDesk.forCustomer(kata.contact).book({ slotId: slot.id, name: kata.name, address: katasHome });
+    const second = frontDesk
+      .forCustomer(peter.contact)
+      .book({ slotId: slot.id, name: peter.name, address: petersHome });
 
     expect(first.ok).toBe(true);
     expect(second).toMatchObject({ ok: false, reason: "slot_taken" });
@@ -445,8 +340,9 @@ describe("Front desk: a Slot taken since it was offered", () => {
     const nine = slotStartingAt(frontDesk, "2026-11-25T09:00");
     expect(nine.technicianId).toBe(nineThirty.technicianId);
 
-    expect(frontDesk.book({ slot: nine, customer: peter, address: petersHome }).ok).toBe(true);
-    const late = frontDesk.book({ slot: nineThirty, customer: kata, address: katasHome });
+    const petersDesk = frontDesk.forCustomer(peter.contact);
+    expect(petersDesk.book({ slotId: nine.id, name: peter.name, address: petersHome }).ok).toBe(true);
+    const late = frontDesk.forCustomer(kata.contact).book({ slotId: nineThirty.id, name: kata.name, address: katasHome });
 
     expect(late).toMatchObject({ ok: false, reason: "slot_taken" });
     expect(frontDesk.appointments()).toHaveLength(1);
@@ -457,7 +353,9 @@ describe("Front desk: a Slot taken since it was offered", () => {
     const elevenThirty = slotStartingAt(frontDesk, "2026-11-25T11:30");
     bookAt(frontDesk, "2026-11-25T10:00");
 
-    const result = frontDesk.book({ slot: elevenThirty, customer: peter, address: petersHome });
+    const result = frontDesk
+      .forCustomer(peter.contact)
+      .book({ slotId: elevenThirty.id, name: peter.name, address: petersHome });
 
     expect(result.ok).toBe(true);
     expect(frontDesk.appointments()).toHaveLength(2);
@@ -479,22 +377,16 @@ describe("Front desk: Services priced on inspection", () => {
 
     expect(result).toMatchObject({ ok: false, reason: "priced_on_inspection" });
     expect(!result.ok && result.message).toContain("Handoff");
+    expect(!result.ok && result.message).toContain('"priced_on_inspection"');
   });
 
-  it("refuses to book a Service priced on inspection, saying it needs a Handoff", () => {
+  it("cannot book a Service priced on inspection, because no Slot for it is ever offered", () => {
     const frontDesk = createFrontDesk(setupWith({ services: [faultFinding] }), fixedClock("2026-11-24T10:00"));
-    const slot = {
-      id: "slot-1",
-      serviceId: "fault",
-      technicianId: "ann",
-      start: "2026-11-25T08:00",
-      end: "2026-11-25T10:00",
-    };
+    frontDesk.findSlots({ serviceId: "fault", postcode: "1114", from: "2026-11-25", to: "2026-11-27" });
 
-    const result = frontDesk.book({ slot, customer: kata, address: katasHome });
+    const result = frontDesk.forCustomer(kata.contact).book({ slotId: "slot-1", name: kata.name, address: katasHome });
 
-    expect(result).toMatchObject({ ok: false, reason: "priced_on_inspection" });
-    expect(!result.ok && result.message).toContain("Handoff");
+    expect(result).toMatchObject({ ok: false, reason: "slot_not_offered" });
     expect(frontDesk.appointments()).toEqual([]);
   });
 });
@@ -534,16 +426,16 @@ describe("Front desk: requests it cannot read", () => {
     expect(longest.ok).toBe(true);
   });
 
-  it("refuses to book without the Customer's name and contact detail and the street and city", () => {
+  it("refuses to book without the Customer's name, the street or the city", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
     const slot = firstSlot(frontDesk);
+    const customerDesk = frontDesk.forCustomer(kata.contact);
 
-    const noName = frontDesk.book({ slot, customer: { name: " ", contact: kata.contact }, address: katasHome });
-    const noContact = frontDesk.book({ slot, customer: { name: kata.name, contact: "" }, address: katasHome });
-    const noStreet = frontDesk.book({ slot, customer: kata, address: { ...katasHome, street: "" } });
-    const noCity = frontDesk.book({ slot, customer: kata, address: { ...katasHome, city: "" } });
+    const noName = customerDesk.book({ slotId: slot.id, name: " ", address: katasHome });
+    const noStreet = customerDesk.book({ slotId: slot.id, name: kata.name, address: { ...katasHome, street: "" } });
+    const noCity = customerDesk.book({ slotId: slot.id, name: kata.name, address: { ...katasHome, city: "" } });
 
-    for (const result of [noName, noContact, noStreet, noCity]) {
+    for (const result of [noName, noStreet, noCity]) {
       expect(result).toMatchObject({ ok: false, reason: "invalid_request" });
     }
     expect(frontDesk.appointments()).toEqual([]);
@@ -575,12 +467,7 @@ describe("Front desk: how Slots are offered", () => {
     const frontDesk = createFrontDesk(
       setupWith({
         technicians: [
-          {
-            id: "ann",
-            name: "Ann",
-            workingHours: { wednesday: { start: "12:00", end: "15:00" } },
-            qualifications: [],
-          },
+          { id: "ann", name: "Ann", workingHours: { wednesday: { start: "12:00", end: "15:00" } }, qualifications: [] },
         ],
       }),
       fixedClock("2026-11-24T10:00"),
@@ -599,19 +486,6 @@ describe("Front desk: how Slots are offered", () => {
     expect(again).toEqual(first);
   });
 
-  it("is not fooled when an offered Slot is changed in place after it was handed out", () => {
-    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
-    const firstOffer = slotStartingAt(frontDesk, "2026-11-25T10:00");
-    const repeatedOffer = slotStartingAt(frontDesk, "2026-11-25T10:00");
-
-    for (const slot of [firstOffer, repeatedOffer]) {
-      (slot as { start: string }).start = "2026-11-25T07:00";
-      const result = frontDesk.book({ slot, customer: kata, address: katasHome });
-      expect(result).toMatchObject({ ok: false, reason: "slot_not_offered" });
-    }
-    expect(slotStartingAt(frontDesk, "2026-11-25T10:00").start).toBe("2026-11-25T10:00");
-  });
-
   it("lists Appointments earliest first, and changing the list does not change the calendar", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
     bookAt(frontDesk, "2026-11-25T14:00");
@@ -619,6 +493,8 @@ describe("Front desk: how Slots are offered", () => {
 
     const listed = frontDesk.appointments();
     (listed as unknown as unknown[]).length = 0;
+    const first = frontDesk.appointments()[0];
+    if (first) (first as { start: string }).start = "2026-11-25T03:00";
 
     expect(frontDesk.appointments().map((appointment) => appointment.start)).toEqual([
       "2026-11-25T09:00",
@@ -662,43 +538,25 @@ describe("Front desk: programmer errors", () => {
       frontDesk.findSlots({ serviceId: "socket", postcode: "1114", from: "2026-11-25", to: "2026-11-25" }),
     ).toThrow(/clock/);
   });
+
+  it("throws when a Customer desk is asked for without a contact", () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+
+    expect(() => frontDesk.forCustomer("  ")).toThrow(/contact/);
+  });
 });
 
 describe("Front desk: the Service list", () => {
   it("lists each Service with its duration and its Listed price or the fact that it is priced on inspection", () => {
-    const frontDesk = createFrontDesk(
-      setupWith({
-        services: [
-          {
-            id: "socket",
-            name: "Extra socket",
-            durationMinutes: 60,
-            price: { kind: "listed_price", forints: 18000 },
-          },
-          {
-            id: "fault",
-            name: "Fault finding",
-            durationMinutes: 120,
-            price: { kind: "priced_on_inspection" },
-          },
-        ],
-      }),
-      fixedClock("2026-11-24T10:00"),
-    );
+    const services = [
+      { id: "socket", name: "Extra socket", durationMinutes: 60, price: { kind: "listed_price", forints: 18000 } },
+      { id: "fault", name: "Fault finding", durationMinutes: 120, price: { kind: "priced_on_inspection" } },
+    ] as const;
+    const frontDesk = createFrontDesk(setupWith({ services }), fixedClock("2026-11-24T10:00"));
 
     expect(frontDesk.listServices()).toEqual([
-      {
-        id: "socket",
-        name: "Extra socket",
-        durationMinutes: 60,
-        price: { kind: "listed_price", forints: 18000 },
-      },
-      {
-        id: "fault",
-        name: "Fault finding",
-        durationMinutes: 120,
-        price: { kind: "priced_on_inspection" },
-      },
+      { id: "socket", name: "Extra socket", durationMinutes: 60, price: { kind: "listed_price", forints: 18000 } },
+      { id: "fault", name: "Fault finding", durationMinutes: 120, price: { kind: "priced_on_inspection" } },
     ]);
   });
 });
