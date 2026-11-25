@@ -55,6 +55,14 @@ The Owner reads the captions aloud over the recording. The on-screen captions st
 - The cost in 7b stays exactly „0,01324 dollár” on screen. Spoken, that sentence is: „A mérés teljes költsége beszélgetésenként átlagosan körülbelül 1,3 cent volt.” This rounds 1.324 cents down and is used only in the spoken version; the caption keeps the exact figure.
 - Everything else is read as written.
 
+The final voiced version (2026-11-26, approved by the Owner) is `web/video/booking-agent-demo.voiced.mp4`, 2:40.6. The Owner recorded the voice in Camtasia over the silent master; only its audio was used. The picture is the silent master's video stream copied without re-encoding (bit-identical), and the voice went through a high-pass filter at 80 Hz, noise reduction and loudness normalisation to -16 LUFS:
+
+```
+ffmpeg -i booking-agent-demo.mp4 -i <camtasia-export>.mp4 -map 0:v:0 -map 1:a:0 -c:v copy -af "highpass=f=80,afftdn=nr=12:nf=-35:tn=1,loudnorm=I=-16:TP=-1.5:LRA=11,atrim=0:160.6" -c:a aac -b:a 160k -ar 48000 -ac 2 -t 160.6 -movflags +faststart booking-agent-demo.voiced.mp4
+```
+
+Like every file in `web/video/`, it is not in git. A new silent master means recording the voice again.
+
 ## Checks the recorder runs before it writes a video
 
 - Every caption it uses is found word for word in this file.
