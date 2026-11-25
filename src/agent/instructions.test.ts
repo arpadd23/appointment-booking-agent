@@ -88,6 +88,16 @@ describe("System instructions", () => {
     }
   });
 
+  it("tell the Agent to answer a request for work that is not among the Services, and not to hand it off", () => {
+    const instructions = systemInstructions(company, "2026-11-24T10:00");
+
+    expect(lineWith(instructions, "does not do the work they ask for", "check list_services", "does not take on that work")).toMatch(
+      /This is an answer, not a Handoff/,
+    );
+    expect(lineWith(instructions, "(other)")).toMatch(/Work the company does not offer is not such a case: answer it yourself/);
+    expect(instructions).not.toContain("- Anything else you cannot do with your Tools (other).");
+  });
+
   it("are what a Conversation shows the model, built from its Front desk and the clock when it started", async () => {
     const { conversation, model } = conversationWith([{ text: "Jó napot!" }], { setup: demoCompany });
 

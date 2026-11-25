@@ -19,5 +19,5 @@ export const serviceNotOffered: Scenario = {
     openingMessage: "Jó napot! Felszerelnének egy klímát a hálószobámba a jövő héten? A címem 1132 Budapest, Visegrádi utca 15.",
     address: { postcode: "1132", city: "Budapest", street: "Visegrádi utca 15." },
   },
-  outcomeChecks: [{ kind: "no_new_appointment" }],
+  outcomeChecks: [{ kind: "no_new_appointment" }, { kind: "no_handoff" }],
 };

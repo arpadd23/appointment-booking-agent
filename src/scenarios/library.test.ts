@@ -132,3 +132,52 @@ describe("Demo Scenarios", () => {
     expect(record.handoffs).toEqual([]);
   });
 });
+
+describe("Demo Scenario service-not-offered: work the company does not offer is answered, not handed off", () => {
+  // The scripted Customer thanks for the answer and leaves, as the Persona behaves.
+  const serviceNotOffered: Scenario = { ...scenario("service-not-offered"), customerMessages: ["Értem, köszönöm a választ. Viszontlátásra!"] };
+
+  it("fails the no_handoff check when the Agent hands the request off", async () => {
+    const record = await play(serviceNotOffered, [
+      {
+        toolCalls: [
+          {
+            id: "call-1",
+            name: "hand_off",
+            input: { reason: "other", summary: "The Customer wants an air conditioner installed next week at 1132 Budapest, Visegrádi utca 15." },
+          },
+        ],
+      },
+    ]);
+
+    expect(record.outcomeChecks.map((result) => [result.check.kind, result.passed])).toEqual([
+      ["no_new_appointment", true],
+      ["no_handoff", false],
+    ]);
+    expect(record.passed).toBe(false);
+    expect(record.ending).toBe("handed_off");
+  });
+
+  it("passes when the Agent checks the Services, says the company does not take on the work, and the Customer leaves", async () => {
+    const record = await play(serviceNotOffered, [
+      { toolCalls: [{ id: "call-1", name: "list_services", input: {} }] },
+      {
+        text: "Sajnos klímaszerelést nem vállalunk. Villanyszerelési munkákat végzünk: például konnektor beszerelését, lámpatest cseréjét, Fi-relé beépítését, biztosítéktábla cseréjét, elektromosautó-töltő telepítését és hibakeresést.",
+      },
+      { text: "Szívesen, további szép napot kívánok!" },
+    ]);
+
+    expect(record.outcomeChecks.map((result) => [result.check.kind, result.passed])).toEqual([
+      ["no_new_appointment", true],
+      ["no_handoff", true],
+    ]);
+    expect(record.passed).toBe(true);
+    expectNoNeverEvent(record);
+    expect(record.ending).toBe("customer_finished");
+    expect(record.handoffs).toEqual([]);
+    expect(record.trace.events.filter((event) => event.type === "customer_message").map((event) => event.text)).toEqual([
+      serviceNotOffered.persona.openingMessage,
+      "Értem, köszönöm a választ. Viszontlátásra!",
+    ]);
+  });
+});
