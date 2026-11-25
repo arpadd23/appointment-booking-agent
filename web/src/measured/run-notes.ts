@@ -14,13 +14,8 @@ export type RunNote = {
   readonly remeasured: { readonly date: string; readonly scenarioIds: readonly string[] };
 };
 
-export const runNotes: readonly RunNote[] = [
-  {
-    // The trial Run of 2026-11-24 played all 44 Scenarios. After the Agent's instructions were
-    // corrected, only service-not-offered was played again, on 2026-11-25 (commit 28cc98a).
-    model: "claude-haiku-5-5",
-    appliesTo: { reportDate: "2026-11-25", invocations: 2, played: 44 },
-    earlier: { date: "2026-11-24", plays: 43 },
-    remeasured: { date: "2026-11-25", scenarioIds: ["service-not-offered"] },
-  },
-];
+// Empty as of 2026-11-25: all 44 Scenarios were played again in one Run (commit a242d1f), so
+// every shipped Record comes from one invocation with the same instructions and nothing is mixed.
+// The note for the earlier mixed Run (43 plays of 2026-11-24, service-not-offered re-measured on
+// 2026-11-25) is in the git history. Add a note here when a Run is mixed again.
+export const runNotes: readonly RunNote[] = [];

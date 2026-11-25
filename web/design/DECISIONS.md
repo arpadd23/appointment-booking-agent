@@ -75,7 +75,10 @@
   come from the note and the report, never from the text. The note is fail-closed: it shows only
   while the report is in the exact state it names (date, number of invocations, plays, and the plays
   adding up), so a later Run or the artificial review build never shows a stale note, and a test
-  against the committed report fails until a stale note is updated or removed. On a phone the table restacks
+  against the committed report fails until a stale note is updated or removed. No note is in force
+  since the full re-measurement of 2026-11-25 (every shipped Record from one Run): `runNotes` is
+  empty, the date row shows one date, and the mechanism and its tests stay for a future mixed Run.
+  On a phone the table restacks
   (label on its own line, one column per model) instead of scrolling sideways. Under it, the report's
   caveats in plain words: the Customer was a model, the situations were chosen in advance and played
   once (or N times) so the result shows coverage and not a success rate for real customers, what the
