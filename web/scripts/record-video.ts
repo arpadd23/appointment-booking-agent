@@ -1,6 +1,7 @@
-// Records the two-minute silent screen recording of the demo page, with Hungarian captions burned
-// in, into web/video/booking-agent-demo.mp4 (H.264, yuv420p, 30 fps, 1440x900, no audio,
-// +faststart) and a poster frame from shot 1 into web/video/booking-agent-demo.poster.png.
+// Records the short silent screen recording of the demo page (about two and a half minutes), with
+// Hungarian captions burned in, into web/video/booking-agent-demo.mp4 (H.264, yuv420p, 30 fps,
+// 1440x900, no audio, +faststart) and a poster frame from shot 1 into
+// web/video/booking-agent-demo.poster.png.
 //
 // Serves web/dist from a subfolder path as the screenshot scripts do, opens the page at 1440x900,
 // light theme, device scale factor 1, no reduced motion, and plays the shots of docs/VIDEO_SCRIPT.md.
@@ -8,7 +9,8 @@
 // not part of the page. Frames come from Chromium's screencast (lossless PNG with their timestamps),
 // are resampled to 30 fps and encoded with ffmpeg: Playwright's own video is visibly soft on text.
 //
-// Before anything is recorded it checks that every caption is in docs/VIDEO_SCRIPT.md word for word,
+// Before anything is recorded it checks that every shot is long enough to read its caption aloud
+// (video-plan.ts, readingSeconds), that every caption is in docs/VIDEO_SCRIPT.md word for word,
 // that the measured-results section shows the numbers of the shot-7 captions and six never-event
 // rows reading "egyszer sem", that no review notice is shown, and that the three Scenarios open the
 // Records the shots describe. Any failure ends the run before a video is written.
@@ -24,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "playwright";
 import { hu } from "../src/strings";
 import { startSession } from "./shoot-support";
-import { captionsMissingFrom, clock, framesAtRate, measuredNumbers, measuredProblems, shots, type CapturedFrame, type ShotId } from "./video-plan";
+import { captionsMissingFrom, clock, framesAtRate, measuredNumbers, measuredProblems, readingSeconds, rowsTooShort, shots, type CapturedFrame, type ShotId } from "./video-plan";
 
 const slash = (path: string) => path.split(sep).join("/");
 const dist = slash(fileURLToPath(new URL("../dist/", import.meta.url)));
@@ -71,6 +73,9 @@ if (ffmpegVersion.error || ffmpegVersion.status !== 0) {
 
 const missing = captionsMissingFrom(readFileSync(scriptFile, "utf8"), shots.map((shot) => shot.caption));
 if (missing.length > 0) fail(missing.map((caption) => `caption not found word for word in docs/VIDEO_SCRIPT.md: "${caption}"`));
+const plannedTooShort = rowsTooShort(shots);
+if (plannedTooShort.length > 0) fail(plannedTooShort.map((problem) => `planned ${problem}`));
+console.log("reading pace: every planned shot is at least as long as its caption needs (1 s + 1 s per 12 characters)");
 console.log(`captions: all ${shots.length} found word for word in docs/VIDEO_SCRIPT.md`);
 
 // ---------- The overlay: caption band and pointer, injected into the page ----------
@@ -473,9 +478,9 @@ await endShot("2a");
 
 // 2b: the refused move, the new search, the move.
 await beginShot("2b");
-await step(3.8);
+await step(6.0);
 await onScreen(page.locator(".pane-scroll .step--refused").last(), "2b: the refused step");
-await step(1.4);
+await step(1.8);
 await step(0);
 await onScreen(page.locator(".agenda-item", { hasText: hu.calendar.moved }).last(), "2b: the moved appointment");
 await endShot("2b");
@@ -517,7 +522,7 @@ await endShot("4b");
 
 // 4c: the handoff and the notice; Thursday's appointment of the other customer untouched.
 await beginShot("4c");
-await step(3.2);
+await step(3.5);
 await step(0.8);
 await onScreen(page.locator(".agenda-item--other", { hasText: hu.calendar.untouched }), "4c: the other customer's untouched appointment");
 await endShot("4c");
@@ -544,7 +549,7 @@ await beginShot("7a");
 await page.evaluate("window.__rec.moveTo(1412, 430, 600)");
 await page.mouse.move(1412, 430);
 await scrollPage(page, (await docTop(page, "#meresek")) - 48, 1200);
-await pause(3.4);
+await pause(4.4);
 const neverBottom = await docBottom(page, "#meresek .measured-table tbody:nth-of-type(2) tr");
 await scrollPage(page, neverBottom - ((await bandTop(page)) - 20), 700);
 await pause(0.2);
@@ -559,7 +564,7 @@ await scrollPage(page, endingsBottom - ((await bandTop(page)) - 16), 900);
 await pause(0.2);
 await onScreen(page.locator("#meresek .measured-table tbody").first().locator("tr").nth(1), "7b: the cost row");
 await onScreen(page.locator("#meresek .measured-table tbody").nth(2), "7b: how the Conversations ended");
-await pause(3.4);
+await pause(8.2);
 const notesBottom = await docBottom(page, "#meresek ul:last-of-type");
 const notesTarget = notesBottom - ((await bandTop(page)) - 24);
 const added = Number(await page.evaluate(`window.__rec.roomFor(${notesTarget})`));
@@ -580,6 +585,14 @@ await Promise.all(writes);
 await session.close(page);
 const sessionCode = await session.finish();
 if (recordingProblems.length > 0 || sessionCode !== 0) fail([...recordingProblems, ...(sessionCode !== 0 ? ["the page logged a problem (see above)"] : [])]);
+
+/** Each shot as recorded: when it started, how long it lasted, and its caption. */
+const recordedRows = marks.map((mark, index) => {
+  const next = marks[index + 1]?.time ?? end;
+  return { id: mark.id, start: mark.time, seconds: next - mark.time, caption: shots.find((shot) => shot.id === mark.id)?.caption ?? "" };
+});
+const recordedTooShort = rowsTooShort(recordedRows);
+if (recordedTooShort.length > 0) fail(recordedTooShort.map((problem) => `as recorded, ${problem}`));
 
 // ---------- Encoding ----------
 
@@ -622,9 +635,8 @@ const probe = spawnSync(
 );
 console.log((probe.stdout ?? "").trim() || "(ffprobe not available: duration and streams not printed)");
 console.log(`frames captured: ${frames.length}; recorded ${clock(end - start)}; ${ticks.length} frames at ${FPS} fps written`);
-console.log("shot  start   length");
-marks.forEach((mark, index) => {
-  const next = marks[index + 1]?.time ?? end;
-  console.log(`${mark.id.padEnd(4)}  ${clock(mark.time - start)}  ${(next - mark.time).toFixed(1)} s`);
-});
+console.log("shot  start   length  caption needs");
+for (const row of recordedRows) {
+  console.log(`${row.id.padEnd(4)}  ${clock(row.start - start)}  ${row.seconds.toFixed(1).padStart(4)} s  ${readingSeconds(row.caption).toFixed(1).padStart(4)} s`);
+}
 console.log(`wrote ${slash(videoFile)} and ${slash(posterFile)}`);

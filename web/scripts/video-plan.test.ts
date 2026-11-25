@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captionsMissingFrom, clock, framesAtRate, measuredProblems } from "./video-plan";
+import { captionsMissingFrom, clock, framesAtRate, measuredProblems, readingSeconds, rowsTooShort, shots } from "./video-plan";
 
 describe("captionsMissingFrom", () => {
   const script = `| # | Caption |
@@ -73,5 +73,34 @@ describe("framesAtRate", () => {
 
   it("lets the first frame stand in before anything was captured", () => {
     expect(framesAtRate([{ file: "x.png", time: 2.0 }], 1.0, 1.3, 10)).toEqual(["x.png", "x.png", "x.png"]);
+  });
+});
+
+describe("readingSeconds", () => {
+  it("gives one second plus a second per 12 characters, spaces included, rounded up to half a second", () => {
+    expect(readingSeconds("x".repeat(53))).toBe(5.5);
+    expect(readingSeconds("x".repeat(115))).toBe(11);
+    expect(readingSeconds("x".repeat(120))).toBe(11);
+    expect(readingSeconds("x".repeat(264))).toBe(23);
+  });
+
+  it("counts an accented Hungarian letter as one character", () => {
+    expect(readingSeconds("ő".repeat(6) + " ".repeat(6))).toBe(2);
+  });
+});
+
+describe("rowsTooShort", () => {
+  it("names each row that is on screen for less time than its caption needs to be read aloud", () => {
+    const rows = [
+      { id: "1", seconds: 11, caption: "x".repeat(115) },
+      { id: "2", seconds: 5, caption: "x".repeat(53) },
+    ];
+    expect(rowsTooShort(rows)).toEqual(["shot 2 lasts 5.0 s, its caption needs at least 5.5 s"]);
+  });
+});
+
+describe("the shot plan", () => {
+  it("gives every caption at least the time it needs to be read aloud", () => {
+    expect(rowsTooShort(shots)).toEqual([]);
   });
 });
