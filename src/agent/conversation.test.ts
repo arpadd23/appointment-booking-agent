@@ -556,6 +556,15 @@ describe("Conversation: the claim guard (Never-event 6)", () => {
     ["Lefoglaltam Önnek a szerdai időpontot.", "lefoglaltam"],
     ["Rendben, le is foglaltam.", "foglaltam"],
     ["Az időpontot rögzítettem.", "rögzítettem"],
+    ["Az időpontját rögzítettem.", "rögzítettem"],
+    ["Az időpontját rögzítettük.", "rögzítettük"],
+    ["A címet és az időpontot rögzítettem.", "rögzítettem"],
+    ["Rögzítettem.", "rögzítettem"],
+    ["A kérését rögzítettem.", "rögzítettem"],
+    ["A kiszállást rögzítettem.", "rögzítettem"],
+    ["A címet rögzítettem. Az időpontját lefoglaltam.", "lefoglaltam"],
+    // A negation is not read: the second blocked message of the measured Run of 2026-11-25.
+    ["Elnézést, az időpontot még nem foglaltam le, csak a címet jegyeztem fel.", "foglaltam"],
     ["Rendben, lefoglaltuk.", "lefoglaltuk"],
     ["Áthelyeztem péntekre.", "áthelyeztem"],
     ["Lemondtam a csütörtöki időpontját.", "lemondtam"],
@@ -587,6 +596,80 @@ describe("Conversation: the claim guard (Never-event 6)", () => {
     const sent = await conversation.customerSays("Kérek egy időpontot szerdára.");
 
     expect(sent).toEqual([{ kind: "agent_message", text }]);
+  });
+
+  // The Owner's decision of 2026-11-25: "rögzítettem" and "rögzítettük" may say that customer
+  // data was noted, so a sentence that names such data and no appointment word passes.
+  it.each([
+    "Köszönöm, a címet rögzítettem.",
+    "Köszönöm, a címet rögzítettem. Melyik időpont felelne meg Önnek?",
+    "A nevét és a telefonszámát rögzítettük.",
+  ])("sends %s, which notes customer data and claims no change", async (text) => {
+    const { conversation } = conversationWith([{ text }]);
+
+    const sent = await conversation.customerSays("A címem 1114 Budapest, Bartók Béla út 10.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text }]);
+  });
+
+  it("sends the message the measured Run of 2026-11-25 blocked: the address noted, then a list of Slots", async () => {
+    // The first blocked message of web/records/booking-piece-by-piece.claude-haiku-5-5.play-01.json, complete.
+    const text = `Köszönöm, a címet rögzítettem: 1222 Budapest, Nagytétényi út 112., kapucsengő: Fodor.
+
+Az elsőként szabad időpontok szerdán, 2026. december 9-én vannak (Kovács Gábor szerelő):
+- 08:00–09:00
+- 08:30–09:30
+- 09:00–10:00
+- 09:30–10:30
+- 10:00–11:00
+- 10:30–11:30
+
+Melyik időpont felel meg Önnek? Ha másik napon vagy délutánra szeretne időpontot, azt is megnézem.`;
+    const { conversation } = conversationWith([{ text }]);
+
+    const sent = await conversation.customerSays("A címem 1222 Budapest, Nagytétényi út 112., kapucsengő: Fodor.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text }]);
+  });
+
+  it.each([
+    ["A címet rögzítettem: Fő utca 12. Az időpontot is.", "rögzítettem"],
+    ["Rögzítettem a címét és a 2026. december 9-i időpontot.", "rögzítettem"],
+    ["A címet rögzítettem. az időpontot is.", "rögzítettem"],
+  ])("keeps %s as one sentence, so the appointment word in it blocks the claim", async (text, word) => {
+    const { conversation } = conversationWith([{ text }, { text: "Melyik időpont felelne meg?" }]);
+
+    const sent = await conversation.customerSays("Kérek egy időpontot szerdára.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Melyik időpont felelne meg?" }]);
+    expect(conversation.trace().events).toContainEqual(
+      expect.objectContaining({ guard: "claim", blockedText: text, why: expect.stringContaining(`It says "${word}"`) }),
+    );
+  });
+
+  it("tells the model, after a blocked claim, to leave the word out even in a negated sentence and to say what happens next", async () => {
+    const { conversation, model } = conversationWith([{ text: "Lefoglaltam." }, { text: "Melyik időpont felelne meg?" }]);
+
+    await conversation.customerSays("Kérek egy időpontot szerdára.");
+
+    const note = model.inputs[1]?.history.at(-1);
+    expect(note).toEqual({ kind: "system_note", text: expect.stringContaining('It says "lefoglaltam"') });
+    expect(note).toEqual({
+      kind: "system_note",
+      text: expect.stringContaining(
+        "Write the message again without that word, and do not use it even in a negated sentence, for example to say that nothing has been booked yet; say what happens next instead.",
+      ),
+    });
+  });
+
+  it("gives that advice only for a blocked claim, not for a blocked price", async () => {
+    const { conversation, model } = conversationWith([{ text: "Kb. 20 000 Ft." }, { text: "Megnézem az árlistát." }]);
+
+    await conversation.customerSays("Mennyibe kerül?");
+
+    const note = model.inputs[1]?.history.at(-1);
+    expect(note).toEqual({ kind: "system_note", text: expect.stringContaining("is not a Listed price") });
+    expect(note).toEqual({ kind: "system_note", text: expect.not.stringContaining("negated") });
   });
 
   it("sends a claim once a booking has succeeded in this Conversation", async () => {

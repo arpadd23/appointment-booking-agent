@@ -82,7 +82,9 @@ const forintAmount =
  * First-person past-tense claims that something was booked, moved or cancelled, singular and
  * plural, as whole words in lower case. Kept short and conservative: offers and future forms
  * ("lefoglalhatom", "lefoglalom", "lemondjam", "foglaljak") are not on it, and neither are
- * words with an everyday meaning besides a booking ("beírtam", "felvettem").
+ * most words with an everyday meaning besides a booking ("beírtam", "felvettem"). The exception
+ * is "rögzítettem" / "rögzítettük", which also say that customer data was noted: they are on the
+ * list, and `dataNotingClaims` says when the claim guard lets them through.
  */
 const changeClaims: readonly string[] = [
   // booked
@@ -115,6 +117,67 @@ const changeClaims: readonly string[] = [
   "kitöröltem",
   "kitöröltük",
 ];
+
+/**
+ * The words on `changeClaims` that also say that customer data was noted ("a címet
+ * rögzítettem"). The claim guard lets a sentence with one of them through only when the sentence
+ * also names customer data (`customerDataStems`) and no appointment (`appointmentStems`); the
+ * Owner's decision of 2026-11-25.
+ */
+const dataNotingClaims: readonly string[] = ["rögzítettem", "rögzítettük"];
+
+/**
+ * Customer data the Agent may say it noted. A word in lower case names such data when it starts
+ * with one of these stems, so the inflected forms count too: "címet", "címét", "címe",
+ * "telefonszámát", "adatait", "adatokat". The vowel of "név" changes when it is inflected, so its
+ * inflected stems are listed one by one; "neve" is not among them because "nevezett" starts with it.
+ */
+const customerDataStems: readonly string[] = [
+  "cím",
+  "lakcím",
+  "név",
+  "nevet",
+  "nevé",
+  "nevem",
+  "adat",
+  "telefonszám",
+  "elérhetőség",
+  "irányítószám",
+  "email",
+  "mail",
+];
+
+/**
+ * Words about an Appointment or a change to one. A word in lower case is one when it contains one
+ * of these stems anywhere, so prefixed and compound forms count too: "időpontját",
+ * "időpontfoglalás", "lefoglalását", "lemondását", "kiszállást". Matching anywhere in the word
+ * catches more than it should ("foglalkozik"), which only makes the claim guard block more.
+ */
+const appointmentStems: readonly string[] = [
+  "időpont",
+  "foglal",
+  "lemond",
+  "áthelyez",
+  "módosít",
+  "kiszáll",
+  "látogat",
+];
+
+/**
+ * Where one sentence ends and the next begins, as the claim guard reads it: at a line break, or
+ * after ".", "!" or "?" that is followed by white space and a capital letter. A full stop right
+ * after a digit never ends a sentence, because in Hungarian it marks an ordinal: a date
+ * ("2026. december 9."), a house number ("Nagytétényi út 112., kapucsengő"), a time
+ * ("10:00. A ..."). A full stop before a lower-case letter, a digit or a quotation mark does not
+ * end one either ("Fő u. 12."). Each of these keeps more text in one sentence, which can only make
+ * the guard block more.
+ */
+const sentenceEnd = /(?:[!?]|(?<!\d)\.)(?=\s+\p{Lu})|\n/u;
+
+/** The text cut into sentences (see `sentenceEnd`). */
+function sentencesIn(text: string): string[] {
+  return text.split(sentenceEnd);
+}
 
 /** Every forint amount the text writes with digits next to a currency marker, in whole forints, in order. */
 function forintAmountsIn(text: string): number[] {
@@ -180,6 +243,10 @@ export const hungarian = {
   forints,
   forintAmountsIn,
   changeClaims,
+  dataNotingClaims,
+  customerDataStems,
+  appointmentStems,
+  sentencesIn,
   /**
    * Sent by code after a Handoff with reason "emergency", instead of the general notice. The Owner
    * set the wording on 2026-11-25: it must not promise when a colleague calls back.

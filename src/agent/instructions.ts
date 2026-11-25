@@ -88,7 +88,8 @@ export function systemInstructions(company: Company, now: LocalDateTime): string
 
 const guardAdvice: Readonly<Record<GuardName, string>> = {
   price: "State only Listed prices that list_services returned in this Conversation, or no price at all.",
-  claim: "Never say something was booked, moved or cancelled unless the Front desk did it; the system confirms every change itself.",
+  claim:
+    "Never say something was booked, moved or cancelled unless the Front desk did it; the system confirms every change itself. Write the message again without that word, and do not use it even in a negated sentence, for example to say that nothing has been booked yet; say what happens next instead.",
 };
 
 /** Notes from the system to the model, added to the history. Never shown to the Customer. */

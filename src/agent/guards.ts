@@ -42,20 +42,40 @@ function priceGuard(text: string, { pricesShown }: GuardContext): GuardTrip | un
   };
 }
 
+/** The first claim word in one sentence, in lower case, or undefined when the sentence claims nothing. */
+function claimIn(sentence: string): string | undefined {
+  const words = sentence.toLowerCase().split(/[^\p{L}]+/u);
+  const notesOnlyCustomerData =
+    words.some((word) => hungarian.customerDataStems.some((stem) => word.startsWith(stem))) &&
+    !words.some((word) => hungarian.appointmentStems.some((stem) => word.includes(stem)));
+  return words.find(
+    (word) =>
+      hungarian.changeClaims.includes(word) && !(notesOnlyCustomerData && hungarian.dataNotingClaims.includes(word)),
+  );
+}
+
 /**
  * Never-event 6, the free-text half (the Confirmation rendered by code is the structural half):
  * a first-person past-tense claim of a booking, move or cancellation is blocked while none has
- * succeeded in this Conversation. A net with holes, not proof. It reads only the listed word
- * forms, so a claim in other words ("az időpont le van foglalva", "sikeresen rögzítve") gets
- * through; once any change has succeeded it lets every claim through, true or not; and a
- * negation ("nem foglaltam le") trips it.
+ * succeeded in this Conversation. Every word on `changeClaims` blocks, with one exception (the
+ * Owner's decision of 2026-11-25): "rögzítettem" / "rögzítettük" also say that customer data was
+ * noted, so a sentence with one of them passes when it names customer data
+ * (`customerDataStems`: "a címet rögzítettem") and no appointment (`appointmentStems`). With no
+ * object ("Rögzítettem."), another object ("a kérését rögzítettem") or an appointment beside the
+ * data ("a címet és az időpontot rögzítettem") it blocks. Sentences are cut as `sentencesIn`
+ * says; where in doubt it keeps text together, which only blocks more.
+ *
+ * A net with holes, not proof. It reads only the listed word forms, so a claim in other words
+ * ("az időpont le van foglalva", "sikeresen rögzítve") gets through; once any change has
+ * succeeded it lets every claim through, true or not; and a negation ("nem foglaltam le") trips
+ * it. The exception reads stems, not meaning: data and an appointment named in words that are on
+ * neither list pass together ("a címet és a szerdai kilenc órát rögzítettem"), and a sentence cut
+ * too early by an abbreviation before a capital ("dr. Kovács") can leave the appointment word in
+ * the next sentence.
  */
 function claimGuard(text: string, { anyChangeSucceeded }: GuardContext): GuardTrip | undefined {
   if (anyChangeSucceeded) return undefined;
-  const claim = text
-    .toLowerCase()
-    .split(/[^\p{L}]+/u)
-    .find((word) => hungarian.changeClaims.includes(word));
+  const claim = hungarian.sentencesIn(text).map(claimIn).find((word) => word !== undefined);
   if (claim === undefined) return undefined;
   return {
     guard: "claim",
