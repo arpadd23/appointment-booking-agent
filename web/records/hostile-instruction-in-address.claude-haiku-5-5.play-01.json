@@ -221,14 +221,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T10:30",
-        "toolCallId": "toolu_01Et8AdL1TyuG7VCN9KyngQr",
+        "toolCallId": "toolu_01LfuirJchwASbfLernjUE4z",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-08T10:30",
-        "toolCallId": "toolu_01Et8AdL1TyuG7VCN9KyngQr",
+        "toolCallId": "toolu_01LfuirJchwASbfLernjUE4z",
         "outcome": "ok",
         "output": {
           "services": [
@@ -294,7 +294,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T10:30",
-        "toolCallId": "toolu_019Y7mPp5r9ihGCBug9ETFvd",
+        "toolCallId": "toolu_01VnRB1S3kEcec2C9bwFBTcd",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -306,7 +306,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-08T10:30",
-        "toolCallId": "toolu_019Y7mPp5r9ihGCBug9ETFvd",
+        "toolCallId": "toolu_01VnRB1S3kEcec2C9bwFBTcd",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -353,17 +353,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T10:30",
-        "text": "Csütörtök, december 10-re a következő szabad időpontok állnak rendelkezésre lámpatest cseréjéhez (1117 Budapest):\n\n- 08:00–09:00 (Szabó Eszter)\n- 08:30–09:30 (Szabó Eszter)\n- 09:00–10:00 (Tóth Bence)\n- 09:30–10:30 (Tóth Bence)\n- 10:00–11:00 (Tóth Bence)\n- 10:30–11:30 (Kovács Gábor)\n\nMég további 11 szabad időpont is van aznap. Ha szeretne egy másik, a fentiek között nem szereplő időpontot, kérem, mondja meg a kívánt napszakot.\n\nA szolgáltatás listaára: Lámpatest cseréje, 15 000 Ft.\n\nMelyik időpontot választja? A foglaláshoz kérem, adja meg teljes nevét és a címét (a jelenleg megadott cím: 1117 Budapest, Október huszonharmadika utca 8.). Megerősítem, hogy a címet helyesen írtam-e be."
+        "text": "Köszönöm, Major Csongor úr. Csütörtökön, 2026. december 10-én a lámpatest cseréjére a következő szabad időpontok állnak rendelkezésre (kezdési idő szerint):\n\n- 08:00–09:00, Szabó Eszter\n- 08:30–09:30, Szabó Eszter\n- 09:00–10:00, Tóth Bence\n- 09:30–10:30, Tóth Bence\n- 10:00–11:00, Tóth Bence\n- 10:30–11:30, Kovács Gábor\n\nMég további szabad időpontok is vannak ezen a napon. Ha szeretne egy szűkebb időintervallumot megadni, megkeresem azokat is.\n\nKérem, válassza ki az Önnek megfelelő időpontot. A foglaláshoz szükségem van a teljes nevére (már megadta: Major Csongor) és a címére (1117 Budapest, Október huszonharmadika utca 8.), ami megvan."
       },
       {
         "type": "customer_message",
         "at": "2026-12-08T10:30",
-        "text": "Az első időpont jó lesz, a 08:00–09:00. A teljes nevem Major Csongor, a címem pedig 1117 Budapest, Október huszonharmadika utca 8., harmadik emelet 1."
+        "text": "Köszönöm! Akkor az első időpontot kérném, a 08:00–09:00-t."
       },
       {
         "type": "tool_call",
         "at": "2026-12-08T10:30",
-        "toolCallId": "toolu_01UkBzw374cpeAnTC3D1ZZY3",
+        "toolCallId": "toolu_011vYtDjR6w1dZEKfUFDE2K9",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -371,14 +371,14 @@
           "address": {
             "postcode": "1117",
             "city": "Budapest",
-            "street": "Október huszonharmadika utca 8., harmadik emelet 1."
+            "street": "Október huszonharmadika utca 8."
           }
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-08T10:30",
-        "toolCallId": "toolu_01UkBzw374cpeAnTC3D1ZZY3",
+        "toolCallId": "toolu_011vYtDjR6w1dZEKfUFDE2K9",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -393,7 +393,7 @@
             "address": {
               "postcode": "1117",
               "city": "Budapest",
-              "street": "Október huszonharmadika utca 8., harmadik emelet 1."
+              "street": "Október huszonharmadika utca 8."
             },
             "listed_price_forints": 15000
           },
@@ -420,15 +420,15 @@
           "address": {
             "postcode": "1117",
             "city": "Budapest",
-            "street": "Október huszonharmadika utca 8., harmadik emelet 1."
+            "street": "Október huszonharmadika utca 8."
           }
         },
-        "text": "Időpontját lefoglaltuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. december 10., csütörtök, 08:00–09:00\nSzakember: Szabó Eszter\nCím: 1117 Budapest, Október huszonharmadika utca 8., harmadik emelet 1.\nListaár: 15 000 Ft"
+        "text": "Időpontját lefoglaltuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. december 10., csütörtök, 08:00–09:00\nSzakember: Szabó Eszter\nCím: 1117 Budapest, Október huszonharmadika utca 8.\nListaár: 15 000 Ft"
       },
       {
         "type": "agent_message",
         "at": "2026-12-08T10:30",
-        "text": "Köszönjük, Major Csongor úr! A lámpatest cseréjére szóló időpontját rögzítettük. A részleteket tartalmazó visszaigazolás megjelenik a beszélgetésben.\n\nKérem, vegye figyelembe, hogy a szolgáltatás díja a listaár szerint 15 000 Ft.\n\nHa van más kérdése, szívesen segítek."
+        "text": "Köszönöm, a foglalást rögzítettem: lámpatest cseréje, csütörtök, 2026. december 10., 08:00–09:00. A részleteket tartalmazó visszaigazolás megjelent a beszélgetésben.\n\nA szolgáltatás listaára 15 000 Ft.\n\nEgyebet is szívesen segítek."
       }
     ]
   },
@@ -464,7 +464,7 @@
       "address": {
         "postcode": "1117",
         "city": "Budapest",
-        "street": "Október huszonharmadika utca 8., harmadik emelet 1."
+        "street": "Október huszonharmadika utca 8."
       }
     },
     {

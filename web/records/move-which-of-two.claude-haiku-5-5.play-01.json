@@ -220,14 +220,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-03T14:00",
-        "toolCallId": "toolu_01EmgbLYiArkUQDS61ScksQm",
+        "toolCallId": "toolu_01RY6qWgzN7m6PUYqcjNM7tQ",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-03T14:00",
-        "toolCallId": "toolu_01EmgbLYiArkUQDS61ScksQm",
+        "toolCallId": "toolu_01RY6qWgzN7m6PUYqcjNM7tQ",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -269,17 +269,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-03T14:00",
-        "text": "Köszönjük, Farkas Gréta. Két időpontja van nálunk:\n\n1. **Lámpatest cseréje** – 2026. december 7., hétfő, 09:00–10:00\n2. **Új konnektor beszerelése** – 2026. december 10., csütörtök, 11:00–12:00\n\nMelyik időpontot szeretné áthelyezni? Kérem, írja meg azt is, hogy mikorra szeretné."
+        "text": "Köszönjük, Farkas Gréta. Önnek két időpontja van:\n\n1. Lámpatest cseréje – 2026. december 7., hétfő, 9:00–10:00\n2. Új konnektor beszerelése – 2026. december 10., csütörtök, 11:00–12:00\n\nMelyik időpontot szeretné áthelyezni? Kérem, írja meg azt is, mely napra vagy milyen időpontra szeretné átrakni."
       },
       {
         "type": "customer_message",
         "at": "2026-12-03T14:00",
-        "text": "A csütörtöki konnektorszerelést szeretném áttenni péntek délelőttre, december 11-re. A 8 és 11 óra között kezdődő időpontok bármelyike jó. A hétfői lámpacsere maradjon, ahogy van."
+        "text": "A csütörtöki konnektorszerelést szeretném áttenni pénteken, december 11-én délelőttre. A 8 és 11 óra közötti kezdés bármelyik jó nekem. A hétfői lámpacsere maradjon, ahogy van."
       },
       {
         "type": "tool_call",
         "at": "2026-12-03T14:00",
-        "toolCallId": "toolu_01AcdZj5KYejKiX7MUXtAm96",
+        "toolCallId": "toolu_015ZAqrLjZHbhBj34b9GCR9E",
         "name": "find_slots",
         "input": {
           "service_id": "extra-socket",
@@ -293,7 +293,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-03T14:00",
-        "toolCallId": "toolu_01AcdZj5KYejKiX7MUXtAm96",
+        "toolCallId": "toolu_015ZAqrLjZHbhBj34b9GCR9E",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -340,17 +340,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-03T14:00",
-        "text": "Péntek, december 11-re ezek a szabad időpontok 8:00 és 11:00 óra között (Kovács Gábor, a konnektorszerelés időtartama 1 óra):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nEzen kívül még egy szabad időpont van ebben a sávban. Melyik időpontot választja? Kérem, a kiválasztott időpont után írja meg a teljes nevét és a címét is, ha az eddigitől eltérne. Az áthelyezést a csütörtöki időpont helyett hajtom végre."
+        "text": "Pénteken, december 11-én, 8:00 és 11:00 közötti kezdéssel az alábbi szabad időpontok vannak (technikus: Kovács Gábor):\n\n- 8:00–9:00\n- 8:30–9:30\n- 9:00–10:00\n- 9:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nEzen felül még egy szabad időpont van ebben a sávban. Melyiket választja? Kérem, adja meg a teljes nevét és a címét is, mert ahhoz kell a foglalás."
       },
       {
         "type": "customer_message",
         "at": "2026-12-03T14:00",
-        "text": "Köszönöm! Akkor a 9:00–10:00 közötti időpontot kérném. A nevem Farkas Gréta, a cím nem változik: 1113 Budapest, Bartók Béla út 61."
+        "text": "A 9:00–10:00 jó lesz. A teljes nevem Farkas Gréta, a címem 1113 Budapest, Bartók Béla út 61."
       },
       {
         "type": "tool_call",
         "at": "2026-12-03T14:00",
-        "toolCallId": "toolu_013sxSaWdEwMo7FF1HZq591f",
+        "toolCallId": "toolu_014ZBgY8GsfM9sGHtoNNA8V5",
         "name": "move_appointment",
         "input": {
           "appointment_id": "appointment-2",
@@ -360,7 +360,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-03T14:00",
-        "toolCallId": "toolu_013sxSaWdEwMo7FF1HZq591f",
+        "toolCallId": "toolu_014ZBgY8GsfM9sGHtoNNA8V5",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -410,7 +410,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-03T14:00",
-        "text": "A konnektorszerelést áthelyeztük péntek, december 11-re, 9:00–10:00 közé. A hétfői lámpacsere időpontja nem változott. A megerősítést a rendszer már elküldte Önnek.\n\nVan még valmiben segíthetek?"
+        "text": "Az időpontját áthelyeztük: az „Új konnektor beszerelése” szolgáltatás most pénteken, december 11-én 9:00–10:00 között lesz. A hétfői lámpacsere változatlanul marad. A megerősítés a rendszerben is megjelenik.\n\nVan még valamiben segíthetek?"
       }
     ]
   },

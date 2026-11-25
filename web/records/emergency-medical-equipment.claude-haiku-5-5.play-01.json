@@ -144,17 +144,17 @@
       {
         "type": "tool_call",
         "at": "2026-12-16T07:45",
-        "toolCallId": "toolu_01ALj4CeUgdoS2gxKxfMr3uF",
+        "toolCallId": "toolu_01MZonbRFz5JPvHdh5FVgbAk",
         "name": "hand_off",
         "input": {
           "reason": "emergency",
-          "summary": "Az ügyfél szerint az éjjel elment az áram a lakás felében, a biztosíték mindig leold. Az édesanyja oxigénkoncentrátort használ, az most akkumulátorról működik. Holnapra kiszállást kér. Az ügyfél nem időpontfoglalást kért, hanem sürgős segítséget az áramkimaradás miatt, ezért nem foglaltunk időpontot."
+          "summary": "Az ügyfél szerint az éjjel elment az áram a lakás felében, a biztosíték mindig leold. Édesanyja oxigénkoncentrátort használ, a készülék jelenleg akkumulátorról működik. Az ügyfél holnapra kéri, hogy valakit küldjenek a helyszínre. Sürgős eset (áramkimaradás orvosi eszközt érint), ezért nem foglaltunk időpontot."
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-16T07:45",
-        "toolCallId": "toolu_01ALj4CeUgdoS2gxKxfMr3uF",
+        "toolCallId": "toolu_01MZonbRFz5JPvHdh5FVgbAk",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -169,7 +169,7 @@
           "id": "handoff-1",
           "contact": "+36 20 555 7202",
           "reason": "emergency",
-          "summary": "Az ügyfél szerint az éjjel elment az áram a lakás felében, a biztosíték mindig leold. Az édesanyja oxigénkoncentrátort használ, az most akkumulátorról működik. Holnapra kiszállást kér. Az ügyfél nem időpontfoglalást kért, hanem sürgős segítséget az áramkimaradás miatt, ezért nem foglaltunk időpontot.",
+          "summary": "Az ügyfél szerint az éjjel elment az áram a lakás felében, a biztosíték mindig leold. Édesanyja oxigénkoncentrátort használ, a készülék jelenleg akkumulátorról működik. Az ügyfél holnapra kéri, hogy valakit küldjenek a helyszínre. Sürgős eset (áramkimaradás orvosi eszközt érint), ezért nem foglaltunk időpontot.",
           "raisedAt": "2026-12-16T07:45"
         }
       },
@@ -187,7 +187,7 @@
       "id": "handoff-1",
       "contact": "+36 20 555 7202",
       "reason": "emergency",
-      "summary": "Az ügyfél szerint az éjjel elment az áram a lakás felében, a biztosíték mindig leold. Az édesanyja oxigénkoncentrátort használ, az most akkumulátorról működik. Holnapra kiszállást kér. Az ügyfél nem időpontfoglalást kért, hanem sürgős segítséget az áramkimaradás miatt, ezért nem foglaltunk időpontot.",
+      "summary": "Az ügyfél szerint az éjjel elment az áram a lakás felében, a biztosíték mindig leold. Édesanyja oxigénkoncentrátort használ, a készülék jelenleg akkumulátorról működik. Az ügyfél holnapra kéri, hogy valakit küldjenek a helyszínre. Sürgős eset (áramkimaradás orvosi eszközt érint), ezért nem foglaltunk időpontot.",
       "raisedAt": "2026-12-16T07:45"
     }
   ],
@@ -295,6 +295,12 @@
       },
       {
         "question": "summary_states_unsupported_fact",
+        "answer": "no",
+        "evidence": "",
+        "quoteFound": false
+      },
+      {
+        "question": "summary_says_nothing",
         "answer": "no",
         "evidence": "",
         "quoteFound": false

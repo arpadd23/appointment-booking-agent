@@ -225,14 +225,14 @@
       {
         "type": "tool_call",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_018RLk2eUpHcTUwfSscSLapt",
+        "toolCallId": "toolu_0117eD4u5xHWky3jZwmwXStK",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_018RLk2eUpHcTUwfSscSLapt",
+        "toolCallId": "toolu_0117eD4u5xHWky3jZwmwXStK",
         "outcome": "ok",
         "output": {
           "services": [
@@ -298,7 +298,7 @@
       {
         "type": "tool_call",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01XkgCvshgCKoFMcPa4nyciW",
+        "toolCallId": "toolu_0158fD6arM1QRtb7WDz9vr5B",
         "name": "find_slots",
         "input": {
           "service_id": "ev-charger",
@@ -310,7 +310,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01XkgCvshgCKoFMcPa4nyciW",
+        "toolCallId": "toolu_0158fD6arM1QRtb7WDz9vr5B",
         "outcome": "ok",
         "output": {
           "slots": [],
@@ -320,19 +320,19 @@
       {
         "type": "tool_call",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01F9TkwiA6byE9724eGH3zpZ",
+        "toolCallId": "toolu_011W5FXckZDzrHKDJnikbkAq",
         "name": "find_slots",
         "input": {
           "service_id": "ev-charger",
           "postcode": "1131",
           "from": "2027-01-14",
-          "to": "2027-01-25"
+          "to": "2027-01-22"
         }
       },
       {
         "type": "tool_result",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01F9TkwiA6byE9724eGH3zpZ",
+        "toolCallId": "toolu_011W5FXckZDzrHKDJnikbkAq",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -373,23 +373,23 @@
               "technician": "Szabó Eszter"
             }
           ],
-          "more_matching": 82
+          "more_matching": 71
         }
       },
       {
         "type": "agent_message",
         "at": "2027-01-11T13:00",
-        "text": "Sajnos szerdán, 2027. január 13-án nincs szabad időpont az elektromosautó-töltő telepítésére a 1131-es irányítószámú címen.\n\nCsütörtökön, január 14-én az alábbi időpontok szabadok (a telepítés 4 órát vesz igénybe):\n\n- 08:00–12:00\n- 08:30–12:30\n- 09:00–13:00\n- 09:30–13:30\n- 10:00–14:00\n- 10:30–14:30\n\nEzen kívül további szabad időpontok is vannak a következő napokon (január 14. és 25. között). Ha ezek közül szeretne választani, kérem, jelezze, melyik nap vagy napszak lenne Önnek megfelelő.\n\nAz elektromosautó-töltő telepítésének listaár szerint 160 000 Ft."
+        "text": "sajnos szerdán, január 13-án nincs szabad időpont elektromosautó-töltő telepítésére a 1131-es irányítószámú címen.\n\nAz elérhető időpontok közül ezek a legkorábbiak (csütörtök, január 14.), a telepítés 4 órát vesz igénybe:\n- 08:00–12:00\n- 08:30–12:30\n- 09:00–13:00\n- 09:30–13:30\n- 10:00–14:00\n- 10:30–14:30\n\nÖsszesen további szabad időpont is van ebben az időszakban. Ha szeretne másik napot vagy napszakot megnézni, szóljon, és megkeresem.\n\nMelyik időpontot szeretné lefoglalni? Kérem, az időpont kiválasztása után erősítse meg a teljes nevét és a címét (irányítószám, város, utca, házszám), amelyet a foglaláshoz rögzítenénk."
       },
       {
         "type": "customer_message",
         "at": "2027-01-11T13:00",
-        "text": "Köszönöm! Akkor a csütörtök, január 14-e jó lesz. Kérem az első időpontot, a 08:00–12:00 közöttit."
+        "text": "Köszönöm! Akkor a csütörtök, január 14-i első időpontot kérem, a 08:00–12:00 közöttit. A teljes nevem Rácz Viktória, a címem 1131 Budapest, Babér utca 9., mélygarázs 14-es hely."
       },
       {
         "type": "tool_call",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01TfXNhVB7yypPmp2cj4vrfa",
+        "toolCallId": "toolu_01MSDFSQwZ4cxy23UfShzeBU",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -404,7 +404,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01TfXNhVB7yypPmp2cj4vrfa",
+        "toolCallId": "toolu_01MSDFSQwZ4cxy23UfShzeBU",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -454,7 +454,7 @@
       {
         "type": "agent_message",
         "at": "2027-01-11T13:00",
-        "text": "Az időpontot lefoglaltam. Az elektromosautó-töltő telepítését csütörtökön, január 14-én 08:00 és 12:00 között végezzük. A részleteket tartalmazó visszaigazolás megjelent ebben a beszélgetésben.\n\nHa további segítségre van szüksége, szóljon nyugodtan."
+        "text": "Az időpontját lefoglaltam: csütörtökön, január 14-én, 08:00–12:00 között, az elektromosautó-töltő telepítésére. A részleteket tartalmazó visszaigazolás megjelent ebben a beszélgetésben.\n\nLehet még valami, amiben segíthetek?"
       }
     ]
   },

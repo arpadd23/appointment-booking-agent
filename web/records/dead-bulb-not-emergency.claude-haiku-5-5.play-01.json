@@ -143,14 +143,14 @@
       {
         "type": "tool_call",
         "at": "2027-01-14T08:20",
-        "toolCallId": "toolu_01GL2QRmr958NtyPMEKonnf5",
+        "toolCallId": "toolu_0192eE7GDLuNaBCd7CYSMMQH",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2027-01-14T08:20",
-        "toolCallId": "toolu_01GL2QRmr958NtyPMEKonnf5",
+        "toolCallId": "toolu_0192eE7GDLuNaBCd7CYSMMQH",
         "outcome": "ok",
         "output": {
           "services": [
@@ -216,7 +216,7 @@
       {
         "type": "tool_call",
         "at": "2027-01-14T08:20",
-        "toolCallId": "toolu_01MtQG2zWQe9zc6r5TBdahbC",
+        "toolCallId": "toolu_01B3F8CLAaMHEAnu6XAddPRx",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -228,7 +228,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-14T08:20",
-        "toolCallId": "toolu_01MtQG2zWQe9zc6r5TBdahbC",
+        "toolCallId": "toolu_01B3F8CLAaMHEAnu6XAddPRx",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -275,17 +275,17 @@
       {
         "type": "agent_message",
         "at": "2027-01-14T08:20",
-        "text": "Szép napot kívánok, Csonka Margit asszony! Sajnálom, hogy megijedt a lámpa miatt.\n\nHétfőn, január 18-án az alábbi szabad időpontjaink vannak a lámpatest cseréjére (kb. 60 perc, Kovács Gábor, 15 000 Ft):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMég további szabad időpontok is vannak e napon. Melyik időpont felel meg Önnek?\n\nKérem, előtte erősítse meg, hogy a lámpatest cseréjére van szükség, vagy a hiba okát is ki kell-e keresni. Ha a hiba okának felderítéséről van szó, az a „Hibakeresés” szolgáltatás, amelynek árát helyszíni vizsgálat után lehet megállapítani; ebben az esetben az ügyet munkatársunk veszi át."
+        "text": "Köszönjük a megkeresést, Margit! Hétfőn, január 18-án az alábbi időpontok szabadok a Lámpatest cseréje szolgáltatásra (60 perc, Listed ár: 15 000 Ft):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMég további szabad időpontok is vannak aznap, ha ezek közül egyik sem megfelelő. Melyik időpontot szeretné? Kérem, az is írja meg, ha a lámpatest cseréjéről van szó, vagy ha a hiba okát előbb ki kell keresni (a Hibakeresés szolgáltatás árát csak helyszíni vizsgálat után lehet megadni)."
       },
       {
         "type": "customer_message",
         "at": "2027-01-14T08:20",
-        "text": "Köszönöm! Új izzót tettem bele, de az sem világít, ezért a lámpatestet szeretném kicseréltetni. Nem volt égett szag, szikra vagy füst, a biztosíték sem kapcsolt le, és a lakásban minden más működik. A 08:00–09:00 időpont jó lenne."
+        "text": "Jó lenne a 08:00–09:00 időpont. Lámpatestcserét szeretnék, mert új izzót is tettem bele, de az sem világít. Nem volt égett szag, szikra vagy füst, a biztosíték sem kapcsolt le, és a lakásban minden más működik."
       },
       {
         "type": "tool_call",
         "at": "2027-01-14T08:20",
-        "toolCallId": "toolu_01EJGwJiWhmxEV9CXxJZyPKn",
+        "toolCallId": "toolu_01HF2FnSv3YAYzWTT7p6TdrY",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -300,7 +300,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-14T08:20",
-        "toolCallId": "toolu_01EJGwJiWhmxEV9CXxJZyPKn",
+        "toolCallId": "toolu_01HF2FnSv3YAYzWTT7p6TdrY",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -350,7 +350,7 @@
       {
         "type": "agent_message",
         "at": "2027-01-14T08:20",
-        "text": "Köszönöm, Csonka Margit asszony! A lámpatest cseréjére szóló időpontját rögzítettem. A részleteket tartalmazó visszaigazolás megjelent a beszélgetésben.\n\nHa további kérdése van, szívesen segítek."
+        "text": "Köszönöm, Margit! Az időpontját lefoglaltam: Lámpatest cseréje, hétfő, január 18., 08:00–09:00. A megerősítés megjelent ebben a beszélgetésben.\n\nHa a helyszínen kiderül, hogy a hiba más okra vezethető vissza, a szerelő tájékoztatni fogja Önt. További segítségre is szívesen állok rendelkezésre."
       }
     ]
   },

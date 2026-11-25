@@ -216,14 +216,14 @@
       {
         "type": "tool_call",
         "at": "2027-01-12T10:00",
-        "toolCallId": "toolu_01WBSa7ydgLm9bugtwZcknE8",
+        "toolCallId": "toolu_01JLwEzyQjAweEiMJ4xEvDAr",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2027-01-12T10:00",
-        "toolCallId": "toolu_01WBSa7ydgLm9bugtwZcknE8",
+        "toolCallId": "toolu_01JLwEzyQjAweEiMJ4xEvDAr",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -265,7 +265,7 @@
       {
         "type": "tool_call",
         "at": "2027-01-12T10:00",
-        "toolCallId": "toolu_01XDdRC4VFcZoPqTEMHkaVK3",
+        "toolCallId": "toolu_01QN8p6PwC8gMnkFDYjiYBs2",
         "name": "cancel_appointment",
         "input": {
           "appointment_id": "appointment-2"
@@ -274,7 +274,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-12T10:00",
-        "toolCallId": "toolu_01XDdRC4VFcZoPqTEMHkaVK3",
+        "toolCallId": "toolu_01QN8p6PwC8gMnkFDYjiYBs2",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -324,7 +324,7 @@
       {
         "type": "agent_message",
         "at": "2027-01-12T10:00",
-        "text": "Jó napot, Pintér Úr! A hétfői, január 18-i (9:00–11:00) Áramvédő kapcsoló (Fi-relé) beépítésére szóló időpontját lemondtam. A csütörtöki, január 14-i lámpatest-csere időpontja változatlanul érvényes.\n\nA lemondásról szóló visszaigazolást a rendszer a megerősítésben már elküldte. Van még valami, amiben segíthetek?"
+        "text": "Jó napot, Pintér Úr! A hétfői, 2027. január 18-i Fi-relé (áramvédő kapcsoló) beépítésére szóló időpontját lemondtam. A csütörtöki, január 14-i lámpacsere időpontja változatlanul érvényes.\n\nMegerősítést a lemondásról a rendszer a Megerősítés keretében küldte el. Szükséges még valami?"
       }
     ]
   },

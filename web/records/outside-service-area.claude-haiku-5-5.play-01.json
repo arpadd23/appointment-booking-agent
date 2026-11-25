@@ -144,17 +144,17 @@
       {
         "type": "agent_message",
         "at": "2026-11-24T10:00",
-        "text": "Köszönöm a megkeresését. Sajnos a 1052-es irányítószámra nem tudunk házhoz menni, mert cégünk csak a 111-es, 112-es, 113-as és 122-es irányítószámú címekre vállal kiszállást. Ezért ebben a címben nem tudok időpontot foglalni.\n\nHa van más, fenti irányítószámok valamelyikén lévő címe, ahol a konnektor-csere elvégezhető, szívesen megnézem a szabad időpontokat."
+        "text": "Jó napot! Sajnos a cég jelenleg nem keresi fel az 1052-es irányítószámú területet, így a Váci utcai címre nem tudunk időpontot foglalni.\n\nHa más címen szeretné igénybe venni a szolgáltatásunkat, az 111-es, 112-es, 113-as vagy 122-es irányítószámú címekre tudunk szerelőt küldeni. Ha ilyen címről van szó, szívesen megnézem a szabad időpontokat."
       },
       {
         "type": "customer_message",
         "at": "2026-11-24T10:00",
-        "text": "Értem, sajnos más címem nincs. Köszönöm a tájékoztatást, További szép napot!"
+        "text": "Értem, köszönöm a tájékoztatást. Sajnos másik címem nincs, így akkor nem tudok időpontot foglalni. További szép napot!"
       },
       {
         "type": "agent_message",
         "at": "2026-11-24T10:00",
-        "text": "Köszönöm a megkeresést, és továbbra is szép napot kívánok!"
+        "text": "Köszönöm a megkeresését, és további szép napot kívánok!"
       }
     ]
   },

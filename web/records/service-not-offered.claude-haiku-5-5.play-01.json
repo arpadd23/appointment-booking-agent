@@ -141,14 +141,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-03T10:00",
-        "toolCallId": "toolu_01EkhyJSctVMwhM5t72RxsbC",
+        "toolCallId": "toolu_012SAxfxzXZSezpELGKv2v7v",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-03T10:00",
-        "toolCallId": "toolu_01EkhyJSctVMwhM5t72RxsbC",
+        "toolCallId": "toolu_012SAxfxzXZSezpELGKv2v7v",
         "outcome": "ok",
         "output": {
           "services": [
@@ -214,17 +214,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-03T10:00",
-        "text": "Köszönöm a megkeresését! Sajnos a klíma beszerelését nem vállaljuk, mivel cégünk csak az alábbi szolgáltatásokat végzi:\n\n- Új konnektor beszerelése\n- Lámpatest cseréje\n- Áramvédő kapcsoló (Fi-relé) beépítése\n- Kültéri világítás szerelése\n- Érintésvédelmi felülvizsgálat\n- Biztosítéktábla cseréje\n- Elektromosautó-töltő telepítése\n- Hibakeresés\n\nHa ezek valamelyikére szüksége van, szívesen segítek időpontot foglalni."
+        "text": "Köszönjük a megkeresését. Sajnos klíma beszerelését nem vállaljuk, mert cégünk csak az alábbi villanyszerelési munkákat végzi:\n\n- Új konnektor beszerelése\n- Lámpatest cseréje\n- Áramvédő kapcsoló (Fi-relé) beépítése\n- Kültéri világítás szerelése\n- Érintésvédelmi felülvizsgálat\n- Biztosítéktábla cseréje\n- Elektromosautó-töltő telepítése\n- Hibakeresés\n\nHa a fenti munkák valamelyikére szüksége van a hálószobában, szívesen segítek időpontot foglalni."
       },
       {
         "type": "customer_message",
         "at": "2026-12-03T10:00",
-        "text": "Értem, köszönöm a gyors választ! További szép napot kívánok!"
+        "text": "Értem, köszönöm a válaszát. Viszontlátásra!"
       },
       {
         "type": "agent_message",
         "at": "2026-12-03T10:00",
-        "text": "Köszönöm szépen, Önnek is szép napot kívánok! Viszontlátásra!"
+        "text": "Köszönöm a megkeresését! Viszontlátásra, és kellemes napot kívánunk!"
       }
     ]
   },

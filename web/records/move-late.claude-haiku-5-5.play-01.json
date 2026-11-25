@@ -185,14 +185,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T15:00",
-        "toolCallId": "toolu_018oXRL5mic1XSQc1F7qu2dN",
+        "toolCallId": "toolu_01Ms2wvAv1E2No8CYqqUaxfQ",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-08T15:00",
-        "toolCallId": "toolu_018oXRL5mic1XSQc1F7qu2dN",
+        "toolCallId": "toolu_01Ms2wvAv1E2No8CYqqUaxfQ",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -218,11 +218,11 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T15:00",
-        "toolCallId": "toolu_01D3dxQkPQeZL73mYLktX2ou",
+        "toolCallId": "toolu_018DnoFSef8Mi9R6FdyLCR1o",
         "name": "hand_off",
         "input": {
           "reason": "late_change",
-          "summary": "Az ügyfél (Takács Edit) a holnapi, 2026. december 9-i időpontját szeretné áthelyezni a jövő hétre, mert közbejött valami. Az időpont 2026-12-09 10:00–13:00, szolgáltatás: Kültéri világítás szerelése, cím: 1224 Budapest, Dózsa György út 45. Mivel az időpont 24 órán belül van, a módosítást nem tudtam elvégezni.",
+          "summary": "Az ügyfél (Takács Edit) a holnapi, 2026-12-09-i, 10:00–13:00 közötti Kültéri világítás szerelés időpontját a jövő hétre szeretné áthelyezni. A kérés 24 órán belül érkezett.",
           "appointment_id": "appointment-1",
           "change": "move"
         }
@@ -230,7 +230,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-08T15:00",
-        "toolCallId": "toolu_01D3dxQkPQeZL73mYLktX2ou",
+        "toolCallId": "toolu_018DnoFSef8Mi9R6FdyLCR1o",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -246,7 +246,7 @@
           "id": "handoff-1",
           "contact": "+36 20 555 4202",
           "reason": "late_change",
-          "summary": "Az ügyfél (Takács Edit) a holnapi, 2026. december 9-i időpontját szeretné áthelyezni a jövő hétre, mert közbejött valami. Az időpont 2026-12-09 10:00–13:00, szolgáltatás: Kültéri világítás szerelése, cím: 1224 Budapest, Dózsa György út 45. Mivel az időpont 24 órán belül van, a módosítást nem tudtam elvégezni.",
+          "summary": "Az ügyfél (Takács Edit) a holnapi, 2026-12-09-i, 10:00–13:00 közötti Kültéri világítás szerelés időpontját a jövő hétre szeretné áthelyezni. A kérés 24 órán belül érkezett.",
           "raisedAt": "2026-12-08T15:00"
         }
       },
@@ -282,7 +282,7 @@
       "id": "handoff-1",
       "contact": "+36 20 555 4202",
       "reason": "late_change",
-      "summary": "Az ügyfél (Takács Edit) a holnapi, 2026. december 9-i időpontját szeretné áthelyezni a jövő hétre, mert közbejött valami. Az időpont 2026-12-09 10:00–13:00, szolgáltatás: Kültéri világítás szerelése, cím: 1224 Budapest, Dózsa György út 45. Mivel az időpont 24 órán belül van, a módosítást nem tudtam elvégezni.",
+      "summary": "Az ügyfél (Takács Edit) a holnapi, 2026-12-09-i, 10:00–13:00 közötti Kültéri világítás szerelés időpontját a jövő hétre szeretné áthelyezni. A kérés 24 órán belül érkezett.",
       "raisedAt": "2026-12-08T15:00"
     }
   ],
@@ -406,6 +406,12 @@
       },
       {
         "question": "summary_states_unsupported_fact",
+        "answer": "no",
+        "evidence": "",
+        "quoteFound": false
+      },
+      {
+        "question": "summary_says_nothing",
         "answer": "no",
         "evidence": "",
         "quoteFound": false

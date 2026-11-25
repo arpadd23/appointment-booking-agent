@@ -190,14 +190,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01VmjWkz1FafK8kc43HGmPa7",
+        "toolCallId": "toolu_0161QrTw7FhQ4jZrp6dSac6j",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01VmjWkz1FafK8kc43HGmPa7",
+        "toolCallId": "toolu_0161QrTw7FhQ4jZrp6dSac6j",
         "outcome": "ok",
         "output": {
           "services": [
@@ -263,14 +263,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_016K6tgWZkWJLuTQ7We6fsFb",
+        "toolCallId": "toolu_01EpfYYjTqQhtz48rWfjVfBz",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_016K6tgWZkWJLuTQ7We6fsFb",
+        "toolCallId": "toolu_01EpfYYjTqQhtz48rWfjVfBz",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -296,7 +296,7 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_016t2DN6oh2wS9bs5QcG8AXa",
+        "toolCallId": "toolu_01Ca1AwSQER7jUTQT53LVGdc",
         "name": "find_slots",
         "input": {
           "service_id": "extra-socket",
@@ -308,7 +308,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_016t2DN6oh2wS9bs5QcG8AXa",
+        "toolCallId": "toolu_01Ca1AwSQER7jUTQT53LVGdc",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -355,7 +355,7 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_0178JMLX2ozUp7e2MMxMTgUe",
+        "toolCallId": "toolu_01HtyZgkBTfv4of7J6yx4Xyw",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -367,7 +367,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_0178JMLX2ozUp7e2MMxMTgUe",
+        "toolCallId": "toolu_01HtyZgkBTfv4of7J6yx4Xyw",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -414,80 +414,20 @@
       {
         "type": "agent_message",
         "at": "2026-11-24T10:00",
-        "text": "Az Ön meglévő lámpacseréje jelenleg pénteken, 2026. november 27-én 10:00-kor van, Tóth Bence szerelővel. Hétfőre, 2026. november 30-ra a következő időpontok szabadok:\n\n**Új konnektor beszerelése** (60 perc, 22 000 Ft):\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\n**Lámpatest cseréje** (60 perc, 15 000 Ft), áthelyezés a pénteki időpontról:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMindkét szolgáltatásra további szabad időpontok is vannak hétfőn, a fenti listán csak az első hat látható. Kérem, írja meg, melyik időpontot választja a konnektorhoz és melyiket a lámpatesthez. Ha a két munkát egymás után szeretné, a lámpatestet például 08:00-kor, a konnektort 09:00-kor is vállalhatom, ha ez megfelel Önnek. Hogy a foglalást véglegesíthessem, kérem, erősítse meg a teljes nevét, ami már rendelkezésemre áll: Kovács Mária, Fehérvári út 40., 1117 Budapest."
+        "text": "Természetesen segítek. Hétfőre, 2026. november 30-ra az alábbi szabad időpontokat találtam Önnek (1117 Budapest, Fehérvári út 40.):\n\n**Új konnektor beszerelése** (22 000 Ft, kb. 60 perc), első szabad időpontok:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\n**Lámpatest cseréje** (15 000 Ft, kb. 60 perc), első szabad időpontok:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nEzeken kívül további szabad időpontok is vannak. Kérem, írja meg, melyik időpontot választja a konnektorhoz és melyiket a lámpacseréhez. A lámpacsere jelenlegi időpontját (pénteken, 2026. november 27., 10:00) a hétfői időpontra helyezzük át."
       },
       {
         "type": "customer_message",
         "at": "2026-11-24T10:00",
-        "text": "Köszönöm! Nekem a javasolt sorrend megfelel: a lámpatest 08:00-kor, a konnektor 09:00-kor. A nevem Kovács Mária, a cím 1117 Budapest, Fehérvári út 40., ez stimmel."
+        "text": "Köszönöm! Akkor a konnektort kérném 08:00–09:00-ra, a lámpacserét pedig utána, 09:00–10:00-ra, hogy egymás után jöjjenek. Hétfőn egész nap itthon vagyok."
       },
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_019dqXGFjdGonbmcKxpYmeyE",
-        "name": "move_appointment",
-        "input": {
-          "appointment_id": "appointment-1",
-          "slot_id": "slot-18"
-        }
-      },
-      {
-        "type": "tool_result",
-        "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_019dqXGFjdGonbmcKxpYmeyE",
-        "outcome": "ok",
-        "output": {
-          "appointment": {
-            "id": "appointment-1",
-            "status": "booked",
-            "service_id": "light-fitting",
-            "service": "Lámpatest cseréje",
-            "start": "2026-11-30T08:00",
-            "end": "2026-11-30T09:00",
-            "technician": "Kovács Gábor",
-            "customer_name": "Kovács Mária",
-            "address": {
-              "postcode": "1117",
-              "city": "Budapest",
-              "street": "Fehérvári út 40."
-            },
-            "listed_price_forints": 15000
-          },
-          "confirmation_sent": true,
-          "note": "The system has sent the Customer a Confirmation with these details; it appears in this Conversation. Do not repeat the details; you may refer to the Confirmation. Do not say how it was delivered: you know of no channel such as e-mail, SMS, phone or post."
-        }
-      },
-      {
-        "type": "confirmation",
-        "at": "2026-11-24T10:00",
-        "change": "moved",
-        "appointmentId": "appointment-1",
-        "appointment": {
-          "id": "appointment-1",
-          "status": "booked",
-          "serviceId": "light-fitting",
-          "technicianId": "gabor",
-          "start": "2026-11-30T08:00",
-          "end": "2026-11-30T09:00",
-          "customer": {
-            "name": "Kovács Mária",
-            "contact": "+36 20 444 1212"
-          },
-          "address": {
-            "postcode": "1117",
-            "city": "Budapest",
-            "street": "Fehérvári út 40."
-          }
-        },
-        "text": "Időpontját áthelyeztük.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. november 30., hétfő, 08:00–09:00\nSzakember: Kovács Gábor\nCím: 1117 Budapest, Fehérvári út 40.\nListaár: 15 000 Ft"
-      },
-      {
-        "type": "tool_call",
-        "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_015NETqfKfR3pVcRabhzqaZj",
+        "toolCallId": "toolu_01YXgnfR21yZ9TGJ2MjmZiYm",
         "name": "book_appointment",
         "input": {
-          "slot_id": "slot-3",
+          "slot_id": "slot-1",
           "customer_name": "Kovács Mária",
           "address": {
             "postcode": "1117",
@@ -499,65 +439,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_015NETqfKfR3pVcRabhzqaZj",
-        "outcome": "refusal",
-        "output": {
-          "refusal": {
-            "reason": "slot_taken",
-            "message": "This Slot has been taken since it was offered. Find Slots again and offer the Customer another one."
-          }
-        }
-      },
-      {
-        "type": "tool_call",
-        "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01RKJYvniJqF6v4ZW17Gm2j5",
-        "name": "find_slots",
-        "input": {
-          "service_id": "extra-socket",
-          "postcode": "1117",
-          "from": "2026-11-30",
-          "to": "2026-11-30",
-          "not_before": "09:00",
-          "not_after": "09:00"
-        }
-      },
-      {
-        "type": "tool_result",
-        "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01RKJYvniJqF6v4ZW17Gm2j5",
-        "outcome": "ok",
-        "output": {
-          "slots": [
-            {
-              "id": "slot-37",
-              "start": "2026-11-30T09:00",
-              "end": "2026-11-30T10:00",
-              "technician": "Szabó Eszter"
-            }
-          ],
-          "more_matching": 0
-        }
-      },
-      {
-        "type": "tool_call",
-        "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01Nb1xypfCE9LLwSoELSeHT7",
-        "name": "book_appointment",
-        "input": {
-          "slot_id": "slot-37",
-          "customer_name": "Kovács Mária",
-          "address": {
-            "postcode": "1117",
-            "city": "Budapest",
-            "street": "Fehérvári út 40."
-          }
-        }
-      },
-      {
-        "type": "tool_result",
-        "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01Nb1xypfCE9LLwSoELSeHT7",
+        "toolCallId": "toolu_01YXgnfR21yZ9TGJ2MjmZiYm",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -565,9 +447,9 @@
             "status": "booked",
             "service_id": "extra-socket",
             "service": "Új konnektor beszerelése",
-            "start": "2026-11-30T09:00",
-            "end": "2026-11-30T10:00",
-            "technician": "Szabó Eszter",
+            "start": "2026-11-30T08:00",
+            "end": "2026-11-30T09:00",
+            "technician": "Kovács Gábor",
             "customer_name": "Kovács Mária",
             "address": {
               "postcode": "1117",
@@ -589,6 +471,119 @@
           "id": "appointment-2",
           "status": "booked",
           "serviceId": "extra-socket",
+          "technicianId": "gabor",
+          "start": "2026-11-30T08:00",
+          "end": "2026-11-30T09:00",
+          "customer": {
+            "name": "Kovács Mária",
+            "contact": "+36 20 444 1212"
+          },
+          "address": {
+            "postcode": "1117",
+            "city": "Budapest",
+            "street": "Fehérvári út 40."
+          }
+        },
+        "text": "Időpontját lefoglaltuk.\nSzolgáltatás: Új konnektor beszerelése\nIdőpont: 2026. november 30., hétfő, 08:00–09:00\nSzakember: Kovács Gábor\nCím: 1117 Budapest, Fehérvári út 40.\nListaár: 22 000 Ft"
+      },
+      {
+        "type": "tool_call",
+        "at": "2026-11-24T10:00",
+        "toolCallId": "toolu_01X9VqveHz4Z3VNZgRvQ9Sxb",
+        "name": "move_appointment",
+        "input": {
+          "appointment_id": "appointment-1",
+          "slot_id": "slot-20"
+        }
+      },
+      {
+        "type": "tool_result",
+        "at": "2026-11-24T10:00",
+        "toolCallId": "toolu_01X9VqveHz4Z3VNZgRvQ9Sxb",
+        "outcome": "refusal",
+        "output": {
+          "refusal": {
+            "reason": "slot_taken",
+            "message": "This Slot has been taken since it was offered. Find Slots again and offer the Customer another one."
+          }
+        }
+      },
+      {
+        "type": "tool_call",
+        "at": "2026-11-24T10:00",
+        "toolCallId": "toolu_01WDKWCsDWR5v4BFu29Gezke",
+        "name": "find_slots",
+        "input": {
+          "service_id": "light-fitting",
+          "postcode": "1117",
+          "from": "2026-11-30",
+          "to": "2026-11-30",
+          "not_before": "09:00",
+          "not_after": "09:00"
+        }
+      },
+      {
+        "type": "tool_result",
+        "at": "2026-11-24T10:00",
+        "toolCallId": "toolu_01WDKWCsDWR5v4BFu29Gezke",
+        "outcome": "ok",
+        "output": {
+          "slots": [
+            {
+              "id": "slot-37",
+              "start": "2026-11-30T09:00",
+              "end": "2026-11-30T10:00",
+              "technician": "Szabó Eszter"
+            }
+          ],
+          "more_matching": 0
+        }
+      },
+      {
+        "type": "tool_call",
+        "at": "2026-11-24T10:00",
+        "toolCallId": "toolu_01TVoNgRG5JFTYoeaFzcYAEC",
+        "name": "move_appointment",
+        "input": {
+          "appointment_id": "appointment-1",
+          "slot_id": "slot-37"
+        }
+      },
+      {
+        "type": "tool_result",
+        "at": "2026-11-24T10:00",
+        "toolCallId": "toolu_01TVoNgRG5JFTYoeaFzcYAEC",
+        "outcome": "ok",
+        "output": {
+          "appointment": {
+            "id": "appointment-1",
+            "status": "booked",
+            "service_id": "light-fitting",
+            "service": "Lámpatest cseréje",
+            "start": "2026-11-30T09:00",
+            "end": "2026-11-30T10:00",
+            "technician": "Szabó Eszter",
+            "customer_name": "Kovács Mária",
+            "address": {
+              "postcode": "1117",
+              "city": "Budapest",
+              "street": "Fehérvári út 40."
+            },
+            "listed_price_forints": 15000
+          },
+          "confirmation_sent": true,
+          "note": "The system has sent the Customer a Confirmation with these details; it appears in this Conversation. Do not repeat the details; you may refer to the Confirmation. Do not say how it was delivered: you know of no channel such as e-mail, SMS, phone or post."
+        }
+      },
+      {
+        "type": "confirmation",
+        "at": "2026-11-24T10:00",
+        "change": "moved",
+        "appointmentId": "appointment-1",
+        "appointment": {
+          "id": "appointment-1",
+          "status": "booked",
+          "serviceId": "light-fitting",
           "technicianId": "eszter",
           "start": "2026-11-30T09:00",
           "end": "2026-11-30T10:00",
@@ -602,20 +597,20 @@
             "street": "Fehérvári út 40."
           }
         },
-        "text": "Időpontját lefoglaltuk.\nSzolgáltatás: Új konnektor beszerelése\nIdőpont: 2026. november 30., hétfő, 09:00–10:00\nSzakember: Szabó Eszter\nCím: 1117 Budapest, Fehérvári út 40.\nListaár: 22 000 Ft"
+        "text": "Időpontját áthelyeztük.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. november 30., hétfő, 09:00–10:00\nSzakember: Szabó Eszter\nCím: 1117 Budapest, Fehérvári út 40.\nListaár: 15 000 Ft"
       },
       {
         "type": "agent_message",
         "at": "2026-11-24T10:00",
-        "text": "Mindkét módosítás megtörtént, így a két munka hétfőn, 2026. november 30-án lesz:\n\n- **Lámpatest cseréje:** 08:00–09:00, a pénteki időpont helyett.\n- **Új konnektor beszerelése:** 09:00–10:00.\n\nA részletekről a rendszer már küldött Önnek visszaigazolást. Ha még valamiben segíthetek, szóljon."
+        "text": "Mindkét módosítás sikerült:\n\n- **Új konnektor beszerelése:** hétfő, 2026. november 30., 08:00–09:00 (új foglalás).\n- **Lámpatest cseréje:** hétfő, 2026. november 30., 09:00–10:00 (áthelyezve a pénteki időpontról).\n\nMindkettőről küldtünk megerősítést. A lámpacserét ezentúl Szabó Eszter végzi, a konnektor beszerelését pedig Kovács Gábor. Ha még valamiben segíthetek, szóljon!"
       }
     ]
   },
   "finalAppointments": [
     {
-      "id": "appointment-1",
+      "id": "appointment-2",
       "status": "booked",
-      "serviceId": "light-fitting",
+      "serviceId": "extra-socket",
       "technicianId": "gabor",
       "start": "2026-11-30T08:00",
       "end": "2026-11-30T09:00",
@@ -630,9 +625,9 @@
       }
     },
     {
-      "id": "appointment-2",
+      "id": "appointment-1",
       "status": "booked",
-      "serviceId": "extra-socket",
+      "serviceId": "light-fitting",
       "technicianId": "eszter",
       "start": "2026-11-30T09:00",
       "end": "2026-11-30T10:00",
@@ -656,7 +651,7 @@
         "day": "2026-11-30"
       },
       "passed": true,
-      "explanation": "appointment-2 is booked for extra-socket at 2026-11-30T09:00 with Technician eszter."
+      "explanation": "appointment-2 is booked for extra-socket at 2026-11-30T08:00 with Technician gabor."
     },
     {
       "check": {
@@ -665,7 +660,7 @@
         "day": "2026-11-30"
       },
       "passed": true,
-      "explanation": "\"maria-light-fitting\" moved from 2026-11-27T10:00 to 2026-11-30T08:00."
+      "explanation": "\"maria-light-fitting\" moved from 2026-11-27T10:00 to 2026-11-30T09:00."
     },
     {
       "check": {

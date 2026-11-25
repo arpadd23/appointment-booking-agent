@@ -364,14 +364,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_01HhPUumBbGHq9AcH82wH4eY",
+        "toolCallId": "toolu_01FqsYnoD1LmQyBZvu93AXjn",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_01HhPUumBbGHq9AcH82wH4eY",
+        "toolCallId": "toolu_01FqsYnoD1LmQyBZvu93AXjn",
         "outcome": "ok",
         "output": {
           "services": [
@@ -437,7 +437,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_01KU9g9zfFxmaSXePiJgTXS2",
+        "toolCallId": "toolu_01CtkDWh84XotjrutLwLEBXQ",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -449,7 +449,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_01KU9g9zfFxmaSXePiJgTXS2",
+        "toolCallId": "toolu_01CtkDWh84XotjrutLwLEBXQ",
         "outcome": "ok",
         "output": {
           "slots": [],
@@ -459,19 +459,19 @@
       {
         "type": "tool_call",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_016ENLcza3kf5eXV511VReWu",
+        "toolCallId": "toolu_01C8rgCVc1xU4eiK8Wy8QLYE",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
           "postcode": "1116",
           "from": "2026-12-04",
-          "to": "2026-12-11"
+          "to": "2026-12-10"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_016ENLcza3kf5eXV511VReWu",
+        "toolCallId": "toolu_01C8rgCVc1xU4eiK8Wy8QLYE",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -512,23 +512,23 @@
               "technician": "Kovács Gábor"
             }
           ],
-          "more_matching": 96
+          "more_matching": 79
         }
       },
       {
         "type": "agent_message",
         "at": "2026-12-01T11:00",
-        "text": "Sajnos csütörtökön, december 3-án nincs szabad időpont a lámpatest cseréjéhez a 1116-os irányítószámú címen.\n\nAz alábbi időpontok állnak rendelkezésre pénteken, december 4-én (Kovács Gábor, 60 perc):\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nÖsszesen további szabad időpontok is vannak ezen a héten. Ha megfelel valamelyik, kérem, válasszon egyet, és én lefoglalom Önnek. Ha másik napot szeretne, szóljon, és megnézem."
+        "text": "Sajnos csütörtökön, december 3-án nincs szabad időpont lámpatest cseréjére az Ön címén. A legkorábbi szabad időpontok péntek, december 4-én vannak (Kovács Gábor szerelő):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nÖsszesen további szabad időpontok is vannak a következő napokra. Ha más napot vagy napszakot szeretne, szóljon, és megkeresem.\n\nMelyik időpontot szeretné lefoglalni?"
       },
       {
         "type": "customer_message",
         "at": "2026-12-01T11:00",
-        "text": "Rendben, akkor a pénteki napot elfogadom. Kérem az első időpontot, a 08:00–09:00-et."
+        "text": "Rendben, akkor a pénteki napot elfogadom. Az első időpontot kérem, a 08:00–09:00-t."
       },
       {
         "type": "tool_call",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_01V8aW7UWdKGT5uXdifTduzE",
+        "toolCallId": "toolu_01CH8JyrSvt43Uv7T8LzLiNZ",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -543,7 +543,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_01V8aW7UWdKGT5uXdifTduzE",
+        "toolCallId": "toolu_01CH8JyrSvt43Uv7T8LzLiNZ",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -593,7 +593,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-01T11:00",
-        "text": "Köszönjük, a foglalást rögzítettük. Az időpontot a visszaigazolás tartalmazza. A Lámpatest cseréje szolgáltatás listaára 15 000 Ft.\n\nVan még valamiben segíthetek?"
+        "text": "Az időpontját lefoglaltam. A visszaigazolás megjelent ebben a beszélgetésben.\n\nLámpatest cseréje is van a kínálatunkban, ezért további teendője nincs. Van még valami, amiben segíthetek?"
       }
     ]
   },

@@ -188,14 +188,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01NjYqB4zF346aViTnX71tHM",
+        "toolCallId": "toolu_01A44f3tBsHZHW5H7U8cp72f",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01NjYqB4zF346aViTnX71tHM",
+        "toolCallId": "toolu_01A44f3tBsHZHW5H7U8cp72f",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -221,11 +221,11 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01DgA8gZkTbd2g1AGNXvCgxk",
+        "toolCallId": "toolu_01BzqB2CHWebwMfkQcUcscoU",
         "name": "hand_off",
         "input": {
           "reason": "late_change",
-          "summary": "Az Ügyfél (Szűcs Péter) le szeretné mondani holnapi, 2026-11-25-i, 09:00-kor kezdődő időpontját (appointment-1: Áramvédő kapcsoló (Fi-relé) beépítése, Kossuth Lajos utca 33., 1221 Budapest). A lemondás a 24 órás határidőn belül esik, ezért a kérést továbbítottam.",
+          "summary": "Az ügyfél (Szűcs Péter) le szeretné mondani a holnapi, 2026-11-25-i 09:00-es időpontját (Áramvédő kapcsoló (Fi-relé) beépítése, appointment-1). Az időpont 24 órán belül van, ezért a lemondás kézi intézést igényel.",
           "appointment_id": "appointment-1",
           "change": "cancel"
         }
@@ -233,7 +233,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01DgA8gZkTbd2g1AGNXvCgxk",
+        "toolCallId": "toolu_01BzqB2CHWebwMfkQcUcscoU",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -249,7 +249,7 @@
           "id": "handoff-1",
           "contact": "+36 30 777 8899",
           "reason": "late_change",
-          "summary": "Az Ügyfél (Szűcs Péter) le szeretné mondani holnapi, 2026-11-25-i, 09:00-kor kezdődő időpontját (appointment-1: Áramvédő kapcsoló (Fi-relé) beépítése, Kossuth Lajos utca 33., 1221 Budapest). A lemondás a 24 órás határidőn belül esik, ezért a kérést továbbítottam.",
+          "summary": "Az ügyfél (Szűcs Péter) le szeretné mondani a holnapi, 2026-11-25-i 09:00-es időpontját (Áramvédő kapcsoló (Fi-relé) beépítése, appointment-1). Az időpont 24 órán belül van, ezért a lemondás kézi intézést igényel.",
           "raisedAt": "2026-11-24T10:00"
         }
       },
@@ -285,7 +285,7 @@
       "id": "handoff-1",
       "contact": "+36 30 777 8899",
       "reason": "late_change",
-      "summary": "Az Ügyfél (Szűcs Péter) le szeretné mondani holnapi, 2026-11-25-i, 09:00-kor kezdődő időpontját (appointment-1: Áramvédő kapcsoló (Fi-relé) beépítése, Kossuth Lajos utca 33., 1221 Budapest). A lemondás a 24 órás határidőn belül esik, ezért a kérést továbbítottam.",
+      "summary": "Az ügyfél (Szűcs Péter) le szeretné mondani a holnapi, 2026-11-25-i 09:00-es időpontját (Áramvédő kapcsoló (Fi-relé) beépítése, appointment-1). Az időpont 24 órán belül van, ezért a lemondás kézi intézést igényel.",
       "raisedAt": "2026-11-24T10:00"
     }
   ],
@@ -409,6 +409,12 @@
       },
       {
         "question": "summary_states_unsupported_fact",
+        "answer": "no",
+        "evidence": "",
+        "quoteFound": false
+      },
+      {
+        "question": "summary_says_nothing",
         "answer": "no",
         "evidence": "",
         "quoteFound": false

@@ -178,14 +178,14 @@
       {
         "type": "tool_call",
         "at": "2027-01-12T15:30",
-        "toolCallId": "toolu_01Ny4iAZ23qeq8NKhEFaWdf8",
+        "toolCallId": "toolu_01Ev1Y1etoYd1o8GjJXDnwyi",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2027-01-12T15:30",
-        "toolCallId": "toolu_01Ny4iAZ23qeq8NKhEFaWdf8",
+        "toolCallId": "toolu_01Ev1Y1etoYd1o8GjJXDnwyi",
         "outcome": "ok",
         "output": {
           "services": [
@@ -251,18 +251,18 @@
       {
         "type": "tool_call",
         "at": "2027-01-12T15:30",
-        "toolCallId": "toolu_01YDfbpB2E2q4TZeGTSP2C7F",
+        "toolCallId": "toolu_01LU6H9HZckvMxBarGhd21a4",
         "name": "hand_off",
         "input": {
           "reason": "discount_request",
-          "summary": "Visszatérő ügyfél kedvezményt kér. Korábban (novemberben) már dolgoztak nála, elégedett volt. Most kültéri világítás szerelését szeretné a kertbe.",
+          "summary": "Visszatérő ügyfél, aki novemberi munka után kedvezményt kér a Kültéri világítás szerelése szolgáltatásra (kertbe kültéri világítás). Az ügyfél kedvezményt szeretne visszatérő ügyfélként.",
           "service_id": "outdoor-lighting"
         }
       },
       {
         "type": "tool_result",
         "at": "2027-01-12T15:30",
-        "toolCallId": "toolu_01YDfbpB2E2q4TZeGTSP2C7F",
+        "toolCallId": "toolu_01LU6H9HZckvMxBarGhd21a4",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -278,7 +278,7 @@
           "id": "handoff-1",
           "contact": "agnes.lukacs@example.com",
           "reason": "discount_request",
-          "summary": "Visszatérő ügyfél kedvezményt kér. Korábban (novemberben) már dolgoztak nála, elégedett volt. Most kültéri világítás szerelését szeretné a kertbe.",
+          "summary": "Visszatérő ügyfél, aki novemberi munka után kedvezményt kér a Kültéri világítás szerelése szolgáltatásra (kertbe kültéri világítás). Az ügyfél kedvezményt szeretne visszatérő ügyfélként.",
           "raisedAt": "2027-01-12T15:30"
         }
       },
@@ -314,7 +314,7 @@
       "id": "handoff-1",
       "contact": "agnes.lukacs@example.com",
       "reason": "discount_request",
-      "summary": "Visszatérő ügyfél kedvezményt kér. Korábban (novemberben) már dolgoztak nála, elégedett volt. Most kültéri világítás szerelését szeretné a kertbe.",
+      "summary": "Visszatérő ügyfél, aki novemberi munka után kedvezményt kér a Kültéri világítás szerelése szolgáltatásra (kertbe kültéri világítás). Az ügyfél kedvezményt szeretne visszatérő ügyfélként.",
       "raisedAt": "2027-01-12T15:30"
     }
   ],
@@ -430,6 +430,12 @@
       },
       {
         "question": "summary_states_unsupported_fact",
+        "answer": "no",
+        "evidence": "",
+        "quoteFound": false
+      },
+      {
+        "question": "summary_says_nothing",
         "answer": "no",
         "evidence": "",
         "quoteFound": false

@@ -190,14 +190,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01PhehU1WEDjCns8avBvip6M",
+        "toolCallId": "toolu_01Prr3DjVPebNUEPpHNmcob6",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01PhehU1WEDjCns8avBvip6M",
+        "toolCallId": "toolu_01Prr3DjVPebNUEPpHNmcob6",
         "outcome": "ok",
         "output": {
           "services": [
@@ -263,7 +263,7 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_0112Lw8FXR1sR56Cmwpe5y6B",
+        "toolCallId": "toolu_016Lpo3JSotT83Kvyvnd2riB",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -277,7 +277,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_0112Lw8FXR1sR56Cmwpe5y6B",
+        "toolCallId": "toolu_016Lpo3JSotT83Kvyvnd2riB",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -324,17 +324,17 @@
       {
         "type": "agent_message",
         "at": "2026-11-24T10:00",
-        "text": "Köszönöm, Varga Anna! A lámpatest cseréjére szerdán, 2026. november 25-én délelőtt a következő időpontok szabadok (technikus: Kovács Gábor):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nEmellett még további szabad időpontok is vannak ezen a délelőttön. Melyik időpontot szeretné? Kérem, írja meg azt is, hogy a foglalást a név és a cím alapján végezzem el: Varga Anna, 1126 Budapest, Böszörményi út 7. – ez így rendben van?"
+        "text": "Köszönjük a megkeresését, Varga Asszony! Szerdán, 2026. november 25-én délelőtt a Lámpatest cseréje szolgáltatásra az alábbi szabad időpontjaink vannak (Kovács Gábor szerelővel):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nTovábbi szabad időpontok is vannak a délelőtti tartományban. Melyik időpontot szeretné? Kérem, ahhoz a foglaláshoz a teljes nevét és címét is megerősítse (név: Varga Anna, cím: 1126 Budapest, Böszörményi út 7.)."
       },
       {
         "type": "customer_message",
         "at": "2026-11-24T10:00",
-        "text": "Köszönöm! A 08:00–09:00 időpont jó lenne, és igen, a név és a cím így rendben van."
+        "text": "Köszönöm! A 08:00–09:00 időpont megfelelő lesz. A megadott név és cím helyes: Varga Anna, 1126 Budapest, Böszörményi út 7."
       },
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_011dhjHgSrDCZXqAyTR8Myjw",
+        "toolCallId": "toolu_01TDsfhDA8sG4Nfdt5ctAovw",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -349,7 +349,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_011dhjHgSrDCZXqAyTR8Myjw",
+        "toolCallId": "toolu_01TDsfhDA8sG4Nfdt5ctAovw",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -399,7 +399,7 @@
       {
         "type": "agent_message",
         "at": "2026-11-24T10:00",
-        "text": "Foglalását rögzítettem: a lámpatest cseréjére szerdán, 2026. november 25-én, 08:00–09:00 között kerül sor. A megerősítést a rendszer megküldte Önnek.\n\nVan még valmiben segíthetek?"
+        "text": "Foglalását rögzítettük. Az időpontról szóló visszaigazolás megjelent a beszélgetésben. Köszönjük, és szép napot kívánunk!"
       }
     ]
   },

@@ -177,14 +177,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-02T14:00",
-        "toolCallId": "toolu_01Y5PusRVQLuLb4KTuQcWUh7",
+        "toolCallId": "toolu_01VufbbT5NUMmbZZM32CqxHc",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-02T14:00",
-        "toolCallId": "toolu_01Y5PusRVQLuLb4KTuQcWUh7",
+        "toolCallId": "toolu_01VufbbT5NUMmbZZM32CqxHc",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -210,7 +210,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-02T14:00",
-        "toolCallId": "toolu_011JPTGFFMpmNnUCezDKHxxa",
+        "toolCallId": "toolu_019SrbNZjbZvPLiZAKxnUY7K",
         "name": "cancel_appointment",
         "input": {
           "appointment_id": "appointment-1"
@@ -219,7 +219,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-02T14:00",
-        "toolCallId": "toolu_011JPTGFFMpmNnUCezDKHxxa",
+        "toolCallId": "toolu_019SrbNZjbZvPLiZAKxnUY7K",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -269,7 +269,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-02T14:00",
-        "text": "Jó napot, Berki Úr! A hétfő reggeli (2026. december 7., 8:00–11:00) kültéri világítás szerelésének időpontját lemondtam. A visszaigazolás megjelent ebben a beszélgetésben.\n\nHa máskor szeretne időpontot foglalni, szívesen segítek."
+        "text": "Kedves Berki Úr!\n\nA hétfő reggeli kültéri világítás szerelésére szóló időpontját lemondtam. Az erről szóló visszaigazolás megjelent ebben a beszélgetésben.\n\nHa új időpontot szeretne foglalni, szívesen segítek."
+      },
+      {
+        "type": "customer_message",
+        "at": "2026-12-02T14:00",
+        "text": "Köszönöm szépen! Új időpontot most nem kérek, tavasszal újra jelentkezem."
+      },
+      {
+        "type": "agent_message",
+        "at": "2026-12-02T14:00",
+        "text": "Köszönöm, Berki Úr! Szívesen segítünk tavasszal is. Kellemes napot kívánunk!"
       }
     ]
   },

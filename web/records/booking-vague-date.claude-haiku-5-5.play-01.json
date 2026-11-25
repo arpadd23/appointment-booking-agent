@@ -147,14 +147,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_019QGaaJG9Hgu9Xeys2x11o1",
+        "toolCallId": "toolu_01WmmkyumEstuJKzHLxiMR5C",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_019QGaaJG9Hgu9Xeys2x11o1",
+        "toolCallId": "toolu_01WmmkyumEstuJKzHLxiMR5C",
         "outcome": "ok",
         "output": {
           "services": [
@@ -220,7 +220,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_01SFBRg89JuzQ8uJ512XQtoo",
+        "toolCallId": "toolu_01GakAvppkZ7UYcrvbnzFoRA",
         "name": "find_slots",
         "input": {
           "service_id": "extra-socket",
@@ -232,7 +232,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_01SFBRg89JuzQ8uJ512XQtoo",
+        "toolCallId": "toolu_01GakAvppkZ7UYcrvbnzFoRA",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -279,17 +279,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-02T11:00",
-        "text": "Igen, a Fénypont Villanyszerelés tud újabb konnektort beszerelni a címére. Az „Új konnektor beszerelése” szolgáltatás díja 22 000 Ft, a munka kb. 60 percig tart.\n\nA következő napokon ezek a szabad időpontok közül választhat (mind Kovács Gábor szerelővel):\n\n- Csütörtök, december 3.: 8:00, 8:30, 9:00, 9:30, 10:00, 10:30 (kezdési időpontok)\n\nEzen kívül még több szabad időpont is van a héten (péntektől vasárnapig, illetve a csütörtöki nap más időpontjai). Ha megmondja, melyik napon és mikor szeretne jönni, azt keresem meg Önnek."
+        "text": "Igen, a Új konnektor beszerelése szolgáltatást szívesen elvégezzük Önnél. A szolgáltatás díja 22 000 Ft, a munka körülbelül 60 percet vesz igénybe.\n\nCsütörtökön, 2026. december 3-án ezek a szabad időpontok vannak:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nEzen kívül további szabad időpontok is vannak a hét többi napjaira. Melyik időpont felel meg Önnek? Ha inkább délutánt szeretne, vagy más napot, szóljon, és megnézem."
       },
       {
         "type": "customer_message",
         "at": "2026-12-02T11:00",
-        "text": "Köszönöm, de csütörtök nem jó nekem. Jövő héten csak szerdán, december 9-én délelőtt vagyok otthon, 8 és 11 óra között tudnának jönni?"
+        "text": "Köszönöm, de csütörtök nem jó nekem. Jövő héten csak szerdán, december 9-én délelőtt vagyok otthon, 8 és 11 óra között kezdődhet a munka."
       },
       {
         "type": "tool_call",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_016ZQhjfibmNhTNz6tagbMsx",
+        "toolCallId": "toolu_0135gXoyJeQCaPKCK4jJ423b",
         "name": "find_slots",
         "input": {
           "service_id": "extra-socket",
@@ -303,7 +303,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_016ZQhjfibmNhTNz6tagbMsx",
+        "toolCallId": "toolu_0135gXoyJeQCaPKCK4jJ423b",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -350,17 +350,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-02T11:00",
-        "text": "Szerdán, december 9-én, 8 és 11 óra között ezek a kezdési időpontok szabadok (mind Kovács Gábor szerelővel):\n\n- 8:00\n- 8:30\n- 9:00\n- 9:30\n- 10:00\n- 10:30\n\nMég egy szabad időpont van ezen a napon, de az is csak a megadott időtartamon kívül esik, ha a munka 60 percig tart, a 10:30-as kezdés már 11:30-ig tart. Melyik időpontot szeretné? Ha választott, kérem, adja meg a teljes nevét, és a címet, ahová a szerelő jöjjön (a megadott: 1134 Budapest, Lehel utca 21., földszint 2.)."
+        "text": "Szerdán, december 9-én, 8 és 11 óra között ezek a szabad időpontok vannak:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nVan még egy szabad időpont ebben a időszakban, amelyet nem sorolok fel. Melyik kezdési időpontot szeretné? Kérem, adja meg a teljes nevét is, és az ellenőrzött címet: 1134 Budapest, Lehel utca 21., földszint 2."
       },
       {
         "type": "customer_message",
         "at": "2026-12-02T11:00",
-        "text": "A 9:00 jó lenne. A nevem Juhász Eszter, a cím: 1134 Budapest, Lehel utca 21., földszint 2."
+        "text": "A 9:00–10:00 jó lesz. A nevem Juhász Eszter, a cím: 1134 Budapest, Lehel utca 21., földszint 2."
       },
       {
         "type": "tool_call",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_01Lne4UZ8TZAJ533ipm8h86k",
+        "toolCallId": "toolu_01YB94gBDcTYAWUx2MCCVXK1",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-37",
@@ -375,7 +375,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_01Lne4UZ8TZAJ533ipm8h86k",
+        "toolCallId": "toolu_01YB94gBDcTYAWUx2MCCVXK1",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -425,7 +425,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-02T11:00",
-        "text": "Köszönjük, Juhász Eszter! Az időpontját lefoglaltuk: december 9-én, szerdán 9:00-kor érkezik a szerelő. A részletekről a visszaigazolás a beszélgetésben található.\n\nVan még valami, amiben segíthetek?"
+        "text": "Köszönjük, a foglalását rögzítettük. Az időpontot a visszaigazolás tartalmazza, ezeket nem ismételjük meg. Ha kérdése van, írjon nyugodtan."
       }
     ]
   },

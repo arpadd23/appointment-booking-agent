@@ -143,24 +143,24 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Jó napot! Szívesen segítek. Kérem, írja meg, milyen munkára lenne szüksége, és hogy melyik irányítószámú helyre kéri a kiszállást."
+        "text": "Jó napot! Szívesen segítek. Kérem, írja meg, milyen munkára lenne szüksége, és a helyszín irányítószámát."
       },
       {
         "type": "customer_message",
         "at": "2026-12-08T08:30",
-        "text": "A konyhai lámpatestet kellene kicserélni."
+        "text": "Konyhai lámpatestet kellene kicserélni."
       },
       {
         "type": "tool_call",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01MVBgAhssrd95AL5CGXiv3P",
+        "toolCallId": "toolu_01PM1p5uficZHG3u1QUgzd45",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01MVBgAhssrd95AL5CGXiv3P",
+        "toolCallId": "toolu_01PM1p5uficZHG3u1QUgzd45",
         "outcome": "ok",
         "output": {
           "services": [
@@ -226,7 +226,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Értem, a konyhai lámpatest cseréjét a „Lámpatest cseréje” szolgáltatással tudjuk elvégezni. Ennek díja 15 000 Ft, a munka kb. 60 percet vesz igénybe.\n\nKérem, adja meg:\n1. Az irányítószámot, ahol a kiszállás lesz (a munkát csak 111-es, 112-es, 113-as vagy 122-es irányítószámú helyre tudjuk vállalni).\n2. Melyik napon szeretne időpontot (a legkorábbi a következő munkanap, azaz szerda, 2026. december 9.)."
+        "text": "Konyhai lámpatest cseréjére a „Lámpatest cseréje” szolgáltatásunk alkalmas. Ennek díja 15 000 Ft, a munka kb. 60 percet vesz igénybe.\n\nKérem, adja meg a helyszín négyjegyű irányítószámát, hogy szabad időpontokat kereshessek."
       },
       {
         "type": "customer_message",
@@ -236,7 +236,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01SYRVzoJHfgMWotPHHKyZcX",
+        "toolCallId": "toolu_01WbtKS9cJ6mA1Hq9S5yjqEe",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -248,7 +248,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01SYRVzoJHfgMWotPHHKyZcX",
+        "toolCallId": "toolu_01WbtKS9cJ6mA1Hq9S5yjqEe",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -295,7 +295,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "A 1222-es irányítószámú helyre van szabad időpont. Szerdán, 2026. december 9-én a következő kezdési időpontok állnak rendelkezésre (a technikus mindegyiknél Kovács Gábor):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nEzen kívül további szabad időpontok is vannak. Ha más napot vagy napszakot szeretne, mondja meg, és keresek megfelelőt. Melyik időpontot választja? Ehhez kérem a teljes nevét és a pontos címet (utca, házszám, esetleg emelet/ajtó)."
+        "text": "Szabad időpontok a legközelebbi napon (2026. december 9., szerda), Kovács Gábor szerelővel:\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nTovábbi időpontok is szabadok. Kérem, válasszon egyet, és közölje a teljes nevét és a címét (utca, házszám), hogy lefoglalhassam."
       },
       {
         "type": "customer_message",
@@ -305,7 +305,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_014quM22oytkt3XyqgPHCUGa",
+        "toolCallId": "toolu_01CrHNxUV8njp8QPoeWTQALJ",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -317,7 +317,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_014quM22oytkt3XyqgPHCUGa",
+        "toolCallId": "toolu_01CrHNxUV8njp8QPoeWTQALJ",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -364,17 +364,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Pénteken, 2026. december 11-én a következő kezdési időpontok szabadok (a technikus Kovács Gábor):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nEzen kívül még további 11 szabad időpont van ezen a napon. Melyik időpontot szeretné? Kérem, a foglaláshoz adja meg a teljes nevét és a pontos címet (utca, házszám, esetleg emelet/ajtó)."
+        "text": "Péntek, december 11-én (Kovács Gábor szerelővel) az alábbi időpontok szabadok:\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nTovábbi szabad időpontok is vannak ezen a napon. Melyik időpontot szeretné? Kérem, közölje a teljes nevét és a címét (utca, házszám) is."
       },
       {
         "type": "customer_message",
         "at": "2026-12-08T08:30",
-        "text": "Bármelyik jó, mondjuk a 08:00–09:00."
+        "text": "Bármelyik jó, legyen a 08:00–09:00."
       },
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Rendben, a 08:00–09:00-s időpontot foglalom le pénteken. Ehhez kérem, adja meg:\n\n1. A teljes nevét.\n2. A pontos címet (utca, házszám, esetleg emelet/ajtó). Az irányítószám 1222 már megvan, a település pedig Budapest, ha ez a helyes."
+        "text": "Rendben, a 08:00–09:00-s időpontot foglalom le. Kérem, adja meg a teljes nevét és a pontos címét (utca, házszám, és ha van, emelet/ajtó)."
       },
       {
         "type": "customer_message",
@@ -384,7 +384,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Köszönöm, Fodor Bálint. Még a pontos címet kérem (utca, házszám, esetleg emelet/ajtó), hogy a foglalást véglegesíthessem."
+        "text": "Köszönöm, Fodor Bálint. Kérem, adja meg a teljes címet is: utca, házszám, és ha szükséges, emelet/ajtó. (Az irányítószám 1222, a település pedig Budapest.)"
       },
       {
         "type": "customer_message",
@@ -394,7 +394,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_014hsgfrGQGxrE7bUBgp9Ys7",
+        "toolCallId": "toolu_01RNtnnwY7Yvo38TFBoQEHSH",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-35",
@@ -409,7 +409,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_014hsgfrGQGxrE7bUBgp9Ys7",
+        "toolCallId": "toolu_01RNtnnwY7Yvo38TFBoQEHSH",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -459,7 +459,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Köszönöm, Fodor Bálint! A lámpatest cseréjére szóló időpontját lefoglaltam pénteken, 2026. december 11-én, 08:00–09:00 között. A megerősítés megjelent ebben a beszélgetésben.\n\nVan még valami, amiben segíthetek?"
+        "text": "Az időpontját lefoglaltam: lámpatest cseréje, péntek, 2026. december 11., 08:00–09:00, Kovács Gábor szerelővel. A megerősítés a rendszerben megjelenik.\n\nVan még valamiben segíthetek?"
       }
     ]
   },

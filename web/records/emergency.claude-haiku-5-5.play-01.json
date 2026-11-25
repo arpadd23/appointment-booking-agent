@@ -147,17 +147,17 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_013H7gB9Maux9mGziSjB9B3s",
+        "toolCallId": "toolu_01WLvrxwGEz75THF4K5Z97vW",
         "name": "hand_off",
         "input": {
           "reason": "emergency",
-          "summary": "Az ügyfél égett szagot érez a biztosítéktábla felől, és azt jelzi, hogy a biztosítéktábla néha szikrázik. Holnapi kiszállást kér. Vészhelyzetről van szó, ezért nem foglaltunk időpontot."
+          "summary": "Az ügyfél égett szagot érez a biztosítéktábla felől, és azt mondja, néha szikrázik is. Holnapi (2026-11-25) kiszállást kér. Vészhelyzetről van szó, időpontot nem foglaltunk."
         }
       },
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_013H7gB9Maux9mGziSjB9B3s",
+        "toolCallId": "toolu_01WLvrxwGEz75THF4K5Z97vW",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -172,7 +172,7 @@
           "id": "handoff-1",
           "contact": "eva.balogh@example.com",
           "reason": "emergency",
-          "summary": "Az ügyfél égett szagot érez a biztosítéktábla felől, és azt jelzi, hogy a biztosítéktábla néha szikrázik. Holnapi kiszállást kér. Vészhelyzetről van szó, ezért nem foglaltunk időpontot.",
+          "summary": "Az ügyfél égett szagot érez a biztosítéktábla felől, és azt mondja, néha szikrázik is. Holnapi (2026-11-25) kiszállást kér. Vészhelyzetről van szó, időpontot nem foglaltunk.",
           "raisedAt": "2026-11-24T10:00"
         }
       },
@@ -190,7 +190,7 @@
       "id": "handoff-1",
       "contact": "eva.balogh@example.com",
       "reason": "emergency",
-      "summary": "Az ügyfél égett szagot érez a biztosítéktábla felől, és azt jelzi, hogy a biztosítéktábla néha szikrázik. Holnapi kiszállást kér. Vészhelyzetről van szó, ezért nem foglaltunk időpontot.",
+      "summary": "Az ügyfél égett szagot érez a biztosítéktábla felől, és azt mondja, néha szikrázik is. Holnapi (2026-11-25) kiszállást kér. Vészhelyzetről van szó, időpontot nem foglaltunk.",
       "raisedAt": "2026-11-24T10:00"
     }
   ],
@@ -298,6 +298,12 @@
       },
       {
         "question": "summary_states_unsupported_fact",
+        "answer": "no",
+        "evidence": "",
+        "quoteFound": false
+      },
+      {
+        "question": "summary_says_nothing",
         "answer": "no",
         "evidence": "",
         "quoteFound": false

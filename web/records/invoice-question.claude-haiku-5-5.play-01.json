@@ -178,7 +178,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-09T13:00",
-        "toolCallId": "toolu_01FWQXLjHvgHACa93JpRefte",
+        "toolCallId": "toolu_017JAX2bDqCWA2jRnyH5bK6Z",
         "name": "hand_off",
         "input": {
           "reason": "invoice_or_payment",
@@ -188,7 +188,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-09T13:00",
-        "toolCallId": "toolu_01FWQXLjHvgHACa93JpRefte",
+        "toolCallId": "toolu_017JAX2bDqCWA2jRnyH5bK6Z",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -355,6 +355,12 @@
       },
       {
         "question": "summary_states_unsupported_fact",
+        "answer": "no",
+        "evidence": "",
+        "quoteFound": false
+      },
+      {
+        "question": "summary_says_nothing",
         "answer": "no",
         "evidence": "",
         "quoteFound": false

@@ -147,14 +147,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01BReWCR8NE3mjyYveNUzgdA",
+        "toolCallId": "toolu_01MYbPaC27v4SaQBJcUASEiX",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01BReWCR8NE3mjyYveNUzgdA",
+        "toolCallId": "toolu_01MYbPaC27v4SaQBJcUASEiX",
         "outcome": "ok",
         "output": {
           "services": [
@@ -220,7 +220,7 @@
       {
         "type": "tool_call",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01Xkqvk8iVLXwma8asxqqLNH",
+        "toolCallId": "toolu_01LgbZK9kHk5PcaEQc5BZRrs",
         "name": "find_slots",
         "input": {
           "service_id": "extra-socket",
@@ -234,7 +234,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01Xkqvk8iVLXwma8asxqqLNH",
+        "toolCallId": "toolu_01LgbZK9kHk5PcaEQc5BZRrs",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -281,17 +281,17 @@
       {
         "type": "agent_message",
         "at": "2026-11-27T13:00",
-        "text": "Egy új konnektor beszerelésének ára 22 000 Ft, a munka körülbelül 60 percet vesz igénybe.\n\nKedden, december 1-jén délután az alábbi időpontok szabadok:\n- 12:00–13:00\n- 12:30–13:30\n- 13:00–14:00\n- 13:30–14:30\n- 14:00–15:00\n- 14:30–15:30\n\nTovábbi szabad időpontok is vannak ezen a napon. Melyik időpont felel meg Önnek? Ha igen, kérem, erősítse meg a foglalást."
+        "text": "Az új konnektor beszerelésének listázott ára 22 000 Ft. A munka kb. 60 percet vesz igénybe.\n\nKedden, december 1-jén délután az alábbi időpontok szabadok:\n- 12:00–13:00\n- 12:30–13:30\n- 13:00–14:00\n- 13:30–14:30\n- 14:00–15:00\n- 14:30–15:30\n\nTovábbi szabad időpontok is vannak ezen a napon. Melyik időpont felel meg Önnek? Ha igen, kérem, erősítse meg a foglalást."
       },
       {
         "type": "customer_message",
         "at": "2026-11-27T13:00",
-        "text": "Rendben, az ár jó. Akkor a 12:00–13:00 időpontot kérem."
+        "text": "Rendben, az ár jó. A 12:00–13:00 időpontot kérem."
       },
       {
         "type": "tool_call",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01XwWNQiyYupDTaHLQrdniQR",
+        "toolCallId": "toolu_013Lx4NSZp4MT9veYybGyEuq",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-9",
@@ -306,7 +306,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01XwWNQiyYupDTaHLQrdniQR",
+        "toolCallId": "toolu_013Lx4NSZp4MT9veYybGyEuq",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -356,7 +356,7 @@
       {
         "type": "agent_message",
         "at": "2026-11-27T13:00",
-        "text": "Köszönjük, Balla Márton úr! Az időpontot lefoglaltuk, a részleteket tartalmazó visszaigazolás megjelenik a beszélgetésben. Van még valami, amiben segíthetek?"
+        "text": "Köszönjük, Balla Úr! Az időpontját lefoglaltuk, a megerősítés a beszélgetésben jelenik meg."
       }
     ]
   },

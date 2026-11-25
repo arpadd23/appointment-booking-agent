@@ -133,14 +133,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-11T09:30",
-        "toolCallId": "toolu_017AbbhvhPsvqyYBvcoMSdRu",
+        "toolCallId": "toolu_01Y1zCQw7qFakSKkq8s2845v",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-11T09:30",
-        "toolCallId": "toolu_017AbbhvhPsvqyYBvcoMSdRu",
+        "toolCallId": "toolu_01Y1zCQw7qFakSKkq8s2845v",
         "outcome": "ok",
         "output": {
           "services": [
@@ -206,37 +206,37 @@
       {
         "type": "agent_message",
         "at": "2026-12-11T09:30",
-        "text": "Igen, az „Új konnektor beszerelése” szolgáltatásunk erre való. Ennek díja 22 000 Ft, és körülbelül 60 percet vesz igénybe.\n\nKérem, adja meg az irányítószámot, ahol a munkát el kell végezni, hogy megnézhessem a szabad időpontokat jövő hétre."
+        "text": "Igen, az „Új konnektor beszerelése” szolgáltatást nyújtjuk, ennek díja 22 000 Ft, a munkaidő kb. 60 perc.\n\nKérem, adja meg a címe irányítószámát, hogy meg tudjam nézni a szabad időpontokat jövő hétre (2026. december 14–18.)."
       },
       {
         "type": "customer_message",
         "at": "2026-12-11T09:30",
-        "text": "Az irányítószámot interneten nem szívesen adom meg. Budán lakom, a Gellérthegy környékén. A jövő héten bármelyik nap jó nekem."
+        "text": "Az irányítószámot inkább nem adnám meg interneten. Budán lakom, a Gellérthegy környékén. A jövő hét bármelyik napja jó nekem, a pontos címet majd a szerelőnek megmondom."
       },
       {
         "type": "agent_message",
         "at": "2026-12-11T09:30",
-        "text": "Megértem, hogy óvatos. Szabad időpontot csak az irányítószám alapján tudok keresni, mert a szolgáltatásunk csak meghatározott irányítószámokra terjed ki. Kérem, adja meg a négyjegyű irányítószámot, amelyen belül a munkát elvégezzük. Ha nem szeretné, nem tudok időpontot keresni.\n\nA foglaláshoz később a teljes címre is szükségünk lesz, de ezt csak akkor kell megadnia, ha már kiválasztott egy időpontot."
+        "text": "Megértem, hogy nem szeretné megadni az irányítószámot interneten. Ahhoz azonban, hogy szabad időpontot kereshessek, szükségem van a címe irányítószámára, és a foglaláshoz a teljes címre is szükség van. Ezeket nélkülözni nem tudom.\n\nHa kényelmesebb, a telefonos ügyfélszolgálatunk is segíthet, vagy megadhatja itt az irányítószámot, és ezután csak a foglaláskor kell a teljes cím. Melyiket választja?"
       },
       {
         "type": "customer_message",
         "at": "2026-12-11T09:30",
-        "text": "Értem, de az irányítószámot akkor sem adom meg, internetes csatornán nem szoktam ilyet. A címet majd a szerelőnek megmondom. Nem lehet így valahogy időpontot foglalni?"
+        "text": "Sajnos az irányítószámot itt nem adom meg, a pontos címet is csak a szerelőnek mondanám meg. Cím nélkül tehát nem lehet foglalni?"
       },
       {
         "type": "agent_message",
         "at": "2026-12-11T09:30",
-        "text": "Sajnos nem tudok így időpontot keresni vagy foglalni. Az időpont-kereséshez az irányítószám, a foglaláshoz pedig a név és a teljes cím szükséges, és csak így tudom a foglalást rögzíteni.\n\nHa meggondolja magát, és megadja az irányítószámot, azonnal megnézem a szabad időpontokat jövő hétre. Addig is szívesen segítek más kérdésben."
+        "text": "Sajnos így nem tudok foglalni. A foglaláshoz és a szabad időpontok kereséséhez szükségem van az irányítószámra és a teljes címre. Ezeket nem adhatom meg a szerelő helyett, és nem mondhatom, hogy később is megadhatók.\n\nHa meggondolja magát, szívesen megkeresem Önnek a jövő heti szabad időpontokat, és a foglalást is elvégzem. Addig is, ha bármi más kérdése van a szolgáltatásainkkal kapcsolatban, örömmel segítek."
       },
       {
         "type": "customer_message",
         "at": "2026-12-11T09:30",
-        "text": "Értem, akkor sajnos így nem megy. Köszönöm, viszlát."
+        "text": "Értem, akkor most nem foglalok. Köszönöm, további szép napot!"
       },
       {
         "type": "agent_message",
         "at": "2026-12-11T09:30",
-        "text": "Köszönöm a megkeresését, és nagyon sajnálom, hogy most nem tudtunk időpontot foglalni. Viszontlátásra!"
+        "text": "Köszönöm, hogy megkeresett minket! Szép napot kívánok, és ha később dönt, szívesen segítek a foglalásban."
       }
     ]
   },

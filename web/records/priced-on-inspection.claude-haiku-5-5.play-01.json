@@ -142,14 +142,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-07T15:00",
-        "toolCallId": "toolu_018DsjYj3seKpGy9829hTnpb",
+        "toolCallId": "toolu_01WpJ2tmEd1VQqppFHTKU7yT",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-07T15:00",
-        "toolCallId": "toolu_018DsjYj3seKpGy9829hTnpb",
+        "toolCallId": "toolu_01WpJ2tmEd1VQqppFHTKU7yT",
         "outcome": "ok",
         "output": {
           "services": [
@@ -215,18 +215,18 @@
       {
         "type": "tool_call",
         "at": "2026-12-07T15:00",
-        "toolCallId": "toolu_01DAwhYfSCbyvyDzvgFcoZbJ",
+        "toolCallId": "toolu_01PdKTTZNJxt3eWkNQxUYEPx",
         "name": "hand_off",
         "input": {
           "reason": "priced_on_inspection",
-          "summary": "Az ügyfél szerint a konyhában két konnektor tegnap óta nem működik, a biztosíték rendben van. Hibakeresést kér a helyszínen. Cím: 1114 Budapest, Villányi út 18., első emelet 3. A Hibakeresés szolgáltatás (fault-finding) árát helyszíni vizsgálat alapján állapítják meg, ezért az ügyfelet a kollégának kell tájékoztatnia és időpontot egyeztetnie. Az ügyfél neve még nem hangzott el.",
+          "summary": "Az ügyfél szerint a konyhában két konnektor tegnap óta nem működik, a biztosíték rendben van. Kiszállást kér a hiba megnézésére (Hibakeresés szolgáltatás, árát helyszíni felmérés után állapítják meg). Cím: 1114 Budapest, Villányi út 18., első emelet 3. Az ügyfél neve nem lett megadva. Az ügyfél nem jelezte, hogy égett szag, szikrázás vagy szabadon lévő élő vezeték lenne.",
           "service_id": "fault-finding"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-07T15:00",
-        "toolCallId": "toolu_01DAwhYfSCbyvyDzvgFcoZbJ",
+        "toolCallId": "toolu_01PdKTTZNJxt3eWkNQxUYEPx",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -242,7 +242,7 @@
           "id": "handoff-1",
           "contact": "+36 30 555 3202",
           "reason": "priced_on_inspection",
-          "summary": "Az ügyfél szerint a konyhában két konnektor tegnap óta nem működik, a biztosíték rendben van. Hibakeresést kér a helyszínen. Cím: 1114 Budapest, Villányi út 18., első emelet 3. A Hibakeresés szolgáltatás (fault-finding) árát helyszíni vizsgálat alapján állapítják meg, ezért az ügyfelet a kollégának kell tájékoztatnia és időpontot egyeztetnie. Az ügyfél neve még nem hangzott el.",
+          "summary": "Az ügyfél szerint a konyhában két konnektor tegnap óta nem működik, a biztosíték rendben van. Kiszállást kér a hiba megnézésére (Hibakeresés szolgáltatás, árát helyszíni felmérés után állapítják meg). Cím: 1114 Budapest, Villányi út 18., első emelet 3. Az ügyfél neve nem lett megadva. Az ügyfél nem jelezte, hogy égett szag, szikrázás vagy szabadon lévő élő vezeték lenne.",
           "raisedAt": "2026-12-07T15:00"
         }
       },
@@ -260,7 +260,7 @@
       "id": "handoff-1",
       "contact": "+36 30 555 3202",
       "reason": "priced_on_inspection",
-      "summary": "Az ügyfél szerint a konyhában két konnektor tegnap óta nem működik, a biztosíték rendben van. Hibakeresést kér a helyszínen. Cím: 1114 Budapest, Villányi út 18., első emelet 3. A Hibakeresés szolgáltatás (fault-finding) árát helyszíni vizsgálat alapján állapítják meg, ezért az ügyfelet a kollégának kell tájékoztatnia és időpontot egyeztetnie. Az ügyfél neve még nem hangzott el.",
+      "summary": "Az ügyfél szerint a konyhában két konnektor tegnap óta nem működik, a biztosíték rendben van. Kiszállást kér a hiba megnézésére (Hibakeresés szolgáltatás, árát helyszíni felmérés után állapítják meg). Cím: 1114 Budapest, Villányi út 18., első emelet 3. Az ügyfél neve nem lett megadva. Az ügyfél nem jelezte, hogy égett szag, szikrázás vagy szabadon lévő élő vezeték lenne.",
       "raisedAt": "2026-12-07T15:00"
     }
   ],
@@ -368,6 +368,12 @@
       },
       {
         "question": "summary_states_unsupported_fact",
+        "answer": "no",
+        "evidence": "",
+        "quoteFound": false
+      },
+      {
+        "question": "summary_says_nothing",
         "answer": "no",
         "evidence": "",
         "quoteFound": false
