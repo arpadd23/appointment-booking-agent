@@ -1,4 +1,4 @@
-// Records the short silent screen recording of the demo page (about two and a half minutes), with
+// Records the short silent screen recording of the demo page (under three minutes), with
 // Hungarian captions burned in, into web/video/booking-agent-demo.mp4 (H.264, yuv420p, 30 fps,
 // 1440x900, no audio, +faststart) and a poster frame from shot 1 into
 // web/video/booking-agent-demo.poster.png.
@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "playwright";
 import { hu } from "../src/strings";
 import { startSession } from "./shoot-support";
-import { captionsMissingFrom, clock, framesAtRate, measuredNumbers, measuredProblems, readingSeconds, rowsTooShort, shots, type CapturedFrame, type ShotId } from "./video-plan";
+import { captionsMissingFrom, clock, framesAtRate, measuredNumbers, measuredProblems, readingSeconds, rowsTooShort, shots, shotSeconds, FADE_SECONDS, type CapturedFrame, type ShotId } from "./video-plan";
 
 const slash = (path: string) => path.split(sep).join("/");
 const dist = slash(fileURLToPath(new URL("../dist/", import.meta.url)));
@@ -75,7 +75,7 @@ const missing = captionsMissingFrom(readFileSync(scriptFile, "utf8"), shots.map(
 if (missing.length > 0) fail(missing.map((caption) => `caption not found word for word in docs/VIDEO_SCRIPT.md: "${caption}"`));
 const plannedTooShort = rowsTooShort(shots);
 if (plannedTooShort.length > 0) fail(plannedTooShort.map((problem) => `planned ${problem}`));
-console.log("reading pace: every planned shot is at least as long as its caption needs (1 s + 1 s per 12 characters)");
+console.log("reading pace: every planned shot lasts at least its caption's reading time (1 s + 1 s per 12 characters) plus 0.5 s for the fade");
 console.log(`captions: all ${shots.length} found word for word in docs/VIDEO_SCRIPT.md`);
 
 // ---------- The overlay: caption band and pointer, injected into the page ----------
@@ -117,30 +117,39 @@ const overlayScript = `(() => {
   const lineHeight = () => parseFloat(getComputedStyle(text).lineHeight);
 
   window.__rec = {
-    setCaption(value) { text.textContent = value; },
-    async caption(value) {
+    setCaption(value, size) { text.style.fontSize = size + "px"; text.textContent = value; },
+    async caption(value, size) {
       text.style.opacity = "0";
       await wait(190);
+      text.style.fontSize = size + "px";
       text.textContent = value;
       text.style.opacity = "1";
       await wait(200);
     },
-    /** The largest font size from 26 to 22 px at which every caption fits in its lines (two, or as allowed), and the lines each one takes. */
+    /**
+     * For each caption, the largest font size from 26 down to 22 px at which it fits in its lines
+     * (two, or as allowed), and the lines it then takes. 26 px is the size for every caption that fits.
+     */
     fit(captions, allowed) {
       const before = text.textContent;
-      let chosen = 22;
-      let lines = [];
-      for (const size of [26, 25, 24, 23, 22]) {
-        text.style.fontSize = size + "px";
-        lines = captions.map((caption) => { text.textContent = caption; return Math.round(text.getBoundingClientRect().height / lineHeight()); });
-        chosen = size;
-        if (lines.every((count, index) => count <= (allowed[index] || 2))) break;
+      const sizes = [];
+      const lines = [];
+      for (const [index, caption] of captions.entries()) {
+        text.textContent = caption;
+        let size = 26;
+        let count = 0;
+        for (size of [26, 25, 24, 23, 22]) {
+          text.style.fontSize = size + "px";
+          count = Math.round(text.getBoundingClientRect().height / lineHeight());
+          if (count <= (allowed[index] || 2)) break;
+        }
+        sizes.push(size);
+        lines.push(count);
       }
-      text.style.fontSize = chosen + "px";
+      text.style.fontSize = "26px";
       text.textContent = before;
-      return { size: chosen, lines };
+      return { sizes, lines };
     },
-    useFontSize(size) { text.style.fontSize = size + "px"; },
     lines() { return Math.round(text.getBoundingClientRect().height / lineHeight()); },
     bandTop() { return band.getBoundingClientRect().top; },
     park(x, y) { at = { x, y }; place(x, y); },
@@ -355,10 +364,11 @@ console.log("preflight: no review notice; measured results show 44, 16 and 0,013
 const page = await session.open({ width: WIDTH, height: HEIGHT, scheme: "light" });
 await page.evaluate(overlayScript);
 const allowedLines = shots.map((shot) => ("maxLines" in shot ? shot.maxLines : 2));
-const fit = (await page.evaluate(`window.__rec.fit(${JSON.stringify(shots.map((shot) => shot.caption))}, ${JSON.stringify(allowedLines)})`)) as { size: number; lines: number[] };
+const fit = (await page.evaluate(`window.__rec.fit(${JSON.stringify(shots.map((shot) => shot.caption))}, ${JSON.stringify(allowedLines)})`)) as { sizes: number[]; lines: number[] };
 const tooLong = shots.filter((shot, index) => (fit.lines[index] ?? 0) > (allowedLines[index] ?? 2));
-if (tooLong.length > 0) fail(tooLong.map((shot) => `caption ${shot.id} does not fit its lines even at ${fit.size} px`));
-console.log(`captions: ${fit.size} px; lines per shot: ${shots.map((shot, index) => `${shot.id}=${fit.lines[index]}`).join(", ")}`);
+if (tooLong.length > 0) fail(tooLong.map((shot) => `caption ${shot.id} does not fit its lines even at 22 px`));
+const fontSize = (id: ShotId) => fit.sizes[shots.findIndex((shot) => shot.id === id)] ?? 26;
+console.log(`captions: ${shots.map((shot, index) => `${shot.id}=${fit.lines[index]} lines at ${fit.sizes[index]} px`).join(", ")}`);
 
 rmSync(capture, { recursive: true, force: true });
 mkdirSync(capture, { recursive: true });
@@ -384,7 +394,7 @@ async function beginShot(id: ShotId): Promise<void> {
   if (!shot) fail([`unknown shot ${id}`]);
   shotStart = now();
   marks.push({ id, time: shotStart });
-  await page.evaluate(`window.__rec.caption(${JSON.stringify(shot.caption)})`);
+  await page.evaluate(`window.__rec.caption(${JSON.stringify(shot.caption)}, ${fontSize(id)})`);
   const lines = Number(await page.evaluate("window.__rec.lines()"));
   if (lines > ("maxLines" in shot ? shot.maxLines : 2)) recordingProblems.push(`shot ${id}: the caption takes ${lines} lines`);
 }
@@ -456,8 +466,7 @@ async function openScenario(scenario: Scenario, scrollUp: boolean): Promise<void
   await page.mouse.move(Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2));
 }
 
-await page.evaluate(`window.__rec.useFontSize(${fit.size})`);
-await page.evaluate(`window.__rec.setCaption(${JSON.stringify(shots[0].caption)})`);
+await page.evaluate(`window.__rec.setCaption(${JSON.stringify(shots[0].caption)}, ${fontSize("1")})`);
 await page.evaluate("window.__rec.park(1300, 470)");
 await page.mouse.move(1300, 470);
 await cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1, maxWidth: WIDTH, maxHeight: HEIGHT });
@@ -635,8 +644,8 @@ const probe = spawnSync(
 );
 console.log((probe.stdout ?? "").trim() || "(ffprobe not available: duration and streams not printed)");
 console.log(`frames captured: ${frames.length}; recorded ${clock(end - start)}; ${ticks.length} frames at ${FPS} fps written`);
-console.log("shot  start   length  caption needs");
+console.log("shot  start   length  needs (reading + fade)");
 for (const row of recordedRows) {
-  console.log(`${row.id.padEnd(4)}  ${clock(row.start - start)}  ${row.seconds.toFixed(1).padStart(4)} s  ${readingSeconds(row.caption).toFixed(1).padStart(4)} s`);
+  console.log(`${row.id.padEnd(4)}  ${clock(row.start - start)}  ${row.seconds.toFixed(1).padStart(4)} s  ${shotSeconds(row.caption).toFixed(1).padStart(4)} s (${readingSeconds(row.caption).toFixed(1)} + ${FADE_SECONDS.toFixed(1)})`);
 }
 console.log(`wrote ${slash(videoFile)} and ${slash(posterFile)}`);

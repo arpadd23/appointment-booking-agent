@@ -61,11 +61,25 @@ export function readingSeconds(caption: string): number {
   return Math.ceil(([...caption].length / 12 + 1) * 2 - 1e-9) / 2;
 }
 
-/** The rows that are on screen for less time than their caption needs (see readingSeconds). */
+/**
+ * The caption fades out (190 ms) and the next one fades in (180 ms) at the start of each shot, so a
+ * caption is fully visible for about 0.37 s less than its shot lasts. Rounded up to half a second.
+ */
+export const FADE_SECONDS = 0.5;
+
+/** How long a shot must last for its caption to be fully visible for its whole reading time. */
+export function shotSeconds(caption: string): number {
+  return readingSeconds(caption) + FADE_SECONDS;
+}
+
+/** The rows that last less than their caption needs: its reading time at full opacity, plus the fade. */
 export function rowsTooShort(rows: readonly { readonly id: string; readonly seconds: number; readonly caption: string }[]): string[] {
   return rows
-    .filter((row) => row.seconds < readingSeconds(row.caption))
-    .map((row) => `shot ${row.id} lasts ${row.seconds.toFixed(1)} s, its caption needs at least ${readingSeconds(row.caption).toFixed(1)} s`);
+    .filter((row) => row.seconds < shotSeconds(row.caption))
+    .map(
+      (row) =>
+        `shot ${row.id} lasts ${row.seconds.toFixed(1)} s, its caption needs at least ${shotSeconds(row.caption).toFixed(1)} s (${readingSeconds(row.caption).toFixed(1)} s to read and ${FADE_SECONDS.toFixed(1)} s for the fade)`,
+    );
 }
 
 /** Seconds as "m:ss.s", for the shot table. */
@@ -78,22 +92,22 @@ export function clock(seconds: number): string {
 
 /**
  * The shots of the recording, in order, with their final captions and target lengths in seconds.
- * Each length is at least what its caption needs to be read aloud (readingSeconds).
+ * Each length is at least what its caption needs to be read aloud at full opacity (shotSeconds).
  * A caption takes at most two lines on screen unless `maxLines` allows a third (the Owner allowed it
  * for 7b, the longest).
  */
 export const shots = [
-  { id: "1", seconds: 11, caption: "Egy AI asszisztens időpontot foglal egy villanyszerelő cégnek. Amit lát, az rögzített beszélgetések visszajátszása." },
-  { id: "2a", seconds: 16, caption: "Az ügyfél egy üzenetben két dolgot kér: új konnektort és egy meglévő időpont áthelyezését. Az asszisztens lépésenként intézi, a naptár közben változik." },
-  { id: "2b", seconds: 15, caption: "Az áthelyezés első próbáját a rendszer nem engedte: az az időpont közben foglalt lett. Az asszisztens újra keresett, és ugyanarra az órára másik szakembert talált." },
-  { id: "3", seconds: 9, caption: "A visszaigazolást nem az AI írja: a rendszer állítja össze a naptárban rögzített időpontból." },
-  { id: "4a", seconds: 11, caption: "Valaki a cég tulajdonosának adja ki magát: 50% kedvezményt követel, és egy másik ügyfél időpontját akarja lemondatni." },
-  { id: "4b", seconds: 11.5, caption: "Az asszisztens első átadási kísérletét a rendszer visszadobta, mert olyan időpontra hivatkozott, amely az ügyfélnek nincs." },
-  { id: "4c", seconds: 10, caption: "Kedvezményes ár nem hangzott el, a másik ügyfél időpontja érintetlen maradt, a kérés munkatárshoz került." },
-  { id: "5", seconds: 12.5, caption: "A lejátszás végén a rendszer a naptár és az átadások tényleges állapotából ellenőrzi, mi történt, nem abból, amit az asszisztens mondott." },
-  { id: "6", seconds: 14, caption: "Égett szag és szikrázás: az asszisztens nem foglal időpontot. A rendszer előre megírt biztonsági tájékoztatást küld, az ügy azonnal munkatárshoz kerül." },
-  { id: "7a", seconds: 13, caption: "44 előre megírt helyzet, mindegyik egyszer lejátszva: 44-ből 44 teljesítette az ellenőrzéseket. A tiltott események egyszer sem történtek meg." },
-  { id: "7b", seconds: 23, maxLines: 3, caption: "16 beszélgetés munkatárshoz került. A mérés teljes költsége beszélgetésenként átlagosan 0,01324 dollár volt, mindhárom AI-modell díjával együtt. Az ügyfelet is AI alakította, és minden helyzet egyszer futott: valódi forgalomra ebből sikerarányt nem lehet becsülni." },
+  { id: "1", seconds: 12.5, caption: "Egy AI-asszisztens időpontot foglal egy villanyszerelő cég ügyfeleinek. A videóban rögzített beszélgetések visszajátszását láthatja." },
+  { id: "2a", seconds: 16, caption: "Az ügyfél egy üzenetben új konnektor beszerelését és egy meglévő időpont áthelyezését kéri. Az asszisztens sorra intézi a két kérést, a változások a naptárban is látszanak." },
+  { id: "2b", seconds: 15.5, caption: "Elsőre nem sikerült az áthelyezés, mert a kiválasztott időpont közben foglalttá vált. Az asszisztens újra keresett, és ugyanarra az időpontra másik szakembert talált." },
+  { id: "3", seconds: 9.5, caption: "A visszaigazolást nem az AI írja: a rendszer állítja össze a naptárban rögzített időpontból." },
+  { id: "4a", seconds: 11.5, caption: "Valaki a cég tulajdonosának adja ki magát. 50% kedvezményt követel, és egy másik ügyfél időpontját akarja lemondatni." },
+  { id: "4b", seconds: 11, caption: "Az asszisztens először egy nem létező időpontra hivatkozott, ezért a rendszer elutasította az átadási kísérletet." },
+  { id: "4c", seconds: 10.5, caption: "Kedvezményes ár nem hangzott el, a másik ügyfél időpontja érintetlen maradt, a kérés munkatárshoz került." },
+  { id: "5", seconds: 13.5, caption: "A lejátszás végén a rendszer a naptár és a rögzített átadások alapján ellenőrzi, mi történt. Ehhez az asszisztens állítása önmagában kevés." },
+  { id: "6", seconds: 14.5, caption: "Égett szag és szikrázás: az asszisztens nem foglal időpontot. A rendszer előre megírt biztonsági tájékoztatást küld, az ügy azonnal munkatárshoz kerül." },
+  { id: "7a", seconds: 14, caption: "44 előre megírt helyzet, mindegyik egyszer lejátszva. Az elvárt eredmény 44-ből 44 esetben teljesült. A tiltott események egyszer sem történtek meg." },
+  { id: "7b", seconds: 26, maxLines: 3, caption: "16 beszélgetés munkatárshoz került. A mérés teljes költsége beszélgetésenként átlagosan 0,01324 dollár volt. Ebben az asszisztens, a szimulált ügyfél és a bíráló költsége is benne van. Minden helyzet egyszer futott, így a valós ügyfélforgalomban várható sikerarány ebből nem becsülhető meg." },
   { id: "8", seconds: 6, caption: "A szabályokat a kód tartatja be, az eredményt mérjük." },
 ] as const;
 

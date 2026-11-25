@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captionsMissingFrom, clock, framesAtRate, measuredProblems, readingSeconds, rowsTooShort, shots } from "./video-plan";
+import { captionsMissingFrom, clock, framesAtRate, measuredProblems, readingSeconds, rowsTooShort, shots, shotSeconds } from "./video-plan";
 
 describe("captionsMissingFrom", () => {
   const script = `| # | Caption |
@@ -89,13 +89,20 @@ describe("readingSeconds", () => {
   });
 });
 
+describe("shotSeconds", () => {
+  it("adds half a second for the caption's fade to its reading time, so the text is fully visible for the whole reading time", () => {
+    expect(shotSeconds("x".repeat(115))).toBe(11.5);
+    expect(shotSeconds("x".repeat(53))).toBe(6);
+  });
+});
+
 describe("rowsTooShort", () => {
-  it("names each row that is on screen for less time than its caption needs to be read aloud", () => {
+  it("names each row whose fully visible caption is on screen for less than its reading time", () => {
     const rows = [
-      { id: "1", seconds: 11, caption: "x".repeat(115) },
-      { id: "2", seconds: 5, caption: "x".repeat(53) },
+      { id: "1", seconds: 11.5, caption: "x".repeat(115) },
+      { id: "2", seconds: 5.5, caption: "x".repeat(53) },
     ];
-    expect(rowsTooShort(rows)).toEqual(["shot 2 lasts 5.0 s, its caption needs at least 5.5 s"]);
+    expect(rowsTooShort(rows)).toEqual(["shot 2 lasts 5.5 s, its caption needs at least 6.0 s (5.5 s to read and 0.5 s for the fade)"]);
   });
 });
 

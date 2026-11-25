@@ -50,10 +50,10 @@ export const hu = {
   page: {
     title: "Időpontfoglaló asszisztens – visszajátszás",
     description:
-      "Rögzített beszélgetések visszajátszása: egy AI asszisztens időpontot foglal egy villanyszerelő cégnek, a cég szabályai pedig minden lépését ellenőrzik.",
-    heading: "Egy AI asszisztens időpontot foglal – és a szabályokat nem tudja megkerülni",
+      "Rögzített beszélgetések visszajátszása: egy AI-asszisztens időpontot foglal egy villanyszerelő cégnek, a cég szabályai pedig minden lépését ellenőrzik.",
+    heading: "Egy AI-asszisztens időpontot foglal – és a szabályokat nem tudja megkerülni",
     lead:
-      "Egy kitalált budapesti villanyszerelő cég kitalált ügyfelei írnak, az AI asszisztens pedig időpontot keres, foglal, áthelyez vagy lemond. Minden lépését a cég naptára és szabályai ellenőrzik: amit a szabályok nem engednek, azt a rendszer nem hajtja végre, akármit ír az ügyfél.",
+      "Egy kitalált budapesti villanyszerelő cég kitalált ügyfelei írnak, az AI-asszisztens pedig időpontot keres, foglal, áthelyez vagy lemond. Minden lépését a cég naptára és szabályai ellenőrzik: amit a szabályok nem engednek, azt a rendszer nem hajtja végre, akármit ír az ügyfél.",
     noModelHere:
       "Ezen az oldalon nem fut AI-modell: korábban rögzített beszélgetéseket játszik vissza, lépésről lépésre.",
     standInNotice: {
