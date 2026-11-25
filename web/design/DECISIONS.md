@@ -64,7 +64,18 @@
   and plays, each audited Never-event (a tick and "egyszer sem", or a cross and "N lejátszásban"),
   endings, declined answers, plays lost to technical errors, date. Endings show the count out of the
   plays with the share beside it, in the Owner's wording (2026-11-24): "Ügyfél általi lezárás
-  26/44 (59%)", "Emberhez átadás 18/44 (41%)"; a zero stays "0". On a phone the table restacks
+  26/44 (59%)", "Emberhez átadás 18/44 (41%)"; a zero stays "0".
+- **Run note: a mixed Run says so next to its result.** The Owner required (2026-11-25) that when
+  one Scenario was measured again after a fix to the instructions, the page marks that the other
+  plays ran with the earlier instructions. A report cannot hold that fact, so it lives in a small
+  hand-written, reviewed file (`web/src/measured/run-notes.ts`). Under the model's result sentence a
+  muted line with a left rule reads "A 44 lejátszásból 43 az asszisztens korábbi utasításával futott
+  (2026. november 24.). 1 helyzetet az utasítás javítása után mértünk újra (2026. november 25.):
+  „Olyan munka, amit a cég nem vállal”.", and the date row shows both dates. The counts and dates
+  come from the note and the report, never from the text. The note is fail-closed: it shows only
+  while the report is in the exact state it names (date, number of invocations, plays, and the plays
+  adding up), so a later Run or the artificial review build never shows a stale note, and a test
+  against the committed report fails until a stale note is updated or removed. On a phone the table restacks
   (label on its own line, one column per model) instead of scrolling sideways. Under it, the report's
   caveats in plain words: the Customer was a model, the situations were chosen in advance and played
   once (or N times) so the result shows coverage and not a success rate for real customers, what the

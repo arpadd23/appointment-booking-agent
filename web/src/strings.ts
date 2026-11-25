@@ -29,6 +29,19 @@ const sentence = (text: string): string => (text.endsWith(".") ? text : `${text}
 const orList = (items: readonly string[]): string =>
   items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} vagy ${items.at(-1) ?? ""}`;
 
+/** Whether a whole number is read aloud starting with a vowel: egy, öt, ötven, ötszáz, ezer. */
+const readWithVowel = (value: number): boolean => {
+  if (value >= 1000) {
+    const thousands = Math.floor(value / 1000);
+    return thousands === 1 || readWithVowel(thousands);
+  }
+  const leading = value >= 100 ? Math.floor(value / 100) : value >= 10 ? Math.floor(value / 10) : value;
+  return leading === 5 || (value < 10 && leading === 1);
+};
+
+/** The definite article before a number at the start of a sentence: "A 44", "Az 50". */
+const capitalArticle = (value: number): string => (readWithVowel(Math.round(Math.abs(value))) ? "Az" : "A");
+
 export const hu = {
   lang: "hu",
 
@@ -369,6 +382,23 @@ export const hu = {
     date: (year: number, month: string, day: number) => `${year}. ${month} ${day}.`,
     never: (plays: string) => (plays === "0" ? "egyszer sem" : `${plays} lejátszásban`),
     ending: (plays: string, played: string, share: string) => (plays === "0" ? "0" : `${plays}/${played} (${share})`),
+    /** A reviewed note on how a Run's plays were made, shown only for the report it describes. */
+    runNote: {
+      /** Under the model's result sentence. */
+      line: (note: {
+        readonly played: number;
+        readonly playedText: string;
+        readonly earlierPlays: string;
+        readonly earlierDate: string;
+        readonly remeasured: string;
+        readonly remeasuredDate: string;
+        readonly titles: readonly string[];
+      }) =>
+        `${capitalArticle(note.played)} ${note.playedText} lejátszásból ${note.earlierPlays} az asszisztens korábbi utasításával futott (${note.earlierDate}). ${note.remeasured} helyzetet az utasítás javítása után mértünk újra (${note.remeasuredDate}): ${note.titles.map((title) => `„${title}”`).join(", ")}.`,
+      /** The table's date cell: the earlier date, then the situations measured again and when. */
+      dateCell: (earlierDate: string, remeasured: string, remeasuredDate: string) =>
+        `${earlierDate}; ${remeasured} helyzet újramérve: ${remeasuredDate}`,
+    },
     dollars: (amount: string) => `${amount} dollár`,
     costUnknown: "nem mérhető",
     /** Short names of the audited Never-events, for a table row. */

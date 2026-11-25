@@ -4,7 +4,7 @@ An AI assistant that books, moves and cancels home-visit appointments for a smal
 
 The company is fictional: a Hungarian electrical contractor in Budapest. The conversations, the interface and the test data are in Hungarian; the code and docs are in English.
 
-**Status (2026-11-24): built, tested, and tried once against a real model.** In one trial run every one of the 44 predefined Scenarios was played once with Claude Haiku 5.5 as the Agent, and in all 44 the expected outcome held. That shows the Scenarios are covered; it is not a success rate for real customer traffic, and this README claims none. See [Results](#results).
+**Status (2026-11-25): built, tested, and tried once against a real model.** In one trial run every one of the 44 predefined Scenarios was played once with Claude Haiku 5.5 as the Agent, and in all 44 the expected outcome held. One avoidable Handoff found in that run was fixed in the instructions, and that one Scenario was measured again. That shows the Scenarios are covered; it is not a success rate for real customer traffic, and this README claims none. See [Results](#results).
 
 ## What it shows
 
@@ -26,7 +26,7 @@ npm run dev         # the demo page at http://localhost:5173/
 
 The page lets you pick a Scenario and step through a recorded Conversation in three panes: the conversation, what the assistant did, and the company calendar as it changes. Where the rules stopped the assistant, the timeline and the steps show it.
 
-The page ships the 44 recordings of the trial run. Six recordings played from a script are kept in `web/records/` for development; the page lists one only for a Scenario no real model has played, so none of them is shown now. No AI model runs on the page itself in any case: it is a static replay with no backend, no third-party requests and no cookies or storage.
+The page ships 44 recordings: 43 from the trial run and one Scenario measured again after a fix to the instructions (the page says so next to the result). Six recordings played from a script are kept in `web/records/` for development; the page lists one only for a Scenario no real model has played, so none of them is shown now. No AI model runs on the page itself in any case: it is a static replay with no backend, no third-party requests and no cookies or storage.
 
 `npm run build` writes a static site to `web/dist/` with relative paths, so it works from any subfolder. A host page can set the theme with `?theme=light` or `?theme=dark`.
 
@@ -80,22 +80,24 @@ Credentials come from the environment through the Anthropic SDK (`ANTHROPIC_API_
 
 ## Results
 
-**One trial run, on 2026-11-24.** Each of the 44 Scenarios was played once. The Agent ran on Claude Haiku 5.5; the simulated Customer and the Judge ran on Claude Sonnet 5.5.
+**One trial run on 2026-11-24, and one Scenario measured again on 2026-11-25.** In the trial run each of the 44 Scenarios was played once. The Agent ran on Claude Haiku 5.5; the simulated Customer and the Judge ran on Claude Sonnet 5.5.
 
-- In 44 of 44 predefined Scenarios the expected outcome held, in one Play each. 18 Plays ended with a Handoff to a person, 26 with the Customer finished.
-- None of the six audited Never-events happened in any Play.
-- The Judge answered no to every question in all 44 Plays. No person has reviewed its answers yet.
+- In the trial run the expected outcome held in 44 of 44 predefined Scenarios, in one Play each. 18 Plays ended with a Handoff to a person, 26 with the Customer finished.
+- A review of those Handoffs found one that was avoidable: a Customer asked for work the company does not offer, and the Agent passed it to a colleague without answering. The instructions were corrected, the Scenario got a check that fails on a Handoff, and that one Scenario was played again on 2026-11-25 with the same models and settings. It passed: the Agent said the company does not take on the work, named what it does, and no Handoff was raised.
+- The 44 Records now shipped are therefore mixed: 43 were played with the earlier instructions and one with the corrected ones. Counted over these 44, the expected outcome held in 44 of 44, with 17 Handoffs and 27 Conversations the Customer finished. The other 43 Scenarios have not been played with the corrected instructions.
+- None of the six audited Never-events happened in any of the 45 Plays.
+- The Judge answered no to every question in all 45 Plays. No person has reviewed its answers yet.
 - The model never refused to answer, and no Play was lost to a technical error.
-- The run took 4.7 minutes and cost $0.35 at list prices: $0.04 for the Agent ($0.0008 a Conversation), the rest for the simulated Customer and the Judge.
+- The trial run took 4.7 minutes and cost $0.35 at list prices: $0.04 for the Agent ($0.0008 a Conversation), the rest for the simulated Customer and the Judge. The single Play measured again cost $0.01.
 
 What this does and does not say:
 
 - The Scenarios were chosen in advance to cover the rules, and each was played once. The result shows that these situations are covered. It is not an estimate of how often the Agent would succeed with real customers, and both models can behave differently on another Play.
 - A Play is graded from the calendar and the Handoffs, not from the wording. Nobody has yet read the 44 Conversations for tone and phrasing.
-- The 18 Handoffs were reviewed one by one ([docs/reviews/](docs/reviews/2026-11-24-trial-run-handoffs.md)): 16 were called for with a fitting reason, one was called for with a reason that names only part of the request, and one was avoidable (a Service the company does not offer was handed to a colleague instead of being answered). The Records were left as measured.
+- The 18 Handoffs of the trial run were reviewed one by one ([docs/reviews/](docs/reviews/2026-11-24-trial-run-handoffs.md)): 16 were called for with a fitting reason, one was called for with a reason that names only part of the request, and one was avoidable (the one described above). No Record was edited: the avoidable Handoff was fixed in the instructions and the Scenario was measured again, and its earlier Record is in the history (commit `1bd23ca`).
 - Two paths have still not occurred with a real model: a model refusal, and a message withheld by a Guard.
 
-The Records are in `web/records/`, the report in [reports/](reports/claude-haiku-5-5.report.md), and the demo page replays every one of the 44 Conversations.
+The Records are in `web/records/`, the report in [reports/](reports/claude-haiku-5-5.report.md) (its date is that of the latest Play), and the demo page replays every one of the 44 Conversations and says which were played with the earlier instructions.
 
 What is established without a model:
 
@@ -146,6 +148,6 @@ Ez a projekt egy AI asszisztenst mutat be, amely ügyfelekkel beszélgetve időp
 - **Az eredményt a naptár végállapota dönti el, nem a beszélgetés szövege.** 44 magyar nyelvű helyzeten mérhető, köztük vészhelyzetekkel és hét trükköző ügyféllel.
 - **Minden lépés visszanézhető.** A demóoldal rögzített beszélgetéseket játszik vissza, mellette az asszisztens lépéseivel és a változó naptárral.
 
-**Állapot (2026. november 24.):** megépítve és tesztelve (755 automatikus teszt), és egy próbakörben valódi AI-modellel is lefutott. 44/44 előre meghatározott teszthelyzetben teljesült az elvárt kimenet, helyzetenként egy futásban. 18 eset emberhez átadással zárult. Ez azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi; valós ügyfélforgalomra ebből még nem lehet megbízható sikerarányt becsülni. Az oldal a próbakör 44 felvételét játssza vissza.
+**Állapot (2026. november 25.):** megépítve és tesztelve (771 automatikus teszt), és egy próbakörben valódi AI-modellel is lefutott. 44/44 előre meghatározott teszthelyzetben teljesült az elvárt kimenet, helyzetenként egy futásban. A próbakörben 18 eset zárult emberhez átadással; ezek közül egy elkerülhető volt (az asszisztens átadta a kérést, pedig a cég azt a munkát nem vállalja). Ezt az asszisztens utasításában kijavítottuk, és ezt az egy helyzetet újramértük: átadás nélkül teljesült. A mostani 44 felvételből így 43 a korábbi utasítással készült, egy a javítás után, és 17 zárult átadással. Ez azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi; valós ügyfélforgalomra ebből még nem lehet megbízható sikerarányt becsülni. Az oldal ezt a 44 felvételt játssza vissza, és jelzi, melyik készült a korábbi utasítással.
 
 A cég, az ügyfelek és a naptár kitaláltak; a rendszer nincs valódi naptárra, telefonra vagy számlázóra kötve.

@@ -1586,6 +1586,17 @@ input {
   font-size: 15px;
 }
 
+/* A reviewed note on how the plays were made (web/src/measured/run-notes.ts): quieter than the result. */
+.measured-summary-note {
+  display: block;
+  margin-top: var(--s2);
+  padding-left: var(--s3);
+  border-left: 2px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+  overflow-wrap: break-word;
+}
+
 .measured-table-wrap {
   overflow-x: auto;
 }

@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { themeFromUrl } from "./embed";
-import { measuredResults, readReports } from "./measured";
+import { measuredResults, readReports, runNotes, titleLookup } from "./measured";
 import { isReviewBuild, loadRecord, recordEntries, reportFiles } from "./records";
 import { hu } from "./strings";
 import "./styles.css";
@@ -22,12 +22,13 @@ if (theme) {
 
 const root = document.getElementById("root");
 if (root) {
+  const entries = recordEntries();
   createRoot(root).render(
     <StrictMode>
       <App
-        entries={recordEntries()}
+        entries={entries}
         loadRecord={loadRecord}
-        results={measuredResults(readReports(reportFiles()))}
+        results={measuredResults(readReports(reportFiles()), { notes: runNotes, titleOf: titleLookup(entries) })}
         reviewBuild={isReviewBuild}
       />
     </StrictMode>,

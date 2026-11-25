@@ -7,7 +7,9 @@ import type { Ending } from "../../../src/scenarios";
 import { modelPreference } from "../replay/catalogue";
 import { modelName } from "../replay/models";
 import { hu } from "../strings";
+import { noteText, type TitleOf } from "./apply-note";
 import { dateWithYear, dollars, percent, wholeNumber } from "./format";
+import type { RunNote } from "./run-notes";
 
 export type NeverEventRow = { readonly neverEvent: number; readonly plays: number; readonly name: string; readonly value: string };
 export type EndingRow = { readonly ending: Ending; readonly plays: number; readonly name: string; readonly value: string };
@@ -42,7 +44,10 @@ export type ModelResult = {
     /** The result in one sentence: the predefined situations, plays per situation, and the hand-offs. */
     readonly sentence: string;
     readonly scope: string;
+    /** The table's date cell; with a reviewed Run note, the earlier date and the re-measured situations. */
     readonly date: string;
+    /** A reviewed note under the result sentence (run-notes.ts), or null when none applies to this report. */
+    readonly runNote: string | null;
     readonly customer: string;
     readonly cost: string;
   };
@@ -106,8 +111,14 @@ function sentenceOf(report: RunReport): string {
 
 const endingOrder: readonly Ending[] = ["customer_finished", "handed_off", "message_limit"];
 
-function resultOf(report: RunReport): ModelResult {
+/** The reviewed notes that may speak for a report, and the Scenario titles the page knows. */
+export type ResultContext = { readonly notes: readonly RunNote[]; readonly titleOf: TitleOf };
+
+const noContext: ResultContext = { notes: [], titleOf: () => undefined };
+
+function resultOf(report: RunReport, context: ResultContext): ModelResult {
   const { summary } = report;
+  const note = noteText(report, context.notes, context.titleOf);
   // An older report has no usdPerPlay; its JSON still reaches here, so check at run time.
   const perPlay: unknown = (report as { readonly usdPerPlay?: unknown }).usdPerPlay;
   const agentPerPlay = isObject(perPlay) ? perPlay["agent"] : undefined;
@@ -143,7 +154,8 @@ function resultOf(report: RunReport): ModelResult {
       passedCell: hu.measured.passedCell(wholeNumber(summary.passed), wholeNumber(summary.played)),
       sentence: sentenceOf(report),
       scope: hu.measured.scope(wholeNumber(summary.scenarios.length), wholeNumber(report.playsPerScenario), wholeNumber(summary.played)),
-      date: dateWithYear(report.date),
+      date: note?.dateCell ?? dateWithYear(report.date),
+      runNote: note?.line ?? null,
       customer: hu.measured.customer(modelName(report.customer.model)),
       cost: cost === null ? hu.measured.costUnknown : dollars(cost),
     },
@@ -151,8 +163,8 @@ function resultOf(report: RunReport): ModelResult {
 }
 
 /** One entry per report, in the order given (readReports orders them). */
-export function measuredResults(reports: readonly RunReport[]): ModelResult[] {
-  return reports.map(resultOf);
+export function measuredResults(reports: readonly RunReport[], context: ResultContext = noContext): ModelResult[] {
+  return reports.map((report) => resultOf(report, context));
 }
 
 /** The texts that speak for every shown Run at once: the lead, and the note on what the counts cover. */

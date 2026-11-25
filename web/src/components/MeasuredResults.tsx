@@ -39,6 +39,7 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
           <li key={result.model}>
             <strong className="measured-summary-name">{result.name}</strong>{" "}
             <span className="measured-summary-sentence">{result.text.sentence}</span>
+            {result.text.runNote !== null && <span className="measured-summary-note">{result.text.runNote}</span>}
           </li>
         ))}
       </ul>

@@ -92,6 +92,15 @@ export function fixtureReport(options: {
   }
 }
 
+// The committed Run reports, read with the same file pattern the build uses (web/vite-data.ts:
+// every `*.report.json` in reports/), unchecked, as the page receives them.
+const committed = import.meta.glob<unknown>("../../../reports/*.report.json", { eager: true, import: "default" });
+
+/** Every committed Run report, parsed and not yet checked: pass them through readReports. */
+export function committedReports(): readonly unknown[] {
+  return Object.values(committed);
+}
+
 /** A record with a different outcome, for fixtures: failed, a Never-event that happened, another ending. */
 export function withOutcome(
   record: ScenarioRecord,
