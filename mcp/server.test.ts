@@ -257,7 +257,7 @@ describe("The booking MCP server", () => {
     expect(handedOff.structuredContent).toEqual({
       handed_off: true,
       notice:
-        "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. Ügyét sürgősként átadtam egy munkatársunknak, aki azonnal keresni fogja Önt.",
+        "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. A jelzését továbbítottam a kollégánknak.",
       note: "The Conversation is closed and a person at the company will take over. Nothing has been sent to the Customer: give the Customer the notice exactly as it is written, and make no further changes.",
     });
     expect(frontDesk.handoffs()).toEqual([

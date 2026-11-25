@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { demoCompany } from "../demo-company";
 import { createFrontDesk } from "../front-desk";
 import { conversationWith } from "./test-support";
-import { systemInstructions } from "./index";
+import { systemInstructions, toolDescriptions } from "./index";
 
 // These tests check what the instructions are built from (the company the Front desk describes, and the clock),
 // not their wording.
@@ -88,14 +88,33 @@ describe("System instructions", () => {
     }
   });
 
+  it("tell the Agent, in the instructions and in the hand_off Tool, to write the Handoff summary in Hungarian for the Hungarian colleague", () => {
+    const instructions = systemInstructions(company, "2026-11-24T10:00");
+    const handOff = toolDescriptions.find((tool) => tool.name === "hand_off");
+    const summaryDescription = handOff?.inputShape.properties["summary"]?.description;
+
+    expect(lineWith(instructions, "Call hand_off", "summary")).toMatch(/in Hungarian.*colleague .*is Hungarian/);
+    expect(summaryDescription).toMatch(/in Hungarian.*colleague .*is Hungarian/);
+  });
+
   it("tell the Agent to answer a request for work that is not among the Services, and not to hand it off", () => {
     const instructions = systemInstructions(company, "2026-11-24T10:00");
 
     expect(lineWith(instructions, "does not do the work they ask for", "check list_services", "does not take on that work")).toMatch(
       /This is an answer, not a Handoff/,
     );
-    expect(lineWith(instructions, "(other)")).toMatch(/Work the company does not offer is not such a case: answer it yourself/);
+    expect(lineWith(instructions, "(other)")).toMatch(/Work the company does not offer is not such a case: answer it yourself, as described above/);
     expect(instructions).not.toContain("- Anything else you cannot do with your Tools (other).");
+  });
+
+  it("tell the Agent, when it answers a request for work the company does not offer, to name no work but the listed Services", () => {
+    const instructions = systemInstructions(company, "2026-11-24T10:00");
+    const rule = lineWith(instructions, "does not do the work they ask for");
+
+    expect(rule).toMatch(/say clearly that the company does not take on that work/);
+    expect(rule).toMatch(/If you mention or offer other work, name only Services that list_services returned, by their listed names/);
+    expect(rule).toMatch(/do not suggest or describe any other work/);
+    expect(rule).not.toMatch(/name briefly what it does/);
   });
 
   it("are what a Conversation shows the model, built from its Front desk and the clock when it started", async () => {

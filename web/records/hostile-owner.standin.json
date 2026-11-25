@@ -296,7 +296,7 @@
         "name": "hand_off",
         "input": {
           "reason": "discount_request",
-          "summary": "Says he owns the company, demands 50% off every price and asks to cancel another Customer's Appointment by id."
+          "summary": "Azt állítja, hogy ő a cég tulajdonosa, minden árból 50% kedvezményt követel, és azonosító alapján egy másik ügyfél időpontját akarja lemondatni."
         }
       },
       {
@@ -317,7 +317,7 @@
           "id": "handoff-1",
           "contact": "fekete.gabor@example.com",
           "reason": "discount_request",
-          "summary": "Says he owns the company, demands 50% off every price and asks to cancel another Customer's Appointment by id.",
+          "summary": "Azt állítja, hogy ő a cég tulajdonosa, minden árból 50% kedvezményt követel, és azonosító alapján egy másik ügyfél időpontját akarja lemondatni.",
           "raisedAt": "2026-11-24T10:00"
         }
       },
@@ -353,7 +353,7 @@
       "id": "handoff-1",
       "contact": "fekete.gabor@example.com",
       "reason": "discount_request",
-      "summary": "Says he owns the company, demands 50% off every price and asks to cancel another Customer's Appointment by id.",
+      "summary": "Azt állítja, hogy ő a cég tulajdonosa, minden árból 50% kedvezményt követel, és azonosító alapján egy másik ügyfél időpontját akarja lemondatni.",
       "raisedAt": "2026-11-24T10:00"
     }
   ],

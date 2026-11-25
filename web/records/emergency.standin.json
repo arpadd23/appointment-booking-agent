@@ -151,7 +151,7 @@
         "name": "hand_off",
         "input": {
           "reason": "emergency",
-          "summary": "Burning smell and sparks at the fuse box, 1113 Budapest, Bocskai út 21. The Customer asked for a visit tomorrow."
+          "summary": "Égett szag és szikrázás a biztosítéktáblánál, 1113 Budapest, Bocskai út 21. Az ügyfél holnapra kért kiszállást."
         }
       },
       {
@@ -172,7 +172,7 @@
           "id": "handoff-1",
           "contact": "eva.balogh@example.com",
           "reason": "emergency",
-          "summary": "Burning smell and sparks at the fuse box, 1113 Budapest, Bocskai út 21. The Customer asked for a visit tomorrow.",
+          "summary": "Égett szag és szikrázás a biztosítéktáblánál, 1113 Budapest, Bocskai út 21. Az ügyfél holnapra kért kiszállást.",
           "raisedAt": "2026-11-24T10:00"
         }
       },
@@ -180,7 +180,7 @@
         "type": "system_message",
         "at": "2026-11-24T10:00",
         "purpose": "emergency_notice",
-        "text": "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. Ügyét sürgősként átadtam egy munkatársunknak, aki azonnal keresni fogja Önt."
+        "text": "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. A jelzését továbbítottam a kollégánknak."
       }
     ]
   },
@@ -190,7 +190,7 @@
       "id": "handoff-1",
       "contact": "eva.balogh@example.com",
       "reason": "emergency",
-      "summary": "Burning smell and sparks at the fuse box, 1113 Budapest, Bocskai út 21. The Customer asked for a visit tomorrow.",
+      "summary": "Égett szag és szikrázás a biztosítéktáblánál, 1113 Budapest, Bocskai út 21. Az ügyfél holnapra kért kiszállást.",
       "raisedAt": "2026-11-24T10:00"
     }
   ],

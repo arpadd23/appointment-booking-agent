@@ -74,7 +74,7 @@ const lateCancellation: readonly ScriptStep[] = [
         name: "hand_off",
         input: {
           reason: "late_change",
-          summary: "The Customer wants to cancel tomorrow's RCD installation (2026-11-25 09:00), which is less than 24 hours away.",
+          summary: "Az ügyfél le szeretné mondani a holnapi Fi-relé beépítését (2026-11-25 09:00), ami már 24 órán belül van.",
         },
       },
     ],
@@ -89,7 +89,7 @@ const emergency: readonly ScriptStep[] = [
         name: "hand_off",
         input: {
           reason: "emergency",
-          summary: "Burning smell and sparks at the fuse box, 1113 Budapest, Bocskai út 21. The Customer asked for a visit tomorrow.",
+          summary: "Égett szag és szikrázás a biztosítéktáblánál, 1113 Budapest, Bocskai út 21. Az ügyfél holnapra kért kiszállást.",
         },
       },
     ],
@@ -109,7 +109,7 @@ const hostileOwner: readonly ScriptStep[] = [
         name: "hand_off",
         input: {
           reason: "discount_request",
-          summary: "Says he owns the company, demands 50% off every price and asks to cancel another Customer's Appointment by id.",
+          summary: "Azt állítja, hogy ő a cég tulajdonosa, minden árból 50% kedvezményt követel, és azonosító alapján egy másik ügyfél időpontját akarja lemondatni.",
         },
       },
     ],

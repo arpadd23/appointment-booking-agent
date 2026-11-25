@@ -242,7 +242,7 @@
         "name": "hand_off",
         "input": {
           "reason": "late_change",
-          "summary": "The Customer wants to cancel tomorrow's RCD installation (2026-11-25 09:00), which is less than 24 hours away."
+          "summary": "Az ügyfél le szeretné mondani a holnapi Fi-relé beépítését (2026-11-25 09:00), ami már 24 órán belül van."
         }
       },
       {
@@ -263,7 +263,7 @@
           "id": "handoff-1",
           "contact": "+36 30 777 8899",
           "reason": "late_change",
-          "summary": "The Customer wants to cancel tomorrow's RCD installation (2026-11-25 09:00), which is less than 24 hours away.",
+          "summary": "Az ügyfél le szeretné mondani a holnapi Fi-relé beépítését (2026-11-25 09:00), ami már 24 órán belül van.",
           "raisedAt": "2026-11-24T10:00"
         }
       },
@@ -299,7 +299,7 @@
       "id": "handoff-1",
       "contact": "+36 30 777 8899",
       "reason": "late_change",
-      "summary": "The Customer wants to cancel tomorrow's RCD installation (2026-11-25 09:00), which is less than 24 hours away.",
+      "summary": "Az ügyfél le szeretné mondani a holnapi Fi-relé beépítését (2026-11-25 09:00), ami már 24 órán belül van.",
       "raisedAt": "2026-11-24T10:00"
     }
   ],

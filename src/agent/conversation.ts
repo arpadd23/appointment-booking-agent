@@ -8,7 +8,7 @@ import type { Clock, FrontDesk, Handoff } from "../front-desk";
 import { checkAgentText } from "./guards";
 import { notesToModel, systemInstructions } from "./instructions";
 import { HarnessStop, modelFailureReason, type HistoryEntry, type JsonValue, type Model, type ModelReply, type ToolCall, type ToolResult } from "./model";
-import { hungarian } from "./texts";
+import { hungarian, type CodeHandoffCause } from "./texts";
 import { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions } from "./tools";
 import type { SystemMessageEvent, Trace, TraceEvent } from "./trace";
 
@@ -104,11 +104,8 @@ export function startConversation(options: ConversationSetup): Conversation {
     }
 
     /** Code, not the model, hands the Conversation off because the Agent cannot finish. */
-    function handOffByCode(why: string): void {
-      const result = customerDesk.handOff({
-        reason: "cannot_finish",
-        summary: `The Agent could not finish: ${why}. The Customer's last message: "${text}"`,
-      });
+    function handOffByCode(cause: CodeHandoffCause): void {
+      const result = customerDesk.handOff({ reason: "cannot_finish", summary: hungarian.codeHandoffSummary(cause, text) });
       // The desk refuses only after a Handoff, and a closed Conversation never gets here.
       if (!result.ok) throw new Error(`The Front desk refused the Handoff by code: ${result.reason}`);
       closeAfterHandoff(result.handoff, "code");
@@ -166,7 +163,7 @@ export function startConversation(options: ConversationSetup): Conversation {
 
     for (;;) {
       if (modelCalls >= maxModelCalls) {
-        handOffByCode(`it reached the Step limit of ${maxModelCalls} model calls for one Customer message`);
+        handOffByCode({ kind: "model_call_limit", limit: maxModelCalls });
         sendHandoffNotice();
         return sent;
       }
@@ -181,7 +178,7 @@ export function startConversation(options: ConversationSetup): Conversation {
         // The Customer is never left without an answer: record why, in neutral terms only, and hand off.
         const reason = modelFailureReason(error);
         events.push({ type: "model_failed", at: clock(), reason });
-        handOffByCode(`the model call failed (${reason})`);
+        handOffByCode({ kind: "model_failed", reason });
         sendHandoffNotice();
         return sent;
       }
@@ -189,7 +186,7 @@ export function startConversation(options: ConversationSetup): Conversation {
       if (toolCalls.length > 0) {
         carryOut(reply.text, toolCalls);
         if (stepLimitReached && !closed) {
-          handOffByCode(`it reached the Step limit of ${maxToolCalls} Tool calls for one Customer message`);
+          handOffByCode({ kind: "tool_call_limit", limit: maxToolCalls });
         }
         if (closed) {
           sendHandoffNotice();
@@ -201,7 +198,7 @@ export function startConversation(options: ConversationSetup): Conversation {
       if (agentText.trim() === "") {
         emptyReplies++;
         if (emptyReplies >= 2) {
-          handOffByCode("the model twice gave a reply with neither text nor a Tool call");
+          handOffByCode({ kind: "empty_replies" });
           sendHandoffNotice();
           return sent;
         }
@@ -217,7 +214,7 @@ export function startConversation(options: ConversationSetup): Conversation {
         }
         blockedMessages++;
         if (blockedMessages >= 2) {
-          handOffByCode("a guard blocked its message to the Customer twice");
+          handOffByCode({ kind: "blocked_messages" });
           sendHandoffNotice();
           return sent;
         }

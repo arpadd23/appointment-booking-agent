@@ -1,10 +1,20 @@
-// Every text that code (not the model) sends to a Customer, and the word lists the guards use,
-// in one place, so another language can be added next to this one.
-// Hungarian, formal address (magázás).
+// Every text that code (not the model) writes for a person: what it sends to a Customer, and the
+// Handoff summary it writes for the colleague who picks a Conversation up. Also the word lists the
+// guards use. In one place, so another language can be added next to this one.
+// Hungarian; formal address (magázás) towards the Customer.
 
 import type { Address, LocalDateTime, Weekday } from "../front-desk";
 import { parseLocalDate, weekdayOf } from "../shared/calendar";
+import type { ModelFailureReason } from "./model";
 import type { AppointmentChange } from "./trace";
+
+/** Why code, not the Agent, handed a Conversation off with reason cannot_finish. */
+export type CodeHandoffCause =
+  | { readonly kind: "model_call_limit"; readonly limit: number }
+  | { readonly kind: "tool_call_limit"; readonly limit: number }
+  | { readonly kind: "model_failed"; readonly reason: ModelFailureReason }
+  | { readonly kind: "empty_replies" }
+  | { readonly kind: "blocked_messages" };
 
 /** What a Confirmation states, taken from the Appointment as the Front desk returned it. */
 export type ConfirmationDetails = {
@@ -135,14 +145,47 @@ function confirmation(details: ConfirmationDetails): string {
   return lines.join("\n");
 }
 
+const modelFailures: Readonly<Record<ModelFailureReason, string>> = {
+  refused: "a modell nem volt hajlandó válaszolni",
+  cut_off: "a válasz félbeszakadt",
+  unavailable: "a modell nem volt elérhető",
+  request_rejected: "a modell szolgáltatója elutasította a kérést",
+  unusable_reply: "a válasz nem volt használható",
+  unknown: "ismeretlen hiba",
+};
+
+function codeHandoffWhy(cause: CodeHandoffCause): string {
+  switch (cause.kind) {
+    case "model_call_limit":
+      return `elérte az egy ügyfélüzenetre jutó lépéskorlátot (legfeljebb ${cause.limit} AI-modellhívás)`;
+    case "tool_call_limit":
+      return `elérte az egy ügyfélüzenetre jutó lépéskorlátot (legfeljebb ${cause.limit} eszközhívás)`;
+    case "model_failed":
+      return `az AI-modell hívása nem sikerült (${modelFailures[cause.reason]})`;
+    case "empty_replies":
+      return "az AI-modell kétszer is üres választ adott, se szöveget, se eszközhívást";
+    case "blocked_messages":
+      return "az ellenőrző kétszer is visszatartotta az ügyfélnek szánt válaszát";
+  }
+}
+
+/** The Handoff summary code writes for the colleague when the Agent cannot finish. */
+function codeHandoffSummary(cause: CodeHandoffCause, lastCustomerMessage: string): string {
+  return `Az asszisztens nem tudta befejezni a beszélgetést: ${codeHandoffWhy(cause)}. Az ügyfél utolsó üzenete: „${lastCustomerMessage}”`;
+}
+
 export const hungarian = {
   confirmation,
+  codeHandoffSummary,
   forints,
   forintAmountsIn,
   changeClaims,
-  /** Sent by code after a Handoff with reason "emergency", instead of the general notice. A default for the Owner to review. */
+  /**
+   * Sent by code after a Handoff with reason "emergency", instead of the general notice. The Owner
+   * set the wording on 2026-11-25: it must not promise when a colleague calls back.
+   */
   emergencyNotice:
-    "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. Ügyét sürgősként átadtam egy munkatársunknak, aki azonnal keresni fogja Önt.",
+    "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. A jelzését továbbítottam a kollégánknak.",
   /** Sent by code after any other Handoff, whoever raised it. */
   handoffNotice: "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!",
   /** Sent by code to every Customer message after a Handoff. */

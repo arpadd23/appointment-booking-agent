@@ -291,7 +291,8 @@ const tools: readonly Tool[] = [
         reason: { type: "string", description: "Why the Conversation is handed off.", enum: HANDOFF_REASONS },
         summary: {
           type: "string",
-          description: "What a person at the company needs to know to pick the Conversation up. Not empty.",
+          description:
+            "What a person at the company needs to know to pick the Conversation up, written in Hungarian, because the colleague who reads it is Hungarian. Not empty.",
         },
       },
       required: ["reason", "summary"],

@@ -63,7 +63,7 @@ describe("Conversation: the Agent's message to the Customer", () => {
 const handoffNotice =
   "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!";
 const emergencyNotice =
-  "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. Ügyét sürgősként átadtam egy munkatársunknak, aki azonnal keresni fogja Önt.";
+  "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. A jelzését továbbítottam a kollégánknak.";
 const closedReply =
   "Ezt a beszélgetést már átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot.";
 
@@ -135,6 +135,17 @@ describe("Conversation: Handoff", () => {
       purpose: "emergency_notice",
       text: emergencyNotice,
     });
+  });
+
+  it("ends the safety notice by saying the report was passed on, without promising when a colleague calls back", async () => {
+    const { conversation } = conversationWith([
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "Égett szag a falból." } }] },
+    ]);
+
+    const [notice] = await conversation.customerSays("Égett szagot érzek!");
+
+    expect(notice?.text).toMatch(/A jelzését továbbítottam a kollégánknak\.$/);
+    expect(notice?.text).not.toMatch(/azonnal|hamarosan/);
   });
 
   it("answers every later Customer message with the fixed closed-Conversation reply, without calling the model", async () => {
@@ -347,6 +358,54 @@ describe("Conversation: the Step limit", () => {
 
     expect(second).toEqual([{ kind: "agent_message", text: "Lámpát nem szerelünk." }]);
     expect(frontDesk.handoffs()).toEqual([]);
+  });
+});
+
+describe("Conversation: the summary code writes when it hands off", () => {
+  const failWith = (error: Error) => () => {
+    throw error;
+  };
+  const opening = "Mit vállalnak?";
+  const summaryFor = (why: string) => `Az asszisztens nem tudta befejezni a beszélgetést: ${why}. Az ügyfél utolsó üzenete: „${opening}”`;
+
+  it.each([
+    [
+      "the model call limit",
+      [{ toolCalls: [listServicesCall("call-1")] }, { toolCalls: [listServicesCall("call-2")] }],
+      { maxModelCalls: 2 },
+      "elérte az egy ügyfélüzenetre jutó lépéskorlátot (legfeljebb 2 AI-modellhívás)",
+    ],
+    [
+      "the Tool call limit",
+      [{ toolCalls: [listServicesCall("call-1"), listServicesCall("call-2")] }],
+      { maxToolCalls: 1 },
+      "elérte az egy ügyfélüzenetre jutó lépéskorlátot (legfeljebb 1 eszközhívás)",
+    ],
+    [
+      "a failed model call",
+      [failWith(new ModelFailure("unavailable", "The API was overloaded."))],
+      {},
+      "az AI-modell hívása nem sikerült (a modell nem volt elérhető)",
+    ],
+    [
+      "a failed model call for a reason no Model gave",
+      [failWith(new Error("Something broke."))],
+      {},
+      "az AI-modell hívása nem sikerült (ismeretlen hiba)",
+    ],
+    ["two empty replies", [{}, {}], {}, "az AI-modell kétszer is üres választ adott, se szöveget, se eszközhívást"],
+    [
+      "two blocked messages",
+      [{ text: "Kb. 20 000 Ft." }, { text: "Kb. 25 000 Ft." }],
+      {},
+      "az ellenőrző kétszer is visszatartotta az ügyfélnek szánt válaszát",
+    ],
+  ] as const)("writes it in Hungarian for the colleague, after %s", async (_cause, script, limits, why) => {
+    const { conversation, frontDesk } = conversationWith([...script], limits);
+
+    await conversation.customerSays(opening);
+
+    expect(frontDesk.handoffs()).toMatchObject([{ reason: "cannot_finish", summary: summaryFor(why) }]);
   });
 });
 
