@@ -277,7 +277,7 @@ describe("The booking MCP server", () => {
     expect(handedOff.structuredContent).toEqual(
       expect.objectContaining({
         handed_off: true,
-        notice: "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!",
+        notice: "A kérését továbbítottam a kollégánknak.",
       }),
     );
   });
@@ -312,7 +312,7 @@ describe("The booking MCP server", () => {
     expect(handedOff.structuredContent).toEqual(
       expect.objectContaining({
         handed_off: true,
-        notice: "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!",
+        notice: "A kérését továbbítottam a kollégánknak.",
       }),
     );
   });

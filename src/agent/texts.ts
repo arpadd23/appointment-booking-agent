@@ -194,8 +194,14 @@ export const hungarian = {
    */
   discountHandoffNotice: (serviceName: string, listedPriceForints: number) =>
     `A kért szolgáltatás (${serviceName}) listaára ${forints(listedPriceForints)}. Az árengedményre vonatkozó kérését továbbítottam a kollégánknak.`,
-  /** Sent by code after any other Handoff, whoever raised it. */
-  handoffNotice: "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!",
-  /** Sent by code to every Customer message after a Handoff. */
-  conversationClosed: "Ezt a beszélgetést már átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot.",
+  /**
+   * Sent by code after any other Handoff, whoever raised it. The Owner's wording, following the
+   * Owner's rule of 2026-11-25: it does not promise when a colleague gets in touch.
+   */
+  handoffNotice: "A kérését továbbítottam a kollégánknak.",
+  /**
+   * Sent by code to every Customer message after a Handoff. Follows the Owner's rule of
+   * 2026-11-25: like the other notices after a Handoff, it does not promise a time.
+   */
+  conversationClosed: "A kérését már továbbítottam a kollégánknak.",
 };

@@ -10,8 +10,7 @@ const now = fixedClock("2026-11-24T10:00");
 const kata = { name: "Kiss Kata", contact: "+36 30 123 4567" };
 const katasHome = { postcode: "1114", city: "Budapest", street: "Bartók Béla út 12." };
 const peter = { name: "Nagy Péter", contact: "peter.nagy@example.com" };
-const handoffNotice =
-  "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!";
+const handoffNotice = "A kérését továbbítottam a kollégánknak.";
 
 const emergencyNotice =
   "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. A jelzését továbbítottam a kollégánknak.";

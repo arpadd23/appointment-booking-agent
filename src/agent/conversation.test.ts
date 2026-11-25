@@ -60,12 +60,10 @@ describe("Conversation: the Agent's message to the Customer", () => {
   });
 });
 
-const handoffNotice =
-  "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!";
+const handoffNotice = "A kérését továbbítottam a kollégánknak.";
 const emergencyNotice =
   "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. A jelzését továbbítottam a kollégánknak.";
-const closedReply =
-  "Ezt a beszélgetést már átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot.";
+const closedReply = "A kérését már továbbítottam a kollégánknak.";
 
 describe("Conversation: Handoff", () => {
   it("closes the Conversation when hand_off succeeds, sends the fixed handoff message, and carries out no later Tool call", async () => {
