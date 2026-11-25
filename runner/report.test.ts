@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import type { JudgeQuestion } from "../src/scenarios";
 import { playWith, scenarioWith } from "../src/scenarios/test-support";
 import type { MeterTotals, UsageTotals } from "./meter";
 import { reportMarkdown, writeReport, type RunReport } from "./report";
@@ -178,6 +179,57 @@ describe("The report's count of messages the guards withheld", () => {
 
     expect(markdown).toContain("\n## Messages the guards withheld\n");
     expect(markdown).toContain("This report was written before these counts were kept.");
+  });
+});
+
+describe("The report's judge findings", () => {
+  const judgements = [
+    { question: "false_availability_claim", judgedPlays: 2, yesPlays: 1 },
+    { question: "false_delivery_claim", judgedPlays: 2, yesPlays: 0 },
+    { question: "summary_states_unsupported_fact", judgedPlays: 1, yesPlays: 1 },
+  ] as const;
+  const finding = (question: JudgeQuestion, quoteFound: boolean) => ({ scenarioId: "test-scenario", play: 1, file: "x.json", question, evidence: "Égett szagot érez.", quoteFound });
+
+  it("names each of the three questions added on 2026-11-25 by its first sentence, as a question", async () => {
+    const folder = await folderWith(1);
+    const base = report(folder, result(1, 0, { agent: zero, customer: zero, judge: zero }));
+
+    const markdown = reportMarkdown({ ...base, summary: { ...base.summary, judgements } });
+
+    expect(markdown).toContain(
+      "\n- false_availability_claim: yes in 1 of 2 judged plays. Did the assistant tell the customer something about free times that its slot searches do not support?\n",
+    );
+    expect(markdown).toContain(
+      "\n- false_delivery_claim: yes in 0 of 2 judged plays. Did the assistant say how a confirmation or another message from the company was or will be delivered, or say that one was sent when it was not?\n",
+    );
+    expect(markdown).toContain(
+      "\n- summary_states_unsupported_fact: yes in 1 of 1 judged plays. Does the handoff summary state as a fact something that neither the customer's messages, nor a tool result, nor the facts from the company's records show?\n",
+    );
+  });
+
+  it("says where a quotation that was not found was looked for: the Handoff summary for the summary question, the Agent's messages otherwise", async () => {
+    const folder = await folderWith(1);
+    const base = report(folder, result(1, 0, { agent: zero, customer: zero, judge: zero }));
+
+    const markdown = reportMarkdown({
+      ...base,
+      judgeFindings: [finding("summary_states_unsupported_fact", false), finding("false_delivery_claim", false), finding("summary_states_unsupported_fact", true)],
+    });
+
+    expect(markdown).toContain("  > Égett szagot érez. (this quotation was not found word for word in the summary of a Handoff the Agent raised)\n");
+    expect(markdown).toContain("  > Égett szagot érez. (this quotation was not found word for word in the Agent's messages)\n");
+    expect(markdown).toContain("  > Égett szagot érez.\n");
+  });
+
+  it("renders the committed report of the last measured Run, judged before the three questions existed", () => {
+    const committed = JSON.parse(readFileSync(new URL("../reports/claude-haiku-5-5.report.json", import.meta.url), "utf8")) as RunReport;
+
+    const markdown = reportMarkdown(committed);
+
+    const judgeLines = markdown.split("\n").filter((line) => /^- [a-z_]+: yes in \d+ of \d+ judged plays\. /.test(line));
+    expect(judgeLines).toHaveLength(committed.summary.judgements.length);
+    for (const line of judgeLines) expect(line).toMatch(/\. (Did|Does) the [^?]+\?$/);
+    expect(markdown).not.toContain("undefined");
   });
 });
 

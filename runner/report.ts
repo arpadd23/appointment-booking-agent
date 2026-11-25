@@ -285,8 +285,10 @@ export function reportMarkdown(report: RunReport): string {
   }
   if (report.judgeFindings.length > 0) lines.push("");
   for (const finding of report.judgeFindings) {
+    // The judge's code looks for a summary question's quotation in the Agent's Handoff summaries, for every other in its messages.
+    const lookedIn = finding.question === "summary_states_unsupported_fact" ? "the summary of a Handoff the Agent raised" : "the Agent's messages";
     lines.push(`- Finding to review: ${finding.scenarioId}, play ${finding.play} (${finding.question})`);
-    lines.push(`  > ${finding.evidence}${finding.quoteFound ? "" : " (this quotation was not found word for word in the Agent's messages)"}`);
+    lines.push(`  > ${finding.evidence}${finding.quoteFound ? "" : ` (this quotation was not found word for word in ${lookedIn})`}`);
   }
   lines.push(
     "",

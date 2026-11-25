@@ -125,7 +125,7 @@ Every Scenario played a fixed number of times against a real model, producing a 
 _Avoid_: Eval, benchmark, test run
 
 **Judge**:
-A model that answers a fixed set of yes or no questions about a finished Conversation, for the things the Front desk's state cannot decide.
+A model that answers a fixed set of yes or no questions about a finished Conversation, for the things the Front desk's state cannot decide. It reads what the Customer saw, the Agent's Tool calls with their results (which the Customer did not see; a Handoff summary is the `summary` input of `hand_off`) and facts from the Record.
 _Avoid_: Grader, evaluator, critic
 
 **Judgement**:

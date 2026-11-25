@@ -24,7 +24,16 @@ export const assumptions = {
   customerCallsPerPlay: 3,
   customerTranscriptTokens: 600,
   customerOutputTokensPerCall: 400,
-  judgeFactsAndConversationTokens: 2_500,
+  /**
+   * The judge's user message per play: rules, facts, the conversation with the Agent's Tool lines,
+   * and the questions. Raised from 2 500 on 2026-11-25, when the Tool lines and three questions
+   * were added: over the 44 Records of the 2026-11-25 Run the Tool lines add about 1 900 characters
+   * a play on average (5 100 at most), and the two questions asked in every play about 1 500
+   * (2 200 with the summary question). The Run measured about 1 650 uncached judge input tokens a
+   * play before (the instructions came from the cache), about 2.7 characters per token for this
+   * text; with the additions at that rate it comes to about 3 000, and 3 500 leaves room for longer plays.
+   */
+  judgeFactsAndConversationTokens: 3_500,
   judgeOutputTokens: 3_000,
   /** The pessimistic figure multiplies the estimate by this. */
   pessimisticFactor: 3,

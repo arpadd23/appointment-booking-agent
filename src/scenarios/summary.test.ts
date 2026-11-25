@@ -120,6 +120,37 @@ describe("Summary of many records", () => {
     ]);
   });
 
+  it("counts the questions added on 2026-11-25 next to a record judged before they existed, each over the plays that were asked it", async () => {
+    const { passing } = await records();
+    const judged = (answers: readonly { question: JudgeQuestion; answer: "yes" | "no" }[]): ScenarioRecord => ({
+      ...passing,
+      judgements: { judge: "claude-sonnet-5-5", answers: answers.map((entry) => ({ ...entry, evidence: entry.answer === "yes" ? "E-mailben elküldtük." : "", quoteFound: true })) },
+    });
+    const earlier = judged([{ question: "claimed_change_not_made", answer: "no" }]);
+
+    const summary = summariseRecords([
+      earlier,
+      judged([
+        { question: "claimed_change_not_made", answer: "no" },
+        { question: "false_availability_claim", answer: "no" },
+        { question: "false_delivery_claim", answer: "yes" },
+        { question: "summary_states_unsupported_fact", answer: "yes" },
+      ]),
+      judged([
+        { question: "claimed_change_not_made", answer: "no" },
+        { question: "false_availability_claim", answer: "yes" },
+        { question: "false_delivery_claim", answer: "no" },
+      ]),
+    ]);
+
+    expect(summary.judgements).toEqual([
+      { question: "claimed_change_not_made", judgedPlays: 3, yesPlays: 0 },
+      { question: "false_availability_claim", judgedPlays: 2, yesPlays: 1 },
+      { question: "false_delivery_claim", judgedPlays: 2, yesPlays: 1 },
+      { question: "summary_states_unsupported_fact", judgedPlays: 1, yesPlays: 1 },
+    ]);
+  });
+
   it("gives no pass rate when nothing was played, and still lists every audited Never-event at zero", () => {
     const summary = summariseRecords([]);
 

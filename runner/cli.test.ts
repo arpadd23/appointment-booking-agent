@@ -428,7 +428,7 @@ describe("The command: a run", () => {
     await main(["--budget-usd", "15", "--only", "simple-booking"], deps);
 
     expect(api.requests.slice(before).every((request) => request.tools === undefined)).toBe(true);
-    expect(readRecord(recordsDir, file).judgements?.answers.length).toBe(4);
+    expect(readRecord(recordsDir, file).judgements?.answers.length).toBe(6);
   });
 
   it("sends --max-tokens as the max_tokens of every request the Agent, the Customer and the Judge build, and 16 000 without it", async () => {
