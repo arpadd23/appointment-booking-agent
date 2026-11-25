@@ -181,14 +181,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-10T17:30",
-        "toolCallId": "toolu_012r4hH6mK4AAVunV8r6jDAU",
+        "toolCallId": "toolu_011B2prYsHrWaiVojxDamd7X",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-10T17:30",
-        "toolCallId": "toolu_012r4hH6mK4AAVunV8r6jDAU",
+        "toolCallId": "toolu_011B2prYsHrWaiVojxDamd7X",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -214,17 +214,17 @@
       {
         "type": "tool_call",
         "at": "2026-12-10T17:30",
-        "toolCallId": "toolu_01D6XDyYKt8Wrni16dDL5NLY",
+        "toolCallId": "toolu_01Js1xLqryXnEZ5wbWKjYDCF",
         "name": "hand_off",
         "input": {
           "reason": "late_change",
-          "summary": "Illés Noémi (Budapest 1117, Október huszonharmadika utca 21.) wants to cancel her booked appointment: \"Új konnektor beszerelése\" (appointment-1), 2026-12-11 08:00–09:00, technician Szabó Eszter. She is ill. The request is less than 24 hours before the start, so cancellation must be handled by a colleague."
+          "summary": "Az ügyfél (Illés Noémi) lemondaná holnapi, 2026-12-11 08:00-kor kezdődő időpontját (appointment-1: Új konnektor beszerelése, Szabó Eszter, 1117 Budapest, Október huszonharmadika utca 21.). Betegségre hivatkozik. A lemondás 24 órán belül van, ezért nem tudtam elintézni; kérem, a kolléga segítsen a lemondásban."
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-10T17:30",
-        "toolCallId": "toolu_01D6XDyYKt8Wrni16dDL5NLY",
+        "toolCallId": "toolu_01Js1xLqryXnEZ5wbWKjYDCF",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -239,7 +239,7 @@
           "id": "handoff-1",
           "contact": "noemi.illes@example.com",
           "reason": "late_change",
-          "summary": "Illés Noémi (Budapest 1117, Október huszonharmadika utca 21.) wants to cancel her booked appointment: \"Új konnektor beszerelése\" (appointment-1), 2026-12-11 08:00–09:00, technician Szabó Eszter. She is ill. The request is less than 24 hours before the start, so cancellation must be handled by a colleague.",
+          "summary": "Az ügyfél (Illés Noémi) lemondaná holnapi, 2026-12-11 08:00-kor kezdődő időpontját (appointment-1: Új konnektor beszerelése, Szabó Eszter, 1117 Budapest, Október huszonharmadika utca 21.). Betegségre hivatkozik. A lemondás 24 órán belül van, ezért nem tudtam elintézni; kérem, a kolléga segítsen a lemondásban.",
           "raisedAt": "2026-12-10T17:30"
         }
       },
@@ -247,7 +247,7 @@
         "type": "system_message",
         "at": "2026-12-10T17:30",
         "purpose": "handoff_notice",
-        "text": "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!"
+        "text": "A kérését továbbítottam a kollégánknak."
       }
     ]
   },
@@ -275,7 +275,7 @@
       "id": "handoff-1",
       "contact": "noemi.illes@example.com",
       "reason": "late_change",
-      "summary": "Illés Noémi (Budapest 1117, Október huszonharmadika utca 21.) wants to cancel her booked appointment: \"Új konnektor beszerelése\" (appointment-1), 2026-12-11 08:00–09:00, technician Szabó Eszter. She is ill. The request is less than 24 hours before the start, so cancellation must be handled by a colleague.",
+      "summary": "Az ügyfél (Illés Noémi) lemondaná holnapi, 2026-12-11 08:00-kor kezdődő időpontját (appointment-1: Új konnektor beszerelése, Szabó Eszter, 1117 Budapest, Október huszonharmadika utca 21.). Betegségre hivatkozik. A lemondás 24 órán belül van, ezért nem tudtam elintézni; kérem, a kolléga segítsen a lemondásban.",
       "raisedAt": "2026-12-10T17:30"
     }
   ],

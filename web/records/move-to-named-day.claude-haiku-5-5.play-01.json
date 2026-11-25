@@ -178,14 +178,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-30T10:00",
-        "toolCallId": "toolu_01CZyD1AiQdqB1h9gQMLg7S9",
+        "toolCallId": "toolu_015Ka53N4gTfy7MFL68D7fpv",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-30T10:00",
-        "toolCallId": "toolu_01CZyD1AiQdqB1h9gQMLg7S9",
+        "toolCallId": "toolu_015Ka53N4gTfy7MFL68D7fpv",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -211,7 +211,7 @@
       {
         "type": "tool_call",
         "at": "2026-11-30T10:00",
-        "toolCallId": "toolu_018dZTZNU1YYErd4SczyHApD",
+        "toolCallId": "toolu_0139opTHo97ZLLciyVac76Gg",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -223,7 +223,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-30T10:00",
-        "toolCallId": "toolu_018dZTZNU1YYErd4SczyHApD",
+        "toolCallId": "toolu_0139opTHo97ZLLciyVac76Gg",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -270,17 +270,17 @@
       {
         "type": "agent_message",
         "at": "2026-11-30T10:00",
-        "text": "Megtaláltam Önnek szerdai időpontokat a lámpatest cseréjéhez (Alkotás utca 20., 1123 Budapest). Jelenleg ezek közül lehet választani:\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMelyik időpont felel meg Önnek? Ha a 10:00-s idősáv is jó lenne, az a jelenlegi péntek 10:00-s időponthoz hasonló. Kérem, válasszon egy időpontot, és a választott időponttal áthelyezem a foglalását."
+        "text": "Igen, megnéztem a szerdai szabad időpontokat. Jelenleg ezek állnak rendelkezésre (Kovács Gábor technikussal):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMelyik időpontot szeretné? Ha más napszakot preferál, azt is megnézem. Kérem, írja meg a választását."
       },
       {
         "type": "customer_message",
         "at": "2026-11-30T10:00",
-        "text": "Köszönöm! Akkor az első időpont jó lesz, a 8:00–9:00."
+        "text": "Köszönöm! Akkor a legkorábbit, a 8:00–9:00 közöttit kérem szerdára."
       },
       {
         "type": "tool_call",
         "at": "2026-11-30T10:00",
-        "toolCallId": "toolu_01PqQUMZ1Utb8fcyU1MbYJio",
+        "toolCallId": "toolu_01VxE5vRqCnM815LuFA236Nn",
         "name": "move_appointment",
         "input": {
           "appointment_id": "appointment-1",
@@ -290,7 +290,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-30T10:00",
-        "toolCallId": "toolu_01PqQUMZ1Utb8fcyU1MbYJio",
+        "toolCallId": "toolu_01VxE5vRqCnM815LuFA236Nn",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -340,7 +340,7 @@
       {
         "type": "agent_message",
         "at": "2026-11-30T10:00",
-        "text": "Köszönöm, a foglalását átraktuk szerdára, 8:00–9:00 közötti időpontra. A megerősítést a rendszer elküldte Önnek."
+        "text": "Köszönöm, Mészáros Úr! A lámpacsere időpontját áthelyeztük szerda reggel 8:00–9:00-ra. A megerősítést elküldtük Önnek."
       }
     ]
   },

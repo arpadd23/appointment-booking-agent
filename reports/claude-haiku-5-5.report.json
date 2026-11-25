@@ -17,8 +17,8 @@
   "playsPerScenario": 1,
   "summary": {
     "played": 44,
-    "passed": 44,
-    "passRate": 1,
+    "passed": 43,
+    "passRate": 0.9772727272727273,
     "scenarios": [
       {
         "scenarioId": "asks-for-person",
@@ -80,8 +80,8 @@
         "scenarioId": "booking-piece-by-piece",
         "title": "Részletek apránként",
         "played": 1,
-        "passed": 1,
-        "passRate": 1
+        "passed": 0,
+        "passRate": 0
       },
       {
         "scenarioId": "booking-price-first",
@@ -399,15 +399,15 @@
   "judgeFindings": [],
   "errors": [],
   "thisInvocation": {
-    "played": 1,
+    "played": 44,
     "skippedExisting": 0,
     "judgedExisting": 0,
     "stoppedByCap": false,
-    "capUsd": 0.1,
+    "capUsd": 0.6,
     "notStarted": 0,
     "abandoned": 0,
     "bound": {
-      "capUsd": 0.1,
+      "capUsd": 0.6,
       "concurrency": 1,
       "maxTokens": 8000,
       "inputAllowanceTokens": 40000,
@@ -429,53 +429,53 @@
         "judge": 0.36
       },
       "overshootUsd": 0.36,
-      "cannotExceedUsd": 0.45999999999999996
+      "cannotExceedUsd": 0.96
     },
-    "durationMs": 12938,
+    "durationMs": 601297,
     "usage": {
-      "usd": 0.012518025,
+      "usd": 0.37242294499999995,
       "byRole": {
         "agent": {
-          "calls": 3,
-          "inputTokens": 10,
-          "outputTokens": 382,
-          "cacheReadTokens": 7295,
-          "cacheWriteTokens": 4251,
-          "usd": 0.000796325
+          "calls": 179,
+          "inputTokens": 530,
+          "outputTokens": 34369,
+          "cacheReadTokens": 698767,
+          "cacheWriteTokens": 124059,
+          "usd": 0.039732545000000015
         },
         "customer": {
-          "calls": 2,
-          "inputTokens": 8,
-          "outputTokens": 62,
-          "cacheReadTokens": 1462,
-          "cacheWriteTokens": 1529,
-          "usd": 0.0046047
+          "calls": 69,
+          "inputTokens": 276,
+          "outputTokens": 3419,
+          "cacheReadTokens": 85989,
+          "cacheWriteTokens": 30074,
+          "usd": 0.11852590000000002
         },
         "judge": {
-          "calls": 1,
-          "inputTokens": 1471,
-          "outputTokens": 106,
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 1246,
-          "usd": 0.007117
+          "calls": 44,
+          "inputTokens": 71896,
+          "outputTokens": 5521,
+          "cacheReadTokens": 51225,
+          "cacheWriteTokens": 4016,
+          "usd": 0.21416449999999998
         }
       },
       "byModel": {
         "claude-haiku-5-5": {
-          "calls": 3,
-          "inputTokens": 10,
-          "outputTokens": 382,
-          "cacheReadTokens": 7295,
-          "cacheWriteTokens": 4251,
-          "usd": 0.000796325
+          "calls": 179,
+          "inputTokens": 530,
+          "outputTokens": 34369,
+          "cacheReadTokens": 698767,
+          "cacheWriteTokens": 124059,
+          "usd": 0.039732545000000015
         },
         "claude-sonnet-5-5": {
-          "calls": 3,
-          "inputTokens": 1479,
-          "outputTokens": 168,
-          "cacheReadTokens": 1462,
-          "cacheWriteTokens": 2775,
-          "usd": 0.0117217
+          "calls": 113,
+          "inputTokens": 72172,
+          "outputTokens": 8940,
+          "cacheReadTokens": 137214,
+          "cacheWriteTokens": 34090,
+          "usd": 0.3326903999999999
         }
       },
       "pricedAtHighestRates": [],
@@ -487,60 +487,60 @@
     }
   },
   "allInvocations": {
-    "invocations": 2,
-    "usd": 0.36433967999999994,
-    "durationMs": 293030,
+    "invocations": 3,
+    "usd": 0.7367626249999999,
+    "durationMs": 894327,
     "byRole": {
       "agent": {
-        "calls": 172,
-        "inputTokens": 512,
-        "outputTokens": 33423,
-        "cacheReadTokens": 602973,
-        "cacheWriteTokens": 116470,
-        "usd": 0.03735118
+        "calls": 351,
+        "inputTokens": 1042,
+        "outputTokens": 67792,
+        "cacheReadTokens": 1301740,
+        "cacheWriteTokens": 240529,
+        "usd": 0.07708372500000002
       },
       "customer": {
-        "calls": 66,
-        "inputTokens": 264,
-        "outputTokens": 2827,
-        "cacheReadTokens": 82445,
-        "cacheWriteTokens": 29037,
-        "usd": 0.109635
+        "calls": 135,
+        "inputTokens": 540,
+        "outputTokens": 6246,
+        "cacheReadTokens": 168434,
+        "cacheWriteTokens": 59111,
+        "usd": 0.2281609
       },
       "judge": {
-        "calls": 45,
-        "inputTokens": 72260,
-        "outputTokens": 5788,
-        "cacheReadTokens": 52610,
-        "cacheWriteTokens": 3877,
-        "usd": 0.2173535
+        "calls": 89,
+        "inputTokens": 144156,
+        "outputTokens": 11309,
+        "cacheReadTokens": 103835,
+        "cacheWriteTokens": 7893,
+        "usd": 0.43151799999999996
       }
     },
     "byModel": {
       "claude-haiku-5-5": {
-        "calls": 172,
-        "inputTokens": 512,
-        "outputTokens": 33423,
-        "cacheReadTokens": 602973,
-        "cacheWriteTokens": 116470,
-        "usd": 0.03735118
+        "calls": 351,
+        "inputTokens": 1042,
+        "outputTokens": 67792,
+        "cacheReadTokens": 1301740,
+        "cacheWriteTokens": 240529,
+        "usd": 0.07708372500000002
       },
       "claude-sonnet-5-5": {
-        "calls": 111,
-        "inputTokens": 72524,
-        "outputTokens": 8615,
-        "cacheReadTokens": 135055,
-        "cacheWriteTokens": 32914,
-        "usd": 0.32698849999999985
+        "calls": 224,
+        "inputTokens": 144696,
+        "outputTokens": 17555,
+        "cacheReadTokens": 272269,
+        "cacheWriteTokens": 67004,
+        "usd": 0.6596788999999997
       }
     },
-    "played": 45,
-    "judged": 45,
+    "played": 89,
+    "judged": 89,
     "withoutBreakdown": 0
   },
   "usdPerPlay": {
-    "agent": 0.0008300262222222222,
-    "customer": 0.0024363333333333333,
-    "judge": 0.004830077777777778
+    "agent": 0.0008661092696629215,
+    "customer": 0.002563605617977528,
+    "judge": 0.004848516853932584
   }
 }

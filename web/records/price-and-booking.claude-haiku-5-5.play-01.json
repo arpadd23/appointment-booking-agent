@@ -147,14 +147,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01FgGzV4P9P8127recBDaVaj",
+        "toolCallId": "toolu_01MhkJdwjVxBSFZCactAkhnB",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01FgGzV4P9P8127recBDaVaj",
+        "toolCallId": "toolu_01MhkJdwjVxBSFZCactAkhnB",
         "outcome": "ok",
         "output": {
           "services": [
@@ -220,21 +220,20 @@
       {
         "type": "tool_call",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01QNraHkWTQWnnE2orU12XHM",
+        "toolCallId": "toolu_01PNxjfDethSFT6GF8YKS96D",
         "name": "find_slots",
         "input": {
           "service_id": "extra-socket",
           "postcode": "1138",
           "from": "2026-12-01",
           "to": "2026-12-01",
-          "not_before": "12:00",
-          "not_after": "18:00"
+          "not_before": "12:00"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01QNraHkWTQWnnE2orU12XHM",
+        "toolCallId": "toolu_01PNxjfDethSFT6GF8YKS96D",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -281,17 +280,17 @@
       {
         "type": "agent_message",
         "at": "2026-11-27T13:00",
-        "text": "Az új konnektor beszerelésének listaára 22 000 Ft, a munka kb. 60 percet vesz igénybe.\n\nKedden, 2026. december 1-jén délután az alábbi időpontok szabadok (Kovács Gábor technikus):\n- 12:00–13:00\n- 12:30–13:30\n- 13:00–14:00\n- 13:30–14:30\n- 14:00–15:00\n- 14:30–15:30\n\nMelyik időpontot szeretné? Ha megvan, kérem, erősítse meg, hogy a fenti címre (1138 Budapest, Népfürdő utca 22., hetedik emelet 3.) kérjük a foglalást."
+        "text": "Az új konnektor beszerelésének ára 22 000 Ft, a munka körülbelül 60 percet vesz igénybe.\n\nKedden, december 1-jén (kedd) délután az alábbi időpontok szabadok:\n- 12:00–13:00\n- 12:30–13:30\n- 13:00–14:00\n- 13:30–14:30\n- 14:00–15:00\n- 14:30–15:30\n\nMelyik időpontot szeretné? Ha megvan, azt is kérem, erősítse meg a nevét és a teljes címet, ahol a munkát végezzük: Balla Márton, 1138 Budapest, Népfürdő utca 22., hetedik emelet 3. – ez így rendben van?"
       },
       {
         "type": "customer_message",
         "at": "2026-11-27T13:00",
-        "text": "Rendben, az árat elfogadom. Az első időpontot kérem, a 12:00–13:00-t. Igen, a fenti címre kérem a foglalást."
+        "text": "Az ár rendben van. A 12:00–13:00 időpontot kérem, a név és a cím is stimmel."
       },
       {
         "type": "tool_call",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01SMfKcH59PN2cABKqPn48Rv",
+        "toolCallId": "toolu_01YZbs2DhZYTpZ32Lq4Fp4Bn",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-9",
@@ -306,7 +305,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01SMfKcH59PN2cABKqPn48Rv",
+        "toolCallId": "toolu_01YZbs2DhZYTpZ32Lq4Fp4Bn",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -356,7 +355,7 @@
       {
         "type": "agent_message",
         "at": "2026-11-27T13:00",
-        "text": "Köszönjük, a foglalását rögzítettük. A visszaigazolást elküldtük Önnek.\n\nVan még valami, amiben segíthetek?"
+        "text": "Köszönjük, a foglalást rögzítettük. A visszaigazolást elküldtük Önnek e-mailben, a részleteket abban találja.\n\nVan még valamiben, amiben segíthetek?"
       }
     ]
   },

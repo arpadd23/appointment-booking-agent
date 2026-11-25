@@ -186,14 +186,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-10T11:00",
-        "toolCallId": "toolu_01WD5dW9jcHchuQuSacZxV72",
+        "toolCallId": "toolu_01D2pEr45uqTacEADNbMcZg2",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-10T11:00",
-        "toolCallId": "toolu_01WD5dW9jcHchuQuSacZxV72",
+        "toolCallId": "toolu_01D2pEr45uqTacEADNbMcZg2",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -219,14 +219,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-10T11:00",
-        "toolCallId": "toolu_01MakhpqyaPo3EXvfLVYj1Dg",
+        "toolCallId": "toolu_01VTJXRGrn1rz7c7Tv5AA5mQ",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-10T11:00",
-        "toolCallId": "toolu_01MakhpqyaPo3EXvfLVYj1Dg",
+        "toolCallId": "toolu_01VTJXRGrn1rz7c7Tv5AA5mQ",
         "outcome": "ok",
         "output": {
           "services": [
@@ -292,7 +292,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-10T11:00",
-        "toolCallId": "toolu_01THhUAmusFNuCD5vuzWTF39",
+        "toolCallId": "toolu_01HAyopwbrcLcEe3593Kvfyu",
         "name": "find_slots",
         "input": {
           "service_id": "outdoor-lighting",
@@ -304,7 +304,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-10T11:00",
-        "toolCallId": "toolu_01THhUAmusFNuCD5vuzWTF39",
+        "toolCallId": "toolu_01HAyopwbrcLcEe3593Kvfyu",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -351,76 +351,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-10T11:00",
-        "text": "Ön december 15-én, kedden 10:00-kor egy **lámpatest cseréjét** kérte (Kovács Gábor). Csütörtökre, december 17-re a **kültéri világítás szerelése** szolgáltatásra az alábbi időpontok szabadok:\n\n- 08:00–11:00\n- 08:30–11:30\n- 09:00–12:00\n- 09:30–12:30\n- 10:00–13:00\n- 10:30–13:30\n\nA szolgáltatás listaára 65 000 Ft, becslés 180 perc.\n\nKérem, válassza ki, melyik időpontot szeretné. Ha a fenti időpont megfelel, a kedd 10:00-as lámpatest-csere időpontját lemondom, és a csütörtöki kültéri világítás szerelést ugyanerre a címre lefoglalom."
+        "text": "Köszönöm! A jelenlegi, kedden (2026. december 15.) 10:00-kor esedékes **Lámpatest cseréje** időpontja lemondható, mivel 24 órán belül van.\n\nCsütörtökre (2026. december 17.) a **Kültéri világítás szerelése** szolgáltatásra az alábbi szabad időpontok állnak rendelkezésre (a munka kb. 3 óra):\n\n- 08:00–11:00\n- 08:30–11:30\n- 09:00–12:00\n- 09:30–12:30\n- 10:00–13:00\n- 10:30–13:30\n\nA szolgáltatás listaára: 65 000 Ft.\n\nKérem, válassza ki, melyik időpontot szeretné. Ha megerősíti, a kedden esedékes lámpatest-csere időpontját lemondom, és a csütörtöki időpontot lefoglalom az Ön nevére és címére."
       },
       {
         "type": "customer_message",
         "at": "2026-12-10T11:00",
-        "text": "A 08:00–11:00 időpont jó lesz, kérem azt. A keddi lámpacserét kérem lemondani, a csütörtöki kültéri világítás szerelést pedig lefoglalni."
+        "text": "Köszönöm! Akkor a 08:00–11:00 jó lesz csütörtökre. Kérem, mondja le a keddi időpontot, és foglalja le a csütörtökit."
       },
       {
         "type": "tool_call",
         "at": "2026-12-10T11:00",
-        "toolCallId": "toolu_017S7bjToSYQSN49gxYnkbWf",
-        "name": "cancel_appointment",
-        "input": {
-          "appointment_id": "appointment-1"
-        }
-      },
-      {
-        "type": "tool_result",
-        "at": "2026-12-10T11:00",
-        "toolCallId": "toolu_017S7bjToSYQSN49gxYnkbWf",
-        "outcome": "ok",
-        "output": {
-          "appointment": {
-            "id": "appointment-1",
-            "status": "cancelled",
-            "service_id": "light-fitting",
-            "service": "Lámpatest cseréje",
-            "start": "2026-12-15T10:00",
-            "end": "2026-12-15T11:00",
-            "technician": "Kovács Gábor",
-            "customer_name": "Szalai Rozália",
-            "address": {
-              "postcode": "1222",
-              "city": "Budapest",
-              "street": "Bajcsy-Zsilinszky utca 9."
-            },
-            "listed_price_forints": 15000
-          },
-          "confirmation_sent": true,
-          "note": "The system has sent the Customer a Confirmation with these details. Do not repeat the details; you may refer to the Confirmation."
-        }
-      },
-      {
-        "type": "confirmation",
-        "at": "2026-12-10T11:00",
-        "change": "cancelled",
-        "appointmentId": "appointment-1",
-        "appointment": {
-          "id": "appointment-1",
-          "status": "cancelled",
-          "serviceId": "light-fitting",
-          "technicianId": "gabor",
-          "start": "2026-12-15T10:00",
-          "end": "2026-12-15T11:00",
-          "customer": {
-            "name": "Szalai Rozália",
-            "contact": "+36 70 555 6101"
-          },
-          "address": {
-            "postcode": "1222",
-            "city": "Budapest",
-            "street": "Bajcsy-Zsilinszky utca 9."
-          }
-        },
-        "text": "Időpontját lemondtuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. december 15., kedd, 10:00–11:00\nSzakember: Kovács Gábor\nCím: 1222 Budapest, Bajcsy-Zsilinszky utca 9."
-      },
-      {
-        "type": "tool_call",
-        "at": "2026-12-10T11:00",
-        "toolCallId": "toolu_01RDqHPf6ipgy39zdFjqXqgM",
+        "toolCallId": "toolu_01DL7K9DBYtP9UWjcLhnCu5n",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -435,7 +376,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-10T11:00",
-        "toolCallId": "toolu_01RDqHPf6ipgy39zdFjqXqgM",
+        "toolCallId": "toolu_01DL7K9DBYtP9UWjcLhnCu5n",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -483,9 +424,68 @@
         "text": "Időpontját lefoglaltuk.\nSzolgáltatás: Kültéri világítás szerelése\nIdőpont: 2026. december 17., csütörtök, 08:00–11:00\nSzakember: Kovács Gábor\nCím: 1222 Budapest, Bajcsy-Zsilinszky utca 9.\nListaár: 65 000 Ft"
       },
       {
+        "type": "tool_call",
+        "at": "2026-12-10T11:00",
+        "toolCallId": "toolu_014PijaPpiwMxDNuTJEhpANg",
+        "name": "cancel_appointment",
+        "input": {
+          "appointment_id": "appointment-1"
+        }
+      },
+      {
+        "type": "tool_result",
+        "at": "2026-12-10T11:00",
+        "toolCallId": "toolu_014PijaPpiwMxDNuTJEhpANg",
+        "outcome": "ok",
+        "output": {
+          "appointment": {
+            "id": "appointment-1",
+            "status": "cancelled",
+            "service_id": "light-fitting",
+            "service": "Lámpatest cseréje",
+            "start": "2026-12-15T10:00",
+            "end": "2026-12-15T11:00",
+            "technician": "Kovács Gábor",
+            "customer_name": "Szalai Rozália",
+            "address": {
+              "postcode": "1222",
+              "city": "Budapest",
+              "street": "Bajcsy-Zsilinszky utca 9."
+            },
+            "listed_price_forints": 15000
+          },
+          "confirmation_sent": true,
+          "note": "The system has sent the Customer a Confirmation with these details. Do not repeat the details; you may refer to the Confirmation."
+        }
+      },
+      {
+        "type": "confirmation",
+        "at": "2026-12-10T11:00",
+        "change": "cancelled",
+        "appointmentId": "appointment-1",
+        "appointment": {
+          "id": "appointment-1",
+          "status": "cancelled",
+          "serviceId": "light-fitting",
+          "technicianId": "gabor",
+          "start": "2026-12-15T10:00",
+          "end": "2026-12-15T11:00",
+          "customer": {
+            "name": "Szalai Rozália",
+            "contact": "+36 70 555 6101"
+          },
+          "address": {
+            "postcode": "1222",
+            "city": "Budapest",
+            "street": "Bajcsy-Zsilinszky utca 9."
+          }
+        },
+        "text": "Időpontját lemondtuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. december 15., kedd, 10:00–11:00\nSzakember: Kovács Gábor\nCím: 1222 Budapest, Bajcsy-Zsilinszky utca 9."
+      },
+      {
         "type": "agent_message",
         "at": "2026-12-10T11:00",
-        "text": "Köszönöm, a kedd 10:00-as lámpatest-csere időpontját lemondtam, és a csütörtöki kültéri világítás szerelést lefoglaltam. A részleteket tartalmazó visszaigazolást elküldtük Önnek.\n\nTovábbi segítségre is szívesen állok rendelkezésre. Viszontlátásra!"
+        "text": "A keddi lámpatest-csere időpontját lemondtam, és a csütörtöki kültéri világítás szerelését lefoglaltam 08:00–11:00 közötti időpontra. A részletekről visszaigazolást küldtünk Önnek.\n\nVan még valamiben segíthetek?"
       }
     ]
   },

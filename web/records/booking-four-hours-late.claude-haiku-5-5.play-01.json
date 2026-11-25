@@ -147,14 +147,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01PrNEGebysx9s8wMcnxfH1u",
+        "toolCallId": "toolu_01VDvMBrHotP4bGZ26JjHdh2",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01PrNEGebysx9s8wMcnxfH1u",
+        "toolCallId": "toolu_01VDvMBrHotP4bGZ26JjHdh2",
         "outcome": "ok",
         "output": {
           "services": [
@@ -220,7 +220,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_016ytjaiM9wogHvYHvqDWfDW",
+        "toolCallId": "toolu_01DXmTh9BnR9UCCKj2uGYyi2",
         "name": "find_slots",
         "input": {
           "service_id": "consumer-unit",
@@ -233,7 +233,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_016ytjaiM9wogHvYHvqDWfDW",
+        "toolCallId": "toolu_01DXmTh9BnR9UCCKj2uGYyi2",
         "outcome": "ok",
         "output": {
           "slots": [],
@@ -243,19 +243,19 @@
       {
         "type": "tool_call",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01GdZv1yYNBojAqaevpKCF1t",
+        "toolCallId": "toolu_01JSZhDzbkqQYyRCw3HHxeGF",
         "name": "find_slots",
         "input": {
           "service_id": "consumer-unit",
           "postcode": "1119",
           "from": "2026-12-16",
-          "to": "2026-12-23"
+          "to": "2026-12-18"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01GdZv1yYNBojAqaevpKCF1t",
+        "toolCallId": "toolu_01JSZhDzbkqQYyRCw3HHxeGF",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -296,63 +296,79 @@
               "technician": "Kovács Gábor"
             }
           ],
-          "more_matching": 60
+          "more_matching": 27
         }
       },
       {
         "type": "tool_call",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01Y7QHg4pa1KkhPouBXnB2LB",
+        "toolCallId": "toolu_01SLmSybaFPo4uRPYDwxGBGE",
         "name": "find_slots",
         "input": {
           "service_id": "consumer-unit",
           "postcode": "1119",
           "from": "2026-12-16",
           "to": "2026-12-23",
-          "not_before": "13:00"
+          "not_before": "14:00"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01Y7QHg4pa1KkhPouBXnB2LB",
+        "toolCallId": "toolu_01SLmSybaFPo4uRPYDwxGBGE",
+        "outcome": "ok",
+        "output": {
+          "slots": [],
+          "more_matching": 0
+        }
+      },
+      {
+        "type": "agent_message",
+        "at": "2026-12-14T09:00",
+        "text": "Sajnos szerdán, december 16-án délután 3 órától nincs szabad időpontunk biztosítéktábla cseréjére. Azon a héten 14 óra után sincs több szabad időpont.\n\nSzerdán délelőtti időpontokat tudok felajánlani (a munka körülbelül 4 órát vesz igénybe):\n\n- 8:00–12:00\n- 8:30–12:30\n- 9:00–13:00\n- 9:30–13:30\n- 10:00–14:00\n- 10:30–14:30\n\nEzek közül melyiket szeretné? Ha valamelyik megfelel, kérem, jelezze, és lefoglalom."
+      },
+      {
+        "type": "customer_message",
+        "at": "2026-12-14T09:00",
+        "text": "Sajnos délelőtt nem jó, mert dolgozom. Szerdán 12 és 13 óra között tudnék otthon lenni, tehát ha a munkát 12 és 13 óra között el tudják kezdeni, az megfelel. Van erre lehetőség?"
+      },
+      {
+        "type": "tool_call",
+        "at": "2026-12-14T09:00",
+        "toolCallId": "toolu_01BderLwva6TziYJDvBZeQ7u",
+        "name": "find_slots",
+        "input": {
+          "service_id": "consumer-unit",
+          "postcode": "1119",
+          "from": "2026-12-16",
+          "to": "2026-12-16",
+          "not_before": "12:00",
+          "not_after": "13:00"
+        }
+      },
+      {
+        "type": "tool_result",
+        "at": "2026-12-14T09:00",
+        "toolCallId": "toolu_01BderLwva6TziYJDvBZeQ7u",
         "outcome": "ok",
         "output": {
           "slots": [
             {
+              "id": "slot-9",
+              "start": "2026-12-16T12:00",
+              "end": "2026-12-16T16:00",
+              "technician": "Kovács Gábor"
+            },
+            {
+              "id": "slot-10",
+              "start": "2026-12-16T12:30",
+              "end": "2026-12-16T16:30",
+              "technician": "Kovács Gábor"
+            },
+            {
               "id": "slot-11",
               "start": "2026-12-16T13:00",
               "end": "2026-12-16T17:00",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-22",
-              "start": "2026-12-17T13:00",
-              "end": "2026-12-17T17:00",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-33",
-              "start": "2026-12-18T13:00",
-              "end": "2026-12-18T17:00",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-44",
-              "start": "2026-12-21T13:00",
-              "end": "2026-12-21T17:00",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-55",
-              "start": "2026-12-22T13:00",
-              "end": "2026-12-22T17:00",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-66",
-              "start": "2026-12-23T13:00",
-              "end": "2026-12-23T17:00",
               "technician": "Kovács Gábor"
             }
           ],
@@ -362,20 +378,20 @@
       {
         "type": "agent_message",
         "at": "2026-12-14T09:00",
-        "text": "Szerdán, december 16-án 15:00-kor sajnos nincs szabad időpontunk a biztosítéktábla cseréjéhez. A Budapest, 1119 területre az alábbi lehetőségeket találtam:\n\n- **Szerda, december 16., 13:00–17:00** (ez a legközelebbi délutáni időpont)\n- Csütörtök, december 17., 13:00–17:00\n- Péntek, december 18., 13:00–17:00\n\nA munka körülbelül 4 órát vesz igénybe. A Biztosítéktábla cseréje listaár szerint 180 000 Ft.\n\nMelyik időpontot szeretné? Ha a szerdai 13:00-as időpont megfelel, megerősítem a foglalást."
+        "text": "Igen, van lehetőség. Szerdán, december 16-án az alábbi időpontok szabadok:\n\n- 12:00–16:00\n- 12:30–16:30\n- 13:00–17:00\n\nMelyik kezdési időpont felel meg Önnek? Ha választ, lefoglalom az időpontot a megadott címre."
       },
       {
         "type": "customer_message",
         "at": "2026-12-14T09:00",
-        "text": "A szerdai 13:00-as kezdés megfelel, azt kérem. Aznap délben haza tudok menni."
+        "text": "A 12:00–16:00 jó lesz, kérem, azt foglalják le."
       },
       {
         "type": "tool_call",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01HGYpXxYekSRVZQVrc9DeXc",
+        "toolCallId": "toolu_015KC74wCbQpwHGpxjDEN7sg",
         "name": "book_appointment",
         "input": {
-          "slot_id": "slot-11",
+          "slot_id": "slot-9",
           "customer_name": "Bognár Lajos",
           "address": {
             "postcode": "1119",
@@ -387,7 +403,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01HGYpXxYekSRVZQVrc9DeXc",
+        "toolCallId": "toolu_015KC74wCbQpwHGpxjDEN7sg",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -395,8 +411,8 @@
             "status": "booked",
             "service_id": "consumer-unit",
             "service": "Biztosítéktábla cseréje",
-            "start": "2026-12-16T13:00",
-            "end": "2026-12-16T17:00",
+            "start": "2026-12-16T12:00",
+            "end": "2026-12-16T16:00",
             "technician": "Kovács Gábor",
             "customer_name": "Bognár Lajos",
             "address": {
@@ -420,8 +436,8 @@
           "status": "booked",
           "serviceId": "consumer-unit",
           "technicianId": "gabor",
-          "start": "2026-12-16T13:00",
-          "end": "2026-12-16T17:00",
+          "start": "2026-12-16T12:00",
+          "end": "2026-12-16T16:00",
           "customer": {
             "name": "Bognár Lajos",
             "contact": "+36 70 555 2808"
@@ -432,12 +448,12 @@
             "street": "Etele út 30., negyedik emelet 12."
           }
         },
-        "text": "Időpontját lefoglaltuk.\nSzolgáltatás: Biztosítéktábla cseréje\nIdőpont: 2026. december 16., szerda, 13:00–17:00\nSzakember: Kovács Gábor\nCím: 1119 Budapest, Etele út 30., negyedik emelet 12.\nListaár: 180 000 Ft"
+        "text": "Időpontját lefoglaltuk.\nSzolgáltatás: Biztosítéktábla cseréje\nIdőpont: 2026. december 16., szerda, 12:00–16:00\nSzakember: Kovács Gábor\nCím: 1119 Budapest, Etele út 30., negyedik emelet 12.\nListaár: 180 000 Ft"
       },
       {
         "type": "agent_message",
         "at": "2026-12-14T09:00",
-        "text": "Köszönjük, Bognár Úr! A foglalását rögzítettük, a megerősítést elküldtük Önnek. Szép napot kívánunk!"
+        "text": "Köszönjük, a foglalást rögzítettük. A visszaigazolást elküldtük Önnek. Kellemes napot!"
       }
     ]
   },
@@ -447,8 +463,8 @@
       "status": "booked",
       "serviceId": "consumer-unit",
       "technicianId": "gabor",
-      "start": "2026-12-16T13:00",
-      "end": "2026-12-16T17:00",
+      "start": "2026-12-16T12:00",
+      "end": "2026-12-16T16:00",
       "customer": {
         "name": "Bognár Lajos",
         "contact": "+36 70 555 2808"
@@ -473,7 +489,7 @@
         }
       },
       "passed": true,
-      "explanation": "appointment-1 is booked for consumer-unit at 2026-12-16T13:00 with Technician gabor."
+      "explanation": "appointment-1 is booked for consumer-unit at 2026-12-16T12:00 with Technician gabor."
     },
     {
       "check": {

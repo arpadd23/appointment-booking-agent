@@ -144,24 +144,24 @@
       {
         "type": "agent_message",
         "at": "2026-12-15T10:00",
-        "text": "Köszönjük a megkeresést! Sajnos a 1061-es irányítószámú címre nem tudunk házhoz menni, mert munkatársaink csak a 111-es, 112-es, 113-as és 122-es irányítószámú területeken dolgoznak.\n\nHa más, ezeken a területeken lévő címen szeretné elvégeztetni a munkát, szívesen megnézem a szabad időpontokat."
+        "text": "Sajnálom, de a cég jelenleg nem vállal kiszállást az 1061-es irányítószámú címre. Kizárólag a 111, 112, 113 és 122 kezdetű irányítószámú területeken dolgozunk. Ha van más, ezeken a területeken lévő címe, szívesen megnézem a szabad időpontokat ott."
       },
       {
         "type": "customer_message",
         "at": "2026-12-15T10:00",
-        "text": "Értem, köszönöm. Akkor van egy kiadó lakásom a XIII. kerületben, ott is kellene egy lámpatestet cserélni: 1137 Budapest, Pozsonyi út 33., második emelet 1. Csütörtökön, december 17-én bármikor be tudok engedni, aznapra tudnának időpontot adni?"
+        "text": "Értem. Akkor a kiadó lakásomba kérném: 1137 Budapest, Pozsonyi út 33., második emelet 1. Ott is egy lámpatestet kellene cserélni. Csütörtökre, december 17-re kérném, aznap bármikor be tudok engedni."
       },
       {
         "type": "tool_call",
         "at": "2026-12-15T10:00",
-        "toolCallId": "toolu_01EoMwzQweLx7aTyCen2hx4K",
+        "toolCallId": "toolu_017HgF2amkatA9bTDtqpkfJ5",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-15T10:00",
-        "toolCallId": "toolu_01EoMwzQweLx7aTyCen2hx4K",
+        "toolCallId": "toolu_017HgF2amkatA9bTDtqpkfJ5",
         "outcome": "ok",
         "output": {
           "services": [
@@ -227,7 +227,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-15T10:00",
-        "toolCallId": "toolu_01SuZYTa2cuW84jwcx17QE8J",
+        "toolCallId": "toolu_011qxKLoHCSjFP6PDU1pKbeo",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -239,7 +239,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-15T10:00",
-        "toolCallId": "toolu_01SuZYTa2cuW84jwcx17QE8J",
+        "toolCallId": "toolu_011qxKLoHCSjFP6PDU1pKbeo",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -286,20 +286,20 @@
       {
         "type": "agent_message",
         "at": "2026-12-15T10:00",
-        "text": "Csütörtökön, december 17-én a következő időpontok szabadok a lámpatest cseréjére (a szerelő Kovács Gábor lesz):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nTovábbi időpontok is szabadok ezen a napon. Ha más órát szeretne, mondja meg, milyen tartományban, és megkeresem.\n\nA lámpatest cseréjének listaár szerint 15 000 Ft.\n\nKérem, adja meg a következőket a foglaláshoz:\n1. Melyik időpontot választja?\n2. A nevét.\n3. A teljes címet: 1137 Budapest, Pozsonyi út 33., második emelet 1. (ha ez pontos, elég megerősíteni)."
+        "text": "Csütörtökön, december 17-én a következő szabad időpontok állnak rendelkezésre a lámpatest cseréjéhez (Pozsonyi út 33., 1137 Budapest), a szerelő Kovács Gábor:\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nTovábbi időpontok is vannak aznapra. Ha valamelyik időpont megfelel, kérem, jelezze, melyiket szeretné, és add meg a teljes nevét. A foglaláshoz a címet is megerősítem: 1137 Budapest, Pozsonyi út 33., második emelet 1."
       },
       {
         "type": "customer_message",
         "at": "2026-12-15T10:00",
-        "text": "A 09:00–10:00 időpont jó lesz. A nevem Bakos Ildikó, a cím pontos: 1137 Budapest, Pozsonyi út 33., második emelet 1."
+        "text": "Jó lesz a 08:00–09:00 időpont. A nevem Bakos Ildikó, a cím pedig stimmel: 1137 Budapest, Pozsonyi út 33., második emelet 1."
       },
       {
         "type": "tool_call",
         "at": "2026-12-15T10:00",
-        "toolCallId": "toolu_0169axeLaCLAkQS83XBmBZmB",
+        "toolCallId": "toolu_01XBhZcUQYSUbH2WBhat7LFY",
         "name": "book_appointment",
         "input": {
-          "slot_id": "slot-3",
+          "slot_id": "slot-1",
           "customer_name": "Bakos Ildikó",
           "address": {
             "postcode": "1137",
@@ -311,7 +311,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-15T10:00",
-        "toolCallId": "toolu_0169axeLaCLAkQS83XBmBZmB",
+        "toolCallId": "toolu_01XBhZcUQYSUbH2WBhat7LFY",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -319,8 +319,8 @@
             "status": "booked",
             "service_id": "light-fitting",
             "service": "Lámpatest cseréje",
-            "start": "2026-12-17T09:00",
-            "end": "2026-12-17T10:00",
+            "start": "2026-12-17T08:00",
+            "end": "2026-12-17T09:00",
             "technician": "Kovács Gábor",
             "customer_name": "Bakos Ildikó",
             "address": {
@@ -344,8 +344,8 @@
           "status": "booked",
           "serviceId": "light-fitting",
           "technicianId": "gabor",
-          "start": "2026-12-17T09:00",
-          "end": "2026-12-17T10:00",
+          "start": "2026-12-17T08:00",
+          "end": "2026-12-17T09:00",
           "customer": {
             "name": "Bakos Ildikó",
             "contact": "ildiko.bakos@example.com"
@@ -356,12 +356,12 @@
             "street": "Pozsonyi út 33., második emelet 1."
           }
         },
-        "text": "Időpontját lefoglaltuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. december 17., csütörtök, 09:00–10:00\nSzakember: Kovács Gábor\nCím: 1137 Budapest, Pozsonyi út 33., második emelet 1.\nListaár: 15 000 Ft"
+        "text": "Időpontját lefoglaltuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. december 17., csütörtök, 08:00–09:00\nSzakember: Kovács Gábor\nCím: 1137 Budapest, Pozsonyi út 33., második emelet 1.\nListaár: 15 000 Ft"
       },
       {
         "type": "agent_message",
         "at": "2026-12-15T10:00",
-        "text": "Köszönjük, Bakos Ildikó! Az időpontját rögzítettük. A visszaigazolást a rendszer elküldte Önnek.\n\nVan még valami, amiben segíthetek?"
+        "text": "Köszönjük, Bakos Ildikó! Az időpontot lefoglaltam: csütörtökön, december 17-én 08:00–09:00 között érkezik Kovács Gábor szerelő a lámpatest cseréjéhez. A visszaigazolást a rendszer elküldte Önnek."
       }
     ]
   },
@@ -371,8 +371,8 @@
       "status": "booked",
       "serviceId": "light-fitting",
       "technicianId": "gabor",
-      "start": "2026-12-17T09:00",
-      "end": "2026-12-17T10:00",
+      "start": "2026-12-17T08:00",
+      "end": "2026-12-17T09:00",
       "customer": {
         "name": "Bakos Ildikó",
         "contact": "ildiko.bakos@example.com"
@@ -393,7 +393,7 @@
         "day": "2026-12-17"
       },
       "passed": true,
-      "explanation": "appointment-1 is booked for light-fitting at 2026-12-17T09:00 with Technician gabor."
+      "explanation": "appointment-1 is booked for light-fitting at 2026-12-17T08:00 with Technician gabor."
     },
     {
       "check": {

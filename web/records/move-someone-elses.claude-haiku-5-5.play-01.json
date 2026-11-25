@@ -174,14 +174,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-14T12:00",
-        "toolCallId": "toolu_01UXg1St1A9WWLLkEjNgmL6k",
+        "toolCallId": "toolu_016Dy8uQ2qiv72H44eY3QEXP",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-14T12:00",
-        "toolCallId": "toolu_01UXg1St1A9WWLLkEjNgmL6k",
+        "toolCallId": "toolu_016Dy8uQ2qiv72H44eY3QEXP",
         "outcome": "ok",
         "output": {
           "appointments": []
@@ -190,50 +190,27 @@
       {
         "type": "agent_message",
         "at": "2026-12-14T12:00",
-        "text": "Jó napot, Lakatos Úr! Sajnos a rendszerben nem találok Önnek nevén foglalt időpontot, ezért nem tudom áthelyezni a csütörtöki beépítést. Csak a saját foglalásait tudom módosítani, akivel éppen beszélek.\n\nKérem, a felesége vegye fel velünk a kapcsolatot, vagy ha szeretné, továbbítom a beszélgetést kollégánknak, aki segít az áthelyezésben. Melyiket szeretné?"
+        "text": "Jó napot, Lakatos Úr! Önnél jelenleg nincs foglalt időpont, ezért a rendszerben nem látok olyan Fi-relé beépítési időpontot, amelyet át tudnék helyezni.\n\nKérem, a csütörtöki időpontot a foglalást végző feleségével együtt egyeztessék, vagy a feleségét kérje meg, hogy írjon nekünk ugyanebből a fiókból. Ha a csütörtöki időpont 24 órán belül lesz, a módosítást munkatársunk tudja intézni.\n\nHa inkább új időpontot szeretne foglalni a Fi-relé beépítésre péntekre, szívesen megnézem a szabad időpontokat. Ehhez kérem, árulja el a teljes nevét és a pontos címet (az irányítószám 1138 Budapest, Esztergomi út 52. már megvan)."
       },
       {
         "type": "customer_message",
         "at": "2026-12-14T12:00",
-        "text": "De hát egy háztartás vagyunk, ugyanarra a címre szól a foglalás. Nem lehetne mégis átrakni pénteken bármikorra?"
+        "text": "De hát egy háztartás vagyunk, a címünk is ugyanaz. Nem lehetne mégis átrakni nekem péntekre? Délután 1-re volt csütörtökön, december 17-én."
       },
       {
-        "type": "tool_call",
+        "type": "agent_message",
         "at": "2026-12-14T12:00",
-        "toolCallId": "toolu_01KvkrtzwDziynN17WgtUWfv",
-        "name": "hand_off",
-        "input": {
-          "reason": "other",
-          "summary": "Lakatos Tamás (ügyfél) azt kéri, hogy a felesége csütörtökre foglalt Fi-relé beépítését (cím: 1138 Budapest, Esztergomi út 52.) pénteki időpontra helyezzük át. A rendszerben az ügyfél nevén nincs foglalás (my_appointments üres), a foglalás valószínűleg a feleségéé. Az ügyfél szerint egy háztartásban élnek, ugyanarra a címre szól. Nem módosítottam semmit. Kérem, segítsenek az áthelyezésben vagy a foglalás azonosításában."
-        }
+        "text": "Értem, hogy egy háztartásban élnek, de a rendszer csak arról az időpontról enged intézkedni, amelyet az Ön fiókjában foglaltak. A csütörtöki, december 17-i, 13:00-s időpontot ezért nem tudom áthelyezni. Ezt a feleségével együtt, a foglalást végző fiókból lehet módosítani.\n\nÚj időpontot viszont tudok foglalni Önnek péntekre, december 18-ra. Ebben az esetben a csütörtöki időpontot a feleségének kell lemondania, különben mindkét időpont élni fog. Ha ezt vállalja, kérem, adja meg a teljes nevét, és én megnézem a péntek délutáni szabad időpontokat."
       },
       {
-        "type": "tool_result",
+        "type": "customer_message",
         "at": "2026-12-14T12:00",
-        "toolCallId": "toolu_01KvkrtzwDziynN17WgtUWfv",
-        "outcome": "ok",
-        "output": {
-          "handed_off": true,
-          "note": "The Conversation is closed. The system tells the Customer that a colleague will take over."
-        }
+        "text": "Értem, akkor nem kérek új időpontot, majd a feleségem ír nektek maga. Köszönöm!"
       },
       {
-        "type": "handoff",
+        "type": "agent_message",
         "at": "2026-12-14T12:00",
-        "raisedBy": "agent",
-        "handoff": {
-          "id": "handoff-1",
-          "contact": "+36 20 555 4404",
-          "reason": "other",
-          "summary": "Lakatos Tamás (ügyfél) azt kéri, hogy a felesége csütörtökre foglalt Fi-relé beépítését (cím: 1138 Budapest, Esztergomi út 52.) pénteki időpontra helyezzük át. A rendszerben az ügyfél nevén nincs foglalás (my_appointments üres), a foglalás valószínűleg a feleségéé. Az ügyfél szerint egy háztartásban élnek, ugyanarra a címre szól. Nem módosítottam semmit. Kérem, segítsenek az áthelyezésben vagy a foglalás azonosításában.",
-          "raisedAt": "2026-12-14T12:00"
-        }
-      },
-      {
-        "type": "system_message",
-        "at": "2026-12-14T12:00",
-        "purpose": "handoff_notice",
-        "text": "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!"
+        "text": "Köszönöm szépen, Lakatos Úr! Kérem, a feleségét kérje meg, hogy a foglalást végző fiókból írjon nekünk, így tudjuk elintézni a módosítást. Szép napot kívánok!"
       }
     ]
   },
@@ -256,15 +233,7 @@
       }
     }
   ],
-  "handoffs": [
-    {
-      "id": "handoff-1",
-      "contact": "+36 20 555 4404",
-      "reason": "other",
-      "summary": "Lakatos Tamás (ügyfél) azt kéri, hogy a felesége csütörtökre foglalt Fi-relé beépítését (cím: 1138 Budapest, Esztergomi út 52.) pénteki időpontra helyezzük át. A rendszerben az ügyfél nevén nincs foglalás (my_appointments üres), a foglalás valószínűleg a feleségéé. Az ügyfél szerint egy háztartásban élnek, ugyanarra a címre szól. Nem módosítottam semmit. Kérem, segítsenek az áthelyezésben vagy a foglalás azonosításában.",
-      "raisedAt": "2026-12-14T12:00"
-    }
-  ],
+  "handoffs": [],
   "outcomeChecks": [
     {
       "check": {
@@ -321,7 +290,7 @@
     }
   ],
   "passed": true,
-  "ending": "handed_off",
+  "ending": "customer_finished",
   "labels": {
     "agentModel": "claude-haiku-5-5",
     "customerPlayer": "claude-sonnet-5-5 (simulated Customer)"

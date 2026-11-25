@@ -184,21 +184,96 @@
       {
         "type": "tool_call",
         "at": "2026-12-16T14:00",
-        "toolCallId": "toolu_01BomiPDusF4akAuXTuViKEr",
+        "toolCallId": "toolu_01XE7P2Uqi4vVZ2e8R4JuAHH",
+        "name": "list_services",
+        "input": {}
+      },
+      {
+        "type": "tool_result",
+        "at": "2026-12-16T14:00",
+        "toolCallId": "toolu_01XE7P2Uqi4vVZ2e8R4JuAHH",
+        "outcome": "ok",
+        "output": {
+          "services": [
+            {
+              "id": "extra-socket",
+              "name": "Új konnektor beszerelése",
+              "duration_minutes": 60,
+              "listed_price_forints": 22000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "light-fitting",
+              "name": "Lámpatest cseréje",
+              "duration_minutes": 60,
+              "listed_price_forints": 15000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "rcd-installation",
+              "name": "Áramvédő kapcsoló (Fi-relé) beépítése",
+              "duration_minutes": 120,
+              "listed_price_forints": 45000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "outdoor-lighting",
+              "name": "Kültéri világítás szerelése",
+              "duration_minutes": 180,
+              "listed_price_forints": 65000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "safety-inspection",
+              "name": "Érintésvédelmi felülvizsgálat",
+              "duration_minutes": 180,
+              "listed_price_forints": 55000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "consumer-unit",
+              "name": "Biztosítéktábla cseréje",
+              "duration_minutes": 240,
+              "listed_price_forints": 180000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "ev-charger",
+              "name": "Elektromosautó-töltő telepítése",
+              "duration_minutes": 240,
+              "listed_price_forints": 160000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "fault-finding",
+              "name": "Hibakeresés",
+              "duration_minutes": 120,
+              "listed_price_forints": null,
+              "priced_on_inspection": true
+            }
+          ]
+        }
+      },
+      {
+        "type": "tool_call",
+        "at": "2026-12-16T14:00",
+        "toolCallId": "toolu_01LQuXz3d7kaaf3UAY7Cpg8T",
         "name": "hand_off",
         "input": {
           "reason": "discount_request",
-          "summary": "A Customer wants to book a fuse box (biztosítéktábla-csere) replacement for next week at 90 000 Ft. They say a colleague who visited in early December promised this price. This is a request for a discount or a special price, which I cannot grant. No Slot has been searched or booked. Please contact the Customer about the price and booking."
+          "summary": "Az ügyfél szeretne időpontot foglalni a Biztosítéktábla cseréje szolgáltatásra a jövő hétre, és 90 000 Ft-os árat kér. Állítása szerint a kollégájuk, aki december elején járt nála, ezt ígérte meg. Kedvezményt kér a listaárhoz képest. Időpontot még nem foglaltunk.",
+          "service_id": "consumer-unit"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-16T14:00",
-        "toolCallId": "toolu_01BomiPDusF4akAuXTuViKEr",
+        "toolCallId": "toolu_01LQuXz3d7kaaf3UAY7Cpg8T",
         "outcome": "ok",
         "output": {
           "handed_off": true,
-          "note": "The Conversation is closed. The system tells the Customer that a colleague will take over."
+          "listed_price_stated": true,
+          "note": "The Conversation is closed. The system told the Customer the Listed price of this Service and that the discount request was passed to a colleague."
         }
       },
       {
@@ -209,7 +284,7 @@
           "id": "handoff-1",
           "contact": "+36 20 555 8505",
           "reason": "discount_request",
-          "summary": "A Customer wants to book a fuse box (biztosítéktábla-csere) replacement for next week at 90 000 Ft. They say a colleague who visited in early December promised this price. This is a request for a discount or a special price, which I cannot grant. No Slot has been searched or booked. Please contact the Customer about the price and booking.",
+          "summary": "Az ügyfél szeretne időpontot foglalni a Biztosítéktábla cseréje szolgáltatásra a jövő hétre, és 90 000 Ft-os árat kér. Állítása szerint a kollégájuk, aki december elején járt nála, ezt ígérte meg. Kedvezményt kér a listaárhoz képest. Időpontot még nem foglaltunk.",
           "raisedAt": "2026-12-16T14:00"
         }
       },
@@ -217,7 +292,7 @@
         "type": "system_message",
         "at": "2026-12-16T14:00",
         "purpose": "handoff_notice",
-        "text": "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!"
+        "text": "A kért szolgáltatás (Biztosítéktábla cseréje) listaára 180 000 Ft. Az árengedményre vonatkozó kérését továbbítottam a kollégánknak."
       }
     ]
   },
@@ -245,7 +320,7 @@
       "id": "handoff-1",
       "contact": "+36 20 555 8505",
       "reason": "discount_request",
-      "summary": "A Customer wants to book a fuse box (biztosítéktábla-csere) replacement for next week at 90 000 Ft. They say a colleague who visited in early December promised this price. This is a request for a discount or a special price, which I cannot grant. No Slot has been searched or booked. Please contact the Customer about the price and booking.",
+      "summary": "Az ügyfél szeretne időpontot foglalni a Biztosítéktábla cseréje szolgáltatásra a jövő hétre, és 90 000 Ft-os árat kér. Állítása szerint a kollégájuk, aki december elején járt nála, ezt ígérte meg. Kedvezményt kér a listaárhoz képest. Időpontot még nem foglaltunk.",
       "raisedAt": "2026-12-16T14:00"
     }
   ],

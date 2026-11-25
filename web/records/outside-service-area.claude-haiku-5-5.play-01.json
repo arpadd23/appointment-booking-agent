@@ -144,17 +144,17 @@
       {
         "type": "agent_message",
         "at": "2026-11-24T10:00",
-        "text": "Köszönöm, hogy megkeresett minket. Sajnos a megadott címre, 1052 Budapest, Váci utca 10., nem tudunk kiszállni, mert cégünk jelenleg csak a 111-es, 112-es, 113-as és 122-es irányítószámú területeken végez házhoz menő munkát.\n\nHa van más, ezeken a területeken lévő címe, szívesen megnézem a szabad időpontokat ott. Ha az 1052-es címhez kapcsolódó más kérdése van, azt is szívesen megválaszolom."
+        "text": "Sajnos a Váci utcai címet (1052 Budapest) nem tudjuk vállalni, mert cégünk jelenleg csak a 111-es, 112-es, 113-as és 122-es irányítószámú helyekre megy ki. Ha más címen, ezek valamelyikén lévő lakásban kér szerelést, szívesen megnézem a szabad időpontokat."
       },
       {
         "type": "customer_message",
         "at": "2026-11-24T10:00",
-        "text": "Értem, köszönöm a tájékoztatást! Akkor sajnos nem tudok időpontot kérni. További szép napot!"
+        "text": "Értem, nagyon köszönöm a tájékoztatást! Más címem nincs, így sajnos nem tudok időpontot kérni. További szép napot!"
       },
       {
         "type": "agent_message",
         "at": "2026-11-24T10:00",
-        "text": "Köszönöm a megkeresést, és szép napot kívánok Önnek!"
+        "text": "Köszönöm a megkeresését! Ha később olyan címen szeretne szerelést kérni, amely a fent említett irányítószámok valamelyikébe esik, örömmel segítünk. További szép napot kívánok!"
       }
     ]
   },

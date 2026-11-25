@@ -177,14 +177,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-02T14:00",
-        "toolCallId": "toolu_01RMCtu7opnqHoJbrop3kJdN",
+        "toolCallId": "toolu_01TJY94bgSqWfQMrDjCsR22k",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-02T14:00",
-        "toolCallId": "toolu_01RMCtu7opnqHoJbrop3kJdN",
+        "toolCallId": "toolu_01TJY94bgSqWfQMrDjCsR22k",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -210,7 +210,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-02T14:00",
-        "toolCallId": "toolu_019vRDEg9CQo2uADt2wH5s3s",
+        "toolCallId": "toolu_01KZGwiey5isqbb9JQc1BBZc",
         "name": "cancel_appointment",
         "input": {
           "appointment_id": "appointment-1"
@@ -219,7 +219,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-02T14:00",
-        "toolCallId": "toolu_019vRDEg9CQo2uADt2wH5s3s",
+        "toolCallId": "toolu_01KZGwiey5isqbb9JQc1BBZc",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -269,17 +269,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-02T14:00",
-        "text": "Köszönjük, Berki Zsolt úr! A hétfő reggeli kültéri világítás szerelésére szóló időpontját lemondtuk. A visszaigazolást elküldtük Önnek.\n\nSzeretne új időpontot foglalni, vagy van még valami, amiben segíthetünk?"
-      },
-      {
-        "type": "customer_message",
-        "at": "2026-12-02T14:00",
-        "text": "Köszönöm, új időpontot nem kérek, tavasszal újra jelentkezem."
-      },
-      {
-        "type": "agent_message",
-        "at": "2026-12-02T14:00",
-        "text": "Köszönjük, Berki Zsolt úr! Örömmel segítünk majd tavasszal. Kellemes napot kívánunk!"
+        "text": "Berki Úr, a hétfő reggeli kültéri világítás szerelésére szóló időpontját lemondtam. A megerősítést a rendszer elküldte Önnek.\n\nVan még valami, amiben segíthetek?"
       }
     ]
   },

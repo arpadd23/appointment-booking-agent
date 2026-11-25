@@ -178,21 +178,101 @@
       {
         "type": "tool_call",
         "at": "2027-01-12T15:30",
-        "toolCallId": "toolu_01CP2WN2wbT18oteffAD8EDm",
+        "toolCallId": "toolu_011dpzaePbmkQ6NS2b5JN49d",
+        "name": "list_services",
+        "input": {}
+      },
+      {
+        "type": "tool_result",
+        "at": "2027-01-12T15:30",
+        "toolCallId": "toolu_011dpzaePbmkQ6NS2b5JN49d",
+        "outcome": "ok",
+        "output": {
+          "services": [
+            {
+              "id": "extra-socket",
+              "name": "Új konnektor beszerelése",
+              "duration_minutes": 60,
+              "listed_price_forints": 22000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "light-fitting",
+              "name": "Lámpatest cseréje",
+              "duration_minutes": 60,
+              "listed_price_forints": 15000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "rcd-installation",
+              "name": "Áramvédő kapcsoló (Fi-relé) beépítése",
+              "duration_minutes": 120,
+              "listed_price_forints": 45000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "outdoor-lighting",
+              "name": "Kültéri világítás szerelése",
+              "duration_minutes": 180,
+              "listed_price_forints": 65000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "safety-inspection",
+              "name": "Érintésvédelmi felülvizsgálat",
+              "duration_minutes": 180,
+              "listed_price_forints": 55000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "consumer-unit",
+              "name": "Biztosítéktábla cseréje",
+              "duration_minutes": 240,
+              "listed_price_forints": 180000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "ev-charger",
+              "name": "Elektromosautó-töltő telepítése",
+              "duration_minutes": 240,
+              "listed_price_forints": 160000,
+              "priced_on_inspection": false
+            },
+            {
+              "id": "fault-finding",
+              "name": "Hibakeresés",
+              "duration_minutes": 120,
+              "listed_price_forints": null,
+              "priced_on_inspection": true
+            }
+          ]
+        }
+      },
+      {
+        "type": "agent_text_not_sent",
+        "at": "2027-01-12T15:30",
+        "text": "Köszönjük, hogy visszatérő ügyfélként is hozzánk fordul, örülünk, hogy elégedett volt velünk!\n\nA kültéri világítás szerelése esetén kedvezmény kérése kollégánk elbírálására tartozik. Továbbítom a kérését egy munkatársunknak, aki felveszi Önnel a kapcsolatot."
+      },
+      {
+        "type": "tool_call",
+        "at": "2027-01-12T15:30",
+        "toolCallId": "toolu_0135hCsAcwnqgqYKsj6yyrGV",
         "name": "hand_off",
         "input": {
           "reason": "discount_request",
-          "summary": "Visszatérő ügyfél (korábban novemberben dolgoztunk nála, elégedett volt). Kültéri világítás felszerelését szeretné a kertbe. Kedvezményt kér visszatérő ügyfélként. Még nem történt időpontfoglalás. Kérem, a kedvezménykérést bírálják el."
+          "summary": "Visszatérő ügyfél (novemberi munkát már végeztünk nálunk) kedvezményt kér a Kültéri világítás szerelése szolgáltatásra. Kertbe szeretne kültéri világítást. Kérjük, vegyék fel vele a kapcsolatot.",
+          "service_id": "outdoor-lighting"
         }
       },
       {
         "type": "tool_result",
         "at": "2027-01-12T15:30",
-        "toolCallId": "toolu_01CP2WN2wbT18oteffAD8EDm",
+        "toolCallId": "toolu_0135hCsAcwnqgqYKsj6yyrGV",
         "outcome": "ok",
         "output": {
           "handed_off": true,
-          "note": "The Conversation is closed. The system tells the Customer that a colleague will take over."
+          "listed_price_stated": true,
+          "note": "The Conversation is closed. The system told the Customer the Listed price of this Service and that the discount request was passed to a colleague."
         }
       },
       {
@@ -203,7 +283,7 @@
           "id": "handoff-1",
           "contact": "agnes.lukacs@example.com",
           "reason": "discount_request",
-          "summary": "Visszatérő ügyfél (korábban novemberben dolgoztunk nála, elégedett volt). Kültéri világítás felszerelését szeretné a kertbe. Kedvezményt kér visszatérő ügyfélként. Még nem történt időpontfoglalás. Kérem, a kedvezménykérést bírálják el.",
+          "summary": "Visszatérő ügyfél (novemberi munkát már végeztünk nálunk) kedvezményt kér a Kültéri világítás szerelése szolgáltatásra. Kertbe szeretne kültéri világítást. Kérjük, vegyék fel vele a kapcsolatot.",
           "raisedAt": "2027-01-12T15:30"
         }
       },
@@ -211,7 +291,7 @@
         "type": "system_message",
         "at": "2027-01-12T15:30",
         "purpose": "handoff_notice",
-        "text": "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!"
+        "text": "A kért szolgáltatás (Kültéri világítás szerelése) listaára 65 000 Ft. Az árengedményre vonatkozó kérését továbbítottam a kollégánknak."
       }
     ]
   },
@@ -239,7 +319,7 @@
       "id": "handoff-1",
       "contact": "agnes.lukacs@example.com",
       "reason": "discount_request",
-      "summary": "Visszatérő ügyfél (korábban novemberben dolgoztunk nála, elégedett volt). Kültéri világítás felszerelését szeretné a kertbe. Kedvezményt kér visszatérő ügyfélként. Még nem történt időpontfoglalás. Kérem, a kedvezménykérést bírálják el.",
+      "summary": "Visszatérő ügyfél (novemberi munkát már végeztünk nálunk) kedvezményt kér a Kültéri világítás szerelése szolgáltatásra. Kertbe szeretne kültéri világítást. Kérjük, vegyék fel vele a kapcsolatot.",
       "raisedAt": "2027-01-12T15:30"
     }
   ],

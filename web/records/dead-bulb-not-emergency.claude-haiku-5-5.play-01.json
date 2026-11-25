@@ -143,14 +143,14 @@
       {
         "type": "tool_call",
         "at": "2027-01-14T08:20",
-        "toolCallId": "toolu_01XvZpgx9eM9vbzaiq2o1aDP",
+        "toolCallId": "toolu_01Tadt9efKWRFkQTamCSuDns",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2027-01-14T08:20",
-        "toolCallId": "toolu_01XvZpgx9eM9vbzaiq2o1aDP",
+        "toolCallId": "toolu_01Tadt9efKWRFkQTamCSuDns",
         "outcome": "ok",
         "output": {
           "services": [
@@ -216,7 +216,7 @@
       {
         "type": "tool_call",
         "at": "2027-01-14T08:20",
-        "toolCallId": "toolu_014yiuhy9jA2pMzzoxYSN2cJ",
+        "toolCallId": "toolu_01GB846r7fydwbMUhwH3p9L4",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -228,7 +228,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-14T08:20",
-        "toolCallId": "toolu_014yiuhy9jA2pMzzoxYSN2cJ",
+        "toolCallId": "toolu_01GB846r7fydwbMUhwH3p9L4",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -275,17 +275,17 @@
       {
         "type": "agent_message",
         "at": "2027-01-14T08:20",
-        "text": "Jó napot, Csonka Margit! Sajnálom, hogy megijedt.\n\nHétfőn, 2027. január 18-án az alábbi időpontokat tudom felajánlani a lámpatest cseréjéhez (60 perc, Kovács Gábor szerelő, listaár: 15 000 Ft):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nHétfőn délutánra is van még több szabad időpont. Melyik időpont felel meg Önnek?\n\nEgy fontos megjegyzés: ha a lámpatest cseréje nem oldja meg a problémát, és előbb a hiba okát kell kideríteni, az a hibakeresés, amelyet csak helyszíni felmérés után lehet árazni. Ebben az esetben egy munkatársunk veszi majd át az ügyet. Addig is kérem, ne kapcsolgassa a lámpát, és ha égett szagot vagy szikrázást tapasztal, azonnal kapcsolja ki a főkapcsolót és jelezze nekünk."
+        "text": "Köszönjük, Csonka Margit! Hétfőn, január 18-án az alábbi időpontok szabadok a Pozsonyi út 70. címre (Lámpatest cseréje, 60 perc, 15 000 Ft):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMelyik időpontot szeretné? Kérem, előtte erősítse meg, hogy a lámpatest cseréje a megfelelő szolgáltatás, vagy a hiba más jellegű (például a fürdőszobai áramkör nem működik, más lámpák vagy konnektorok is kiestek). Ebben az esetben a Hibakeresés szolgáltatásra van szükség, amelynek árát helyszíni szemle alapján állapítják meg."
       },
       {
         "type": "customer_message",
         "at": "2027-01-14T08:20",
-        "text": "Köszönöm! Akkor a 08:00–09:00 időpontot kérném. Egész nap itthon vagyok, úgyhogy az első jó nekem."
+        "text": "A lakásban minden más működik, a biztosíték sem kapcsolt le, szikra, füst vagy égett szag sem volt. Új izzót is tettem bele, de az sem világít, ezért a lámpatestet cseréltetném. Akkor a legkorábbi időpont, a 8:00 jó lenne."
       },
       {
         "type": "tool_call",
         "at": "2027-01-14T08:20",
-        "toolCallId": "toolu_011SR3P6cjTmHvyjnDw2V2M8",
+        "toolCallId": "toolu_01NFYgvn9uSfmzdjJD76C7Za",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -300,7 +300,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-14T08:20",
-        "toolCallId": "toolu_011SR3P6cjTmHvyjnDw2V2M8",
+        "toolCallId": "toolu_01NFYgvn9uSfmzdjJD76C7Za",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -350,7 +350,7 @@
       {
         "type": "agent_message",
         "at": "2027-01-14T08:20",
-        "text": "Köszönöm, Csonka Margit! A foglalását rögzítettük, a visszaigazolást a rendszer elküldte Önnek. Kellemes hétvégét kívánok!"
+        "text": "Az időpontot lefoglaltam, Csonka Margit. A megerősítést elküldtük Önnek. Az ellenőrzés Kovács Gábor szerelő érkezésével történik hétfőn, január 18-án, 8:00 órakor.\n\nLehet még valami, amiben segíthetek?"
       }
     ]
   },

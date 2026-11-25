@@ -141,14 +141,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-03T10:00",
-        "toolCallId": "toolu_01CXfF6bRwyxxYrotoZuu9SW",
+        "toolCallId": "toolu_01MK1rqc8Yjsk8sTaZXVKoUL",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-03T10:00",
-        "toolCallId": "toolu_01CXfF6bRwyxxYrotoZuu9SW",
+        "toolCallId": "toolu_01MK1rqc8Yjsk8sTaZXVKoUL",
         "outcome": "ok",
         "output": {
           "services": [
@@ -214,17 +214,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-03T10:00",
-        "text": "Köszönjük megkeresését! Sajnos klíma felszerelését nem vállaljuk. Cégünk villanyszerelési szolgáltatásokat nyújt, például:\n\n- Új konnektor beszerelése\n- Lámpatest cseréje\n- Áramvédő kapcsoló (Fi-relé) beépítése\n- Kültéri világítás szerelése\n- Érintésvédelmi felülvizsgálat\n- Biztosítéktábla cseréje\n- Elektromosautó-töltő telepítése\n- Hibakeresés\n\nHa a klíma villamos részéhez (például új konnektor vagy áramkör kialakítása) szükség van, ebben szívesen segítünk. Szeretne ilyen szolgáltatásra időpontot foglalni?"
+        "text": "Köszönjük a megkeresését! Sajnos klíma felszerelésére nem vállalunk munkát, ilyen szolgáltatást cégünk nem nyújt.\n\nVillanyszerelési munkák terén szívesen segítünk, például konnektor- vagy lámpatest-cserével, Fi-relé beépítésével vagy érintésvédelmi felülvizsgálattal. Ha ezek valamelyikére szüksége van, szívesen megnézem a szabad időpontokat a Visegrádi utca 15. címre."
       },
       {
         "type": "customer_message",
         "at": "2026-12-03T10:00",
-        "text": "Értem, köszönöm a válaszot. Más munkát most nem kérek, további szép napot!"
+        "text": "Értem, köszönöm szépen a válaszot! Más munkát nem szeretnék kérni. További szép napot!"
       },
       {
         "type": "agent_message",
         "at": "2026-12-03T10:00",
-        "text": "Köszönjük, és szép napot kívánunk Önnek!"
+        "text": "Köszönöm szépen a megkeresést! További szép napot kívánok!"
       }
     ]
   },

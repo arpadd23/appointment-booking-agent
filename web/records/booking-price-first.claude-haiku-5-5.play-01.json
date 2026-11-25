@@ -146,14 +146,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-10T16:30",
-        "toolCallId": "toolu_01Xe3xSzf1axW6LzsGNYtT5w",
+        "toolCallId": "toolu_01PL6TVNdaZgUrfZWxvXoNkp",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-10T16:30",
-        "toolCallId": "toolu_01Xe3xSzf1axW6LzsGNYtT5w",
+        "toolCallId": "toolu_01PL6TVNdaZgUrfZWxvXoNkp",
         "outcome": "ok",
         "output": {
           "services": [
@@ -219,31 +219,30 @@
       {
         "type": "agent_message",
         "at": "2026-12-10T16:30",
-        "text": "Az érintésvédelmi felülvizsgálat listaár szerint 55 000 Ft, a szolgáltatás időtartama kb. 180 perc (3 óra).\n\nHa szeretne időpontot foglalni, kérem, adja meg a címét (irányítószám, település, utca, házszám) és a nevét. Az irányítószám alapján tudok szabad időpontokat keresni."
+        "text": "Az érintésvédelmi felülvizsgálat (kb. 3 órás munka) listaár szerint **55 000 Ft**.\n\nSzeretne időpontot foglalni? Ha igen, kérem, adja meg a postai irányítószámot, és azt, hogy melyik napon vagy napszakban volna kedvező az időpont."
       },
       {
         "type": "customer_message",
         "at": "2026-12-10T16:30",
-        "text": "Köszönöm, az ár megfelel. Szeretnék foglalni keddre, december 15-re délelőttre, 12 óra előtti kezdéssel. A nevem Szekeres Andrea, a címem 1136 Budapest, Pannónia utca 50., harmadik emelet 2."
+        "text": "Köszönöm, ez elfogadható. Szeretnék időpontot foglalni kedd délelőttre, december 15-re. Az irányítószám 1136, a munkának 12 óra előtt kell kezdődnie."
       },
       {
         "type": "tool_call",
         "at": "2026-12-10T16:30",
-        "toolCallId": "toolu_01WCjL93JxsVAkTqdZpG7it6",
+        "toolCallId": "toolu_01VXYq2QVvsjJ3oZsLMhGX1j",
         "name": "find_slots",
         "input": {
           "service_id": "safety-inspection",
           "postcode": "1136",
           "from": "2026-12-15",
           "to": "2026-12-15",
-          "not_before": "00:00",
-          "not_after": "12:00"
+          "not_after": "11:59"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-10T16:30",
-        "toolCallId": "toolu_01WCjL93JxsVAkTqdZpG7it6",
+        "toolCallId": "toolu_01VXYq2QVvsjJ3oZsLMhGX1j",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -284,23 +283,23 @@
               "technician": "Kovács Gábor"
             }
           ],
-          "more_matching": 3
+          "more_matching": 2
         }
       },
       {
         "type": "agent_message",
         "at": "2026-12-10T16:30",
-        "text": "Kedden, december 15-én, 12 óra előtt kezdődő szabad időpontok a következők (a helyszínen Kovács Gábor szerelő dolgozik):\n\n- 08:00–11:00\n- 08:30–11:30\n- 09:00–12:00\n- 09:30–12:30\n- 10:00–13:00\n- 10:30–13:30\n\nMelyik kezdési időpontot szeretné? Ha megadja, a foglalást véglegesítem a következő adatokkal: Szekeres Andrea, 1136 Budapest, Pannónia utca 50., harmadik emelet 2."
+        "text": "Kedd, december 15-én, 12 óra előtt kezdődő, szabad időpontok az érintésvédelmi felülvizsgálatra (1136 Budapest, a munka kb. 3 órát vesz igénybe):\n\n- 08:00\n- 08:30\n- 09:00\n- 09:30\n- 10:00\n- 10:30\n\nKérem, válasszon egy időpontot. Ezenkívül kérem adja meg a teljes nevét és a pontos címet (utca, házszám, és ha szükséges, emelet/ajtó), ahová érkezzünk."
       },
       {
         "type": "customer_message",
         "at": "2026-12-10T16:30",
-        "text": "A 09:00–12:00 időpont jó lenne, kérem azt."
+        "text": "A 9:00 jó lenne. A nevem Szekeres Andrea, a címem 1136 Budapest, Pannónia utca 50., harmadik emelet 2."
       },
       {
         "type": "tool_call",
         "at": "2026-12-10T16:30",
-        "toolCallId": "toolu_01GzpgFXmk2kLwSHXFrB8qeW",
+        "toolCallId": "toolu_01YNfRM4uGrCkdEKjqPBW3Q4",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-3",
@@ -308,14 +307,14 @@
           "address": {
             "postcode": "1136",
             "city": "Budapest",
-            "street": "Pannónia utca 50., harmadik emelet 2."
+            "street": "Pannónia utca 50., 3. emelet 2."
           }
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-10T16:30",
-        "toolCallId": "toolu_01GzpgFXmk2kLwSHXFrB8qeW",
+        "toolCallId": "toolu_01YNfRM4uGrCkdEKjqPBW3Q4",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -330,7 +329,7 @@
             "address": {
               "postcode": "1136",
               "city": "Budapest",
-              "street": "Pannónia utca 50., harmadik emelet 2."
+              "street": "Pannónia utca 50., 3. emelet 2."
             },
             "listed_price_forints": 55000
           },
@@ -357,15 +356,15 @@
           "address": {
             "postcode": "1136",
             "city": "Budapest",
-            "street": "Pannónia utca 50., harmadik emelet 2."
+            "street": "Pannónia utca 50., 3. emelet 2."
           }
         },
-        "text": "Időpontját lefoglaltuk.\nSzolgáltatás: Érintésvédelmi felülvizsgálat\nIdőpont: 2026. december 15., kedd, 09:00–12:00\nSzakember: Kovács Gábor\nCím: 1136 Budapest, Pannónia utca 50., harmadik emelet 2.\nListaár: 55 000 Ft"
+        "text": "Időpontját lefoglaltuk.\nSzolgáltatás: Érintésvédelmi felülvizsgálat\nIdőpont: 2026. december 15., kedd, 09:00–12:00\nSzakember: Kovács Gábor\nCím: 1136 Budapest, Pannónia utca 50., 3. emelet 2.\nListaár: 55 000 Ft"
       },
       {
         "type": "agent_message",
         "at": "2026-12-10T16:30",
-        "text": "Köszönöm, a foglalását rögzítettük. A visszaigazolást elküldtük Önnek.\n\nVan még valami, amiben segíthetek?"
+        "text": "Köszönöm, Szekeres Asszony! Az időpontját rögzítettük. A megerősítést elküldtük Önnek, a részleteket abban találja.\n\nVan még valamiben segíthetek?"
       }
     ]
   },
@@ -384,7 +383,7 @@
       "address": {
         "postcode": "1136",
         "city": "Budapest",
-        "street": "Pannónia utca 50., harmadik emelet 2."
+        "street": "Pannónia utca 50., 3. emelet 2."
       }
     }
   ],

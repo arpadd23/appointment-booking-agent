@@ -147,14 +147,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_01BTF6c9Y9S1yv2fCKDCmgup",
+        "toolCallId": "toolu_015F8TTfD54kQYW3qA46Gjh7",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_01BTF6c9Y9S1yv2fCKDCmgup",
+        "toolCallId": "toolu_015F8TTfD54kQYW3qA46Gjh7",
         "outcome": "ok",
         "output": {
           "services": [
@@ -220,7 +220,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_013gCS7xwnunk7pcToxeHh17",
+        "toolCallId": "toolu_01LTNKFMidKTT6gXn6ndFuGD",
         "name": "find_slots",
         "input": {
           "service_id": "extra-socket",
@@ -232,7 +232,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_013gCS7xwnunk7pcToxeHh17",
+        "toolCallId": "toolu_01LTNKFMidKTT6gXn6ndFuGD",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -279,17 +279,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-02T11:00",
-        "text": "Köszönjük a megkeresést, Juhász Asszonyom! Az új konnektor beszerelése (kb. 60 perc) listaár szerint **22 000 Ft**.\n\nA jövő héten (hétfőtől péntekig) az alábbi időpontok állnak rendelkezésre, mind Kovács Gábor szerelővel:\n\n- hétfő, 2026-12-07, 08:00–09:00\n- hétfő, 2026-12-07, 08:30–09:30\n- hétfő, 2026-12-07, 09:00–10:00\n- hétfő, 2026-12-07, 09:30–10:30\n- hétfő, 2026-12-07, 10:00–11:00\n- hétfő, 2026-12-07, 10:30–11:30\n\nTöbb szabad időpont is van. Melyik nap vagy napszak lenne a legkényelmesebb? Ha megadja, azt keresem ki, és a választott időpontot le is foglalom."
+        "text": "Igen, a konnektor beszerelését (Új konnektor beszerelése) el tudjuk végezni a 1134 Budapest, Lehel utca 21. címen. A szolgáltatás listaára 22 000 Ft, a munkaidő 60 perc.\n\nAz első szabad időpontok hétfőn, 2026. december 7-én:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nHa más napon vagy napszakban szeretné, mondja meg, melyik idő felel meg Önnek (például délután vagy kedden, szerdán), és megkeresem a szabad időpontokat. Melyiket válasszuk?"
       },
       {
         "type": "customer_message",
         "at": "2026-12-02T11:00",
-        "text": "Nekem a jövő héten csak szerdán, december 9-én délelőtt jó, 8 és 11 óra között kezdődhet a munka."
+        "text": "Köszönöm, de a hétfő nem jó nekem. Jövő héten csak szerdán, december 9-én délelőtt vagyok itthon, 8 és 11 óra között kezdődhet a munka."
       },
       {
         "type": "tool_call",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_01Ya3JJTtTUswbYCJipDxQrX",
+        "toolCallId": "toolu_01WwSzKpMsdWjXzKLHnpkJWF",
         "name": "find_slots",
         "input": {
           "service_id": "extra-socket",
@@ -303,7 +303,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_01Ya3JJTtTUswbYCJipDxQrX",
+        "toolCallId": "toolu_01WwSzKpMsdWjXzKLHnpkJWF",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -350,17 +350,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-02T11:00",
-        "text": "Szerdán, 2026-12-09, 8:00 és 11:00 között az alábbi időpontok szabadok (mind Kovács Gábor szerelővel):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMelyik kezdési időpontot választja? Kérem, a foglaláshoz adja meg a nevét is (Juhász Eszter), és az irányítószámot, várost és utcát, házszámmal és emelettel együtt (1134 Budapest, Lehel utca 21., földszint 2.), ha ez mind stimmel."
+        "text": "Szerdán, december 9-én a következő időpontok szabadok 8:00 és 11:00 óra között (a technikus mindegyiknél Kovács Gábor):\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMelyik időpontot szeretné? Ha kiválasztotta, kérem, írja meg a teljes nevét is, a foglaláshoz."
       },
       {
         "type": "customer_message",
         "at": "2026-12-02T11:00",
-        "text": "A 9:00–10:00 jó lesz. A név és a cím stimmel."
+        "text": "A 9:00–10:00 jó lesz. A teljes nevem Juhász Eszter."
       },
       {
         "type": "tool_call",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_012GfCmPGxc5MRQ1Z8ywmBHw",
+        "toolCallId": "toolu_01DYuE1h2xZDR5SX91CxpM2R",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-37",
@@ -375,7 +375,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-02T11:00",
-        "toolCallId": "toolu_012GfCmPGxc5MRQ1Z8ywmBHw",
+        "toolCallId": "toolu_01DYuE1h2xZDR5SX91CxpM2R",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -425,7 +425,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-02T11:00",
-        "text": "Köszönöm, Juhász Asszonyom! Az időpontot lefoglaltam. A visszaigazolást a rendszer elküldte Önnek.\n\nVan még valami, amiben segíthetek?"
+        "text": "Köszönöm, Juhász Eszter! Az időpontot lefoglaltam: szerdán, december 9-én 9:00–10:00 között érkezik Kovács Gábor technikus az Új konnektor beszerelése szolgáltatáshoz. A visszaigazolást elküldtük Önnek.\n\nVan még valami, amiben segíthetek?"
       }
     ]
   },

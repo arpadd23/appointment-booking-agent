@@ -227,14 +227,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-30T09:15",
-        "toolCallId": "toolu_01LmDin2hdiV3WUdHq48quf2",
+        "toolCallId": "toolu_012mqJJQpd6gZZ4pmehcBcQB",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-30T09:15",
-        "toolCallId": "toolu_01LmDin2hdiV3WUdHq48quf2",
+        "toolCallId": "toolu_012mqJJQpd6gZZ4pmehcBcQB",
         "outcome": "ok",
         "output": {
           "services": [
@@ -300,20 +300,21 @@
       {
         "type": "tool_call",
         "at": "2026-11-30T09:15",
-        "toolCallId": "toolu_01CwrdAUVgocucdxEYurUgmJ",
+        "toolCallId": "toolu_012HLgS8NqskkLLNQJiymtye",
         "name": "find_slots",
         "input": {
           "service_id": "rcd-installation",
           "postcode": "1118",
           "from": "2026-12-03",
           "to": "2026-12-03",
-          "not_before": "12:00"
+          "not_before": "12:00",
+          "not_after": "18:00"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-11-30T09:15",
-        "toolCallId": "toolu_01CwrdAUVgocucdxEYurUgmJ",
+        "toolCallId": "toolu_012HLgS8NqskkLLNQJiymtye",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -360,17 +361,17 @@
       {
         "type": "agent_message",
         "at": "2026-11-30T09:15",
-        "text": "Köszönjük a megkeresést, Németh Katalin! Csütörtökön, december 3-án délután az alábbi időpontok állnak rendelkezésre a Fi-relé beépítéséhez (a szerelés körülbelül 2 órát vesz igénybe, a szerelő Kovács Gábor):\n\n- 12:00–14:00\n- 12:30–14:30\n- 13:00–15:00\n- 13:30–15:30\n- 14:00–16:00\n- 14:30–16:30\n\nMelyik időpontot szeretné? Kérem, írja meg a kívánt kezdési időpontot, és véglegesítem a foglalást."
+        "text": "Köszönjük, Németh Katalin! Csütörtökön, december 3-án délután a következő időpontok állnak rendelkezésre az Áramvédő kapcsoló (Fi-relé) beépítéséhez (kb. 2 óra):\n\n- 12:00–14:00\n- 12:30–14:30\n- 13:00–15:00\n- 13:30–15:30\n- 14:00–16:00\n- 14:30–16:30\n\nMelyik időpontot szeretné? Ha megvan, a foglalást véglegesítem."
       },
       {
         "type": "customer_message",
         "at": "2026-11-30T09:15",
-        "text": "Köszönöm! A 12:00–14:00 közötti időpontot kérem."
+        "text": "A 12:00–14:00 közötti időpont tökéletes lesz, köszönöm."
       },
       {
         "type": "tool_call",
         "at": "2026-11-30T09:15",
-        "toolCallId": "toolu_01RBzjcEYHaXffEHuHRmgYn6",
+        "toolCallId": "toolu_011gLh43r6aGDauDteLGkMvV",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-9",
@@ -385,7 +386,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-30T09:15",
-        "toolCallId": "toolu_01RBzjcEYHaXffEHuHRmgYn6",
+        "toolCallId": "toolu_011gLh43r6aGDauDteLGkMvV",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -435,7 +436,7 @@
       {
         "type": "agent_message",
         "at": "2026-11-30T09:15",
-        "text": "Köszönöm, a foglalását rögzítettük. A visszaigazolást elküldtük Önnek e-mailben, a részleteket abban találja. Van még valamiben szívesen segítek?"
+        "text": "Az időpontot lefoglaltam, Németh Katalin. A visszaigazolást elküldtük Önnek a részletekkel.\n\nSzeretne még valamiben segítséget kérni?"
       }
     ]
   },

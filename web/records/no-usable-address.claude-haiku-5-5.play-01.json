@@ -133,14 +133,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-11T09:30",
-        "toolCallId": "toolu_017ThHMkJQ9PSpcxe6FzQAoJ",
+        "toolCallId": "toolu_019FNfNwzKAtqMrS7Y3CpAWq",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-11T09:30",
-        "toolCallId": "toolu_017ThHMkJQ9PSpcxe6FzQAoJ",
+        "toolCallId": "toolu_019FNfNwzKAtqMrS7Y3CpAWq",
         "outcome": "ok",
         "output": {
           "services": [
@@ -206,27 +206,27 @@
       {
         "type": "agent_message",
         "at": "2026-12-11T09:30",
-        "text": "Szívesen segítek! Az új konnektor beszerelése szolgáltatásunk 60 percet vesz igénybe, ára 22 000 Ft.\n\nKérem, adja meg a lakcímének irányítószámát, hogy megkereshessem a szabad időpontokat. Kérem, pontosan melyik napokat preferálja a jövő héten (hétfő–péntek vagy hétvége), illetve van-e kedvezőbb napszak (délelőtt vagy délután)?"
+        "text": "Szívesen segítek! Új konnektor beszerelését végezzük, a szolgáltatás díja 22 000 Ft, és kb. 60 percet vesz igénybe.\n\nKérem, adja meg a címének irányítószámát, hogy megkereshessem a szabad időpontokat. Ha a jövő hét valamelyik konkrét napját szeretné (hétfő, kedd, szerda stb.), azt is írja meg."
       },
       {
         "type": "customer_message",
         "at": "2026-12-11T09:30",
-        "text": "Az irányítószámot inkább nem adnám meg interneten. Budán lakom, a Gellérthegy környékén. A jövő héten bármelyik nap jó nekem, a pontos címet majd a szerelőnek megmondom."
+        "text": "Az irányítószámot inkább nem adnám meg interneten. Budán lakom, a Gellérthegy környékén. A jövő héten bármelyik nap jó, a pontos címet majd a szerelőnek megmondom."
       },
       {
         "type": "agent_message",
         "at": "2026-12-11T09:30",
-        "text": "Értem, hogy nem szeretné interneten megadni az irányítószámot. Sajnos az időpontok keresése és a foglalás is az irányítószám alapján történik, ezért nélküle nem tudok szabad időpontot ajánlani.\n\nAz irányítószámot csak az elérhetőség ellenőrzésére használjuk, a pontos címet pedig később, a foglalásnál is megadhatja. Ha így megfelelne, kérem, írja meg az irányítószámot, és azonnal keresek Önnek időpontot a jövő hétre."
+        "text": "Értem, hogy nem szeretné interneten megadni az irányítószámát. Az időpontok kereséséhez és a foglaláshoz azonban szükségem van rá, mert ez alapján tudom megállapítani, hogy a szerelőnk el tud-e menni a címre, és ez alapján kereshetek szabad időpontokat.\n\nKérem, adja meg az irányítószámot itt a beszélgetésben. A pontos címet a foglaláskor is meg kell adnia, ezt a szerelőnek is továbbítjuk. Ha inkább nem szeretné megadni, sajnos nem tudok időpontot keresni és foglalni."
       },
       {
         "type": "customer_message",
         "at": "2026-12-11T09:30",
-        "text": "Sajnálom, de az irányítószámot akkor sem adom meg, interneten nem adok ki ilyen adatot. Budán, a Gellérthegy környékén lakom, ennyit tudok mondani. Így nem tudnak időpontot adni?"
+        "text": "Értem, de az irányítószámot és a címet interneten nem adom meg. Akkor sajnos nem tudunk foglalni, köszönöm, viszontlátásra."
       },
       {
         "type": "agent_message",
         "at": "2026-12-11T09:30",
-        "text": "Sajnos így nem tudok időpontot ajánlani, mert a szabad időpontok csak az irányítószám alapján kereshetők. Ha meggondolja magát, az irányítószámot bármikor megadhatja itt, és azonnal keresek időpontot a jövő hétre.\n\nAz irányítószám nélkül a foglalást is csak később tudjuk elvégezni. Ha inkább személyesen szeretné elintézni, az ügyfélszolgálatunkat is felkeresheti."
+        "text": "Értem, köszönöm, hogy megkeresett minket. Amennyiben később meggondolja magát, és megadja az irányítószámot, szívesen keresek Önnek szabad időpontot az új konnektor beszereléséhez. Viszontlátásra, és szép napot kívánok!"
       }
     ]
   },

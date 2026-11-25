@@ -225,14 +225,14 @@
       {
         "type": "tool_call",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01PsRReGqabg5xoXqd1TckFb",
+        "toolCallId": "toolu_016ohtGiqPiC5mcUhxmLTzn2",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01PsRReGqabg5xoXqd1TckFb",
+        "toolCallId": "toolu_016ohtGiqPiC5mcUhxmLTzn2",
         "outcome": "ok",
         "output": {
           "services": [
@@ -298,7 +298,7 @@
       {
         "type": "tool_call",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01LhD3yexXVKv581gEtLU1wU",
+        "toolCallId": "toolu_01PeTXLXv6pPTN6GAKJF82aC",
         "name": "find_slots",
         "input": {
           "service_id": "ev-charger",
@@ -310,7 +310,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01LhD3yexXVKv581gEtLU1wU",
+        "toolCallId": "toolu_01PeTXLXv6pPTN6GAKJF82aC",
         "outcome": "ok",
         "output": {
           "slots": [],
@@ -320,7 +320,7 @@
       {
         "type": "tool_call",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01Vwr5VfGKzGqfth9nkuWaY2",
+        "toolCallId": "toolu_01CS5yzcUqJjYUSQiZxDsfpG",
         "name": "find_slots",
         "input": {
           "service_id": "ev-charger",
@@ -332,7 +332,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01Vwr5VfGKzGqfth9nkuWaY2",
+        "toolCallId": "toolu_01CS5yzcUqJjYUSQiZxDsfpG",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -379,17 +379,17 @@
       {
         "type": "agent_message",
         "at": "2027-01-11T13:00",
-        "text": "Sajnos szerdán, január 13-án nincs szabad időpont elektromosautó-töltő telepítéséhez a 1131-es irányítószámra. Az alábbi időpontok állnak rendelkezésre csütörtökön, január 14-én (a helyszíni munka kb. 4 órát vesz igénybe, a kezdési idő a szabad sávon belül):\n\n- 08:00–12:00\n- 08:30–12:30\n- 09:00–13:00\n- 09:30–13:30\n- 10:00–14:00\n- 10:30–14:30\n\nSzeretne valamelyik időpontra foglalni? Ha igen, kérem, válasszon egyet, és kérem, erősítse meg a teljes nevét és a címet (1131 Budapest, Babér utca 9., mélygarázs 14-es hely). Ha másik napot is megnézzek, szóljon."
+        "text": "Sajnos szerdán, január 13-án nincs szabad időpont elektromosautó-töltő telepítésére a 1131-es irányítószámra. Az alábbi időpontok állnak rendelkezésre csütörtökön, január 14-én (a kezdési időpontok, a munka kb. 4 órát vesz igénybe):\n\n- 08:00–12:00\n- 08:30–12:30\n- 09:00–13:00\n- 09:30–13:30\n- 10:00–14:00\n- 10:30–14:30\n\nHa ezek közül egy megfelel, kérem, jelezze, melyiket válassza, és a foglaláshoz megerősítem a nevét (Rácz Viktória) és a címet (1131 Budapest, Babér utca 9., mélygarázs 14-es hely). Ha más napot szeretne, szívesen keresek további időpontokat."
       },
       {
         "type": "customer_message",
         "at": "2027-01-11T13:00",
-        "text": "Köszönöm! Akkor a csütörtök, január 14-i első időpontot kérem, a 08:00–12:00 közöttit. A teljes nevem Rácz Viktória, a címem 1131 Budapest, Babér utca 9., mélygarázs 14-es hely."
+        "text": "Köszönöm! Akkor a csütörtöki napot elfogadom, a legkorábbi időpontot kérem: 08:00–12:00. A megadott név és cím helyes."
       },
       {
         "type": "tool_call",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01Pu8yyJ3YpqHwZsz7cqY6a9",
+        "toolCallId": "toolu_01PJrLV7vVGkHBe1mbKpLL53",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -404,7 +404,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01Pu8yyJ3YpqHwZsz7cqY6a9",
+        "toolCallId": "toolu_01PJrLV7vVGkHBe1mbKpLL53",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -454,7 +454,7 @@
       {
         "type": "agent_message",
         "at": "2027-01-11T13:00",
-        "text": "Köszönjük, a foglalást rögzítettük. A részletekről a visszaigazolás már elküldtük Önnek.\n\nHa van még kérdése, szívesen segítek."
+        "text": "Köszönöm, a foglalást rögzítettük. A visszaigazolást elküldtük a megadott e-mail-címre (rendszerünk szerint). Ha további kérdése van, szívesen segítek."
       }
     ]
   },

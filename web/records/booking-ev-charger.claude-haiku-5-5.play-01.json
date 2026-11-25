@@ -224,14 +224,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-09T10:00",
-        "toolCallId": "toolu_011zVAcqfrn5c6XccNuRkkWY",
+        "toolCallId": "toolu_01Ezch4FdG9gtsJyfZEvyGBw",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-09T10:00",
-        "toolCallId": "toolu_011zVAcqfrn5c6XccNuRkkWY",
+        "toolCallId": "toolu_01Ezch4FdG9gtsJyfZEvyGBw",
         "outcome": "ok",
         "output": {
           "services": [
@@ -297,7 +297,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-09T10:00",
-        "toolCallId": "toolu_01TCMwx9xRXkXcMf5RWanX1V",
+        "toolCallId": "toolu_01QwTqLq8uXpLdKQPQoGMLfq",
         "name": "find_slots",
         "input": {
           "service_id": "ev-charger",
@@ -309,7 +309,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-09T10:00",
-        "toolCallId": "toolu_01TCMwx9xRXkXcMf5RWanX1V",
+        "toolCallId": "toolu_01QwTqLq8uXpLdKQPQoGMLfq",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -344,17 +344,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-09T10:00",
-        "text": "Köszönjük, Major Dániel úr! Az elektromosautó-töltő telepítése (kb. 4 óra) hétfőn, 2026. december 14-én az alábbi időpontokban szabad:\n\n- 08:00–12:00\n- 08:30–12:30\n- 09:00–13:00\n- 09:30–13:30\n\nA szerelő minden esetben Szabó Eszter. Az ár: 160 000 Ft.\n\nMelyik kezdési időpontot szeretné? Ha megfelel, a foglaláshoz a következőt kérem megerősíteni: Major Dániel, 1124 Budapest, Németvölgyi út 60."
+        "text": "Köszönjük, Major Dániel úr! Hétfőn, december 14-én az alábbi időpontokat tudjuk felajánlani az elektromosautó-töltő telepítéséhez (a munka kb. 4 órát vesz igénybe):\n\n1. 08:00–12:00 (Szabó Eszter)\n2. 08:30–12:30 (Szabó Eszter)\n3. 09:00–13:00 (Szabó Eszter)\n4. 09:30–13:30 (Szabó Eszter)\n\nMelyik időpontot szeretné lefoglalni? Kérem, válassza ki a számát."
       },
       {
         "type": "customer_message",
         "at": "2026-12-09T10:00",
-        "text": "A 08:00–12:00 megfelel, kérem azt. A megadott adatok helyesek."
+        "text": "Az elsőt kérem, a 08:00–12:00 közöttit."
       },
       {
         "type": "tool_call",
         "at": "2026-12-09T10:00",
-        "toolCallId": "toolu_01KXatue3w6xLQwE7KLJ2dky",
+        "toolCallId": "toolu_01RcUoPVmVUigjY5pxS2pw6B",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -369,7 +369,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-09T10:00",
-        "toolCallId": "toolu_01KXatue3w6xLQwE7KLJ2dky",
+        "toolCallId": "toolu_01RcUoPVmVUigjY5pxS2pw6B",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -419,7 +419,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-09T10:00",
-        "text": "Köszönöm, Major Dániel úr! Az időpontját lefoglaltam. A megerősítést elküldtük Önnek e-mailben, illetve az SMS-ben. Kellemes napot kívánunk!"
+        "text": "Köszönjük, Major Dániel úr! Az elektromosautó-töltő telepítésére szóló időpontját rögzítettük. A visszaigazolást elküldtük Önnek."
       }
     ]
   },

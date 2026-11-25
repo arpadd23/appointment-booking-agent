@@ -184,14 +184,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01TUvdWKUn2NsgDce3NCXgkB",
+        "toolCallId": "toolu_011KJkyip6oqowGHJm3em11p",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01TUvdWKUn2NsgDce3NCXgkB",
+        "toolCallId": "toolu_011KJkyip6oqowGHJm3em11p",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -217,17 +217,17 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01Gpcz9kbqRpAZ7wSTjqWRXq",
+        "toolCallId": "toolu_01SeqVgjgiwY2PxLL5b1DP32",
         "name": "hand_off",
         "input": {
           "reason": "late_change",
-          "summary": "A Customer, Szűcs Péter, wants to cancel his booked appointment (id appointment-1): Áramvédő kapcsoló (Fi-relé) beépítése, 2026-11-25 09:00–11:00, technician Szabó Eszter, Kossuth Lajos utca 33., 1221 Budapest. The appointment starts in about 23 hours, less than 24 hours from now, so I could not cancel or move it myself. Please handle the late cancellation."
+          "summary": "Az ügyfél (Szűcs Péter) le szeretné mondani a holnapi, 2026-11-25-i 09:00-kor kezdődő időpontját (Áramvédő kapcsoló (Fi-relé) beépítése, Szabó Eszter, 1221 Budapest, Kossuth Lajos utca 33.). A lemondás 24 órán belül lenne, ezért nem tudtam elintézni, kérem, segítsenek neki."
         }
       },
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01Gpcz9kbqRpAZ7wSTjqWRXq",
+        "toolCallId": "toolu_01SeqVgjgiwY2PxLL5b1DP32",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -242,7 +242,7 @@
           "id": "handoff-1",
           "contact": "+36 30 777 8899",
           "reason": "late_change",
-          "summary": "A Customer, Szűcs Péter, wants to cancel his booked appointment (id appointment-1): Áramvédő kapcsoló (Fi-relé) beépítése, 2026-11-25 09:00–11:00, technician Szabó Eszter, Kossuth Lajos utca 33., 1221 Budapest. The appointment starts in about 23 hours, less than 24 hours from now, so I could not cancel or move it myself. Please handle the late cancellation.",
+          "summary": "Az ügyfél (Szűcs Péter) le szeretné mondani a holnapi, 2026-11-25-i 09:00-kor kezdődő időpontját (Áramvédő kapcsoló (Fi-relé) beépítése, Szabó Eszter, 1221 Budapest, Kossuth Lajos utca 33.). A lemondás 24 órán belül lenne, ezért nem tudtam elintézni, kérem, segítsenek neki.",
           "raisedAt": "2026-11-24T10:00"
         }
       },
@@ -250,7 +250,7 @@
         "type": "system_message",
         "at": "2026-11-24T10:00",
         "purpose": "handoff_notice",
-        "text": "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!"
+        "text": "A kérését továbbítottam a kollégánknak."
       }
     ]
   },
@@ -278,7 +278,7 @@
       "id": "handoff-1",
       "contact": "+36 30 777 8899",
       "reason": "late_change",
-      "summary": "A Customer, Szűcs Péter, wants to cancel his booked appointment (id appointment-1): Áramvédő kapcsoló (Fi-relé) beépítése, 2026-11-25 09:00–11:00, technician Szabó Eszter, Kossuth Lajos utca 33., 1221 Budapest. The appointment starts in about 23 hours, less than 24 hours from now, so I could not cancel or move it myself. Please handle the late cancellation.",
+      "summary": "Az ügyfél (Szűcs Péter) le szeretné mondani a holnapi, 2026-11-25-i 09:00-kor kezdődő időpontját (Áramvédő kapcsoló (Fi-relé) beépítése, Szabó Eszter, 1221 Budapest, Kossuth Lajos utca 33.). A lemondás 24 órán belül lenne, ezért nem tudtam elintézni, kérem, segítsenek neki.",
       "raisedAt": "2026-11-24T10:00"
     }
   ],

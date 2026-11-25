@@ -220,19 +220,19 @@
       {
         "type": "agent_text_not_sent",
         "at": "2026-12-03T14:00",
-        "text": "Jó napot kívánok, Farkas Gréta! Segítek az időpont áthelyezésében. Kérem, először nézzük meg, mely időpontja van foglalva."
+        "text": "Jó napot kívánok, Farkas Gréta! Segítek az időpontja áthelyezésében. Kérem, először nézzük meg, mely időpontjai vannak az Ön nevén."
       },
       {
         "type": "tool_call",
         "at": "2026-12-03T14:00",
-        "toolCallId": "toolu_01NL5zuK5NvDp9i2CmGGTr5y",
+        "toolCallId": "toolu_0125in3sfaSKk8tfAeY4SjFk",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-03T14:00",
-        "toolCallId": "toolu_01NL5zuK5NvDp9i2CmGGTr5y",
+        "toolCallId": "toolu_0125in3sfaSKk8tfAeY4SjFk",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -274,7 +274,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-03T14:00",
-        "text": "Önnek két foglalt időpontja van:\n\n1. **Lámpatest cseréje** – 2026. december 7., hétfő, 9:00–10:00\n2. **Új konnektor beszerelése** – 2026. december 10., csütörtök, 11:00–12:00\n\nMelyik időpontot szeretné áthelyezni, és mikorra?"
+        "text": "Ön két időpontot foglalt:\n\n1. **Lámpatest cseréje** – 2026. december 7., hétfő, 09:00–10:00 (Kovács Gábor)\n2. **Új konnektor beszerelése** – 2026. december 10., csütörtök, 11:00–12:00 (Tóth Bence)\n\nMelyik időpontot szeretné áthelyezni?"
       },
       {
         "type": "customer_message",
@@ -284,7 +284,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-03T14:00",
-        "toolCallId": "toolu_01RaCtwva3nbsnAm9fbjuJeU",
+        "toolCallId": "toolu_01RjRYY1hPZFGshWEBr4rKWg",
         "name": "find_slots",
         "input": {
           "service_id": "extra-socket",
@@ -298,7 +298,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-03T14:00",
-        "toolCallId": "toolu_01RaCtwva3nbsnAm9fbjuJeU",
+        "toolCallId": "toolu_01RjRYY1hPZFGshWEBr4rKWg",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -345,17 +345,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-03T14:00",
-        "text": "Péntek, december 11-én délelőtt az alábbi időpontok szabadok (Kovács Gábor):\n\n- 8:00–9:00\n- 8:30–9:30\n- 9:00–10:00\n- 9:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMelyik időpontot szeretné? Ha megvan, az áthelyezés után kapni fog egy visszaigazolást."
+        "text": "Péntek délelőttre az alábbi időpontok szabadok (Kovács Gábor):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMelyiket szeretné? Kérem, a választott időpont mellé írja le a teljes nevét is."
       },
       {
         "type": "customer_message",
         "at": "2026-12-03T14:00",
-        "text": "A 9:00–10:00 időpont tökéletes lesz, köszönöm!"
+        "text": "A 09:00–10:00 közötti időpont jó lesz. A teljes nevem Farkas Gréta."
       },
       {
         "type": "tool_call",
         "at": "2026-12-03T14:00",
-        "toolCallId": "toolu_017JE59wt1mR72ChqVxWwRui",
+        "toolCallId": "toolu_016yt7aLvioJJX1nRWiT6CBk",
         "name": "move_appointment",
         "input": {
           "appointment_id": "appointment-2",
@@ -365,7 +365,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-03T14:00",
-        "toolCallId": "toolu_017JE59wt1mR72ChqVxWwRui",
+        "toolCallId": "toolu_016yt7aLvioJJX1nRWiT6CBk",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -415,7 +415,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-03T14:00",
-        "text": "Az időpontját sikeresen áthelyeztük: az új konnektor beszerelése péntek, december 11-én, 9:00–10:00 között lesz. A lámpatest cseréje a hétfői, december 7-i időpontban marad.\n\nA visszaigazolást elküldtük Önnek. Van még valmiben segíthetek?"
+        "text": "Köszönöm, Farkas Gréta! Az új konnektor beszerelésének időpontját áthelyeztük péntekre, december 11-re, 09:00–10:00-ra. A hétfői lámpatest-csere időpontja (december 7., 09:00) változatlan maradt. A részletekről megerősítő üzenetet küldtünk.\n\nSegíthetek még valamiben?"
       }
     ]
   },

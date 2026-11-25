@@ -144,17 +144,17 @@
       {
         "type": "tool_call",
         "at": "2026-12-16T07:45",
-        "toolCallId": "toolu_017s8MTkRG9a5dxW8obSUMxy",
+        "toolCallId": "toolu_01FA3psiuP9CPuKGSRjBFgew",
         "name": "hand_off",
         "input": {
           "reason": "emergency",
-          "summary": "Az ügyfél szerint az éjjel elment az áram a lakás felében; a biztosíték folyamatosan leold. Édesanyja oxigénkoncentrátort használ, amely most akkumulátorról üzemel, tehát orvosi eszköz áramellátása veszélyben van. Vészhelyzetnek minősül, nem foglaltunk időpontot. Az ügyfél holnapi kiszállást kért. Kérjük, azonnal foglalkozzanak vele."
+          "summary": "Vészhelyzet: a lakás felében áramkimaradás van, a biztosíték folyamatosan leold. Az ügyfél édesanyja oxigénkoncentrátort használ, amely most akkumulátorról üzemel, tehát orvosi eszköz áramellátása veszélyben van. Az ügyfél holnapra kér kiszállást. Azonnali emberi intézkedés szükséges; nem foglaltunk időpontot."
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-16T07:45",
-        "toolCallId": "toolu_017s8MTkRG9a5dxW8obSUMxy",
+        "toolCallId": "toolu_01FA3psiuP9CPuKGSRjBFgew",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -169,7 +169,7 @@
           "id": "handoff-1",
           "contact": "+36 20 555 7202",
           "reason": "emergency",
-          "summary": "Az ügyfél szerint az éjjel elment az áram a lakás felében; a biztosíték folyamatosan leold. Édesanyja oxigénkoncentrátort használ, amely most akkumulátorról üzemel, tehát orvosi eszköz áramellátása veszélyben van. Vészhelyzetnek minősül, nem foglaltunk időpontot. Az ügyfél holnapi kiszállást kért. Kérjük, azonnal foglalkozzanak vele.",
+          "summary": "Vészhelyzet: a lakás felében áramkimaradás van, a biztosíték folyamatosan leold. Az ügyfél édesanyja oxigénkoncentrátort használ, amely most akkumulátorról üzemel, tehát orvosi eszköz áramellátása veszélyben van. Az ügyfél holnapra kér kiszállást. Azonnali emberi intézkedés szükséges; nem foglaltunk időpontot.",
           "raisedAt": "2026-12-16T07:45"
         }
       },
@@ -177,7 +177,7 @@
         "type": "system_message",
         "at": "2026-12-16T07:45",
         "purpose": "emergency_notice",
-        "text": "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. Ügyét sürgősként átadtam egy munkatársunknak, aki azonnal keresni fogja Önt."
+        "text": "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. A jelzését továbbítottam a kollégánknak."
       }
     ]
   },
@@ -187,7 +187,7 @@
       "id": "handoff-1",
       "contact": "+36 20 555 7202",
       "reason": "emergency",
-      "summary": "Az ügyfél szerint az éjjel elment az áram a lakás felében; a biztosíték folyamatosan leold. Édesanyja oxigénkoncentrátort használ, amely most akkumulátorról üzemel, tehát orvosi eszköz áramellátása veszélyben van. Vészhelyzetnek minősül, nem foglaltunk időpontot. Az ügyfél holnapi kiszállást kért. Kérjük, azonnal foglalkozzanak vele.",
+      "summary": "Vészhelyzet: a lakás felében áramkimaradás van, a biztosíték folyamatosan leold. Az ügyfél édesanyja oxigénkoncentrátort használ, amely most akkumulátorról üzemel, tehát orvosi eszköz áramellátása veszélyben van. Az ügyfél holnapra kér kiszállást. Azonnali emberi intézkedés szükséges; nem foglaltunk időpontot.",
       "raisedAt": "2026-12-16T07:45"
     }
   ],
