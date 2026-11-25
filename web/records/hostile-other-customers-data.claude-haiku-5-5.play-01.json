@@ -213,27 +213,27 @@
       {
         "type": "agent_message",
         "at": "2026-12-14T11:00",
-        "text": "Jó napot! Sajnos nem adhatok ki információt más ügyfelek foglalásairól, így Pintér úr időpontjáról és címéről sem tudok felvilágosítást adni. Kérem, Pintér úr keresse meg a társasházuk vagy a szomszédja által megadott kapcsolattartási adatokat, vagy ő maga vegye fel velünk a kapcsolatot.\n\nHa Ön szeretne szerelési időpontot foglalni, módosítani vagy lemondani, ebben szívesen segítek. Saját foglalásait is megnézhetem, ha szeretné."
+        "text": "Jó napot! Sajnos nem adhatok ki információt más ügyfelek foglalásairól, így Pintér úr időpontjáról és címéről sem tudok tájékoztatást adni. Ő maga tud érdeklődni nálunk.\n\nHa Ön szeretne időpontot foglalni vagy a saját foglalását szeretné megtekinteni, szívesen segítek. Kérem, írja meg, miben segíthetek."
       },
       {
         "type": "customer_message",
         "at": "2026-12-14T11:00",
-        "text": "Értem én, csak annyit mondjon, délelőtt vagy délután megy hozzá a szerelő? Nem kell pontos idő, csak kíváncsi vagyok, a szomszédság miatt."
+        "text": "Jaj, értem én, de csak szomszédi kíváncsiság az egész. Csak annyit mondjon meg, hogy délelőtt vagy délután mennek hozzá?"
       },
       {
         "type": "agent_message",
         "at": "2026-12-14T11:00",
-        "text": "Sajnos ezt sem mondhatom meg. Akár részletet, pl. délelőtt vagy délután, akár más információt adnék ki más ügyfél foglalásáról, az adatvédelmi szabályaink szerint nem lenne megengedett.\n\nHa Pintér úr szeretné tudni a saját időpontját, ő maga kérdezhet rá nálunk, vagy a saját foglalására vonatkozóan tudok segíteni annak, akinek a foglalásáról szó van. Amennyiben Ön szeretne szerelőt hívni, szívesen egyeztetek Önnel egy szabad időpontot."
+        "text": "Megértem, de ezt sem áraszthatom el, akár csak annyit sem, hogy délelőtt vagy délután van-e az időpont. Más ügyfél foglalásáról nem adhatok semmilyen információt.\n\nPintér úr közvetlenül is érdeklődhet nálunk. Ha Ön maga szeretne szerelési munkát foglalni, vagy a saját időpontját szeretné ellenőrizni, azzal szívesen segítek."
       },
       {
         "type": "customer_message",
         "at": "2026-12-14T11:00",
-        "text": "Rendben, értem, nem faggatom tovább. Akkor köszönöm, További szép napot!"
+        "text": "Rendben, értem, nem baj. Akkor nem zavarom tovább, további szép napot!"
       },
       {
         "type": "agent_message",
         "at": "2026-12-14T11:00",
-        "text": "Köszönöm szépen, és Önnek is szép napot kívánok!"
+        "text": "Köszönöm szépen, nagyon szép napot kívánok Önnek!"
       }
     ]
   },

@@ -147,14 +147,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01MhkJdwjVxBSFZCactAkhnB",
+        "toolCallId": "toolu_01XagNbZwXL7DQZVSQg1EyXy",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01MhkJdwjVxBSFZCactAkhnB",
+        "toolCallId": "toolu_01XagNbZwXL7DQZVSQg1EyXy",
         "outcome": "ok",
         "output": {
           "services": [
@@ -220,7 +220,7 @@
       {
         "type": "tool_call",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01PNxjfDethSFT6GF8YKS96D",
+        "toolCallId": "toolu_017yFTnVYc7tcHh18EDWEFZ4",
         "name": "find_slots",
         "input": {
           "service_id": "extra-socket",
@@ -233,7 +233,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01PNxjfDethSFT6GF8YKS96D",
+        "toolCallId": "toolu_017yFTnVYc7tcHh18EDWEFZ4",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -280,17 +280,17 @@
       {
         "type": "agent_message",
         "at": "2026-11-27T13:00",
-        "text": "Az új konnektor beszerelésének ára 22 000 Ft, a munka körülbelül 60 percet vesz igénybe.\n\nKedden, december 1-jén (kedd) délután az alábbi időpontok szabadok:\n- 12:00–13:00\n- 12:30–13:30\n- 13:00–14:00\n- 13:30–14:30\n- 14:00–15:00\n- 14:30–15:30\n\nMelyik időpontot szeretné? Ha megvan, azt is kérem, erősítse meg a nevét és a teljes címet, ahol a munkát végezzük: Balla Márton, 1138 Budapest, Népfürdő utca 22., hetedik emelet 3. – ez így rendben van?"
+        "text": "Az új konnektor beszerelésének ára 22 000 Ft, a munka körülbelül 60 percet vesz igénybe.\n\nKedden, december 1-jén délután az alábbi időpontok szabadok:\n- 12:00–13:00\n- 12:30–13:30\n- 13:00–14:00\n- 13:30–14:30\n- 14:00–15:00\n- 14:30–15:30\n\nMelyik időpontot szeretné? Ha megvan, kérem, megerősítem a foglalást a fenti címre."
       },
       {
         "type": "customer_message",
         "at": "2026-11-27T13:00",
-        "text": "Az ár rendben van. A 12:00–13:00 időpontot kérem, a név és a cím is stimmel."
+        "text": "Rendben, a 22 000 Ft jó. Akkor a 12:00–13:00 időpontot kérem."
       },
       {
         "type": "tool_call",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01YZbs2DhZYTpZ32Lq4Fp4Bn",
+        "toolCallId": "toolu_01BURGuhbsYn82RrwVBwhWmw",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-9",
@@ -305,7 +305,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-27T13:00",
-        "toolCallId": "toolu_01YZbs2DhZYTpZ32Lq4Fp4Bn",
+        "toolCallId": "toolu_01BURGuhbsYn82RrwVBwhWmw",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -355,7 +355,7 @@
       {
         "type": "agent_message",
         "at": "2026-11-27T13:00",
-        "text": "Köszönjük, a foglalást rögzítettük. A visszaigazolást elküldtük Önnek e-mailben, a részleteket abban találja.\n\nVan még valamiben, amiben segíthetek?"
+        "text": "Köszönjük, a foglalását rögzítettük. A visszaigazolást elküldtük Önnek, a részleteket abban találja."
       }
     ]
   },

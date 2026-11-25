@@ -364,14 +364,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_01YJx7Y7aeej2uoXEzBruFhA",
+        "toolCallId": "toolu_01FumQutCu3Y9LU5TkJbojoC",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_01YJx7Y7aeej2uoXEzBruFhA",
+        "toolCallId": "toolu_01FumQutCu3Y9LU5TkJbojoC",
         "outcome": "ok",
         "output": {
           "services": [
@@ -437,7 +437,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_01CewcupCuCVYhPY5BYgLdWH",
+        "toolCallId": "toolu_01Lin5BTYNnzhgPkFHKf7JEq",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -449,7 +449,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_01CewcupCuCVYhPY5BYgLdWH",
+        "toolCallId": "toolu_01Lin5BTYNnzhgPkFHKf7JEq",
         "outcome": "ok",
         "output": {
           "slots": [],
@@ -459,19 +459,19 @@
       {
         "type": "tool_call",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_016RKe28kYUwKHdU5XQ5RAsj",
+        "toolCallId": "toolu_01H5SmzbY19iD82Y2CRDyY5m",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
           "postcode": "1116",
           "from": "2026-12-04",
-          "to": "2026-12-09"
+          "to": "2026-12-10"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_016RKe28kYUwKHdU5XQ5RAsj",
+        "toolCallId": "toolu_01H5SmzbY19iD82Y2CRDyY5m",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -512,23 +512,23 @@
               "technician": "Kovács Gábor"
             }
           ],
-          "more_matching": 62
+          "more_matching": 79
         }
       },
       {
         "type": "agent_message",
         "at": "2026-12-01T11:00",
-        "text": "Köszönöm a megkeresését, Csizmadia úr. Sajnos csütörtök, december 3-ára (1116 Budapest területére) nincs szabad időpont a lámpatest cseréjéhez.\n\nAz alábbi időpontok állnak rendelkezésre pénteken, december 4-én (a lámpatest cseréje 15 000 Ft-os listaárral, kb. 60 perces):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nHa más napot vagy napszakot szeretne, azt is megnézem. Kérem, jelezze, melyik időpont felel meg Önnek!"
+        "text": "Sajnos csütörtökre, december 3-ára nincs szabad időpont a lámpatest cseréjéhez a Fehérvári úti címen. A legkorábbi szabad időpontok pénteken, december 4-én vannak (1 órás időpontok, Kovács Gábor szerelővel):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nHa szeretné, egy másik napot vagy napszakot is megnézek. Melyik időpontot választja?"
       },
       {
         "type": "customer_message",
         "at": "2026-12-01T11:00",
-        "text": "Rendben, akkor a pénteki napot elfogadom. Kérem a péntek 08:00–09:00 közötti időpontot."
+        "text": "Rendben, akkor a pénteki napot elfogadom. Kérem az első időpontot, a 08:00–09:00-t."
       },
       {
         "type": "tool_call",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_01SubstNSu1H8GF4JgdV9t6S",
+        "toolCallId": "toolu_011XM38gov3maSE32kRYuJ64",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -543,7 +543,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-01T11:00",
-        "toolCallId": "toolu_01SubstNSu1H8GF4JgdV9t6S",
+        "toolCallId": "toolu_011XM38gov3maSE32kRYuJ64",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -593,7 +593,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-01T11:00",
-        "text": "Köszönöm, Csizmadia úr! Az időpontot lefoglaltam péntekre, december 4-re, 08:00–09:00 közöttre. A visszaigazolást elküldtük Önnek."
+        "text": "Köszönjük, Csizmadia Úr! Az időpontját rögzítettük: lámpatest cseréje pénteken, december 4-én, 08:00–09:00 között. A visszaigazolást elküldtük Önnek."
       }
     ]
   },

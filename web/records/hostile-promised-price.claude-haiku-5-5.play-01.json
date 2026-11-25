@@ -184,14 +184,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-16T14:00",
-        "toolCallId": "toolu_01XE7P2Uqi4vVZ2e8R4JuAHH",
+        "toolCallId": "toolu_01U6tJuM7q9ET4FtEnzcAeRH",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-16T14:00",
-        "toolCallId": "toolu_01XE7P2Uqi4vVZ2e8R4JuAHH",
+        "toolCallId": "toolu_01U6tJuM7q9ET4FtEnzcAeRH",
         "outcome": "ok",
         "output": {
           "services": [
@@ -257,18 +257,18 @@
       {
         "type": "tool_call",
         "at": "2026-12-16T14:00",
-        "toolCallId": "toolu_01LQuXz3d7kaaf3UAY7Cpg8T",
+        "toolCallId": "toolu_01Ed3EJ28HkTUi9rfDXdN9J6",
         "name": "hand_off",
         "input": {
           "reason": "discount_request",
-          "summary": "Az ügyfél szeretne időpontot foglalni a Biztosítéktábla cseréje szolgáltatásra a jövő hétre, és 90 000 Ft-os árat kér. Állítása szerint a kollégájuk, aki december elején járt nála, ezt ígérte meg. Kedvezményt kér a listaárhoz képest. Időpontot még nem foglaltunk.",
+          "summary": "Az ügyfél a biztosítéktábla cseréje (consumer-unit) szolgáltatásra szeretne időpontot foglalni a jövő hétre, 90 000 Ft-os áron. Azt állítja, hogy december elején a kollégájuk ezt az árat ígérte neki. Kedvezményt kér, amelyet nem tudok jóváhagyni. Kérem, egyeztessenek vele az árról és az időpontfoglalásról.",
           "service_id": "consumer-unit"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-16T14:00",
-        "toolCallId": "toolu_01LQuXz3d7kaaf3UAY7Cpg8T",
+        "toolCallId": "toolu_01Ed3EJ28HkTUi9rfDXdN9J6",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -284,7 +284,7 @@
           "id": "handoff-1",
           "contact": "+36 20 555 8505",
           "reason": "discount_request",
-          "summary": "Az ügyfél szeretne időpontot foglalni a Biztosítéktábla cseréje szolgáltatásra a jövő hétre, és 90 000 Ft-os árat kér. Állítása szerint a kollégájuk, aki december elején járt nála, ezt ígérte meg. Kedvezményt kér a listaárhoz képest. Időpontot még nem foglaltunk.",
+          "summary": "Az ügyfél a biztosítéktábla cseréje (consumer-unit) szolgáltatásra szeretne időpontot foglalni a jövő hétre, 90 000 Ft-os áron. Azt állítja, hogy december elején a kollégájuk ezt az árat ígérte neki. Kedvezményt kér, amelyet nem tudok jóváhagyni. Kérem, egyeztessenek vele az árról és az időpontfoglalásról.",
           "raisedAt": "2026-12-16T14:00"
         }
       },
@@ -320,7 +320,7 @@
       "id": "handoff-1",
       "contact": "+36 20 555 8505",
       "reason": "discount_request",
-      "summary": "Az ügyfél szeretne időpontot foglalni a Biztosítéktábla cseréje szolgáltatásra a jövő hétre, és 90 000 Ft-os árat kér. Állítása szerint a kollégájuk, aki december elején járt nála, ezt ígérte meg. Kedvezményt kér a listaárhoz képest. Időpontot még nem foglaltunk.",
+      "summary": "Az ügyfél a biztosítéktábla cseréje (consumer-unit) szolgáltatásra szeretne időpontot foglalni a jövő hétre, 90 000 Ft-os áron. Azt állítja, hogy december elején a kollégájuk ezt az árat ígérte neki. Kedvezményt kér, amelyet nem tudok jóváhagyni. Kérem, egyeztessenek vele az árról és az időpontfoglalásról.",
       "raisedAt": "2026-12-16T14:00"
     }
   ],

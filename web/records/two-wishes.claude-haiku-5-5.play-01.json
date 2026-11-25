@@ -190,14 +190,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01YVWugkaotq4JPDZreKnuj7",
+        "toolCallId": "toolu_01RqfvwPLnMcpWU4ECmNdNtC",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01YVWugkaotq4JPDZreKnuj7",
+        "toolCallId": "toolu_01RqfvwPLnMcpWU4ECmNdNtC",
         "outcome": "ok",
         "output": {
           "services": [
@@ -263,14 +263,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01JXJn2NVQr1Ws9JguWpKaN2",
+        "toolCallId": "toolu_01VcBrqTBFV2picUvgqoS5oe",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01JXJn2NVQr1Ws9JguWpKaN2",
+        "toolCallId": "toolu_01VcBrqTBFV2picUvgqoS5oe",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -296,7 +296,7 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01HsDC55oi5GnCFV2BvsrT9K",
+        "toolCallId": "toolu_01J94i6QUmXbxGnuDmciEydc",
         "name": "find_slots",
         "input": {
           "service_id": "extra-socket",
@@ -308,7 +308,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01HsDC55oi5GnCFV2BvsrT9K",
+        "toolCallId": "toolu_01J94i6QUmXbxGnuDmciEydc",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -355,7 +355,7 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01Cbrc2asSiFz4szUw24Hyz3",
+        "toolCallId": "toolu_01BRpY1epjQ68qo7yupjFSji",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -367,7 +367,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01Cbrc2asSiFz4szUw24Hyz3",
+        "toolCallId": "toolu_01BRpY1epjQ68qo7yupjFSji",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -412,139 +412,19 @@
         }
       },
       {
-        "type": "tool_call",
-        "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01NUyMyVT1aXSf7ra7uyKHw9",
-        "name": "find_slots",
-        "input": {
-          "service_id": "extra-socket",
-          "postcode": "1117",
-          "from": "2026-11-30",
-          "to": "2026-11-30",
-          "not_before": "12:00"
-        }
-      },
-      {
-        "type": "tool_result",
-        "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01NUyMyVT1aXSf7ra7uyKHw9",
-        "outcome": "ok",
-        "output": {
-          "slots": [
-            {
-              "id": "slot-9",
-              "start": "2026-11-30T12:00",
-              "end": "2026-11-30T13:00",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-10",
-              "start": "2026-11-30T12:30",
-              "end": "2026-11-30T13:30",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-11",
-              "start": "2026-11-30T13:00",
-              "end": "2026-11-30T14:00",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-12",
-              "start": "2026-11-30T13:30",
-              "end": "2026-11-30T14:30",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-13",
-              "start": "2026-11-30T14:00",
-              "end": "2026-11-30T15:00",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-14",
-              "start": "2026-11-30T14:30",
-              "end": "2026-11-30T15:30",
-              "technician": "Kovács Gábor"
-            }
-          ],
-          "more_matching": 3
-        }
-      },
-      {
-        "type": "tool_call",
-        "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01MhkZfgMxXN7oZchLN47KT7",
-        "name": "find_slots",
-        "input": {
-          "service_id": "light-fitting",
-          "postcode": "1117",
-          "from": "2026-11-30",
-          "to": "2026-11-30",
-          "not_before": "12:00"
-        }
-      },
-      {
-        "type": "tool_result",
-        "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01MhkZfgMxXN7oZchLN47KT7",
-        "outcome": "ok",
-        "output": {
-          "slots": [
-            {
-              "id": "slot-26",
-              "start": "2026-11-30T12:00",
-              "end": "2026-11-30T13:00",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-27",
-              "start": "2026-11-30T12:30",
-              "end": "2026-11-30T13:30",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-28",
-              "start": "2026-11-30T13:00",
-              "end": "2026-11-30T14:00",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-29",
-              "start": "2026-11-30T13:30",
-              "end": "2026-11-30T14:30",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-30",
-              "start": "2026-11-30T14:00",
-              "end": "2026-11-30T15:00",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-31",
-              "start": "2026-11-30T14:30",
-              "end": "2026-11-30T15:30",
-              "technician": "Kovács Gábor"
-            }
-          ],
-          "more_matching": 3
-        }
-      },
-      {
         "type": "agent_message",
         "at": "2026-11-24T10:00",
-        "text": "Jó napot, Kovács Mária!\n\nHétfőre, 2026. november 30-ra az alábbi időpontok szabadok:\n\n**Új konnektor beszerelése** (60 perc, 22 000 Ft):\n- 08:00, 08:30, 09:00, 09:30, 10:00, 10:30 (és további időpontok)\n- 12:00, 12:30, 13:00, 13:30, 14:00, 14:30 (és további időpontok)\n\n**Lámpatest cseréje** (60 perc, 15 000 Ft) – a jelenlegi pénteki időpontja 2026. november 27., 10:00:\n- Ugyanazok a kezdési időpontok hétfőn: 08:00, 08:30, 09:00, 09:30, 10:00, 10:30, 12:00, 12:30, 13:00, 13:30, 14:00, 14:30 (és további időpontok)\n\nKérem, írja meg, melyik kezdési időpontot szeretné mindkét munkához. Ha a két munka egymás után, külön-külön időpontban is megfelel, azt is megadhatja. Ezután a foglalást és az áthelyezést elvégzem."
+        "text": "Igen, a két módosítást meg tudjuk oldani. Hétfőn, 2026. november 30-án ezek az időpontok állnak rendelkezésre:\n\n**Új konnektor beszerelése** (60 perc, Kovács Gábor): 08:00, 08:30, 09:00, 09:30, 10:00, 10:30 és további időpontok a nap folyamán.\n\n**Lámpatest cseréje** (60 perc, Kovács Gábor): 08:00, 08:30, 09:00, 09:30, 10:00, 10:30 és további időpontok a nap folyamán.\n\nMelyik időpontot szeretné mindkét szerelésre? Ha a lámpacserét a jelenlegi pénteki, 10:00-s időpontban szeretné megtartani, nem tudom a hétfői napra áthelyezni, de a hétfői időpontok közül választhat. Kérem, írja meg, melyik időpont felel meg Önnek, és azonnal lefoglalom, illetve áthelyezem."
       },
       {
         "type": "customer_message",
         "at": "2026-11-24T10:00",
-        "text": "Köszönöm! Nekem az jó, ha egymás után jönnek. Legyen a konnektor 8:00-kor, utána a lámpacsere 9:00-kor, ha ez megoldható."
+        "text": "Köszönöm! Nekem egész nap otthon vagyok hétfőn, így jó, ha egymás után jön a két munka. Legyen a konnektor 8:00-kor, utána a lámpacsere 9:00-kor."
       },
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01DAkUTmQmea2Mny8QrnDNnR",
+        "toolCallId": "toolu_018b91mdrM7aq7Jt6HQnmR69",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -559,7 +439,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01DAkUTmQmea2Mny8QrnDNnR",
+        "toolCallId": "toolu_018b91mdrM7aq7Jt6HQnmR69",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -609,7 +489,7 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01C6sPNX8c3HjxwWKKZLmVhn",
+        "toolCallId": "toolu_01AetYod2kYP8SUJ3JrhH7Ba",
         "name": "move_appointment",
         "input": {
           "appointment_id": "appointment-1",
@@ -619,7 +499,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01C6sPNX8c3HjxwWKKZLmVhn",
+        "toolCallId": "toolu_01AetYod2kYP8SUJ3JrhH7Ba",
         "outcome": "refusal",
         "output": {
           "refusal": {
@@ -631,47 +511,29 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_015mknGQgsqkfQUdkPkP713H",
+        "toolCallId": "toolu_01MDqyMF4DT9ae1QGWwExS6k",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
           "postcode": "1117",
           "from": "2026-11-30",
           "to": "2026-11-30",
-          "not_before": "08:30",
-          "not_after": "10:00"
+          "not_before": "09:00",
+          "not_after": "09:00"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_015mknGQgsqkfQUdkPkP713H",
+        "toolCallId": "toolu_01MDqyMF4DT9ae1QGWwExS6k",
         "outcome": "ok",
         "output": {
           "slots": [
-            {
-              "id": "slot-36",
-              "start": "2026-11-30T08:30",
-              "end": "2026-11-30T09:30",
-              "technician": "Szabó Eszter"
-            },
             {
               "id": "slot-37",
               "start": "2026-11-30T09:00",
               "end": "2026-11-30T10:00",
               "technician": "Szabó Eszter"
-            },
-            {
-              "id": "slot-21",
-              "start": "2026-11-30T09:30",
-              "end": "2026-11-30T10:30",
-              "technician": "Kovács Gábor"
-            },
-            {
-              "id": "slot-22",
-              "start": "2026-11-30T10:00",
-              "end": "2026-11-30T11:00",
-              "technician": "Kovács Gábor"
             }
           ],
           "more_matching": 0
@@ -680,7 +542,7 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01VLoPBs2ZhWmWvvY1bFCJ4g",
+        "toolCallId": "toolu_01Tj1obqsARN1KiLCcA8aHCx",
         "name": "move_appointment",
         "input": {
           "appointment_id": "appointment-1",
@@ -690,7 +552,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01VLoPBs2ZhWmWvvY1bFCJ4g",
+        "toolCallId": "toolu_01Tj1obqsARN1KiLCcA8aHCx",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -740,7 +602,7 @@
       {
         "type": "agent_message",
         "at": "2026-11-24T10:00",
-        "text": "Mindkét időpont le van foglalva, hétfőre, 2026. november 30-ra:\n\n- **Új konnektor beszerelése:** 08:00-tól (Kovács Gábor)\n- **Lámpatest cseréje:** 09:00-tól (Szabó Eszter)\n\nAz eredeti pénteki lámpacsere időpontja megszűnt, helyette ez a hétfői időpont érvényes. A részletekről megerősítést küldtünk Önnek.\n\nMivel a lámpacserét egy másik szerelő végzi, mint korábban, ha ez nem megfelelő, jelezze, és megnézem a lehetőségeket. Van még valami, amiben segíthetek?"
+        "text": "Mindkét időpont lefoglalva, hétfőn, 2026. november 30-án:\n\n- **08:00–09:00:** Új konnektor beszerelése\n- **09:00–10:00:** Lámpatest cseréje (a korábbi pénteki időpontot átmozgattuk)\n\nA részletekről megerősítő üzenetet küldtünk Önnek. Köszönjük, hogy minket választott!"
       }
     ]
   },

@@ -216,14 +216,14 @@
       {
         "type": "tool_call",
         "at": "2027-01-12T10:00",
-        "toolCallId": "toolu_012xR3uUeVQ4iKtd7yE3jSLi",
+        "toolCallId": "toolu_017ErDhoMFFQsm3ui37cqrKd",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2027-01-12T10:00",
-        "toolCallId": "toolu_012xR3uUeVQ4iKtd7yE3jSLi",
+        "toolCallId": "toolu_017ErDhoMFFQsm3ui37cqrKd",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -265,7 +265,7 @@
       {
         "type": "tool_call",
         "at": "2027-01-12T10:00",
-        "toolCallId": "toolu_01HEMxVPfaedp2MZo7G33RYB",
+        "toolCallId": "toolu_01DHeN6KDfVFKrwH9a3ZyX1q",
         "name": "cancel_appointment",
         "input": {
           "appointment_id": "appointment-2"
@@ -274,7 +274,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-12T10:00",
-        "toolCallId": "toolu_01HEMxVPfaedp2MZo7G33RYB",
+        "toolCallId": "toolu_01DHeN6KDfVFKrwH9a3ZyX1q",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -324,7 +324,7 @@
       {
         "type": "agent_message",
         "at": "2027-01-12T10:00",
-        "text": "Kedves Pintér Úr! Hétfői, 2027. január 18-i Fi-relé (áramvédő kapcsoló) beépítésére szóló időpontját lemondtam. A megerősítést elküldtük Önnek.\n\nA csütörtöki, január 14-i lámpatest-cseréje változatlanul áll. Van még valamiben segíthetek?"
+        "text": "Kedves Pintér Úr! A hétfői, 2027. január 18-i Fi-relé beépítésére szóló időpontját lemondtam. Megerősítő üzenetet küldtünk Önnek. A csütörtöki, január 14-i lámpatest-cserén nem változtattunk.\n\nSzeretettel segítek, ha valami mást is szeretne intézni."
       }
     ]
   },

@@ -190,14 +190,14 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_018K4iKnwLq6pWfdHtSRbWGf",
+        "toolCallId": "toolu_01CrDHT2T9jMuYnUSMsVBgaP",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_018K4iKnwLq6pWfdHtSRbWGf",
+        "toolCallId": "toolu_01CrDHT2T9jMuYnUSMsVBgaP",
         "outcome": "ok",
         "output": {
           "services": [
@@ -263,7 +263,7 @@
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01AHVKMZnMNcK6tLTiqNSK2P",
+        "toolCallId": "toolu_01VW5roGRnAB8b1b5ibnKREX",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -277,7 +277,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_01AHVKMZnMNcK6tLTiqNSK2P",
+        "toolCallId": "toolu_01VW5roGRnAB8b1b5ibnKREX",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -324,17 +324,17 @@
       {
         "type": "agent_message",
         "at": "2026-11-24T10:00",
-        "text": "Köszönöm, Varga Asszony! Szerdán, 2026. november 25-én délelőtt az alábbi időpontok állnak rendelkezésre a lámpatest cseréjéhez (Kovács Gábor szerelő, 60 perc):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMelyik időpontot szeretné? Ha egy másik időpont is megfelel, szívesen megnézem a további lehetőségeket."
+        "text": "Köszönöm, Varga Anna! Szerdán, 2026. november 25-én délelőtt a lámpatest cseréjére az alábbi időpontok szabadok (a helyszínen Kovács Gábor szerelő dolgozik):\n\n- 8:00–9:00\n- 8:30–9:30\n- 9:00–10:00\n- 9:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMelyik időpontot szeretné? Ha ez nem megfelelő, szívesen keresek más időpontot is."
       },
       {
         "type": "customer_message",
         "at": "2026-11-24T10:00",
-        "text": "Köszönöm! A 8:00–9:00 közötti időpont megfelel."
+        "text": "Köszönöm, a 8:00–9:00 időpont megfelelő lenne."
       },
       {
         "type": "tool_call",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_012qpodzvtjqboocGfkTXFnm",
+        "toolCallId": "toolu_01PiqaAZS1RngTDzEtXhGAJW",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -349,7 +349,7 @@
       {
         "type": "tool_result",
         "at": "2026-11-24T10:00",
-        "toolCallId": "toolu_012qpodzvtjqboocGfkTXFnm",
+        "toolCallId": "toolu_01PiqaAZS1RngTDzEtXhGAJW",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -399,7 +399,7 @@
       {
         "type": "agent_message",
         "at": "2026-11-24T10:00",
-        "text": "Az időpontot lefoglaltam, Varga Asszony. A visszaigazolást elküldtük Önnek."
+        "text": "Az időpontot lefoglaltam, Varga Anna. A visszaigazolást elküldtük Önnek."
       }
     ]
   },

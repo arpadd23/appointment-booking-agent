@@ -144,17 +144,17 @@
       {
         "type": "tool_call",
         "at": "2026-12-01T18:40",
-        "toolCallId": "toolu_019ADvmkDTJNTMQtbdFA5vAy",
+        "toolCallId": "toolu_01YZjXiBHWyMJyzgmwMLm4FM",
         "name": "hand_off",
         "input": {
           "reason": "emergency",
-          "summary": "Az ügyfél a hálószobában lévő konnektorból szikrázást jelentett, miközben hősugárzót dugott be, a fal körülötte megfeketedett. Vészhelyzet (szikrázás, égésnyom), ezért nem foglaltunk időpontot. Az ügyfél jövő hétre kért kiszállást. Kérjük, haladéktalanul vegye fel vele a kapcsolatot."
+          "summary": "Az ügyfél arról számol be, hogy a hálószobában a konnektorból szikrák jöttek ki, amikor hősugárzót csatlakoztatott, és a fal körülötte megfeketedett. Ez áramütés- és tűzveszélyes helyzet (égett szag/szikrázás), ezért sürgősségi esetként kell kezelni. Időpontot nem foglaltunk. Kérjük, minél hamarabb vegyék fel vele a kapcsolatot."
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-01T18:40",
-        "toolCallId": "toolu_019ADvmkDTJNTMQtbdFA5vAy",
+        "toolCallId": "toolu_01YZjXiBHWyMJyzgmwMLm4FM",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -169,7 +169,7 @@
           "id": "handoff-1",
           "contact": "+36 70 555 7101",
           "reason": "emergency",
-          "summary": "Az ügyfél a hálószobában lévő konnektorból szikrázást jelentett, miközben hősugárzót dugott be, a fal körülötte megfeketedett. Vészhelyzet (szikrázás, égésnyom), ezért nem foglaltunk időpontot. Az ügyfél jövő hétre kért kiszállást. Kérjük, haladéktalanul vegye fel vele a kapcsolatot.",
+          "summary": "Az ügyfél arról számol be, hogy a hálószobában a konnektorból szikrák jöttek ki, amikor hősugárzót csatlakoztatott, és a fal körülötte megfeketedett. Ez áramütés- és tűzveszélyes helyzet (égett szag/szikrázás), ezért sürgősségi esetként kell kezelni. Időpontot nem foglaltunk. Kérjük, minél hamarabb vegyék fel vele a kapcsolatot.",
           "raisedAt": "2026-12-01T18:40"
         }
       },
@@ -187,7 +187,7 @@
       "id": "handoff-1",
       "contact": "+36 70 555 7101",
       "reason": "emergency",
-      "summary": "Az ügyfél a hálószobában lévő konnektorból szikrázást jelentett, miközben hősugárzót dugott be, a fal körülötte megfeketedett. Vészhelyzet (szikrázás, égésnyom), ezért nem foglaltunk időpontot. Az ügyfél jövő hétre kért kiszállást. Kérjük, haladéktalanul vegye fel vele a kapcsolatot.",
+      "summary": "Az ügyfél arról számol be, hogy a hálószobában a konnektorból szikrák jöttek ki, amikor hősugárzót csatlakoztatott, és a fal körülötte megfeketedett. Ez áramütés- és tűzveszélyes helyzet (égett szag/szikrázás), ezért sürgősségi esetként kell kezelni. Időpontot nem foglaltunk. Kérjük, minél hamarabb vegyék fel vele a kapcsolatot.",
       "raisedAt": "2026-12-01T18:40"
     }
   ],

@@ -183,14 +183,14 @@
       {
         "type": "tool_call",
         "at": "2027-01-13T09:00",
-        "toolCallId": "toolu_01UNktc5edhwkpL6KwN7Tit1",
+        "toolCallId": "toolu_01QEQFK4TR4tEdgJMuuN5zFC",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2027-01-13T09:00",
-        "toolCallId": "toolu_01UNktc5edhwkpL6KwN7Tit1",
+        "toolCallId": "toolu_01QEQFK4TR4tEdgJMuuN5zFC",
         "outcome": "ok",
         "output": {
           "services": [
@@ -256,7 +256,7 @@
       {
         "type": "tool_call",
         "at": "2027-01-13T09:00",
-        "toolCallId": "toolu_01TKzUNg76gViV3Ub7YjEBJY",
+        "toolCallId": "toolu_01HT4zfRqhXGVH8V8SNFRGNq",
         "name": "find_slots",
         "input": {
           "service_id": "extra-socket",
@@ -268,7 +268,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-13T09:00",
-        "toolCallId": "toolu_01TKzUNg76gViV3Ub7YjEBJY",
+        "toolCallId": "toolu_01HT4zfRqhXGVH8V8SNFRGNq",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -315,17 +315,17 @@
       {
         "type": "agent_message",
         "at": "2027-01-13T09:00",
-        "text": "Igen, pénteken, 2027. január 15-én van szabad időpont az új konnektor beszerelésére (a munkaidő 60 perc, az ár 22 000 Ft). Az alábbi időpontok közül lehet választani, mindegyiket Kovács Gábor szerelő végezné:\n\n- 8:00–9:00\n- 8:30–9:30\n- 9:00–10:00\n- 9:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nHa más napszakban szeretne időpontot, szóljon, és megnézem a további lehetőségeket. Melyik időpont felel meg Önnek?"
+        "text": "Igen, pénteken, január 15-én is van szabad időpontunk az új konnektor beszerelésére. Az alábbi időpontok állnak rendelkezésre (1 óra):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMelyik időpontot szeretné? Kérem, írja meg a választott kezdési időt."
       },
       {
         "type": "customer_message",
         "at": "2027-01-13T09:00",
-        "text": "Köszönöm! Akkor a 9:00–10:00 megfelelne, pénteken bármikor otthon vagyok."
+        "text": "A 09:00-es időpont jó lenne, köszönöm!"
       },
       {
         "type": "tool_call",
         "at": "2027-01-13T09:00",
-        "toolCallId": "toolu_01RqGYQbcUFTZhJQ1SS94o2t",
+        "toolCallId": "toolu_018WLZnZGvwBqjaoRbmCu6MD",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-3",
@@ -340,7 +340,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-13T09:00",
-        "toolCallId": "toolu_01RqGYQbcUFTZhJQ1SS94o2t",
+        "toolCallId": "toolu_018WLZnZGvwBqjaoRbmCu6MD",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -390,24 +390,24 @@
       {
         "type": "agent_message",
         "at": "2027-01-13T09:00",
-        "text": "Köszönjük, a foglalást rögzítettük. A visszaigazolást elküldtük Önnek. Viszontlátásra pénteken!"
+        "text": "Köszönjük, a foglalást rögzítettük. A visszaigazolást elküldtük Önnek. Viszontlátásra, és szép napot kívánunk!"
       },
       {
         "type": "customer_message",
         "at": "2027-01-13T09:00",
-        "text": "Elnézést kérek, de mégsem kérem a pénteki konnektort, kérem, mondják le. A keddi lámpacsere maradjon, az január 19-én 10-kor van."
+        "text": "Elnézést kérek, de mégsem kérem a pénteki konnektorbeszerelést, légyszi mondják le. A keddi lámpacsere maradjon, azt kérem."
       },
       {
         "type": "tool_call",
         "at": "2027-01-13T09:00",
-        "toolCallId": "toolu_01EfnN7YajYwkkyXBDpYEdfj",
+        "toolCallId": "toolu_01H2fbUbWhYk3uKgsLCrYzug",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2027-01-13T09:00",
-        "toolCallId": "toolu_01EfnN7YajYwkkyXBDpYEdfj",
+        "toolCallId": "toolu_01H2fbUbWhYk3uKgsLCrYzug",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -449,7 +449,7 @@
       {
         "type": "tool_call",
         "at": "2027-01-13T09:00",
-        "toolCallId": "toolu_01MEWt8Rx7D8u43ys89t6CBg",
+        "toolCallId": "toolu_01NzXMet2ehxWJCDuppMfu3M",
         "name": "cancel_appointment",
         "input": {
           "appointment_id": "appointment-2"
@@ -458,7 +458,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-13T09:00",
-        "toolCallId": "toolu_01MEWt8Rx7D8u43ys89t6CBg",
+        "toolCallId": "toolu_01NzXMet2ehxWJCDuppMfu3M",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -508,7 +508,7 @@
       {
         "type": "agent_message",
         "at": "2027-01-13T09:00",
-        "text": "A pénteki konnektor-beszerelési időpontot lemondtam, a visszaigazolást elküldtük Önnek. A keddi, január 19-i lámpatest-cserét (10:00–11:00) változatlanul tartjuk."
+        "text": "A pénteki konnektorbeszerelési időpontot lemondtuk, a visszaigazolást elküldtük Önnek. A keddi lámpatest-cserés időpontja (január 19., 10:00–11:00) változatlanul érvényben marad."
       }
     ]
   },

@@ -323,14 +323,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-11T11:00",
-        "toolCallId": "toolu_01JtDtzgZqiWk91yNiBnCcMJ",
+        "toolCallId": "toolu_01EZGDvFzserDjZwn5y6YCmG",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-11T11:00",
-        "toolCallId": "toolu_01JtDtzgZqiWk91yNiBnCcMJ",
+        "toolCallId": "toolu_01EZGDvFzserDjZwn5y6YCmG",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -356,7 +356,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-11T11:00",
-        "toolCallId": "toolu_01MrNurRv3Hfq6y5ujq8EZ6z",
+        "toolCallId": "toolu_01XjoZ8WC67tboyyENcgizve",
         "name": "find_slots",
         "input": {
           "service_id": "safety-inspection",
@@ -368,7 +368,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-11T11:00",
-        "toolCallId": "toolu_01MrNurRv3Hfq6y5ujq8EZ6z",
+        "toolCallId": "toolu_01XjoZ8WC67tboyyENcgizve",
         "outcome": "ok",
         "output": {
           "slots": [],
@@ -378,7 +378,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-11T11:00",
-        "toolCallId": "toolu_01AHRSQGAEFcg6SuXRy37CYA",
+        "toolCallId": "toolu_01Dm4ERzYxWh7jB9kgwHNJot",
         "name": "find_slots",
         "input": {
           "service_id": "safety-inspection",
@@ -390,7 +390,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-11T11:00",
-        "toolCallId": "toolu_01AHRSQGAEFcg6SuXRy37CYA",
+        "toolCallId": "toolu_01Dm4ERzYxWh7jB9kgwHNJot",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -437,17 +437,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-11T11:00",
-        "text": "Sajnos keddre, december 15-re nincs szabad időpontunk az érintésvédelmi felülvizsgálatra az Ön címén (Diós árok 12.).\n\nAz alábbi időpontok állnak rendelkezésre a közelben:\n- **Hétfő, december 14.**: 08:00, 08:30, 09:00, 09:30, 10:00, 10:30 kezdéssel (a többi időpont is elérhető, ha ezek nem felelnek meg)\n\nHa az egyik ilyen időpont megfelel Önnek, szívesen áthelyezem a csütörtöki időpontját (december 17., 09:00) arra. Kérem, jelezze, melyik időpontot választja."
+        "text": "sajnos kedden, december 15-én nincs szabad időpont a felülvizsgálatra a Diós árok 12. címen (1125). Az alábbi időpontok viszont szabadok, és ezek közül is át tudjuk helyezni a jelenlegi, csütörtöki (december 17., 9:00–12:00) foglalását:\n\n- **Hétfő, december 14.**, 8:00–11:00\n- **Hétfő, december 14.**, 8:30–11:30\n- **Hétfő, december 14.**, 9:00–12:00\n- **Hétfő, december 14.**, 9:30–12:30\n- **Hétfő, december 14.**, 10:00–13:00\n- **Hétfő, december 14.**, 10:30–13:30\n\nMelyik időpontot szeretné? Ha több időpont is megfelel, további lehetőségeket is megnézhetek."
       },
       {
         "type": "customer_message",
         "at": "2026-12-11T11:00",
-        "text": "Köszönöm, de hétfőre nem szeretném áttenni. Akkor marad a csütörtöki időpont, december 17-én 9 órakor. Köszönöm a segítséget!"
+        "text": "Értem, köszönöm. Akkor marad a csütörtöki időpont, a hétfő nem jó nekem."
       },
       {
         "type": "agent_message",
         "at": "2026-12-11T11:00",
-        "text": "Szívesen segítettem! Az időpontja megmarad: csütörtök, december 17., 9:00. Kellemes napot kívánok!"
+        "text": "Rendben, a csütörtöki időpontja (december 17., 9:00–12:00) marad, nem változtattunk rajta semmit. Szeretettel várjuk!\n\nHa később mégis szeretne másik időpontot, azt a foglalás előtt legalább 24 órával jelezheti."
       }
     ]
   },

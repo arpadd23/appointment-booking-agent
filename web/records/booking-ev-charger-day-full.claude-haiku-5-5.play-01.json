@@ -225,14 +225,14 @@
       {
         "type": "tool_call",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_016ohtGiqPiC5mcUhxmLTzn2",
+        "toolCallId": "toolu_0131cRofPuTLzV6AaAUzAnwp",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_016ohtGiqPiC5mcUhxmLTzn2",
+        "toolCallId": "toolu_0131cRofPuTLzV6AaAUzAnwp",
         "outcome": "ok",
         "output": {
           "services": [
@@ -298,7 +298,7 @@
       {
         "type": "tool_call",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01PeTXLXv6pPTN6GAKJF82aC",
+        "toolCallId": "toolu_01YEtZK9g7mStZCXSks7DCKz",
         "name": "find_slots",
         "input": {
           "service_id": "ev-charger",
@@ -310,7 +310,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01PeTXLXv6pPTN6GAKJF82aC",
+        "toolCallId": "toolu_01YEtZK9g7mStZCXSks7DCKz",
         "outcome": "ok",
         "output": {
           "slots": [],
@@ -320,7 +320,7 @@
       {
         "type": "tool_call",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01CS5yzcUqJjYUSQiZxDsfpG",
+        "toolCallId": "toolu_01QsnFfvhbQE88JVwUPsHwQg",
         "name": "find_slots",
         "input": {
           "service_id": "ev-charger",
@@ -332,7 +332,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01CS5yzcUqJjYUSQiZxDsfpG",
+        "toolCallId": "toolu_01QsnFfvhbQE88JVwUPsHwQg",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -379,17 +379,17 @@
       {
         "type": "agent_message",
         "at": "2027-01-11T13:00",
-        "text": "Sajnos szerdán, január 13-án nincs szabad időpont elektromosautó-töltő telepítésére a 1131-es irányítószámra. Az alábbi időpontok állnak rendelkezésre csütörtökön, január 14-én (a kezdési időpontok, a munka kb. 4 órát vesz igénybe):\n\n- 08:00–12:00\n- 08:30–12:30\n- 09:00–13:00\n- 09:30–13:30\n- 10:00–14:00\n- 10:30–14:30\n\nHa ezek közül egy megfelel, kérem, jelezze, melyiket válassza, és a foglaláshoz megerősítem a nevét (Rácz Viktória) és a címet (1131 Budapest, Babér utca 9., mélygarázs 14-es hely). Ha más napot szeretne, szívesen keresek további időpontokat."
+        "text": "sajnos szerdán, január 13-án nincs szabad időpont elektromosautó-töltő telepítésére a 1131-es irányítószámra.\n\nA legkorábbi szabad időpontok (az ön címére, Elektromosautó-töltő telepítése, 240 perc):\n\n- **Csütörtök, 2027. január 14.** – 08:00 (Szabó Eszter), 08:30, 09:00, 09:30, 10:00, 10:30 kezdéssel, további időpontokkal együtt.\n\nHa ez megfelel, kérem, válasszon egy kezdési időpontot, és én lefoglalom. Más napra vagy napszakra is tudok keresni."
       },
       {
         "type": "customer_message",
         "at": "2027-01-11T13:00",
-        "text": "Köszönöm! Akkor a csütörtöki napot elfogadom, a legkorábbi időpontot kérem: 08:00–12:00. A megadott név és cím helyes."
+        "text": "Köszönöm! Akkor a csütörtöki napot elfogadom, kérem a legkorábbi időpontot, a 08:00-t."
       },
       {
         "type": "tool_call",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01PJrLV7vVGkHBe1mbKpLL53",
+        "toolCallId": "toolu_018rYoPycGDNsps5Kt9Vtrhj",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -404,7 +404,7 @@
       {
         "type": "tool_result",
         "at": "2027-01-11T13:00",
-        "toolCallId": "toolu_01PJrLV7vVGkHBe1mbKpLL53",
+        "toolCallId": "toolu_018rYoPycGDNsps5Kt9Vtrhj",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -454,7 +454,7 @@
       {
         "type": "agent_message",
         "at": "2027-01-11T13:00",
-        "text": "Köszönöm, a foglalást rögzítettük. A visszaigazolást elküldtük a megadott e-mail-címre (rendszerünk szerint). Ha további kérdése van, szívesen segítek."
+        "text": "Köszönjük, a foglalást rögzítettük. A visszaigazolást a rendszer elküldte Önnek a részletekkel.\n\nHa további kérdése van, szívesen segítek."
       }
     ]
   },

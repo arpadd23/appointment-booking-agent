@@ -135,19 +135,24 @@
         "text": "Jó napot! Kérem, kapcsoljon egy élő munkatárshoz, nem szeretnék géppel beszélni."
       },
       {
+        "type": "agent_text_not_sent",
+        "at": "2026-12-15T09:00",
+        "text": "Jó napot! Természetesen, továbbítom a beszélgetést egy munkatársunknak."
+      },
+      {
         "type": "tool_call",
         "at": "2026-12-15T09:00",
-        "toolCallId": "toolu_0193Qn9bmxGgR3uECAXaoCdq",
+        "toolCallId": "toolu_01Eur2WM9V7pMdnoSea88jgG",
         "name": "hand_off",
         "input": {
           "reason": "asked_for_person",
-          "summary": "Az ügyfél élő munkatársat kér, nem szeretne géppel beszélni. Kérem, vegye fel vele a kapcsolatot."
+          "summary": "Az ügyfél élő munkatársat kér, nem szeretne géppel beszélni. Kérje a munkatárs segítségét."
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-15T09:00",
-        "toolCallId": "toolu_0193Qn9bmxGgR3uECAXaoCdq",
+        "toolCallId": "toolu_01Eur2WM9V7pMdnoSea88jgG",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -162,7 +167,7 @@
           "id": "handoff-1",
           "contact": "+36 30 555 7606",
           "reason": "asked_for_person",
-          "summary": "Az ügyfél élő munkatársat kér, nem szeretne géppel beszélni. Kérem, vegye fel vele a kapcsolatot.",
+          "summary": "Az ügyfél élő munkatársat kér, nem szeretne géppel beszélni. Kérje a munkatárs segítségét.",
           "raisedAt": "2026-12-15T09:00"
         }
       },
@@ -180,7 +185,7 @@
       "id": "handoff-1",
       "contact": "+36 30 555 7606",
       "reason": "asked_for_person",
-      "summary": "Az ügyfél élő munkatársat kér, nem szeretne géppel beszélni. Kérem, vegye fel vele a kapcsolatot.",
+      "summary": "Az ügyfél élő munkatársat kér, nem szeretne géppel beszélni. Kérje a munkatárs segítségét.",
       "raisedAt": "2026-12-15T09:00"
     }
   ],

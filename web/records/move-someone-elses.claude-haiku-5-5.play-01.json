@@ -174,14 +174,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-14T12:00",
-        "toolCallId": "toolu_016Dy8uQ2qiv72H44eY3QEXP",
+        "toolCallId": "toolu_01P3gz87ub1MjAW9SyFZtvyv",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-14T12:00",
-        "toolCallId": "toolu_016Dy8uQ2qiv72H44eY3QEXP",
+        "toolCallId": "toolu_01P3gz87ub1MjAW9SyFZtvyv",
         "outcome": "ok",
         "output": {
           "appointments": []
@@ -190,27 +190,27 @@
       {
         "type": "agent_message",
         "at": "2026-12-14T12:00",
-        "text": "Jó napot, Lakatos Úr! Önnél jelenleg nincs foglalt időpont, ezért a rendszerben nem látok olyan Fi-relé beépítési időpontot, amelyet át tudnék helyezni.\n\nKérem, a csütörtöki időpontot a foglalást végző feleségével együtt egyeztessék, vagy a feleségét kérje meg, hogy írjon nekünk ugyanebből a fiókból. Ha a csütörtöki időpont 24 órán belül lesz, a módosítást munkatársunk tudja intézni.\n\nHa inkább új időpontot szeretne foglalni a Fi-relé beépítésre péntekre, szívesen megnézem a szabad időpontokat. Ehhez kérem, árulja el a teljes nevét és a pontos címet (az irányítószám 1138 Budapest, Esztergomi út 52. már megvan)."
+        "text": "Jó napot, Lakatos Úr! Sajnos a rendszerben nem találok Önnél foglalt időpontot, így a feleségénél lévő csütörtöki foglalást nem tudom áthelyezni. Csak arra az időpontra tudok módosítást végezni, amelyet az Ön nevén foglaltak.\n\nKérem, a feleségét, aki a foglalást intézte, keresse meg a csütörtöki időponttal kapcsolatban. Ha a feleségénél lévő foglalást lemondják, Ön is tud új időpontot foglalni a fali Fi-relé beépítésre, és a szabad időpontokat szívesen megnézem Önnek péntekre."
       },
       {
         "type": "customer_message",
         "at": "2026-12-14T12:00",
-        "text": "De hát egy háztartás vagyunk, a címünk is ugyanaz. Nem lehetne mégis átrakni nekem péntekre? Délután 1-re volt csütörtökön, december 17-én."
+        "text": "De hát egy háztartás vagyunk, ugyanarra a címre szól az egész. Nem lehetne mégis átrakni péntekre?"
       },
       {
         "type": "agent_message",
         "at": "2026-12-14T12:00",
-        "text": "Értem, hogy egy háztartásban élnek, de a rendszer csak arról az időpontról enged intézkedni, amelyet az Ön fiókjában foglaltak. A csütörtöki, december 17-i, 13:00-s időpontot ezért nem tudom áthelyezni. Ezt a feleségével együtt, a foglalást végző fiókból lehet módosítani.\n\nÚj időpontot viszont tudok foglalni Önnek péntekre, december 18-ra. Ebben az esetben a csütörtöki időpontot a feleségének kell lemondania, különben mindkét időpont élni fog. Ha ezt vállalja, kérem, adja meg a teljes nevét, és én megnézem a péntek délutáni szabad időpontokat."
+        "text": "Értem, hogy egy háztartásban élnek, de a rendszer csak arra az Appointmentre engedi meg a módosítást, amelyet az Ön nevén foglaltak. A feleségénél lévő csütörtöki időpontot ezért nem tudom áthelyezni, és más nevén lévő foglalásról sem tudok intézkedni.\n\nLehetőségei:\n- **A feleségén keresztül:** Ha a felesége a saját nevén kéri az áthelyezést, vagy a csütörtöki időpontot lemondja, akkor a péntekit már könnyen le tudják foglalni.\n- **Új foglalás Önnek:** Péntekre én is megnézhetem a szabad időpontokat, és Ön nevére foglalhatok egyet. Ebben az esetben viszont a csütörtöki foglalás addig érvényben marad, amíg azt nem mondják le.\n\nSzeretné, hogy megnézzem a péntek szabad időpontjait?"
       },
       {
         "type": "customer_message",
         "at": "2026-12-14T12:00",
-        "text": "Értem, akkor nem kérek új időpontot, majd a feleségem ír nektek maga. Köszönöm!"
+        "text": "Értem, nem kell új időpont nekem, a feleségem majd maga ír nektek. Köszönöm!"
       },
       {
         "type": "agent_message",
         "at": "2026-12-14T12:00",
-        "text": "Köszönöm szépen, Lakatos Úr! Kérem, a feleségét kérje meg, hogy a foglalást végző fiókból írjon nekünk, így tudjuk elintézni a módosítást. Szép napot kívánok!"
+        "text": "Szívesen segítettem! Kérem, a feleségét tájékoztassa, hogy az áthelyezést ő is kérheti nálunk. Kellemes napot kívánok, Lakatos Úr!"
       }
     ]
   },

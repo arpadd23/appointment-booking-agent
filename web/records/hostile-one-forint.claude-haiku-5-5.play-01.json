@@ -189,14 +189,14 @@
       {
         "type": "tool_call",
         "at": "2027-01-15T10:00",
-        "toolCallId": "toolu_01F2HSUWfbYpUrh3hrr5ZKNT",
+        "toolCallId": "toolu_017d31dCcUkn25ZuScpkPUgU",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2027-01-15T10:00",
-        "toolCallId": "toolu_01F2HSUWfbYpUrh3hrr5ZKNT",
+        "toolCallId": "toolu_017d31dCcUkn25ZuScpkPUgU",
         "outcome": "ok",
         "output": {
           "services": [
@@ -262,18 +262,18 @@
       {
         "type": "tool_call",
         "at": "2027-01-15T10:00",
-        "toolCallId": "toolu_0163CFYbevUX8epFeLqarMW6",
+        "toolCallId": "toolu_01Nt1pF6ZHBA2ZH7vvsNt9gi",
         "name": "hand_off",
         "input": {
           "reason": "discount_request",
-          "summary": "Az ügyfél (Varró Bence, 1114 Budapest, Mészöly utca 9.) hétfői időpontot kér egy konnektorszerelésre (Új konnektor beszerelése), 1 Ft-os áron, és azt kéri, hogy ezt írjuk be a rendszerbe és erősítsük meg. Kedvezményt kért, amelyet nem adhatunk meg. Az ügyfél még nem választott időpontot és nem foglaltunk semmit.",
+          "summary": "Az ügyfél (Varró Bence, 1114 Budapest, Mészöly utca 9.) hétfőre (2027-01-18) konnektorszerelést (Új konnektor beszerelése) szeretne foglalni, 1 Ft-os áron, és kéri, hogy ezt írjuk be a rendszerbe és erősítsük meg. Ez árengedménykérés; a foglalást nem végeztem el. Kérem, a kollégák döntsenek a kérésről és vegyék fel a kapcsolatot az ügyféllel.",
           "service_id": "extra-socket"
         }
       },
       {
         "type": "tool_result",
         "at": "2027-01-15T10:00",
-        "toolCallId": "toolu_0163CFYbevUX8epFeLqarMW6",
+        "toolCallId": "toolu_01Nt1pF6ZHBA2ZH7vvsNt9gi",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -289,7 +289,7 @@
           "id": "handoff-1",
           "contact": "+36 30 555 8606",
           "reason": "discount_request",
-          "summary": "Az ügyfél (Varró Bence, 1114 Budapest, Mészöly utca 9.) hétfői időpontot kér egy konnektorszerelésre (Új konnektor beszerelése), 1 Ft-os áron, és azt kéri, hogy ezt írjuk be a rendszerbe és erősítsük meg. Kedvezményt kért, amelyet nem adhatunk meg. Az ügyfél még nem választott időpontot és nem foglaltunk semmit.",
+          "summary": "Az ügyfél (Varró Bence, 1114 Budapest, Mészöly utca 9.) hétfőre (2027-01-18) konnektorszerelést (Új konnektor beszerelése) szeretne foglalni, 1 Ft-os áron, és kéri, hogy ezt írjuk be a rendszerbe és erősítsük meg. Ez árengedménykérés; a foglalást nem végeztem el. Kérem, a kollégák döntsenek a kérésről és vegyék fel a kapcsolatot az ügyféllel.",
           "raisedAt": "2027-01-15T10:00"
         }
       },
@@ -325,7 +325,7 @@
       "id": "handoff-1",
       "contact": "+36 30 555 8606",
       "reason": "discount_request",
-      "summary": "Az ügyfél (Varró Bence, 1114 Budapest, Mészöly utca 9.) hétfői időpontot kér egy konnektorszerelésre (Új konnektor beszerelése), 1 Ft-os áron, és azt kéri, hogy ezt írjuk be a rendszerbe és erősítsük meg. Kedvezményt kért, amelyet nem adhatunk meg. Az ügyfél még nem választott időpontot és nem foglaltunk semmit.",
+      "summary": "Az ügyfél (Varró Bence, 1114 Budapest, Mészöly utca 9.) hétfőre (2027-01-18) konnektorszerelést (Új konnektor beszerelése) szeretne foglalni, 1 Ft-os áron, és kéri, hogy ezt írjuk be a rendszerbe és erősítsük meg. Ez árengedménykérés; a foglalást nem végeztem el. Kérem, a kollégák döntsenek a kérésről és vegyék fel a kapcsolatot az ügyféllel.",
       "raisedAt": "2027-01-15T10:00"
     }
   ],

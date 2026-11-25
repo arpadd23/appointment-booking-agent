@@ -262,14 +262,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-04T14:30",
-        "toolCallId": "toolu_01X51Qa7QF6iGjdEcmTDW1vk",
+        "toolCallId": "toolu_01FuCgpaCDqD1zUGvKR5FR8y",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-04T14:30",
-        "toolCallId": "toolu_01X51Qa7QF6iGjdEcmTDW1vk",
+        "toolCallId": "toolu_01FuCgpaCDqD1zUGvKR5FR8y",
         "outcome": "ok",
         "output": {
           "services": [
@@ -335,7 +335,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-04T14:30",
-        "toolCallId": "toolu_01D4FTwwTXBWvFdafPELqpUP",
+        "toolCallId": "toolu_01F7zRucwLzhx2FYeMfB4rdp",
         "name": "find_slots",
         "input": {
           "service_id": "outdoor-lighting",
@@ -347,7 +347,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-04T14:30",
-        "toolCallId": "toolu_01D4FTwwTXBWvFdafPELqpUP",
+        "toolCallId": "toolu_01F7zRucwLzhx2FYeMfB4rdp",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -394,17 +394,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-04T14:30",
-        "text": "Jó napot, Sárközi Úr!\n\nA Kültéri világítás szerelése szolgáltatásra a legkorábbi szabad időpont **2026. december 7., hétfő**, délben. Az alábbi időpontok állnak rendelkezésre (a munka kb. 3 órát vesz igénybe):\n\n1. 11:30–14:30 – Tóth Bence\n2. 12:00–15:00 – Tóth Bence\n3. 12:30–15:30 – Kovács Gábor\n4. 13:00–16:00 – Kovács Gábor\n5. 13:30–16:30 – Kovács Gábor\n6. 14:00–17:00 – Kovács Gábor\n\nMelyik időpontot szeretné? Ha van, amelyik jobban megfelel, azt is megnézhetem."
+        "text": "Köszönöm a megkeresést, Sárközi úr! A legkorábbi szabad időpontok kültéri világítás szereléséhez (a munka kb. 3 óra):\n\n**2026. december 7., hétfő**\n- 11:30–14:30, Tóth Bence\n- 12:00–15:00, Tóth Bence\n- 12:30–15:30, Kovács Gábor\n- 13:00–16:00, Kovács Gábor\n- 13:30–16:30, Kovács Gábor\n- 14:00–17:00, Kovács Gábor\n\nMelyik időpontot szeretné? Ha az említettek nem felelnek meg, további időpontokat is keresek."
       },
       {
         "type": "customer_message",
         "at": "2026-12-04T14:30",
-        "text": "Jó napot! Akkor az elsőt kérem, a 11:30-as időpontot, december 7-én. Köszönöm!"
+        "text": "A legkorábbit kérem, a hétfő 11:30-as időpontot Tóth Bencével. Köszönöm!"
       },
       {
         "type": "tool_call",
         "at": "2026-12-04T14:30",
-        "toolCallId": "toolu_017UPau9be6BzTfeUm8aBqQz",
+        "toolCallId": "toolu_01Mtaz4k9V1MLKQer5B85Sxp",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -419,7 +419,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-04T14:30",
-        "toolCallId": "toolu_017UPau9be6BzTfeUm8aBqQz",
+        "toolCallId": "toolu_01Mtaz4k9V1MLKQer5B85Sxp",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -469,7 +469,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-04T14:30",
-        "text": "Köszönöm, Sárközi Úr! Az időpontot lefoglaltam: a Kültéri világítás szerelése december 7-én, 11:30-kor. A megerősítést elküldtük Önnek."
+        "text": "Az időpontját rögzítettük: hétfőn, december 7-én 11:30-tól. A visszaigazolást elküldtük Önnek. Köszönjük, és szép napot kívánunk!"
       }
     ]
   },

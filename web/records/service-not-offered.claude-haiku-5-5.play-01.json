@@ -141,14 +141,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-03T10:00",
-        "toolCallId": "toolu_01MK1rqc8Yjsk8sTaZXVKoUL",
+        "toolCallId": "toolu_015CKLi5skeqwABmzzFkERma",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-03T10:00",
-        "toolCallId": "toolu_01MK1rqc8Yjsk8sTaZXVKoUL",
+        "toolCallId": "toolu_015CKLi5skeqwABmzzFkERma",
         "outcome": "ok",
         "output": {
           "services": [
@@ -214,17 +214,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-03T10:00",
-        "text": "Köszönjük a megkeresését! Sajnos klíma felszerelésére nem vállalunk munkát, ilyen szolgáltatást cégünk nem nyújt.\n\nVillanyszerelési munkák terén szívesen segítünk, például konnektor- vagy lámpatest-cserével, Fi-relé beépítésével vagy érintésvédelmi felülvizsgálattal. Ha ezek valamelyikére szüksége van, szívesen megnézem a szabad időpontokat a Visegrádi utca 15. címre."
+        "text": "Köszönjük a megkeresését! Sajnos a klíma felszerelését nem vállaljuk, mivel cégünk kizárólag elektromos szerelési munkákat végez. Az alábbi szolgáltatásokat kínáljuk:\n\n- Új konnektor beszerelése (60 perc, 22 000 Ft)\n- Lámpatest cseréje (60 perc, 15 000 Ft)\n- Áramvédő kapcsoló (Fi-relé) beépítése (120 perc, 45 000 Ft)\n- Kültéri világítás szerelése (180 perc, 65 000 Ft)\n- Érintésvédelmi felülvizsgálat (180 perc, 55 000 Ft)\n- Biztosítéktábla cseréje (240 perc, 180 000 Ft)\n- Elektromosautó-töltő telepítése (240 perc, 160 000 Ft)\n- Hibakeresés (az árat helyszíni szemle után állapítjuk meg)\n\nHa valamelyik ezek közül érdekli, szívesen megnézem a szabad időpontokat a címére."
       },
       {
         "type": "customer_message",
         "at": "2026-12-03T10:00",
-        "text": "Értem, köszönöm szépen a válaszot! Más munkát nem szeretnék kérni. További szép napot!"
+        "text": "Értem, köszönöm a gyors választ! Akkor sajnos nem Önökhöz fordulok a klímával. További szép napot!"
       },
       {
         "type": "agent_message",
         "at": "2026-12-03T10:00",
-        "text": "Köszönöm szépen a megkeresést! További szép napot kívánok!"
+        "text": "Köszönöm szépen, hogy megkeresett minket! Kellemes napot és szép hetet kívánunk!"
       }
     ]
   },

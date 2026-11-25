@@ -147,14 +147,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01VDvMBrHotP4bGZ26JjHdh2",
+        "toolCallId": "toolu_01VgYVsr9KrcN8pQYFFSZ7Qh",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01VDvMBrHotP4bGZ26JjHdh2",
+        "toolCallId": "toolu_01VgYVsr9KrcN8pQYFFSZ7Qh",
         "outcome": "ok",
         "output": {
           "services": [
@@ -220,7 +220,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01DXmTh9BnR9UCCKj2uGYyi2",
+        "toolCallId": "toolu_01VZM2jSAKfx2ymueqM9ckue",
         "name": "find_slots",
         "input": {
           "service_id": "consumer-unit",
@@ -233,7 +233,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01DXmTh9BnR9UCCKj2uGYyi2",
+        "toolCallId": "toolu_01VZM2jSAKfx2ymueqM9ckue",
         "outcome": "ok",
         "output": {
           "slots": [],
@@ -243,19 +243,19 @@
       {
         "type": "tool_call",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01JSZhDzbkqQYyRCw3HHxeGF",
+        "toolCallId": "toolu_01MmvD3M8MAyEpgXRuakTHrj",
         "name": "find_slots",
         "input": {
           "service_id": "consumer-unit",
           "postcode": "1119",
           "from": "2026-12-16",
-          "to": "2026-12-18"
+          "to": "2026-12-23"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01JSZhDzbkqQYyRCw3HHxeGF",
+        "toolCallId": "toolu_01MmvD3M8MAyEpgXRuakTHrj",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -296,26 +296,49 @@
               "technician": "Kovács Gábor"
             }
           ],
-          "more_matching": 27
+          "more_matching": 60
         }
       },
       {
         "type": "tool_call",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01SLmSybaFPo4uRPYDwxGBGE",
+        "toolCallId": "toolu_012UNF9bADd8deFAPjzGAYuS",
         "name": "find_slots",
         "input": {
           "service_id": "consumer-unit",
           "postcode": "1119",
           "from": "2026-12-16",
           "to": "2026-12-23",
-          "not_before": "14:00"
+          "not_before": "14:30"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01SLmSybaFPo4uRPYDwxGBGE",
+        "toolCallId": "toolu_012UNF9bADd8deFAPjzGAYuS",
+        "outcome": "ok",
+        "output": {
+          "slots": [],
+          "more_matching": 0
+        }
+      },
+      {
+        "type": "tool_call",
+        "at": "2026-12-14T09:00",
+        "toolCallId": "toolu_01PnS1XzaVfbHBEUBk5ZuZTA",
+        "name": "find_slots",
+        "input": {
+          "service_id": "consumer-unit",
+          "postcode": "1119",
+          "from": "2026-12-17",
+          "to": "2027-01-10",
+          "not_before": "15:00"
+        }
+      },
+      {
+        "type": "tool_result",
+        "at": "2026-12-14T09:00",
+        "toolCallId": "toolu_01PnS1XzaVfbHBEUBk5ZuZTA",
         "outcome": "ok",
         "output": {
           "slots": [],
@@ -325,17 +348,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-14T09:00",
-        "text": "Sajnos szerdán, december 16-án délután 3 órától nincs szabad időpontunk biztosítéktábla cseréjére. Azon a héten 14 óra után sincs több szabad időpont.\n\nSzerdán délelőtti időpontokat tudok felajánlani (a munka körülbelül 4 órát vesz igénybe):\n\n- 8:00–12:00\n- 8:30–12:30\n- 9:00–13:00\n- 9:30–13:30\n- 10:00–14:00\n- 10:30–14:30\n\nEzek közül melyiket szeretné? Ha valamelyik megfelel, kérem, jelezze, és lefoglalom."
+        "text": "Sajnos szerdán, december 16-án 15 órától nincs szabad időpont biztosítéktábla cseréjére. Ez a munka 4 órát vesz igénybe, ezért a későbbi kezdési időpontok sincsenek a naptárban. Az elkövetkező hetekben sem találtam délutáni szabad időpontot.\n\nSzerdára ezek az időpontok állnak rendelkezésre (a munka kezdési ideje):\n- 8:00\n- 8:30\n- 9:00\n- 9:30\n- 10:00\n- 10:30\n\nMelyik kezdési időpontot szeretné? Ha az egyik megfelel, azt lefoglalom az Ön nevére és címére."
       },
       {
         "type": "customer_message",
         "at": "2026-12-14T09:00",
-        "text": "Sajnos délelőtt nem jó, mert dolgozom. Szerdán 12 és 13 óra között tudnék otthon lenni, tehát ha a munkát 12 és 13 óra között el tudják kezdeni, az megfelel. Van erre lehetőség?"
+        "text": "Sajnos a délelőtt nem jó nekem. Délben haza tudok menni, így a 12 és 13 óra között kezdődő időpont is megfelelne azon a szerdán. Ilyen nincs véletlenül?"
       },
       {
         "type": "tool_call",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01BderLwva6TziYJDvBZeQ7u",
+        "toolCallId": "toolu_01Bg1NDnUJ2EZmVRhkw4oBzm",
         "name": "find_slots",
         "input": {
           "service_id": "consumer-unit",
@@ -349,7 +372,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_01BderLwva6TziYJDvBZeQ7u",
+        "toolCallId": "toolu_01Bg1NDnUJ2EZmVRhkw4oBzm",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -378,17 +401,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-14T09:00",
-        "text": "Igen, van lehetőség. Szerdán, december 16-án az alábbi időpontok szabadok:\n\n- 12:00–16:00\n- 12:30–16:30\n- 13:00–17:00\n\nMelyik kezdési időpont felel meg Önnek? Ha választ, lefoglalom az időpontot a megadott címre."
+        "text": "Igen, van ilyen időpont! Szerdán, december 16-án az alábbi kezdési időpontok szabadok:\n- 12:00\n- 12:30\n- 13:00\n\nA munka körülbelül 4 órát vesz igénybe. Melyik időpontot szeretné? Ha választ, lefoglalom az Ön nevére és címére."
       },
       {
         "type": "customer_message",
         "at": "2026-12-14T09:00",
-        "text": "A 12:00–16:00 jó lesz, kérem, azt foglalják le."
+        "text": "Akkor a 12:00-t kérem szépen."
       },
       {
         "type": "tool_call",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_015KC74wCbQpwHGpxjDEN7sg",
+        "toolCallId": "toolu_01TgKVcHrVJqhK7eGy91sFum",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-9",
@@ -403,7 +426,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-14T09:00",
-        "toolCallId": "toolu_015KC74wCbQpwHGpxjDEN7sg",
+        "toolCallId": "toolu_01TgKVcHrVJqhK7eGy91sFum",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -453,7 +476,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-14T09:00",
-        "text": "Köszönjük, a foglalást rögzítettük. A visszaigazolást elküldtük Önnek. Kellemes napot!"
+        "text": "Köszönjük, Bognár Úr! A biztosítéktábla cseréjére szóló időpontját lefoglaltam szerdán, december 16-án 12:00-ra. A visszaigazolást elküldtük Önnek e-mailben.\n\nA szolgáltatás listaára 180 000 Ft. Ha még valamiben segíthetek, szóljon."
       }
     ]
   },

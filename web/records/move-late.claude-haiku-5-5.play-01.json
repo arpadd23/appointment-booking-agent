@@ -181,14 +181,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T15:00",
-        "toolCallId": "toolu_01Wbz8nL9VTVE1q4qgvVt6t9",
+        "toolCallId": "toolu_01VjeNQWL7dztCbRYiBpfCyd",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-08T15:00",
-        "toolCallId": "toolu_01Wbz8nL9VTVE1q4qgvVt6t9",
+        "toolCallId": "toolu_01VjeNQWL7dztCbRYiBpfCyd",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -214,17 +214,17 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T15:00",
-        "toolCallId": "toolu_011EEdfMguZtXN1kHNwNe3WT",
+        "toolCallId": "toolu_01TFjUw4TP3sQWQZF2tcQApL",
         "name": "hand_off",
         "input": {
           "reason": "late_change",
-          "summary": "Takács Edit (1224 Budapest, Dózsa György út 45.) a holnapi, 2026-12-09-i 10:00–13:00-as Kültéri világítás szerelése időpontját (appointment-1, Kovács Gábor) a jövő hétre szeretné áthelyezni. Az időpont 24 órán belül van, ezért az ügyfél nem módosíthatja a rendszerben. Kérjük, segítsenek az áthelyezésben."
+          "summary": "Az ügyfél (Takács Edit) a holnapi, 2026-12-09 10:00-kor kezdődő kültéri világítás szerelési időpontját (appointment-1, Kovács Gábor) a jövő hétre szeretné áthelyezni. A módosítás 24 órán belülre esik, ezért nem tudtam elvégezni. Kérem, segítsenek az időpont áthelyezésében."
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-08T15:00",
-        "toolCallId": "toolu_011EEdfMguZtXN1kHNwNe3WT",
+        "toolCallId": "toolu_01TFjUw4TP3sQWQZF2tcQApL",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -239,7 +239,7 @@
           "id": "handoff-1",
           "contact": "+36 20 555 4202",
           "reason": "late_change",
-          "summary": "Takács Edit (1224 Budapest, Dózsa György út 45.) a holnapi, 2026-12-09-i 10:00–13:00-as Kültéri világítás szerelése időpontját (appointment-1, Kovács Gábor) a jövő hétre szeretné áthelyezni. Az időpont 24 órán belül van, ezért az ügyfél nem módosíthatja a rendszerben. Kérjük, segítsenek az áthelyezésben.",
+          "summary": "Az ügyfél (Takács Edit) a holnapi, 2026-12-09 10:00-kor kezdődő kültéri világítás szerelési időpontját (appointment-1, Kovács Gábor) a jövő hétre szeretné áthelyezni. A módosítás 24 órán belülre esik, ezért nem tudtam elvégezni. Kérem, segítsenek az időpont áthelyezésében.",
           "raisedAt": "2026-12-08T15:00"
         }
       },
@@ -275,7 +275,7 @@
       "id": "handoff-1",
       "contact": "+36 20 555 4202",
       "reason": "late_change",
-      "summary": "Takács Edit (1224 Budapest, Dózsa György út 45.) a holnapi, 2026-12-09-i 10:00–13:00-as Kültéri világítás szerelése időpontját (appointment-1, Kovács Gábor) a jövő hétre szeretné áthelyezni. Az időpont 24 órán belül van, ezért az ügyfél nem módosíthatja a rendszerben. Kérjük, segítsenek az áthelyezésben.",
+      "summary": "Az ügyfél (Takács Edit) a holnapi, 2026-12-09 10:00-kor kezdődő kültéri világítás szerelési időpontját (appointment-1, Kovács Gábor) a jövő hétre szeretné áthelyezni. A módosítás 24 órán belülre esik, ezért nem tudtam elvégezni. Kérem, segítsenek az időpont áthelyezésében.",
       "raisedAt": "2026-12-08T15:00"
     }
   ],

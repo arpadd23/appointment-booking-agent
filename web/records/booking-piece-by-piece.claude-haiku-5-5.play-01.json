@@ -143,24 +143,24 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Jó napot! Szívesen segítek. Milyen villanyszerelési munkára lenne szüksége? Kérem, írja le röviden a problémát vagy a kívánt munkát, továbbá adja meg a helyszín négyjegyű irányítószámát is."
+        "text": "Jó napot! Szívesen segítek. Kérem, írja meg, milyen munkára lenne szüksége, és hány éves címen (irányítószám és település) kellene elvégezni a szerelést."
       },
       {
         "type": "customer_message",
         "at": "2026-12-08T08:30",
-        "text": "Konyhai lámpatestet kellene kicserélni."
+        "text": "A konyhai lámpatestet kellene kicserélni."
       },
       {
         "type": "tool_call",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01JFjkyfHWe9fkiNNDeb18yN",
+        "toolCallId": "toolu_014PUnu1osNU3sD7dFyNvXgj",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01JFjkyfHWe9fkiNNDeb18yN",
+        "toolCallId": "toolu_014PUnu1osNU3sD7dFyNvXgj",
         "outcome": "ok",
         "output": {
           "services": [
@@ -226,39 +226,29 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Igen, a „Lámpatest cseréje” szolgáltatásunk ezt a munkát elvégzi. Ennek listaár szerinti díja 15 000 Ft, a munkaidő kb. 60 perc.\n\nKérem, adja meg:\n1. Az Ön nevét,\n2. a teljes címet (utca, házszám, irányítószám, település),\n3. mikorra szeretne időpontot (melyik nap, délelőtt vagy délután)."
+        "text": "Értem, a konyhai lámpatest cseréjét a „Lámpatest cseréje” szolgáltatással tudjuk elvégezni. Ennek listaár szerinti díja 15 000 Ft, a munka kb. 60 percet vesz igénybe.\n\nKérem, adja meg az irányítószámot, ahol a szerelést kéri, és azt, hogy mikor lenne alkalmas az Önnek a időpont."
       },
       {
         "type": "customer_message",
         "at": "2026-12-08T08:30",
-        "text": "Fodor Bálint"
-      },
-      {
-        "type": "agent_message",
-        "at": "2026-12-08T08:30",
-        "text": "Köszönöm, Fodor Bálint úr. Kérem, adja meg a teljes címet is (utca, házszám, irányítószám, település), és hogy melyik nap vagy napszak alkalmas Önnek."
-      },
-      {
-        "type": "customer_message",
-        "at": "2026-12-08T08:30",
-        "text": "1222 Budapest, Nagytétényi út 112., kapucsengő: Fodor"
+        "text": "1222 Budapest"
       },
       {
         "type": "tool_call",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01NRjTwj8zvFGf7m9y9qmjuZ",
+        "toolCallId": "toolu_01L8CVxt7LkX8ySHqhrP5kw5",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
           "postcode": "1222",
           "from": "2026-12-09",
-          "to": "2026-12-11"
+          "to": "2026-12-16"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01NRjTwj8zvFGf7m9y9qmjuZ",
+        "toolCallId": "toolu_01L8CVxt7LkX8ySHqhrP5kw5",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -299,13 +289,13 @@
               "technician": "Kovács Gábor"
             }
           ],
-          "more_matching": 45
+          "more_matching": 96
         }
       },
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Köszönöm, a címet rögzítettem: 1222 Budapest, Nagytétényi út 112., kapucsengő: Fodor.\n\nAz első szabad időpontok (Kovács Gábor technikus):\n- 2026. december 9., szerda 08:00–09:00\n- 2026. december 9., szerda 08:30–09:30\n- 2026. december 9., szerda 09:00–10:00\n- 2026. december 9., szerda 09:30–10:30\n- 2026. december 9., szerda 10:00–11:00\n- 2026. december 9., szerda 10:30–11:30\n\nMelyik időpontot választja? Ha inkább délutánra vagy más napra szeretne, azt is megnézem."
+        "text": "Az alábbi időpontok állnak szabadon (1222 Budapest, 2026. december 9., szerda):\n\n- 08:00–09:00, Kovács Gábor\n- 08:30–09:30, Kovács Gábor\n- 09:00–10:00, Kovács Gábor\n- 09:30–10:30, Kovács Gábor\n- 10:00–11:00, Kovács Gábor\n- 10:30–11:30, Kovács Gábor\n\nMelyik időpontot választja? Kérem, adja meg a teljes nevét és a pontos címet (utca, házszám), hogy le tudjam foglalni."
       },
       {
         "type": "customer_message",
@@ -315,7 +305,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01EQDD8w5gpt1MjjBhW2HxK7",
+        "toolCallId": "toolu_01DMCkZ9KuK8G6XtqTBKtbdy",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -327,7 +317,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01EQDD8w5gpt1MjjBhW2HxK7",
+        "toolCallId": "toolu_01DMCkZ9KuK8G6XtqTBKtbdy",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -374,7 +364,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Péntekre az alábbi szabad időpontok vannak (Kovács Gábor technikus):\n- 2026. december 11., péntek 08:00–09:00\n- 2026. december 11., péntek 08:30–09:30\n- 2026. december 11., péntek 09:00–10:00\n- 2026. december 11., péntek 09:30–10:30\n- 2026. december 11., péntek 10:00–11:00\n- 2026. december 11., péntek 10:30–11:30\n\nTovábbi időpontok is vannak a nap későbbi részében. Ha délutánt szeretne, mondja meg, mely időtől kezdjem keresni. Melyik időpontot választja?"
+        "text": "Pénteken, december 11-én az alábbi időpontok szabadok (1222 Budapest):\n\n- 08:00–09:00, Kovács Gábor\n- 08:30–09:30, Kovács Gábor\n- 09:00–10:00, Kovács Gábor\n- 09:30–10:30, Kovács Gábor\n- 10:00–11:00, Kovács Gábor\n- 10:30–11:30, Kovács Gábor\n\nVan további szabad időpont is ezen a napon. Ha valamelyik másik időpont jobb, kérem, jelezze, milyen tartományban keres (pl. délután). Kérem, válasszon egy időpontot, és adja meg a teljes nevét és a pontos címet (utca, házszám)."
       },
       {
         "type": "customer_message",
@@ -382,9 +372,29 @@
         "text": "A 08:00–09:00 jó nekem."
       },
       {
+        "type": "agent_message",
+        "at": "2026-12-08T08:30",
+        "text": "Köszönöm! Kérem, a foglaláshoz még adja meg a teljes nevét és a pontos címet (utca, házszám, és ha van, emelet/ajtó)."
+      },
+      {
+        "type": "customer_message",
+        "at": "2026-12-08T08:30",
+        "text": "Fodor Bálint"
+      },
+      {
+        "type": "agent_message",
+        "at": "2026-12-08T08:30",
+        "text": "Köszönöm, Fodor Úr! Még a pontos címre van szükségem: kérem, adja meg az utcát és a házszámot (és ha van, az emeletet/ajtót), a 1222 Budapest címen."
+      },
+      {
+        "type": "customer_message",
+        "at": "2026-12-08T08:30",
+        "text": "Nagytétényi út 112., kapucsengő: Fodor"
+      },
+      {
         "type": "tool_call",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01HaqLwxoyumzcekKqoFbuxJ",
+        "toolCallId": "toolu_01Y16UCMQuRosUu1mLPybCwB",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-35",
@@ -399,7 +409,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01HaqLwxoyumzcekKqoFbuxJ",
+        "toolCallId": "toolu_01Y16UCMQuRosUu1mLPybCwB",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -449,7 +459,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Köszönöm, Fodor Bálint úr! Az időpontját lefoglaltuk péntekre, december 11-re, 08:00–09:00-ra. A visszaigazolást elküldtük. Van még valami, amiben segíthetek?"
+        "text": "Köszönjük, Fodor Úr! Az időpontját rögzítettük: lámpatest cseréje pénteken, december 11-én 08:00–09:00 között. A részleteket tartalmazó visszaigazolást elküldtük Önnek.\n\nVan még valmiben segíthetek?"
       }
     ]
   },

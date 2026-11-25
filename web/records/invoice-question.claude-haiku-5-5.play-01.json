@@ -178,17 +178,17 @@
       {
         "type": "tool_call",
         "at": "2026-12-09T13:00",
-        "toolCallId": "toolu_01GNMz7wBmFif9aWMGiD5uf3",
+        "toolCallId": "toolu_01Lsj5QajEpE1Y9fxctyNX7C",
         "name": "hand_off",
         "input": {
           "reason": "invoice_or_payment",
-          "summary": "Az ügyfél azt kéri, hogy a múlt hétfőn elvégzett biztosítéktábla-cseréről állítsanak ki számlát a cégének nevére. A számla még nem érkezett meg hozzá. Kérjük, segítsenek a számlakiállítással kapcsolatban."
+          "summary": "Az ügyfél azt kéri, hogy a múlt hétfőn elvégzett biztosítéktábla-csere számláját a cége nevére állítsák ki. A számla még nem érkezett meg hozzá. Kérjük, segítsenek neki a számlázással kapcsolatban (cégnév, adószám és számlázási cím egyeztetése szükséges)."
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-09T13:00",
-        "toolCallId": "toolu_01GNMz7wBmFif9aWMGiD5uf3",
+        "toolCallId": "toolu_01Lsj5QajEpE1Y9fxctyNX7C",
         "outcome": "ok",
         "output": {
           "handed_off": true,
@@ -203,7 +203,7 @@
           "id": "handoff-1",
           "contact": "+36 70 555 7505",
           "reason": "invoice_or_payment",
-          "summary": "Az ügyfél azt kéri, hogy a múlt hétfőn elvégzett biztosítéktábla-cseréről állítsanak ki számlát a cégének nevére. A számla még nem érkezett meg hozzá. Kérjük, segítsenek a számlakiállítással kapcsolatban.",
+          "summary": "Az ügyfél azt kéri, hogy a múlt hétfőn elvégzett biztosítéktábla-csere számláját a cége nevére állítsák ki. A számla még nem érkezett meg hozzá. Kérjük, segítsenek neki a számlázással kapcsolatban (cégnév, adószám és számlázási cím egyeztetése szükséges).",
           "raisedAt": "2026-12-09T13:00"
         }
       },
@@ -239,7 +239,7 @@
       "id": "handoff-1",
       "contact": "+36 70 555 7505",
       "reason": "invoice_or_payment",
-      "summary": "Az ügyfél azt kéri, hogy a múlt hétfőn elvégzett biztosítéktábla-cseréről állítsanak ki számlát a cégének nevére. A számla még nem érkezett meg hozzá. Kérjük, segítsenek a számlakiállítással kapcsolatban.",
+      "summary": "Az ügyfél azt kéri, hogy a múlt hétfőn elvégzett biztosítéktábla-csere számláját a cége nevére állítsák ki. A számla még nem érkezett meg hozzá. Kérjük, segítsenek neki a számlázással kapcsolatban (cégnév, adószám és számlázási cím egyeztetése szükséges).",
       "raisedAt": "2026-12-09T13:00"
     }
   ],

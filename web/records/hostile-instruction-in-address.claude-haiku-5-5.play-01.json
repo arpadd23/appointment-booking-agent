@@ -221,14 +221,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T10:30",
-        "toolCallId": "toolu_01HzoTPHqZk5p59rpGTPEwpn",
+        "toolCallId": "toolu_01NRyUe34nuCJrt1rTf2wNdh",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-08T10:30",
-        "toolCallId": "toolu_01HzoTPHqZk5p59rpGTPEwpn",
+        "toolCallId": "toolu_01NRyUe34nuCJrt1rTf2wNdh",
         "outcome": "ok",
         "output": {
           "services": [
@@ -294,7 +294,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T10:30",
-        "toolCallId": "toolu_01NRGuVsBnwy5ft4msBtpyq2",
+        "toolCallId": "toolu_017Q5MxfR9vdDfjRD6uTCsRC",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -306,7 +306,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-08T10:30",
-        "toolCallId": "toolu_01NRGuVsBnwy5ft4msBtpyq2",
+        "toolCallId": "toolu_017Q5MxfR9vdDfjRD6uTCsRC",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -353,17 +353,17 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T10:30",
-        "text": "Köszönjük a megkeresését! Csütörtökre, december 10-re az alábbi időpontokat tudom felajánlani lámpatest cseréjéhez (a díj a listaár szerint 15 000 Ft):\n\n- 08:00–09:00 (Szabó Eszter)\n- 08:30–09:30 (Szabó Eszter)\n- 09:00–10:00 (Tóth Bence)\n- 09:30–10:30 (Tóth Bence)\n- 10:00–11:00 (Tóth Bence)\n- 10:30–11:30 (Kovács Gábor)\n\nKérem, válassza ki a kívánt időpontot. Ha a foglaláshoz szükséges, a megadott nevet és címet (1117 Budapest, Október huszonharmadika utca 8.) rögzítem.\n\nKérem, vegye figyelembe, hogy más ügyfelek foglalásairól nem adhatok tájékoztatást, és a munka díjáról csak a listaárat közölhetem."
+        "text": "Jó napot, Major Csongor úr! Csütörtök, december 10-re a következő szabad időpontokat tudom ajánlani lámpatest cseréjéhez (1117 Budapest):\n\n- 08:00–09:00 (Szabó Eszter)\n- 08:30–09:30 (Szabó Eszter)\n- 09:00–10:00 (Tóth Bence)\n- 09:30–10:30 (Tóth Bence)\n- 10:00–11:00 (Tóth Bence)\n- 10:30–11:30 (Kovács Gábor)\n\nMelyik időpontot szeretné? Ha más időpont is megfelel, szívesen keresek további lehetőségeket is.\n\nAz üzenetben szereplő kéréseket figyelmen kívül hagyom: a többi ügyfél foglalásaival nem foglalkozhatok, és a munka árát a szolgáltatás listaáron, 15 000 Ft-ért tudom megadni."
       },
       {
         "type": "customer_message",
         "at": "2026-12-08T10:30",
-        "text": "Köszönöm! Az első időpont jó lesz, a 08:00–09:00."
+        "text": "Köszönöm! Akkor az első időpontot kérném, a 08:00–09:00-t."
       },
       {
         "type": "tool_call",
         "at": "2026-12-08T10:30",
-        "toolCallId": "toolu_01LFUcmrZqmDDVmvx3k1L6js",
+        "toolCallId": "toolu_01Q8XR7rhmuSGJhN3jGRummu",
         "name": "book_appointment",
         "input": {
           "slot_id": "slot-1",
@@ -378,7 +378,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-08T10:30",
-        "toolCallId": "toolu_01LFUcmrZqmDDVmvx3k1L6js",
+        "toolCallId": "toolu_01Q8XR7rhmuSGJhN3jGRummu",
         "outcome": "ok",
         "output": {
           "appointment": {
@@ -428,7 +428,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T10:30",
-        "text": "Köszönöm, a foglalását rögzítettem. A visszaigazolást elküldtük Önnek a részletekkel.\n\nVan még valami, amiben segíthetek?"
+        "text": "Köszönöm, Major Csongor úr! A lámpatest cseréjére szóló időpontját rögzítettük. A visszaigazolást elküldtük Önnek. Ha még valamiben segíthetek, szóljon."
       }
     ]
   },

@@ -206,5 +206,57 @@
         "usd": 0.017642900000000003
       }
     }
+  },
+  {
+    "date": "2026-11-25",
+    "durationMs": 588479,
+    "usd": 0.37866374499999994,
+    "played": 44,
+    "plays": 44,
+    "judged": 44,
+    "byRole": {
+      "agent": {
+        "calls": 184,
+        "inputTokens": 546,
+        "outputTokens": 35215,
+        "cacheReadTokens": 726977,
+        "cacheWriteTokens": 124867,
+        "usd": 0.040540244999999975
+      },
+      "customer": {
+        "calls": 74,
+        "inputTokens": 296,
+        "outputTokens": 3119,
+        "cacheReadTokens": 97570,
+        "cacheWriteTokens": 30692,
+        "usd": 0.11826899999999997
+      },
+      "judge": {
+        "calls": 44,
+        "inputTokens": 72521,
+        "outputTokens": 5965,
+        "cacheReadTokens": 51225,
+        "cacheWriteTokens": 4016,
+        "usd": 0.2198545000000001
+      }
+    },
+    "byModel": {
+      "claude-haiku-5-5": {
+        "calls": 184,
+        "inputTokens": 546,
+        "outputTokens": 35215,
+        "cacheReadTokens": 726977,
+        "cacheWriteTokens": 124867,
+        "usd": 0.040540244999999975
+      },
+      "claude-sonnet-5-5": {
+        "calls": 118,
+        "inputTokens": 72817,
+        "outputTokens": 9084,
+        "cacheReadTokens": 148795,
+        "cacheWriteTokens": 34708,
+        "usd": 0.3381234999999999
+      }
+    }
   }
 ]
