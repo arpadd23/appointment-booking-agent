@@ -368,7 +368,7 @@
             "listed_price_forints": 15000
           },
           "confirmation_sent": true,
-          "note": "The system has sent the Customer a Confirmation with these details. Do not repeat the details; you may refer to the Confirmation."
+          "note": "The system has sent the Customer a Confirmation with these details; it appears in this Conversation. Do not repeat the details; you may refer to the Confirmation. Do not say how it was delivered: you know of no channel such as e-mail, SMS, phone or post."
         }
       },
       {

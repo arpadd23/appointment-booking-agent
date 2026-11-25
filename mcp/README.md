@@ -125,7 +125,7 @@ The Front desk takes a clock that returns company local time. Here the machine's
 
 An MCP client brings its own model and its own loop. These belong to the project's loop and do not apply over MCP:
 
-- **The Guards on the Agent's free text.** Nothing checks what the client's model tells the Customer. That covers a price that is not a Listed price, and a claim that something was booked, moved or cancelled when the Front desk does not agree. The Front desk still enforces every booking rule.
+- **The Guards on the Agent's free text.** Nothing checks what the client's model tells the Customer. That covers a price that is not a Listed price, a claim that something was booked, moved or cancelled when the Front desk does not agree, and a delivery channel (such as e-mail) named for something sent. The Front desk still enforces every booking rule.
 - **The Step limit.** The server does not count Tool calls or model turns.
 - **The Trace.** The server records no Trace of the Conversation.
 - **"A failing model becomes a Handoff".** The server never sees the client's model, so it cannot hand off for it.

@@ -255,6 +255,8 @@ export const hu = {
     blocked: "Az ellenőrző visszatartotta a válaszát, az ügyfél nem kapta meg.",
     blockedPrice: "Olyan árat írt, amely nem szerepel a cég árlistáján.",
     blockedClaim: "Azt írta, hogy valami megtörtént, pedig a rendszer ezt nem rögzítette.",
+    /** Proposed by the lead session and approved by the Owner on 2026-11-25. */
+    blockedChannel: "Azt írta, milyen csatornán küldtek el egy üzenetet (például e-mailben), pedig ezt nem tudhatja.",
     askedToRewrite: "A rendszer kérte, hogy írja újra.",
     systemNote: "A rendszer jelzett az asszisztensnek.",
     systemNoteResult: "Ezt az ügyfél nem látja.",

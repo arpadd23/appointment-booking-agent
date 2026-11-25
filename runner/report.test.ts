@@ -135,6 +135,52 @@ describe("The report's spend over every invocation of a Run", () => {
   });
 });
 
+describe("The report's count of messages the guards withheld", () => {
+  it("carries the count per guard in the JSON it writes", async () => {
+    const folder = await folderWith(1);
+
+    report(folder, result(1, 0, { agent: zero, customer: zero, judge: zero }));
+
+    const json = JSON.parse(readFileSync(join(folder.reportsDir, `${model}.report.json`), "utf8")) as RunReport;
+    expect(json.summary.guards).toEqual([
+      { guard: "price", plays: 0, messages: 0 },
+      { guard: "claim", plays: 0, messages: 0 },
+      { guard: "channel", plays: 0, messages: 0 },
+    ]);
+  });
+
+  it("gives a table per guard of the plays and messages it withheld, saying these messages were not sent and the Agent was asked to write them again", async () => {
+    const folder = await folderWith(1);
+    const base = report(folder, result(1, 0, { agent: zero, customer: zero, judge: zero }));
+    const guards = [
+      { guard: "price", plays: 1, messages: 1 },
+      { guard: "claim", plays: 0, messages: 0 },
+      { guard: "channel", plays: 3, messages: 4 },
+    ] as const;
+
+    const markdown = reportMarkdown({ ...base, summary: { ...base.summary, guards } });
+
+    expect(markdown).toContain("\n## Messages the guards withheld\n");
+    expect(markdown).toContain("These messages were not sent to the Customer; the Agent was asked to write them again.");
+    expect(markdown).toContain("| Check | Plays where it withheld a message | Messages withheld |");
+    expect(markdown).toMatch(/\n\| A price that is not a Listed price .* \| 1 \| 1 \|\n/);
+    expect(markdown).toMatch(/\n\| A claim that something was booked, moved or cancelled .* \| 0 \| 0 \|\n/);
+    expect(markdown).toMatch(/\n\| A delivery channel, such as e-mail, .* \| 3 \| 4 \|\n/);
+  });
+
+  it("renders an earlier report JSON without the count, saying the count was not kept then", async () => {
+    const folder = await folderWith(1);
+    const base = report(folder, result(1, 0, { agent: zero, customer: zero, judge: zero }));
+    const { guards: _left, ...summary } = base.summary;
+    const earlier = { ...base, summary } as unknown as RunReport;
+
+    const markdown = reportMarkdown(earlier);
+
+    expect(markdown).toContain("\n## Messages the guards withheld\n");
+    expect(markdown).toContain("This report was written before these counts were kept.");
+  });
+});
+
 describe("The report's pass count: coverage of predefined Scenarios, not an estimated rate", () => {
   it("keeps no interval of the pass rate in the JSON it writes", async () => {
     const folder = await folderWith(2);

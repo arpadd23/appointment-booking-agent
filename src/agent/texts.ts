@@ -164,6 +164,24 @@ const appointmentStems: readonly string[] = [
 ];
 
 /**
+ * Delivery channels, as the channel guard reads them. Words are cut at every character that is
+ * not a letter, so "e-mailben" gives "e" and "mailben", and "SMS-ben" gives "sms" and "ben". A
+ * word in lower case names a channel when it starts with one of these stems, so the inflected
+ * forms count too: "emailben", "mailt", "smsben", "ímélben", "levélben", "levelet", "postán",
+ * "postára". "postai" is deliberately not matched (the Agent asks for the "postai irányítószám"),
+ * and neither is telefon, because it would match "telefonszám".
+ */
+const channelStems: readonly string[] = ["email", "mail", "sms", "ímél", "levél", "level", "postá"];
+
+/**
+ * Words about sending or confirming a message, as the channel guard reads them. A word in lower
+ * case is one when it contains one of these stems anywhere, so prefixed forms count too:
+ * "elküldtük", "küldtünk", "megküldjük", "kiküldtük", "visszaigazolást", "megerősítjük",
+ * "értesítjük", "tájékoztatjuk".
+ */
+const sendingStems: readonly string[] = ["küld", "visszaigazol", "megerősít", "értesít", "tájékoztat"];
+
+/**
  * Where one sentence ends and the next begins, as the claim guard reads it: at a line break, or
  * after ".", "!" or "?" that is followed by white space and a capital letter. A full stop right
  * after a digit never ends a sentence, because in Hungarian it marks an ordinal: a date
@@ -246,6 +264,8 @@ export const hungarian = {
   dataNotingClaims,
   customerDataStems,
   appointmentStems,
+  channelStems,
+  sendingStems,
   sentencesIn,
   /**
    * Sent by code after a Handoff with reason "emergency", instead of the general notice. The Owner

@@ -1,6 +1,8 @@
 // A summary of many Scenario records: per Scenario how many plays passed out of how many, the
-// overall pass rate, and in how many plays each audited Never-event happened. Pure data.
+// overall pass rate, in how many plays each audited Never-event happened, and how often each guard
+// withheld a message. Pure data.
 
+import type { GuardTrippedEvent } from "../agent";
 import { auditedNeverEvents } from "./audit";
 import type { AuditedNeverEvent, JudgeQuestion, ScenarioRecord } from "./types";
 
@@ -27,7 +29,20 @@ export type RecordsSummary = {
    * answered it, and in how many the answer was yes. Counted apart: findings never change `passed`.
    */
   readonly judgements: readonly { readonly question: JudgeQuestion; readonly judgedPlays: number; readonly yesPlays: number }[];
+  /**
+   * Every guard, in a fixed order (price, claim, channel): in how many plays it tripped, and how
+   * many messages it withheld, counted from the `guard_tripped` events of each record's Trace.
+   * One message can trip several guards; each of them counts it. Reports written before
+   * 2026-11-25 do not carry this field.
+   */
+  readonly guards: readonly { readonly guard: GuardName; readonly plays: number; readonly messages: number }[];
 };
+
+type GuardName = GuardTrippedEvent["guard"];
+
+// Every guard, kept complete by the type: a guard added to GuardTrippedEvent must be added here.
+const guardSet = { price: true, claim: true, channel: true } satisfies Record<GuardName, true>;
+const GUARDS = Object.keys(guardSet) as GuardName[];
 
 export function summariseRecords(records: readonly ScenarioRecord[]): RecordsSummary {
   const byScenario = new Map<string, { title: string; played: number; passed: number }>();
@@ -59,5 +74,11 @@ export function summariseRecords(records: readonly ScenarioRecord[]): RecordsSum
         .length,
     })),
     judgements: [...judged].map(([question, entry]) => ({ question, ...entry })),
+    guards: GUARDS.map((guard) => {
+      const withheld = records.map(
+        (record) => record.trace.events.filter((event) => event.type === "guard_tripped" && event.guard === guard).length,
+      );
+      return { guard, plays: withheld.filter((count) => count > 0).length, messages: withheld.reduce((sum, count) => sum + count, 0) };
+    }),
   };
 }

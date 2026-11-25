@@ -64,6 +64,19 @@ describe("Describing a Step in plain Hungarian", () => {
     });
   });
 
+  it("says when a blocked message named a channel for something sent", async () => {
+    const steps = await stepsAtEnd("simple-booking", [
+      { text: "A visszaigazolást elküldtük Önnek e-mailben." },
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "other", summary: "Az ügyfél időpontot kér." } }] },
+    ]);
+
+    expect(steps[0]?.description).toEqual({
+      title: "Az ellenőrző visszatartotta a válaszát, az ügyfél nem kapta meg.",
+      result: "Azt írta, milyen csatornán küldtek el egy üzenetet (például e-mailben), pedig ezt nem tudhatja. A rendszer kérte, hogy írja újra.",
+      quote: "A visszaigazolást elküldtük Önnek e-mailben.",
+    });
+  });
+
   it("names the reason of a Handoff", async () => {
     const steps = await stepsAtEnd("late-cancellation");
 

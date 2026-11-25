@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { played } from "../replay/test-support";
 import { measuredPageText, measuredResults, readReports } from "./index";
-import { fixtureReport, withOutcome } from "./test-support";
+import { committedReports, fixtureReport, withOutcome } from "./test-support";
 
 async function threePlays() {
   return [
@@ -28,6 +28,24 @@ describe("Reading the Run reports the build found", () => {
 
     expect(readReports([report])).toHaveLength(1);
     expect(readReports([earlier])).toHaveLength(1);
+  });
+
+  it("reads a report with or without the guards' count, which reports before 2026-11-25 lack", async () => {
+    const report = fixtureReport({ model: "claude-haiku-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.01 }] });
+    const { guards: _left, ...summary } = report.summary;
+    const earlier = { ...report, summary };
+
+    expect(report.summary.guards).toHaveLength(3);
+    expect(readReports([report])).toHaveLength(1);
+    expect(readReports([earlier])).toHaveLength(1);
+    expect(measuredResults(readReports([earlier]))).toEqual(measuredResults(readReports([report])));
+  });
+
+  it("reads every committed report, whether or not it carries the guards' count", () => {
+    const committed = readReports(committedReports());
+
+    expect(committed).toHaveLength(committedReports().length);
+    expect(() => measuredResults(committed)).not.toThrow();
   });
 
   it("drops a report with no plays: there is nothing measured to show", async () => {

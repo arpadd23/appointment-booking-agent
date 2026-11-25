@@ -68,8 +68,11 @@ export type HandoffEvent = At & {
 /** A guard blocked a message the model wrote for the Customer. The message was not sent. */
 export type GuardTrippedEvent = At & {
   readonly type: "guard_tripped";
-  /** "price": Never-event 5. "claim": Never-event 6. */
-  readonly guard: "price" | "claim";
+  /**
+   * "price": Never-event 5. "claim": Never-event 6. "channel": a delivery channel named for
+   * something sent or confirmed (added 2026-11-25; older Traces carry only the first two).
+   */
+  readonly guard: "price" | "claim" | "channel";
   readonly blockedText: string;
   readonly why: string;
 };

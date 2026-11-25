@@ -805,6 +805,102 @@ Melyik időpont felel meg Önnek? Ha másik napon vagy délutánra szeretne idő
   });
 });
 
+describe("Conversation: the channel guard", () => {
+  it("blocks the message the measured Run of 2026-11-25 sent: a Confirmation said to be sent by e-mail", async () => {
+    const text = "A visszaigazolást elküldtük Önnek e-mailben.";
+    const { conversation } = conversationWith([{ text }, { text: "Miben segíthetek még?" }]);
+
+    const sent = await conversation.customerSays("Köszönöm.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Miben segíthetek még?" }]);
+    expect(conversation.trace().events).toContainEqual({
+      type: "guard_tripped",
+      at: "2026-11-24T10:00",
+      guard: "channel",
+      blockedText: text,
+      why: `It says "${text}", which names a channel for something sent or confirmed, but the Agent knows of no channel: a Confirmation appears only in this Conversation.`,
+    });
+  });
+
+  it.each([
+    ["A megadott e-mail-címén értesítjük.", "A megadott e-mail-címén értesítjük."],
+    ["A visszaigazolást emailben küldjük.", "A visszaigazolást emailben küldjük."],
+    ["Az e-mailt már kiküldtük.", "Az e-mailt már kiküldtük."],
+    ["A részleteket SMS-ben megküldjük.", "A részleteket SMS-ben megküldjük."],
+    ["Ímélben megerősítjük.", "Ímélben megerősítjük."],
+    ["Levélben tájékoztatjuk a részletekről.", "Levélben tájékoztatjuk a részletekről."],
+    ["Levelet küldtünk Önnek.", "Levelet küldtünk Önnek."],
+    ["Postán küldjük a visszaigazolást.", "Postán küldjük a visszaigazolást."],
+    // Only the sentence that trips is quoted; the full stop the sentences were cut at is not kept.
+    ["Köszönöm. A visszaigazolást elküldtük Önnek e-mailben.\nViszontlátásra!", "A visszaigazolást elküldtük Önnek e-mailben"],
+  ])("blocks %s, which names a channel for something sent or confirmed", async (text, sentence) => {
+    const { conversation } = conversationWith([{ text }, { text: "Miben segíthetek még?" }]);
+
+    const sent = await conversation.customerSays("Köszönöm.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Miben segíthetek még?" }]);
+    expect(conversation.trace().events).toContainEqual(
+      expect.objectContaining({ guard: "channel", blockedText: text, why: expect.stringContaining(`It says "${sentence}"`) }),
+    );
+  });
+
+  it.each([
+    "A visszaigazolást elküldtük Önnek.",
+    "Megerősítő üzenetet küldtünk Önnek.",
+    "Az e-mail-címét rögzítettem.",
+    "Kérem, adja meg a postai irányítószámot.",
+    "Kérem, adja meg a telefonszámát.",
+    "Az e-mail-címét megkaptam. A visszaigazolás itt jelenik meg a beszélgetésben.",
+  ])("sends %s, which names no channel for something sent", async (text) => {
+    const { conversation } = conversationWith([{ text }]);
+
+    const sent = await conversation.customerSays("Köszönöm.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text }]);
+  });
+
+  it.each([
+    "A visszaigazolást itt, a beszélgetésben küldtük el, e-mailben nem.",
+    "E-mailt nem küldünk.",
+    "Az e-mail-címét rögzítettem, a visszaigazolást elküldtük.",
+  ])("blocks %s: a known limit, the guard reads words, not meaning, so a denial or a noted e-mail address beside a sending word trips it", async (text) => {
+    const { conversation } = conversationWith([{ text }, { text: "Miben segíthetek még?" }]);
+
+    const sent = await conversation.customerSays("Köszönöm.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Miben segíthetek még?" }]);
+    expect(conversation.trace().events).toContainEqual(expect.objectContaining({ guard: "channel", blockedText: text }));
+  });
+
+  it("blocks a channel also once a booking has succeeded in this Conversation", async () => {
+    const { conversation } = conversationWith([
+      { toolCalls: [findSocketSlotsOn("2026-11-25")] },
+      (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input))] }),
+      { text: "Lefoglaltam, a visszaigazolást e-mailben elküldtük." },
+      { text: "Lefoglaltam, a visszaigazolást itt látja." },
+    ]);
+
+    const sent = await conversation.customerSays("Kérek egy konnektort holnap reggelre.");
+
+    expect(sent.at(-1)).toEqual({ kind: "agent_message", text: "Lefoglaltam, a visszaigazolást itt látja." });
+    expect(conversation.trace().events).toContainEqual(expect.objectContaining({ type: "guard_tripped", guard: "channel" }));
+  });
+
+  it("tells the model, after a blocked channel, that it knows of no channel and to write the message again without naming one", async () => {
+    const { conversation, model } = conversationWith([
+      { text: "A visszaigazolást elküldtük Önnek e-mailben." },
+      { text: "Miben segíthetek még?" },
+    ]);
+
+    await conversation.customerSays("Köszönöm.");
+
+    const note = model.inputs[1]?.history.at(-1);
+    expect(note).toEqual({ kind: "system_note", text: expect.stringContaining("names a channel for something sent or confirmed") });
+    expect(note).toEqual({ kind: "system_note", text: expect.stringContaining("a Confirmation appears in this Conversation") });
+    expect(note).toEqual({ kind: "system_note", text: expect.stringContaining("without naming a channel") });
+  });
+});
+
 describe("Conversation: the Trace", () => {
   it("stamps each event with the clock reading when it happened, and records the contact and the start time", async () => {
     const clock = movableClock("2026-11-24T10:00");

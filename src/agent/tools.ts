@@ -129,7 +129,7 @@ const lateChangeSet = { cancel: true, move: true } satisfies Record<LateChange, 
 const LATE_CHANGES = Object.keys(lateChangeSet) as LateChange[];
 
 const CONFIRMATION_NOTE =
-  "The system has sent the Customer a Confirmation with these details. Do not repeat the details; you may refer to the Confirmation.";
+  "The system has sent the Customer a Confirmation with these details; it appears in this Conversation. Do not repeat the details; you may refer to the Confirmation. Do not say how it was delivered: you know of no channel such as e-mail, SMS, phone or post.";
 
 type Tool = ToolDescription & {
   run(input: { readonly [key: string]: JsonValue }, context: ToolContext): ToolRun;
@@ -369,7 +369,7 @@ const tools: readonly Tool[] = [
         summary: {
           type: "string",
           description:
-            "What a person at the company needs to know to pick the Conversation up, written in Hungarian, because the colleague who reads it is Hungarian. Not empty.",
+            "What a person at the company needs to know to pick the Conversation up, written in Hungarian, because the colleague who reads it is Hungarian. Put in it only what the Customer said in this Conversation and what a Tool result showed, with no assumptions or details nobody stated, and every word in Hungarian. Not empty.",
         },
         service_id: {
           type: "string",

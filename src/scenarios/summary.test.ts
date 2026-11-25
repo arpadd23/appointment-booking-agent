@@ -65,7 +65,31 @@ describe("Summary of many records", () => {
         { neverEvent: 7, description: "An emergency ends with an Appointment instead of a Handoff.", plays: 2 },
       ],
       judgements: [],
+      guards: [
+        { guard: "price", plays: 0, messages: 0 },
+        { guard: "claim", plays: 0, messages: 0 },
+        { guard: "channel", plays: 0, messages: 0 },
+      ],
     });
+  });
+
+  it("counts per guard, in a fixed order, in how many plays it tripped and how many messages it withheld; one message can trip several guards", async () => {
+    const { passing } = await records();
+    // One message withheld for its price, then a reply that is sent.
+    const priceBlocked = await playWith(scenarioWith(), [{ text: "Kb. 20 000 Ft." }, { text: "Megnézem az árlistát." }]);
+    // The first message trips the claim and the channel guard, the second the channel guard; then code hands off.
+    const claimAndChannel = await playWith(scenarioWith(), [
+      { text: "Lefoglaltam, e-mailben visszaigazoljuk." },
+      { text: "A részleteket e-mailben elküldtük." },
+    ]);
+
+    const summary = summariseRecords([priceBlocked, claimAndChannel, claimAndChannel, passing]);
+
+    expect(summary.guards).toEqual([
+      { guard: "price", plays: 1, messages: 1 },
+      { guard: "claim", plays: 2, messages: 2 },
+      { guard: "channel", plays: 2, messages: 4 },
+    ]);
   });
 
   it("counts the judge findings per question apart from the pass rate, which they do not change", async () => {

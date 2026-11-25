@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoCompany } from "../demo-company";
 import { createFrontDesk } from "../front-desk";
-import { conversationWith } from "./test-support";
+import { conversationWith, firstSlotIdIn, lastToolResults } from "./test-support";
 import { systemInstructions, toolDescriptions } from "./index";
 
 // These tests check what the instructions are built from (the company the Front desk describes, and the clock),
@@ -148,6 +148,79 @@ describe("System instructions", () => {
     expect(change?.type === "string" ? change.enum : undefined).toEqual(["cancel", "move"]);
     expect(handOff?.inputShape.properties["appointment_id"]?.description).toMatch(/my_appointments.*late_change/);
     expect(handOff?.inputShape.required).toEqual(["reason", "summary"]);
+  });
+
+  it("tell the Agent to say about free times only what find_slots showed: a limited search answers only for its range, and more_matching means more times", () => {
+    const instructions = systemInstructions(company, "2026-11-24T10:00");
+    const rule = lineWith(instructions, "Offer Slots from find_slots");
+
+    expect(rule).toMatch(/Say about free times only what the find_slots results show/);
+    expect(rule).toMatch(/only for the days and the times of day it searched/);
+    expect(rule).toMatch(/not_before or not_after finds nothing, say only that nothing starts in that range/);
+    expect(rule).toMatch(/search the rest of the day, and the other days the Customer could take, before you say that a day, a part of a day or a period has no free time/);
+    expect(rule).toMatch(/when more_matching is above 0, tell the Customer that there are more free times than the ones you list/);
+  });
+
+  it("tell the Agent that a booking needs the name and full address first, and never to say the address can be given later or to the Technician", () => {
+    const instructions = systemInstructions(company, "2026-11-24T10:00");
+    const rule = lineWith(instructions, "Book an Appointment with book_appointment");
+
+    expect(rule).toMatch(/needs the Customer's name and full address before book_appointment/);
+    expect(rule).toMatch(/never tell the Customer that the address can be given later or to the Technician/);
+  });
+
+  it("tell the Agent that a Confirmation appears in this Conversation, and never to name a channel for a message; such a message is not sent", () => {
+    const instructions = systemInstructions(company, "2026-11-24T10:00");
+    const rule = lineWith(instructions, "appears in this Conversation");
+
+    expect(rule).toMatch(/you know of no other way it is delivered/);
+    expect(rule).toMatch(/never say that a Confirmation or any other message was or will be sent by e-mail, SMS, phone or post/);
+    expect(rule).toMatch(/Such a message is not sent/);
+  });
+
+  it("tell the Agent to say nothing about how the company works that the instructions or a Tool result do not state", () => {
+    const instructions = systemInstructions(company, "2026-11-24T10:00");
+
+    expect(lineWith(instructions, "how the company works")).toMatch(
+      /Say nothing about how the company works that these instructions or a Tool result do not state, for example how the Customer's data is used/,
+    );
+  });
+
+  it("tell the Agent, in the instructions and in the hand_off Tool, to put in the Handoff summary only what the Customer said or a Tool result showed, every word in Hungarian", () => {
+    const instructions = systemInstructions(company, "2026-11-24T10:00");
+    const rule = lineWith(instructions, "In the Handoff summary");
+    const handOff = toolDescriptions.find((tool) => tool.name === "hand_off");
+    const summaryDescription = handOff?.inputShape.properties["summary"]?.description;
+
+    expect(rule).toMatch(/only what the Customer said in this Conversation and what a Tool result showed/);
+    expect(rule).toMatch(/no assumptions, conclusions or details nobody stated/);
+    expect(rule).toMatch(/how the Customer wants to be contacted.*a symptom they did not mention/);
+    expect(rule).toMatch(/every word in Hungarian/i);
+    expect(summaryDescription).toMatch(/only what the Customer said in this Conversation and what a Tool result showed/);
+    expect(summaryDescription).toMatch(/every word in Hungarian/i);
+  });
+
+  it("tell the Agent, in the result of a change, that the Confirmation appears in this Conversation and not to say how it was delivered", async () => {
+    const { conversation, model } = conversationWith([
+      { toolCalls: [{ id: "call-1", name: "find_slots", input: { service_id: "socket", postcode: "1114", from: "2026-11-25", to: "2026-11-25" } }] },
+      (input) => ({
+        toolCalls: [
+          {
+            id: "call-2",
+            name: "book_appointment",
+            input: { slot_id: firstSlotIdIn(input), customer_name: "Kiss Kata", address: { postcode: "1114", city: "Budapest", street: "Bartók Béla út 12." } },
+          },
+        ],
+      }),
+      { text: "Köszönöm." },
+    ]);
+
+    await conversation.customerSays("Kérek egy konnektort holnapra.");
+
+    const note = (lastToolResults(model.inputs[2])[0]?.output as { note?: string } | undefined)?.note;
+    expect(note).toMatch(/Do not repeat the details; you may refer to the Confirmation/);
+    expect(note).toMatch(/it appears in this Conversation/);
+    expect(note).toMatch(/Do not say how it was delivered/);
   });
 
   it("are what a Conversation shows the model, built from its Front desk and the clock when it started", async () => {

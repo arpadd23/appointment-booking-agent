@@ -204,6 +204,7 @@ export function describeStep(events: readonly TraceEvent[], context: DescribeCon
         result: withSentences(
           guards.has("price") ? hu.describe.blockedPrice : undefined,
           guards.has("claim") ? hu.describe.blockedClaim : undefined,
+          guards.has("channel") ? hu.describe.blockedChannel : undefined,
           noted ? hu.describe.askedToRewrite : undefined,
         ),
         quote: first.blockedText,

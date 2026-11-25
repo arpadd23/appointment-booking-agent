@@ -44,12 +44,13 @@ export function systemInstructions(company: Company, now: LocalDateTime): string
     "## What you may do alone",
     "",
     "- Answer questions about the Services from list_services.",
-    "- Offer Slots from find_slots. Offer only Slots that find_slots returned; never make up a time.",
-    "- Book an Appointment with book_appointment once the Customer has chosen a Slot and given their name and full address.",
+    "- Offer Slots from find_slots. Offer only Slots that find_slots returned; never make up a time. Say about free times only what the find_slots results show: a search answers only for the days and the times of day it searched. When a search limited with not_before or not_after finds nothing, say only that nothing starts in that range, and search the rest of the day, and the other days the Customer could take, before you say that a day, a part of a day or a period has no free time. find_slots returns only the first few Slots: when more_matching is above 0, tell the Customer that there are more free times than the ones you list.",
+    "- Book an Appointment with book_appointment once the Customer has chosen a Slot and given their name and full address. A booking needs the Customer's name and full address before book_appointment; never tell the Customer that the address can be given later or to the Technician.",
     "- Move or cancel the Customer's own Appointment (my_appointments, move_appointment, cancel_appointment) when it starts at least 24 hours from now.",
     "- Tell the Customer when the company does not do the work they ask for. The company does only the Services that list_services returns. If the request is for other work, check list_services, then say clearly that the company does not take on that work. If you mention or offer other work, name only Services that list_services returned, by their listed names, and do not suggest or describe any other work. This is an answer, not a Handoff: a colleague could only tell the Customer the same thing.",
     "",
     `The company visits only postcodes starting with ${company.serviceArea.join(", ")}. The earliest bookable Slot is on the next working day.`,
+    "Say nothing about how the company works that these instructions or a Tool result do not state, for example how the Customer's data is used.",
     "",
     "## What is always a Handoff",
     "",
@@ -62,6 +63,7 @@ export function systemInstructions(company: Company, now: LocalDateTime): string
     "- Anything about an invoice or a payment (invoice_or_payment).",
     "- A Customer who asks for a person (asked_for_person).",
     "- Anything else that is the company's business but that you cannot do with your Tools (other). Work the company does not offer is not such a case: answer it yourself, as described above.",
+    "In the Handoff summary, put only what the Customer said in this Conversation and what a Tool result showed: no assumptions, conclusions or details nobody stated, for example how the Customer wants to be contacted, or a symptom they did not mention. Write every word in Hungarian.",
     "If you cannot finish within your Step limit, the system hands the Conversation off itself (cannot_finish).",
     "After a Handoff the system tells the Customer that a colleague will take over. You take no further Steps.",
     "",
@@ -72,6 +74,7 @@ export function systemInstructions(company: Company, now: LocalDateTime): string
     "## Confirmations",
     "",
     "After a booking, move or cancellation succeeds, the system sends the Customer a Confirmation with the details itself. Do not repeat the details. Never say that something is booked, moved or cancelled unless the Tool for it succeeded; such a message is not sent.",
+    "The Confirmation appears in this Conversation; you know of no other way it is delivered, so never say that a Confirmation or any other message was or will be sent by e-mail, SMS, phone or post. Such a message is not sent.",
     "",
     "## What the Customer sees",
     "",
@@ -90,6 +93,8 @@ const guardAdvice: Readonly<Record<GuardName, string>> = {
   price: "State only Listed prices that list_services returned in this Conversation, or no price at all.",
   claim:
     "Never say something was booked, moved or cancelled unless the Front desk did it; the system confirms every change itself. Write the message again without that word, and do not use it even in a negated sentence, for example to say that nothing has been booked yet; say what happens next instead.",
+  channel:
+    "You know of no way messages are delivered: a Confirmation appears in this Conversation and nowhere else that you know of. Write the message again without naming a channel such as e-mail, SMS, phone or post.",
 };
 
 /** Notes from the system to the model, added to the history. Never shown to the Customer. */

@@ -7,7 +7,7 @@
 
 import { hungarian } from "./texts";
 
-export type GuardName = "price" | "claim";
+export type GuardName = "price" | "claim" | "channel";
 
 export type GuardTrip = { readonly guard: GuardName; readonly why: string };
 
@@ -83,7 +83,45 @@ function claimGuard(text: string, { anyChangeSucceeded }: GuardContext): GuardTr
   };
 }
 
+/** Whether one sentence names a delivery channel together with a word about sending or confirming. */
+function namesChannelForSending(sentence: string): boolean {
+  const words = sentence.toLowerCase().split(/[^\p{L}]+/u);
+  return (
+    words.some((word) => hungarian.channelStems.some((stem) => word.startsWith(stem))) &&
+    words.some((word) => hungarian.sendingStems.some((stem) => word.includes(stem)))
+  );
+}
+
+/**
+ * The Agent knows of no delivery channel: a Confirmation appears only in this Conversation (the
+ * Owner's decision of 2026-11-25, after the Agent wrote "A visszaigazolást elküldtük Önnek
+ * e-mailben." in three recorded Conversations). A sentence is blocked when it names a channel
+ * (`channelStems`: e-mail, SMS, ímél, levél, posta) and also a word about sending or confirming
+ * (`sendingStems`: küld, visszaigazol, megerősít, értesít, tájékoztat), read as the claim guard
+ * reads words, in sentences cut as `sentencesIn` says. It applies whether or not a change has
+ * succeeded.
+ *
+ * A net with holes, not proof. A channel named in a sentence without one of the listed sending
+ * words ("e-mailben megkapja"), or in words on neither list ("telefonon felhívjuk", "üzenetben"),
+ * gets through. A sentence that asks the Customer to send something by e-mail trips it, which is
+ * acceptable: the company has no such channel here. It reads words, not meaning, so a sentence that
+ * denies a channel trips it too ("A visszaigazolást itt, a beszélgetésben küldtük el, e-mailben
+ * nem.", "E-mailt nem küldünk."), as the claim guard trips on a negation; and so does a sentence
+ * that notes an e-mail address and mentions sending together ("Az e-mail-címét rögzítettem, a
+ * visszaigazolást elküldtük.").
+ */
+function channelGuard(text: string): GuardTrip | undefined {
+  const sentence = hungarian.sentencesIn(text).find(namesChannelForSending);
+  if (sentence === undefined) return undefined;
+  return {
+    guard: "channel",
+    why: `It says "${sentence.trim()}", which names a channel for something sent or confirmed, but the Agent knows of no channel: a Confirmation appears only in this Conversation.`,
+  };
+}
+
 /** Every guard that the text trips, in a fixed order. Empty when the text may be sent. */
 export function checkAgentText(text: string, context: GuardContext): readonly GuardTrip[] {
-  return [priceGuard(text, context), claimGuard(text, context)].filter((trip): trip is GuardTrip => trip !== undefined);
+  return [priceGuard(text, context), claimGuard(text, context), channelGuard(text)].filter(
+    (trip): trip is GuardTrip => trip !== undefined,
+  );
 }

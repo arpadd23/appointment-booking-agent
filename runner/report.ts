@@ -210,6 +210,30 @@ function perPlayLine(report: RunReport): string {
   return `Dollars per play over all invocations of this Run: the Agent ${each(agent)} and the simulated Customer ${each(customer)} per play played, ${judge === null ? "no judge" : `the judge ${each(judge)} per play judged`}.`;
 }
 
+const guardChecks: Readonly<Record<RecordsSummary["guards"][number]["guard"], string>> = {
+  price: "A price that is not a Listed price the Agent was shown in the conversation",
+  claim: "A claim that something was booked, moved or cancelled before any booking, move or cancellation had succeeded in the conversation",
+  channel: "A delivery channel, such as e-mail, named for a message, although the system shows the confirmation only in the conversation",
+};
+
+/** The section on the messages the guards withheld. Reports written before 2026-11-25 carry no count. */
+function guardLines(summary: RecordsSummary): string[] {
+  const guards = (summary as Partial<RecordsSummary>).guards;
+  const lines = [
+    "## Messages the guards withheld",
+    "",
+    "Before a message the Agent wrote reached the Customer, code checked it for the things below. These messages were not sent to the Customer; the Agent was asked to write them again. If a second message for the same Customer message was also withheld, the system passed the conversation to a person instead. One message can be withheld by more than one check, and then it counts under each.",
+    "",
+  ];
+  if (guards === undefined) return [...lines, "This report was written before these counts were kept."];
+  return [
+    ...lines,
+    "| Check | Plays where it withheld a message | Messages withheld |",
+    "| --- | ---: | ---: |",
+    ...guards.map((entry) => `| ${guardChecks[entry.guard]} | ${entry.plays} | ${entry.messages} |`),
+  ];
+}
+
 /**
  * The Markdown report for a business owner, from a report alone: an existing report JSON can be
  * rendered again without playing anything. Fields it does not know (such as the pass-rate
@@ -246,6 +270,8 @@ export function reportMarkdown(report: RunReport): string {
     "| Never-event | Plays where it happened |",
     "| --- | ---: |",
     ...summary.neverEvents.map((entry) => `| ${entry.neverEvent}. ${entry.description} | ${entry.plays} |`),
+    "",
+    ...guardLines(summary),
     "",
     "## Judge findings (findings for a person to review)",
     "",
