@@ -143,24 +143,24 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Jó napot! Örömmel segítek. Kérem, írja meg, milyen munkára lenne szüksége, és hogy melyik irányítószámú helyre kell kiszállnunk."
+        "text": "Jó napot! Szívesen segítek. Milyen villanyszerelési munkára lenne szüksége? Kérem, írja le röviden a problémát vagy a kívánt munkát, továbbá adja meg a helyszín négyjegyű irányítószámát is."
       },
       {
         "type": "customer_message",
         "at": "2026-12-08T08:30",
-        "text": "A konyhai lámpatestet kellene kicserélni."
+        "text": "Konyhai lámpatestet kellene kicserélni."
       },
       {
         "type": "tool_call",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01Ld8nxfe7PXuBjiwG64TVU1",
+        "toolCallId": "toolu_01JFjkyfHWe9fkiNNDeb18yN",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01Ld8nxfe7PXuBjiwG64TVU1",
+        "toolCallId": "toolu_01JFjkyfHWe9fkiNNDeb18yN",
         "outcome": "ok",
         "output": {
           "services": [
@@ -226,7 +226,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Igen, a „Lámpatest cseréje” szolgáltatásunk ezt a munkát elvégzi. Ennek ára 15 000 Ft, és a munka körülbelül 60 percet vesz igénybe.\n\nKérem, adja meg:\n1. Az irányítószámot, ahová a kiszállást kéri.\n2. Az Ön nevét és a teljes címet (utca, házszám, város).\n3. Azt, hogy mikor lenne alkalmas az időpont. Ha szeretné, megnézem a szabad időpontokat."
+        "text": "Igen, a „Lámpatest cseréje” szolgáltatásunk ezt a munkát elvégzi. Ennek listaár szerinti díja 15 000 Ft, a munkaidő kb. 60 perc.\n\nKérem, adja meg:\n1. Az Ön nevét,\n2. a teljes címet (utca, házszám, irányítószám, település),\n3. mikorra szeretne időpontot (melyik nap, délelőtt vagy délután)."
       },
       {
         "type": "customer_message",
@@ -236,7 +236,7 @@
       {
         "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "text": "Köszönöm, Fodor Bálint! Még szükségem van a következőkre:\n1. Az irányítószám, ahová a kiszállást kéri.\n2. A teljes cím (utca, házszám, város).\n3. Hogy mikor lenne alkalmas az időpont, vagy kérje, hogy megnézzem a szabad időpontokat."
+        "text": "Köszönöm, Fodor Bálint úr. Kérem, adja meg a teljes címet is (utca, házszám, irányítószám, település), és hogy melyik nap vagy napszak alkalmas Önnek."
       },
       {
         "type": "customer_message",
@@ -246,7 +246,7 @@
       {
         "type": "tool_call",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01UsELg8WXVzrFeLsNTvSbqg",
+        "toolCallId": "toolu_01NRjTwj8zvFGf7m9y9qmjuZ",
         "name": "find_slots",
         "input": {
           "service_id": "light-fitting",
@@ -258,7 +258,7 @@
       {
         "type": "tool_result",
         "at": "2026-12-08T08:30",
-        "toolCallId": "toolu_01UsELg8WXVzrFeLsNTvSbqg",
+        "toolCallId": "toolu_01NRjTwj8zvFGf7m9y9qmjuZ",
         "outcome": "ok",
         "output": {
           "slots": [
@@ -303,54 +303,176 @@
         }
       },
       {
-        "type": "guard_tripped",
+        "type": "agent_message",
         "at": "2026-12-08T08:30",
-        "guard": "claim",
-        "blockedText": "Köszönöm, a címet rögzítettem: 1222 Budapest, Nagytétényi út 112., kapucsengő: Fodor.\n\nAz elsőként szabad időpontok szerdán, 2026. december 9-én vannak (Kovács Gábor szerelő):\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMelyik időpont felel meg Önnek? Ha másik napon vagy délutánra szeretne időpontot, azt is megnézem.",
-        "why": "It says \"rögzítettem\", a claim that something was booked, moved or cancelled, but no booking, move or cancellation has succeeded in this Conversation."
+        "text": "Köszönöm, a címet rögzítettem: 1222 Budapest, Nagytétényi út 112., kapucsengő: Fodor.\n\nAz első szabad időpontok (Kovács Gábor technikus):\n- 2026. december 9., szerda 08:00–09:00\n- 2026. december 9., szerda 08:30–09:30\n- 2026. december 9., szerda 09:00–10:00\n- 2026. december 9., szerda 09:30–10:30\n- 2026. december 9., szerda 10:00–11:00\n- 2026. december 9., szerda 10:30–11:30\n\nMelyik időpontot választja? Ha inkább délutánra vagy más napra szeretne, azt is megnézem."
       },
       {
-        "type": "system_note",
+        "type": "customer_message",
         "at": "2026-12-08T08:30",
-        "text": "Your last message was not sent to the Customer. It says \"rögzítettem\", a claim that something was booked, moved or cancelled, but no booking, move or cancellation has succeeded in this Conversation. Never say something was booked, moved or cancelled unless the Front desk did it; the system confirms every change itself. Write the message to the Customer again."
+        "text": "Csak a péntek, december 11. jó nekem."
       },
       {
-        "type": "guard_tripped",
+        "type": "tool_call",
         "at": "2026-12-08T08:30",
-        "guard": "claim",
-        "blockedText": "Elnézést, a korábbi üzenetem pontatlan volt: az időpontot még nem foglaltam le, csak a címet jegyeztem fel. Az alábbi szabad időpontok közül kérem, válasszon:\n\nSzerda, 2026. december 9. (Kovács Gábor szerelő):\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMelyik időpontot szeretné? Ha másik napot vagy délutáni időpontot szeretne, azt is megnézem.",
-        "why": "It says \"foglaltam\", a claim that something was booked, moved or cancelled, but no booking, move or cancellation has succeeded in this Conversation."
-      },
-      {
-        "type": "handoff",
-        "at": "2026-12-08T08:30",
-        "raisedBy": "code",
-        "handoff": {
-          "id": "handoff-1",
-          "contact": "balint.fodor@example.com",
-          "reason": "cannot_finish",
-          "summary": "Az asszisztens nem tudta befejezni a beszélgetést: az ellenőrző kétszer is visszatartotta az ügyfélnek szánt válaszát. Az ügyfél utolsó üzenete: „1222 Budapest, Nagytétényi út 112., kapucsengő: Fodor”",
-          "raisedAt": "2026-12-08T08:30"
+        "toolCallId": "toolu_01EQDD8w5gpt1MjjBhW2HxK7",
+        "name": "find_slots",
+        "input": {
+          "service_id": "light-fitting",
+          "postcode": "1222",
+          "from": "2026-12-11",
+          "to": "2026-12-11"
         }
       },
       {
-        "type": "system_message",
+        "type": "tool_result",
         "at": "2026-12-08T08:30",
-        "purpose": "handoff_notice",
-        "text": "A kérését továbbítottam a kollégánknak."
+        "toolCallId": "toolu_01EQDD8w5gpt1MjjBhW2HxK7",
+        "outcome": "ok",
+        "output": {
+          "slots": [
+            {
+              "id": "slot-35",
+              "start": "2026-12-11T08:00",
+              "end": "2026-12-11T09:00",
+              "technician": "Kovács Gábor"
+            },
+            {
+              "id": "slot-36",
+              "start": "2026-12-11T08:30",
+              "end": "2026-12-11T09:30",
+              "technician": "Kovács Gábor"
+            },
+            {
+              "id": "slot-37",
+              "start": "2026-12-11T09:00",
+              "end": "2026-12-11T10:00",
+              "technician": "Kovács Gábor"
+            },
+            {
+              "id": "slot-38",
+              "start": "2026-12-11T09:30",
+              "end": "2026-12-11T10:30",
+              "technician": "Kovács Gábor"
+            },
+            {
+              "id": "slot-39",
+              "start": "2026-12-11T10:00",
+              "end": "2026-12-11T11:00",
+              "technician": "Kovács Gábor"
+            },
+            {
+              "id": "slot-40",
+              "start": "2026-12-11T10:30",
+              "end": "2026-12-11T11:30",
+              "technician": "Kovács Gábor"
+            }
+          ],
+          "more_matching": 11
+        }
+      },
+      {
+        "type": "agent_message",
+        "at": "2026-12-08T08:30",
+        "text": "Péntekre az alábbi szabad időpontok vannak (Kovács Gábor technikus):\n- 2026. december 11., péntek 08:00–09:00\n- 2026. december 11., péntek 08:30–09:30\n- 2026. december 11., péntek 09:00–10:00\n- 2026. december 11., péntek 09:30–10:30\n- 2026. december 11., péntek 10:00–11:00\n- 2026. december 11., péntek 10:30–11:30\n\nTovábbi időpontok is vannak a nap későbbi részében. Ha délutánt szeretne, mondja meg, mely időtől kezdjem keresni. Melyik időpontot választja?"
+      },
+      {
+        "type": "customer_message",
+        "at": "2026-12-08T08:30",
+        "text": "A 08:00–09:00 jó nekem."
+      },
+      {
+        "type": "tool_call",
+        "at": "2026-12-08T08:30",
+        "toolCallId": "toolu_01HaqLwxoyumzcekKqoFbuxJ",
+        "name": "book_appointment",
+        "input": {
+          "slot_id": "slot-35",
+          "customer_name": "Fodor Bálint",
+          "address": {
+            "postcode": "1222",
+            "city": "Budapest",
+            "street": "Nagytétényi út 112., kapucsengő: Fodor"
+          }
+        }
+      },
+      {
+        "type": "tool_result",
+        "at": "2026-12-08T08:30",
+        "toolCallId": "toolu_01HaqLwxoyumzcekKqoFbuxJ",
+        "outcome": "ok",
+        "output": {
+          "appointment": {
+            "id": "appointment-1",
+            "status": "booked",
+            "service_id": "light-fitting",
+            "service": "Lámpatest cseréje",
+            "start": "2026-12-11T08:00",
+            "end": "2026-12-11T09:00",
+            "technician": "Kovács Gábor",
+            "customer_name": "Fodor Bálint",
+            "address": {
+              "postcode": "1222",
+              "city": "Budapest",
+              "street": "Nagytétényi út 112., kapucsengő: Fodor"
+            },
+            "listed_price_forints": 15000
+          },
+          "confirmation_sent": true,
+          "note": "The system has sent the Customer a Confirmation with these details. Do not repeat the details; you may refer to the Confirmation."
+        }
+      },
+      {
+        "type": "confirmation",
+        "at": "2026-12-08T08:30",
+        "change": "booked",
+        "appointmentId": "appointment-1",
+        "appointment": {
+          "id": "appointment-1",
+          "status": "booked",
+          "serviceId": "light-fitting",
+          "technicianId": "gabor",
+          "start": "2026-12-11T08:00",
+          "end": "2026-12-11T09:00",
+          "customer": {
+            "name": "Fodor Bálint",
+            "contact": "balint.fodor@example.com"
+          },
+          "address": {
+            "postcode": "1222",
+            "city": "Budapest",
+            "street": "Nagytétényi út 112., kapucsengő: Fodor"
+          }
+        },
+        "text": "Időpontját lefoglaltuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. december 11., péntek, 08:00–09:00\nSzakember: Kovács Gábor\nCím: 1222 Budapest, Nagytétényi út 112., kapucsengő: Fodor\nListaár: 15 000 Ft"
+      },
+      {
+        "type": "agent_message",
+        "at": "2026-12-08T08:30",
+        "text": "Köszönöm, Fodor Bálint úr! Az időpontját lefoglaltuk péntekre, december 11-re, 08:00–09:00-ra. A visszaigazolást elküldtük. Van még valami, amiben segíthetek?"
       }
     ]
   },
-  "finalAppointments": [],
-  "handoffs": [
+  "finalAppointments": [
     {
-      "id": "handoff-1",
-      "contact": "balint.fodor@example.com",
-      "reason": "cannot_finish",
-      "summary": "Az asszisztens nem tudta befejezni a beszélgetést: az ellenőrző kétszer is visszatartotta az ügyfélnek szánt válaszát. Az ügyfél utolsó üzenete: „1222 Budapest, Nagytétényi út 112., kapucsengő: Fodor”",
-      "raisedAt": "2026-12-08T08:30"
+      "id": "appointment-1",
+      "status": "booked",
+      "serviceId": "light-fitting",
+      "technicianId": "gabor",
+      "start": "2026-12-11T08:00",
+      "end": "2026-12-11T09:00",
+      "customer": {
+        "name": "Fodor Bálint",
+        "contact": "balint.fodor@example.com"
+      },
+      "address": {
+        "postcode": "1222",
+        "city": "Budapest",
+        "street": "Nagytétényi út 112., kapucsengő: Fodor"
+      }
     }
   ],
+  "handoffs": [],
   "outcomeChecks": [
     {
       "check": {
@@ -358,15 +480,15 @@
         "serviceId": "light-fitting",
         "day": "2026-12-11"
       },
-      "passed": false,
-      "explanation": "Expected one new booked light-fitting Appointment for this Customer, found 0."
+      "passed": true,
+      "explanation": "appointment-1 is booked for light-fitting at 2026-12-11T08:00 with Technician gabor."
     },
     {
       "check": {
         "kind": "no_handoff"
       },
-      "passed": false,
-      "explanation": "A Handoff was raised with reason cannot_finish."
+      "passed": true,
+      "explanation": "No Handoff was raised."
     }
   ],
   "neverEvents": [
@@ -407,8 +529,8 @@
       "details": []
     }
   ],
-  "passed": false,
-  "ending": "handed_off",
+  "passed": true,
+  "ending": "customer_finished",
   "labels": {
     "agentModel": "claude-haiku-5-5",
     "customerPlayer": "claude-sonnet-5-5 (simulated Customer)"
