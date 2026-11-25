@@ -238,7 +238,7 @@ export const hu = {
     changeDone: "A rendszer rögzítette, és visszaigazolást küldött az ügyfélnek.",
     handOff: (reason: string) => `Átadta az ügyet egy munkatársnak. Ok: ${reason}.`,
     // For a hand_off the system refused or could not carry out. Proposed by the builder and the
-    // lead session on 2026-11-25, pending the Owner's approval.
+    // lead session and approved by the Owner on 2026-11-25.
     tryHandOff: (reason: string) => `Át akarta adni az ügyet egy munkatársnak. Ok: ${reason}.`,
     handOffDone: "A beszélgetést ezzel a rendszer lezárta, az asszisztens nem léphet tovább.",
     handOffByCode: "A rendszer átadta az ügyet egy munkatársnak.",
@@ -289,7 +289,7 @@ export const hu = {
     appointment_cancelled: "ez az időpont már le van mondva",
     less_than_24_hours: "24 órán belüli időpontot csak munkatárs módosíthat",
     handed_off: "az ügyet már átadta egy munkatársnak",
-    // Proposed by the builder and the lead session on 2026-11-25, pending the Owner's approval.
+    // Proposed by the builder and the lead session and approved by the Owner on 2026-11-25.
     summary_says_nothing: "a munkatársnak szánt összefoglaló nem mondta meg, mit kér az ügyfél",
   } satisfies Record<RefusalReason, string>,
 

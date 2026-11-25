@@ -259,8 +259,9 @@ function codeHandoffSummary(cause: CodeHandoffCause, lastCustomerMessage: string
  * The Handoff summary code writes when the Agent signalled an emergency but the Front desk refused
  * its hand_off (a summary that says nothing, or an Appointment id that is not the Customer's): code
  * then hands off as an emergency at once. The text names no cause, because there are two and it
- * must be true for both: it says only that the system sent the hand_off call back (the lead
- * session's wording of 2026-11-25). The colleague can read the rest in the Conversation.
+ * must be true for both: it says only that the system sent the hand_off call back (wording
+ * proposed by the lead session and approved by the Owner on 2026-11-25). The colleague can read
+ * the rest in the Conversation.
  */
 function codeEmergencyHandoffSummary(lastCustomerMessage: string): string {
   return `Az asszisztens vészhelyzetet jelzett, de az átadási hívását a rendszer visszadobta. Az ügyfél utolsó üzenete: „${lastCustomerMessage}”`;

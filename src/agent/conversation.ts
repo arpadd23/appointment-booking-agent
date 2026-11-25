@@ -132,7 +132,8 @@ export function startConversation(options: ConversationSetup): Conversation {
     }
 
     /**
-     * An emergency never waits on the model's summary (the lead session's decision of 2026-11-25):
+     * An emergency never waits on the model's summary (proposed by the lead session and approved
+     * by the Owner on 2026-11-25):
      * when the Front desk refuses the Agent's hand_off with reason emergency, code hands off as an
      * emergency at once, so the Customer gets the safety notice.
      */
