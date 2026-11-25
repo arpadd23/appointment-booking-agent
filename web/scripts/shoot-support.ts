@@ -42,6 +42,8 @@ export type OpenOptions = {
   /** Added to the address before the hash, e.g. "?theme=dark". */
   readonly query?: string;
   readonly reducedMotion?: boolean;
+  /** Device scale factor; by default 2 below 500 px wide, otherwise 1. */
+  readonly scale?: number;
 };
 
 /** `dist` and `out` are folder paths ending in a slash. */
@@ -82,7 +84,7 @@ export async function startSession(dist: string, out: string): Promise<Session> 
       viewport: { width: options.width, height: options.height },
       colorScheme: options.scheme,
       reducedMotion: options.reducedMotion ? "reduce" : "no-preference",
-      deviceScaleFactor: options.width < 500 ? 2 : 1,
+      deviceScaleFactor: options.scale ?? (options.width < 500 ? 2 : 1),
     });
     const page = await context.newPage();
     pages.push(page);

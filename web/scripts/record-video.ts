@@ -1,7 +1,8 @@
 // Records the short silent screen recording of the demo page (under three minutes), with
 // Hungarian captions burned in, into web/video/booking-agent-demo.mp4 (H.264, yuv420p, 30 fps,
-// 1440x900, no audio, +faststart) and a poster frame from shot 1 into
-// web/video/booking-agent-demo.poster.png.
+// 1440x900, no audio, +faststart) and the raw first frame of shot 1 into
+// web/video/booking-agent-demo.first-frame.png. The poster the site shows is not this frame: it is
+// made by web/scripts/make-poster.ts (npm run poster), and this script never writes it.
 //
 // Serves web/dist from a subfolder path as the screenshot scripts do, opens the page at 1440x900,
 // light theme, device scale factor 1, no reduced motion, and plays the shots of docs/VIDEO_SCRIPT.md.
@@ -34,7 +35,7 @@ const out = slash(fileURLToPath(new URL("../video/", import.meta.url)));
 const scriptFile = fileURLToPath(new URL("../../docs/VIDEO_SCRIPT.md", import.meta.url));
 const capture = `${out}capture/`;
 const videoFile = `${out}booking-agent-demo.mp4`;
-const posterFile = `${out}booking-agent-demo.poster.png`;
+const firstFrameFile = `${out}booking-agent-demo.first-frame.png`;
 
 const WIDTH = 1440;
 const HEIGHT = 900;
@@ -632,9 +633,10 @@ for (const file of ticks) {
 encoder.stdin.end();
 if ((await encoded) !== 0) fail([`ffmpeg failed: ${encoderErrors}`]);
 
-// The poster: the frame on screen four seconds into shot 1, with its caption.
-const poster = framesAtRate(frames, start + 4, start + 4 + 1 / FPS, FPS)[0];
-if (poster) copyFileSync(poster, posterFile);
+// The raw first frame: the frame on screen four seconds into shot 1, with its caption. Not the
+// poster (web/scripts/make-poster.ts makes that).
+const firstFrame = framesAtRate(frames, start + 4, start + 4 + 1 / FPS, FPS)[0];
+if (firstFrame) copyFileSync(firstFrame, firstFrameFile);
 rmSync(capture, { recursive: true, force: true });
 
 const probe = spawnSync(
@@ -648,4 +650,4 @@ console.log("shot  start   length  needs (reading + fade)");
 for (const row of recordedRows) {
   console.log(`${row.id.padEnd(4)}  ${clock(row.start - start)}  ${row.seconds.toFixed(1).padStart(4)} s  ${shotSeconds(row.caption).toFixed(1).padStart(4)} s (${readingSeconds(row.caption).toFixed(1)} + ${FADE_SECONDS.toFixed(1)})`);
 }
-console.log(`wrote ${slash(videoFile)} and ${slash(posterFile)}`);
+console.log(`wrote ${slash(videoFile)} and ${slash(firstFrameFile)}`);

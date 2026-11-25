@@ -14,7 +14,8 @@
     "preview": "vite preview web",
     "screenshots": "tsx web/scripts/screenshots.ts",
     "screenshots:review": "tsx web/scripts/review.ts",
-    "video": "tsx web/scripts/record-video.ts"
+    "video": "tsx web/scripts/record-video.ts",
+    "poster": "tsx web/scripts/make-poster.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
