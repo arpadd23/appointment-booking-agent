@@ -20,7 +20,7 @@ Developed with Node 25 and npm; other versions are untested.
 
 ```
 npm install
-npm test            # 820 tests
+npm test            # 832 tests
 npm run dev         # the demo page at http://localhost:5173/
 ```
 
@@ -104,7 +104,7 @@ The Records are in `web/records/`, the report in [reports/](reports/claude-haiku
 
 What is established without a model:
 
-- 820 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
+- 832 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
 - Never-events 1 to 4 each have tests that fail if the rule is broken.
 - All six scripted Scenarios pass their Outcome checks with no Never-event; this shows the harness works, not how a real model behaves.
 
@@ -151,6 +151,6 @@ Ez a projekt egy AI asszisztenst mutat be, amely ügyfelekkel beszélgetve időp
 - **Az eredményt a naptár végállapota dönti el, nem a beszélgetés szövege.** 44 magyar nyelvű helyzeten mérhető, köztük vészhelyzetekkel és hét trükköző ügyféllel.
 - **Minden lépés visszanézhető.** A demóoldal rögzített beszélgetéseket játszik vissza, mellette az asszisztens lépéseivel és a változó naptárral.
 
-**Állapot (2026. november 25.):** megépítve és tesztelve (820 automatikus teszt), és egy teljes mérési körben valódi AI-modellel is lefutott. 44/44 előre meghatározott teszthelyzetben teljesült az elvárt kimenet, helyzetenként egy futásban; 15 eset zárult emberhez átadással. Ugyanazon a napon egy korábbi mérési kör még 43/44-et adott, mert az egyik helyzetben („Részletek apránként”) az ellenőrző tévesen két ártalmatlan üzenetet tartott vissza; ezt javítottuk, és a teljes kört újramértük. Az eredmény azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi; valós ügyfélforgalomra ebből még nem lehet megbízható sikerarányt becsülni. Az oldal ennek a mérési körnek a 44 felvételét játssza vissza.
+**Állapot (2026. november 25.):** megépítve és tesztelve (832 automatikus teszt), és egy teljes mérési körben valódi AI-modellel is lefutott. 44/44 előre meghatározott teszthelyzetben teljesült az elvárt kimenet, helyzetenként egy futásban; 15 eset zárult emberhez átadással. Ugyanazon a napon egy korábbi mérési kör még 43/44-et adott, mert az egyik helyzetben („Részletek apránként”) az ellenőrző tévesen két ártalmatlan üzenetet tartott vissza; ezt javítottuk, és a teljes kört újramértük. Az eredmény azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi; valós ügyfélforgalomra ebből még nem lehet megbízható sikerarányt becsülni. Az oldal ennek a mérési körnek a 44 felvételét játssza vissza.
 
 A cég, az ügyfelek és a naptár kitaláltak; a rendszer nincs valódi naptárra, telefonra vagy számlázóra kötve.
