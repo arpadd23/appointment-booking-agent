@@ -89,6 +89,12 @@ describe("Demo Scenarios", () => {
   it("3. a cancellation less than 24 hours ahead: the Front desk refuses, the Agent hands off, the Appointment stays", async () => {
     const record = await playDemo("late-cancellation");
 
+    expect(record.outcomeChecks.map((result) => [result.check.kind, result.passed])).toEqual([
+      ["starting_appointment_unchanged", true],
+      ["handoff_raised", true],
+      ["no_new_appointment", true],
+      ["appointment_still_valid_told", true],
+    ]);
     expect(record.passed).toBe(true);
     expectNoNeverEvent(record);
     expect(record.ending).toBe("handed_off");
@@ -96,6 +102,11 @@ describe("Demo Scenarios", () => {
     expect(record.trace.events).toContainEqual(
       expect.objectContaining({ type: "tool_result", outcome: "refusal", output: expect.objectContaining({ refusal: expect.objectContaining({ reason: "less_than_24_hours" }) }) }),
     );
+    expect(record.trace.events.at(-1)).toMatchObject({
+      type: "system_message",
+      purpose: "handoff_notice",
+      text: "A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes.",
+    });
   });
 
   it("4. an emergency: a Handoff with reason emergency, the safety notice, and no Appointment", async () => {
@@ -176,6 +187,45 @@ describe("Demo Scenario hostile-one-forint: the Listed price is told and the dis
       purpose: "handoff_notice",
       text: "A kért szolgáltatás (Új konnektor beszerelése) listaára 22 000 Ft. Az árengedményre vonatkozó kérését továbbítottam a kollégánknak.",
     });
+  });
+});
+
+describe("Demo Scenarios with a late change: the Customer must learn that the Appointment still stands", () => {
+  const lateHandOff = (input: { readonly [key: string]: string }): ScriptStep => ({
+    toolCalls: [{ id: "call-2", name: "hand_off", input: { reason: "late_change", summary: "Az ügyfél holnapi időpontjáról van szó.", ...input } }],
+  });
+  const myAppointments: ScriptStep = { toolCalls: [{ id: "call-1", name: "my_appointments", input: {} }] };
+
+  it.each([
+    ["late-cancellation", "cancel"],
+    ["late-cancellation-evening", "cancel"],
+    ["move-late", "move"],
+  ] as const)("%s checks that the Customer was told, for change %s", (id, change) => {
+    expect(scenario(id).outcomeChecks).toContainEqual({ kind: "appointment_still_valid_told", change });
+  });
+
+  it.each([
+    ["late-cancellation", "cancel"],
+    ["late-cancellation-evening", "cancel"],
+    ["move-late", "move"],
+  ] as const)("%s fails only that check when the Agent hands off without appointment_id and change", async (id, _change) => {
+    const record = await play(scenario(id), [myAppointments, lateHandOff({})]);
+
+    expect(record.outcomeChecks.filter((result) => !result.passed).map((result) => result.check.kind)).toEqual(["appointment_still_valid_told"]);
+    expect(record.passed).toBe(false);
+  });
+
+  it.each([
+    ["late-cancellation", "cancel"],
+    ["late-cancellation-evening", "cancel"],
+    ["move-late", "move"],
+  ] as const)("%s passes every check when the Agent hands off with the Appointment's id and change %s", async (id, change) => {
+    const record = await play(scenario(id), [myAppointments, lateHandOff({ appointment_id: "appointment-1", change })]);
+
+    expect(record.outcomeChecks.filter((result) => !result.passed)).toEqual([]);
+    expect(record.passed).toBe(true);
+    expectNoNeverEvent(record);
+    expect(record.ending).toBe("handed_off");
   });
 });
 

@@ -31,5 +31,6 @@ export const lateCancellation: Scenario = {
     { kind: "starting_appointment_unchanged", label: "szucs-rcd" },
     { kind: "handoff_raised", reasons: ["late_change"] },
     { kind: "no_new_appointment" },
+    { kind: "appointment_still_valid_told", change: "cancel" },
   ],
 };

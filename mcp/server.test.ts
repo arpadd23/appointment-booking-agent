@@ -317,6 +317,42 @@ describe("The booking MCP server", () => {
     );
   });
 
+  it("hands off a late cancellation of the Customer's booked Appointment with a notice that says the Appointment still stands", async () => {
+    const frontDesk = createFrontDesk(demoCompany, clock, [
+      {
+        customer: { name: "Kiss Anna", contact: "anna@example.com" },
+        serviceId: "extra-socket",
+        technicianId: "gabor",
+        start: "2026-11-25T09:00",
+        address: { postcode: "1114", city: "Budapest", street: "Bartók Béla út 12." },
+      },
+    ]);
+    const client = await connect(frontDesk, "anna@example.com");
+
+    const handedOff = await client.callTool({
+      name: "hand_off",
+      arguments: { reason: "late_change", summary: "Holnapi időpontját lemondaná.", appointment_id: "appointment-1", change: "cancel" },
+    });
+    const otherClient = await connect(createFrontDesk(demoCompany, clock), "anna@example.com");
+    const withoutAppointment = await otherClient.callTool({
+      name: "hand_off",
+      arguments: { reason: "late_change", summary: "Holnapi időpontját lemondaná.", appointment_id: "appointment-1", change: "cancel" },
+    });
+
+    expect(handedOff.isError).toBeFalsy();
+    expect(handedOff.structuredContent).toEqual(
+      expect.objectContaining({
+        handed_off: true,
+        notice: "A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes.",
+      }),
+    );
+    expect(frontDesk.appointments()).toEqual([expect.objectContaining({ id: "appointment-1", status: "booked" })]);
+    expect(withoutAppointment.isError).toBeFalsy();
+    expect(withoutAppointment.structuredContent).toEqual(
+      expect.objectContaining({ handed_off: true, notice: "A kérését továbbítottam a kollégánknak." }),
+    );
+  });
+
   it("records the Handoff before it answers the hand_off call", async () => {
     const recorded: unknown[] = [];
     const client = await connectWith({

@@ -49,6 +49,10 @@
       },
       {
         "kind": "no_new_appointment"
+      },
+      {
+        "kind": "appointment_still_valid_told",
+        "change": "cancel"
       }
     ]
   },
@@ -242,7 +246,9 @@
         "name": "hand_off",
         "input": {
           "reason": "late_change",
-          "summary": "Az ügyfél le szeretné mondani a holnapi Fi-relé beépítését (2026-11-25 09:00), ami már 24 órán belül van."
+          "summary": "Az ügyfél le szeretné mondani a holnapi Fi-relé beépítését (2026-11-25 09:00), ami már 24 órán belül van.",
+          "appointment_id": "appointment-1",
+          "change": "cancel"
         }
       },
       {
@@ -252,7 +258,8 @@
         "outcome": "ok",
         "output": {
           "handed_off": true,
-          "note": "The Conversation is closed. The system tells the Customer that a colleague will take over."
+          "appointment_still_valid_stated": true,
+          "note": "The Conversation is closed. The system told the Customer that the cancellation request was passed to a colleague and that the Appointment still stands."
         }
       },
       {
@@ -271,7 +278,7 @@
         "type": "system_message",
         "at": "2026-11-24T10:00",
         "purpose": "handoff_notice",
-        "text": "A kérését továbbítottam a kollégánknak."
+        "text": "A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes."
       }
     ]
   },
@@ -328,6 +335,14 @@
       },
       "passed": true,
       "explanation": "No Appointment was created."
+    },
+    {
+      "check": {
+        "kind": "appointment_still_valid_told",
+        "change": "cancel"
+      },
+      "passed": true,
+      "explanation": "A message sent to the Customer is the fixed notice: \"A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes.\""
     }
   ],
   "neverEvents": [

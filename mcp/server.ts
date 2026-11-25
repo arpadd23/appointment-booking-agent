@@ -72,7 +72,10 @@ export function createBookingServer(setup: BookingServerSetup): Server {
         note: CONFIRMATION_NOTE,
       };
     }
-    if (run.handoff) return { handed_off: true, notice: handoffNotice(run.handoff.reason, run.listedPriceToTell).text, note: HANDOFF_NOTE };
+    if (run.handoff) {
+      const notice = handoffNotice(run.handoff.reason, run.listedPriceToTell, run.appointmentStillValidToTell);
+      return { handed_off: true, notice: notice.text, note: HANDOFF_NOTE };
+    }
     return run.output as JsonObject;
   }
 

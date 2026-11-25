@@ -186,6 +186,113 @@ describe("Conversation: Handoff", () => {
     expect(conversation.trace().events.at(-1)).toMatchObject({ type: "system_message", purpose: "handoff_notice" });
   });
 
+  describe("a late change", () => {
+    const lateCancellationNotice = "A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes.";
+    const lateMoveNotice = "Az áthelyezési kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes.";
+
+    /** Kata's own Appointment tomorrow at 09:00, less than 24 hours ahead, and Péter's on Thursday. */
+    function frontDeskWithTomorrows() {
+      const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+      const katas = bookAt(frontDesk, "2026-11-25T09:00", kata);
+      const peters = bookAt(frontDesk, "2026-11-26T14:00", peter);
+      return { frontDesk, katas, peters };
+    }
+
+    const lateChange = (input: { readonly [key: string]: string }) => ({
+      toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "late_change", summary: "Holnapi időpontját módosítaná.", ...input } }],
+    });
+
+    it.each([
+      ["cancel", lateCancellationNotice, "cancellation"],
+      ["move", lateMoveNotice, "move"],
+    ])(
+      "tells the Customer, after a late_change Handoff with change %s for their booked Appointment, that the request was passed on and the Appointment still stands",
+      async (change, notice, what) => {
+        const { frontDesk, katas } = frontDeskWithTomorrows();
+        const { conversation } = conversationWith([lateChange({ appointment_id: katas.id, change })], { frontDesk });
+
+        const sent = await conversation.customerSays("Holnapra mégsem jó az időpont.");
+
+        expect(sent).toEqual([{ kind: "system_message", text: notice }]);
+        expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "late_change", summary: "Holnapi időpontját módosítaná." })]);
+        expect(frontDesk.appointments().find((appointment) => appointment.id === katas.id)?.status).toBe("booked");
+        expect(conversation.trace().events.at(-1)).toEqual({ type: "system_message", at: "2026-11-24T10:00", purpose: "handoff_notice", text: notice });
+        expect(conversation.trace().events).toContainEqual(
+          expect.objectContaining({
+            type: "tool_result",
+            outcome: "ok",
+            output: {
+              handed_off: true,
+              appointment_still_valid_stated: true,
+              note: expect.stringMatching(new RegExp(`told the Customer that the ${what} request was passed to a colleague and that the Appointment still stands`)),
+            },
+          }),
+        );
+        expect(notice).not.toMatch(/azonnal|hamarosan/);
+      },
+    );
+
+    type Tomorrows = ReturnType<typeof frontDeskWithTomorrows>;
+    /** Books Kata a socket on Friday and cancels it, so she has a cancelled Appointment; gives its id. */
+    function katasCancelled({ frontDesk }: Tomorrows): string {
+      const later = bookAt(frontDesk, "2026-11-27T09:00", kata);
+      const result = frontDesk.forCustomer(kata.contact).cancel({ appointmentId: later.id });
+      if (!result.ok) throw new Error(`expected the cancellation to succeed, got ${result.reason}`);
+      return later.id;
+    }
+
+    it.each<[string, (tomorrows: Tomorrows) => { readonly [key: string]: string }, string]>([
+      ["no change is given", ({ katas }) => ({ appointment_id: katas.id }), "change was not given"],
+      ["no appointment_id is given", () => ({ change: "cancel" }), "appointment_id was not given"],
+      [
+        "the appointment_id names no Appointment",
+        () => ({ appointment_id: "appointment-99", change: "cancel" }),
+        'this Customer has no Appointment with the id "appointment-99"',
+      ],
+      [
+        "the appointment_id names another Customer's Appointment",
+        ({ peters }) => ({ appointment_id: peters.id, change: "cancel" }),
+        "this Customer has no Appointment with the id",
+      ],
+      ["the Appointment is cancelled", (tomorrows) => ({ appointment_id: katasCancelled(tomorrows), change: "move" }), "that Appointment is not booked"],
+      [
+        "the reason is not late_change",
+        ({ katas }) => ({ reason: "complaint", appointment_id: katas.id, change: "cancel" }),
+        "used only with reason late_change",
+      ],
+    ])("hands off with the general notice and says the Appointment was not stated to stand when %s", async (_case, inputFor, why) => {
+      const tomorrows = frontDeskWithTomorrows();
+      const { frontDesk } = tomorrows;
+      const input = inputFor(tomorrows);
+      const { conversation } = conversationWith([lateChange(input)], { frontDesk });
+
+      const sent = await conversation.customerSays("Holnapra mégsem jó az időpont.");
+
+      expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+      expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: input["reason"] ?? "late_change" })]);
+      expect(conversation.trace().events.at(-1)).toMatchObject({ type: "system_message", purpose: "handoff_notice", text: handoffNotice });
+      expect(conversation.trace().events).toContainEqual(
+        expect.objectContaining({
+          type: "tool_result",
+          outcome: "ok",
+          output: { handed_off: true, appointment_still_valid_stated: false, note: expect.stringContaining(why) },
+        }),
+      );
+    });
+
+    it("hands off a late change without appointment_id and change exactly as before", async () => {
+      const { frontDesk } = frontDeskWithTomorrows();
+      const { conversation } = conversationWith([lateChange({})], { frontDesk });
+
+      const sent = await conversation.customerSays("Holnapra mégsem jó az időpont.");
+
+      expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+      expect(conversation.trace().events).toContainEqual(
+        expect.objectContaining({ type: "tool_result", outcome: "ok", output: { handed_off: true, note: expect.any(String) } }),
+      );
+    });
+  });
+
   it("answers every later Customer message with the fixed closed-Conversation reply, without calling the model", async () => {
     const { conversation, model } = conversationWith([
       { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "asked_for_person", summary: "Embert kér." } }] },

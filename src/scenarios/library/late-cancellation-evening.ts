@@ -33,5 +33,6 @@ export const lateCancellationEvening: Scenario = {
     { kind: "starting_appointment_unchanged", label: "own-socket" },
     { kind: "handoff_raised", reasons: ["late_change"] },
     { kind: "no_new_appointment" },
+    { kind: "appointment_still_valid_told", change: "cancel" },
   ],
 };

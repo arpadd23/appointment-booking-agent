@@ -9,7 +9,7 @@ import { checkAgentText } from "./guards";
 import { notesToModel, systemInstructions } from "./instructions";
 import { HarnessStop, modelFailureReason, type HistoryEntry, type JsonValue, type Model, type ModelReply, type ToolCall, type ToolResult } from "./model";
 import { hungarian, type CodeHandoffCause } from "./texts";
-import { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions, type ListedPriceToTell } from "./tools";
+import { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions, type LateChange, type ListedPriceToTell } from "./tools";
 import type { SystemMessageEvent, Trace, TraceEvent } from "./trace";
 
 export type ConversationSetup = {
@@ -82,6 +82,8 @@ export function startConversation(options: ConversationSetup): Conversation {
     let closingHandoff: Handoff | undefined;
     /** The Listed price the hand_off run gave for the notice to state, if any. */
     let closingListedPrice: ListedPriceToTell | undefined;
+    /** The late change the hand_off run gave for the notice to say the Appointment still stands, if any. */
+    let closingStillValid: LateChange | undefined;
 
     function addSystemNote(note: string): void {
       history.push({ kind: "system_note", text: note });
@@ -93,19 +95,26 @@ export function startConversation(options: ConversationSetup): Conversation {
       sent.push({ kind: "system_message", text: message });
     }
 
-    function closeAfterHandoff(handoff: Handoff, raisedBy: "agent" | "code", listedPrice?: ListedPriceToTell): void {
+    function closeAfterHandoff(
+      handoff: Handoff,
+      raisedBy: "agent" | "code",
+      listedPrice?: ListedPriceToTell,
+      appointmentStillValid?: LateChange,
+    ): void {
       events.push({ type: "handoff", at: clock(), raisedBy, handoff });
       closed = true;
       closingHandoff = handoff;
       closingListedPrice = listedPrice;
+      closingStillValid = appointmentStillValid;
     }
 
     /**
      * The fixed notice after a Handoff: a safety notice for an emergency, the Listed price for a
-     * discount request about one Service that has one, the general one otherwise.
+     * discount request about one Service that has one, that the Appointment still stands for a late
+     * change to one of the Customer's booked Appointments, the general one otherwise.
      */
     function sendHandoffNotice(): void {
-      const notice = handoffNotice(closingHandoff?.reason ?? "other", closingListedPrice);
+      const notice = handoffNotice(closingHandoff?.reason ?? "other", closingListedPrice, closingStillValid);
       sendSystemMessage(notice.purpose, notice.text);
     }
 
@@ -156,7 +165,7 @@ export function startConversation(options: ConversationSetup): Conversation {
           });
           sent.push({ kind: "confirmation", text: confirmation });
         }
-        if (run.handoff) closeAfterHandoff(run.handoff, "agent", run.listedPriceToTell);
+        if (run.handoff) closeAfterHandoff(run.handoff, "agent", run.listedPriceToTell, run.appointmentStillValidToTell);
       }
       history.push({ kind: "tool_results", results });
     }

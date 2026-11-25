@@ -129,6 +129,27 @@ describe("System instructions", () => {
     expect(rule).toMatch(/priced on inspection.*no amount is stated/);
   });
 
+  it("tell the Agent, for a late move or cancellation, to pass appointment_id and change, and that the system says the Appointment still stands", () => {
+    const instructions = systemInstructions(company, "2026-11-24T10:00");
+    const rule = lineWith(instructions, "(late_change)");
+
+    expect(rule).toMatch(/less than 24 hours ahead/);
+    expect(rule).toMatch(/Pass the Appointment's id from my_appointments as appointment_id/);
+    expect(rule).toMatch(/change: cancel or move/);
+    expect(rule).toMatch(/the system tells the Customer that the request was passed on and that the Appointment still stands/);
+  });
+
+  it("describe appointment_id and change in the hand_off Tool, and what the system then tells the Customer", () => {
+    const handOff = toolDescriptions.find((tool) => tool.name === "hand_off");
+
+    expect(handOff?.description).toMatch(/move or cancellation less than 24 hours ahead.*appointment_id and change/);
+    expect(handOff?.description).toMatch(/the Appointment still stands/);
+    const change = handOff?.inputShape.properties["change"];
+    expect(change?.type === "string" ? change.enum : undefined).toEqual(["cancel", "move"]);
+    expect(handOff?.inputShape.properties["appointment_id"]?.description).toMatch(/my_appointments.*late_change/);
+    expect(handOff?.inputShape.required).toEqual(["reason", "summary"]);
+  });
+
   it("are what a Conversation shows the model, built from its Front desk and the clock when it started", async () => {
     const { conversation, model } = conversationWith([{ text: "Jó napot!" }], { setup: demoCompany });
 

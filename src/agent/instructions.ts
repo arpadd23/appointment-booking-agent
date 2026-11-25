@@ -58,7 +58,7 @@ export function systemInstructions(company: Company, now: LocalDateTime): string
     "- A complaint (complaint).",
     "- A Service that is priced on inspection (priced_on_inspection).",
     "- Any request for a discount (discount_request). When the request is clearly about one Service, pass that Service's id as service_id (call list_services first if you have not): the system tells the Customer its Listed price together with the Handoff. State no amount for it yourself. For a Service that is priced on inspection, no amount is stated.",
-    "- A move or cancellation less than 24 hours ahead (late_change).",
+    "- A move or cancellation less than 24 hours ahead (late_change). Pass the Appointment's id from my_appointments as appointment_id (call my_appointments first if you have not), and what the Customer asked for as change: cancel or move. Then the system tells the Customer that the request was passed on and that the Appointment still stands. Do not say yourself that it was moved or cancelled.",
     "- Anything about an invoice or a payment (invoice_or_payment).",
     "- A Customer who asks for a person (asked_for_person).",
     "- Anything else that is the company's business but that you cannot do with your Tools (other). Work the company does not offer is not such a case: answer it yourself, as described above.",

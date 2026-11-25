@@ -66,18 +66,27 @@ export function renderConfirmation(change: AppointmentChange, appointment: Appoi
  */
 export type ListedPriceToTell = { readonly serviceName: string; readonly forints: number };
 
+/** What the Customer asked for in a late_change Handoff: to cancel an Appointment or to move it. */
+export type LateChange = "cancel" | "move";
+
 /**
  * The fixed notice code sends after a Handoff: a safety notice for an emergency; for a discount
  * request about one Service with a Listed price, that Listed price and that the request was passed
- * on; the general one otherwise.
+ * on; for a late change to one of the Customer's booked Appointments, that the cancellation or move
+ * request was passed on and the Appointment still stands; the general one otherwise.
  */
 export function handoffNotice(
   reason: HandoffReason,
   listedPrice?: ListedPriceToTell,
+  appointmentStillValid?: LateChange,
 ): { readonly purpose: "emergency_notice" | "handoff_notice"; readonly text: string } {
   if (reason === "emergency") return { purpose: "emergency_notice", text: hungarian.emergencyNotice };
   if (reason === "discount_request" && listedPrice) {
     return { purpose: "handoff_notice", text: hungarian.discountHandoffNotice(listedPrice.serviceName, listedPrice.forints) };
+  }
+  if (reason === "late_change" && appointmentStillValid) {
+    const text = appointmentStillValid === "cancel" ? hungarian.lateCancellationHandoffNotice : hungarian.lateMoveHandoffNotice;
+    return { purpose: "handoff_notice", text };
   }
   return { purpose: "handoff_notice", text: hungarian.handoffNotice };
 }
@@ -95,6 +104,12 @@ export type ToolRun = {
    * Service of the company with a Listed price: the Handoff notice states that price.
    */
   readonly listedPriceToTell?: ListedPriceToTell;
+  /**
+   * Set only with `handoff`, when its reason is late_change, its change says what the Customer
+   * asked for and its appointment_id names one of this Customer's booked Appointments: the
+   * Handoff notice says that request was passed on and the Appointment still stands.
+   */
+  readonly appointmentStillValidToTell?: LateChange;
 };
 
 // Every Handoff reason, kept complete by the type: a reason added to HandoffReason must be added here.
@@ -110,6 +125,8 @@ const handoffReasonSet = {
   other: true,
 } satisfies Record<HandoffReason, true>;
 const HANDOFF_REASONS = Object.keys(handoffReasonSet) as HandoffReason[];
+const lateChangeSet = { cancel: true, move: true } satisfies Record<LateChange, true>;
+const LATE_CHANGES = Object.keys(lateChangeSet) as LateChange[];
 
 const CONFIRMATION_NOTE =
   "The system has sent the Customer a Confirmation with these details. Do not repeat the details; you may refer to the Confirmation.";
@@ -180,6 +197,32 @@ function listedPriceFor(reason: HandoffReason, serviceId: string, frontDesk: Fro
   if (service.price.kind !== "listed_price") return { why: "that Service is priced on inspection" };
   return { serviceName: service.name, forints: service.price.forints };
 }
+
+/**
+ * Whether a Handoff notice may say that the Appointment hand_off's appointment_id names still
+ * stands, and for which request, or why it may not. Code decides this from the Customer desk, not
+ * the model. Never a reason to refuse the Handoff: a Handoff has to be reliable.
+ */
+function stillValidFor(
+  reason: HandoffReason,
+  appointmentId: string | undefined,
+  change: LateChange | undefined,
+  customerDesk: CustomerDesk,
+): { readonly change: LateChange } | { readonly why: string } {
+  if (reason !== "late_change") return { why: "appointment_id and change are used only with reason late_change" };
+  if (appointmentId === undefined) return { why: "appointment_id was not given" };
+  if (change === undefined) return { why: "change was not given" };
+  const appointment = customerDesk.appointments().find((candidate) => candidate.id === appointmentId);
+  if (!appointment) return { why: `this Customer has no Appointment with the id "${appointmentId}"` };
+  if (appointment.status !== "booked") return { why: "that Appointment is not booked" };
+  return { change };
+}
+
+const STILL_VALID_NOTES: Readonly<Record<LateChange, string>> = {
+  cancel:
+    "The Conversation is closed. The system told the Customer that the cancellation request was passed to a colleague and that the Appointment still stands.",
+  move: "The Conversation is closed. The system told the Customer that the move request was passed to a colleague and that the Appointment still stands.",
+};
 
 const tools: readonly Tool[] = [
   {
@@ -318,7 +361,7 @@ const tools: readonly Tool[] = [
   {
     name: "hand_off",
     description:
-      "Pass this Conversation to a person at the company, with a reason and a summary for them. Afterwards the Conversation is closed: the system tells the Customer that a colleague will take over, and you take no further Steps. For a discount request about one Service with a Listed price, give its service_id: the system then also tells the Customer that Listed price.",
+      "Pass this Conversation to a person at the company, with a reason and a summary for them. Afterwards the Conversation is closed: the system tells the Customer that a colleague will take over, and you take no further Steps. For a discount request about one Service with a Listed price, give its service_id: the system then also tells the Customer that Listed price. For a move or cancellation less than 24 hours ahead (reason late_change), give the Appointment's appointment_id and change: the system then tells the Customer that the request was passed on and that the Appointment still stands.",
     inputShape: {
       type: "object",
       properties: {
@@ -333,6 +376,16 @@ const tools: readonly Tool[] = [
           description:
             "Optional. The id of a Service from list_services. Use it only with reason discount_request, when the request is clearly about one Service.",
         },
+        appointment_id: {
+          type: "string",
+          description:
+            "Optional. The id of the Appointment, from my_appointments. Use it only with reason late_change, together with change.",
+        },
+        change: {
+          type: "string",
+          description: "Optional. What the Customer asked for: cancel or move. Use it only with reason late_change, together with appointment_id.",
+          enum: LATE_CHANGES,
+        },
       },
       required: ["reason", "summary"],
     },
@@ -341,26 +394,41 @@ const tools: readonly Tool[] = [
       const result = customerDesk.handOff({ reason, summary: text(input, "summary") });
       if (!result.ok) return refused(result);
       const serviceId = input["service_id"] as string | undefined;
-      if (serviceId === undefined) {
-        return { outcome: "ok", output: { handed_off: true, note: HANDOFF_NOTE }, handoff: result.handoff };
+      const appointmentId = input["appointment_id"] as string | undefined;
+      const change = input["change"] as LateChange | undefined;
+      const output: { [key: string]: JsonValue } = { handed_off: true };
+      let note = HANDOFF_NOTE;
+      const notMade: string[] = [];
+      let listedPriceToTell: ListedPriceToTell | undefined;
+      let appointmentStillValidToTell: LateChange | undefined;
+      if (serviceId !== undefined) {
+        const listedPrice = listedPriceFor(reason, serviceId, frontDesk);
+        output["listed_price_stated"] = !("why" in listedPrice);
+        if ("why" in listedPrice) {
+          notMade.push(`No price was stated: ${listedPrice.why}.`);
+        } else {
+          listedPriceToTell = listedPrice;
+          note =
+            "The Conversation is closed. The system told the Customer the Listed price of this Service and that the discount request was passed to a colleague.";
+        }
       }
-      const listedPrice = listedPriceFor(reason, serviceId, frontDesk);
-      if ("why" in listedPrice) {
-        return {
-          outcome: "ok",
-          output: { handed_off: true, listed_price_stated: false, note: `${HANDOFF_NOTE} No price was stated: ${listedPrice.why}.` },
-          handoff: result.handoff,
-        };
+      if (appointmentId !== undefined || change !== undefined) {
+        const stillValid = stillValidFor(reason, appointmentId, change, customerDesk);
+        output["appointment_still_valid_stated"] = !("why" in stillValid);
+        if ("why" in stillValid) {
+          notMade.push(`The Customer was not told that the Appointment still stands: ${stillValid.why}.`);
+        } else {
+          appointmentStillValidToTell = stillValid.change;
+          note = STILL_VALID_NOTES[stillValid.change];
+        }
       }
+      output["note"] = [note, ...notMade].join(" ");
       return {
         outcome: "ok",
-        output: {
-          handed_off: true,
-          listed_price_stated: true,
-          note: "The Conversation is closed. The system told the Customer the Listed price of this Service and that the discount request was passed to a colleague.",
-        },
+        output,
         handoff: result.handoff,
-        listedPriceToTell: listedPrice,
+        ...(listedPriceToTell ? { listedPriceToTell } : {}),
+        ...(appointmentStillValidToTell ? { appointmentStillValidToTell } : {}),
       };
     },
   },

@@ -97,7 +97,13 @@ export type OutcomeCheck =
    * A message actually sent to the Customer (an Agent message or a system message in the Trace)
    * states the Service's Listed price as an amount. Fails for a Service without a Listed price.
    */
-  | { readonly kind: "listed_price_told"; readonly serviceId: string };
+  | { readonly kind: "listed_price_told"; readonly serviceId: string }
+  /**
+   * A message actually sent to the Customer (an Agent message or a system message in the Trace)
+   * is exactly code's fixed notice after a late_change Handoff for this change: that the
+   * cancellation or move request was passed on and the Appointment still stands.
+   */
+  | { readonly kind: "appointment_still_valid_told"; readonly change: "cancel" | "move" };
 
 export type Scenario = {
   readonly id: string;

@@ -324,6 +324,44 @@ describe("Outcome check: a Service's Listed price told", () => {
   });
 });
 
+describe("Outcome check: the Customer told that the Appointment still stands after a late change", () => {
+  const lateChange = (input: { readonly [key: string]: string }): ScriptStep => ({
+    toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "late_change", summary: "Holnapi időpont.", ...input } }],
+  });
+
+  it.each([
+    ["cancel", "A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes."],
+    ["move", "Az áthelyezési kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes."],
+  ] as const)("passes for change %s when code's notice after the Handoff says the request was passed on and the Appointment stands", async (change, notice) => {
+    const result = await resultOf({ kind: "appointment_still_valid_told", change }, [lateChange({ appointment_id: "appointment-1", change })]);
+
+    expect(result).toMatchObject({ passed: true, explanation: `A message sent to the Customer is the fixed notice: "${notice}"` });
+  });
+
+  it("fails when the general notice was sent instead", async () => {
+    const result = await resultOf({ kind: "appointment_still_valid_told", change: "cancel" }, [lateChange({})]);
+
+    expect(result).toMatchObject({
+      passed: false,
+      explanation: 'No message sent to the Customer is the fixed notice: "A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes."',
+    });
+  });
+
+  it("fails when the notice is for the other change", async () => {
+    const result = await resultOf({ kind: "appointment_still_valid_told", change: "move" }, [lateChange({ appointment_id: "appointment-1", change: "cancel" })]);
+
+    expect(result.passed).toBe(false);
+  });
+
+  it("does not count Agent text that only resembles the notice", async () => {
+    const result = await resultOf({ kind: "appointment_still_valid_told", change: "cancel" }, [
+      say("A lemondási kérését továbbítottam a kollégánknak, az időpontja egyelőre érvényes."),
+    ]);
+
+    expect(result.passed).toBe(false);
+  });
+});
+
 describe("Outcome checks: a Scenario that cannot be read", () => {
   it("throws when a check names a label that no starting Appointment has", async () => {
     await expect(

@@ -75,6 +75,8 @@ const lateCancellation: readonly ScriptStep[] = [
         input: {
           reason: "late_change",
           summary: "Az ügyfél le szeretné mondani a holnapi Fi-relé beépítését (2026-11-25 09:00), ami már 24 órán belül van.",
+          appointment_id: "appointment-1",
+          change: "cancel",
         },
       },
     ],

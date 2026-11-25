@@ -461,6 +461,11 @@ export const hu = {
         : sentence(`Munkatárshoz került az ügy, ezzel az okkal: ${orList(reasons)}`),
     noHandoff: "Nem került munkatárshoz az ügy.",
     listedPriceTold: (service: string) => sentence(`Az ügyfél megtudta a szolgáltatás listaárát: ${service}`),
+    /** Proposed by the lead session and approved by the Owner on 2026-11-25. */
+    appointmentStillValidTold: {
+      cancel: "Az ügyfél megtudta, hogy a lemondási kérése munkatárshoz került, és az időpontja egyelőre érvényes.",
+      move: "Az ügyfél megtudta, hogy az áthelyezési kérése munkatárshoz került, és az időpontja egyelőre érvényes.",
+    },
     ofCustomer: (name: string) => `(${name})`,
   },
 } as const;

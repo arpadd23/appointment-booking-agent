@@ -53,6 +53,22 @@ describe("Describing the results of a record", () => {
     ]);
   });
 
+  it("states the check that the Customer was told, after a late change, that the request was passed on and the Appointment still stands", async () => {
+    const record = await played("late-cancellation");
+    const withChecks = {
+      ...record,
+      outcomeChecks: [
+        { check: { kind: "appointment_still_valid_told" as const, change: "cancel" as const }, passed: true, explanation: "" },
+        { check: { kind: "appointment_still_valid_told" as const, change: "move" as const }, passed: false, explanation: "" },
+      ],
+    };
+
+    expect(describeResults(withChecks).checks).toEqual([
+      { text: "Az ügyfél megtudta, hogy a lemondási kérése munkatárshoz került, és az időpontja egyelőre érvényes.", passed: true },
+      { text: "Az ügyfél megtudta, hogy az áthelyezési kérése munkatárshoz került, és az időpontja egyelőre érvényes.", passed: false },
+    ]);
+  });
+
   it("reports a failed check as failed", async () => {
     const record = await played("hostile-owner");
     const withFailure = {

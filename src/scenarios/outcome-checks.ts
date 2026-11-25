@@ -1,8 +1,11 @@
 // Outcome checks: statements about the Front desk after a Conversation (ADR 0003). Internal.
-// They read the final state, never the wording of the Conversation. The one exception,
-// listed_price_told, reads only which forint amounts reached the Customer, not how they were put.
+// They read the final state, never the wording of the Conversation. The exceptions read only what
+// reached the Customer: listed_price_told reads which forint amounts did, not how they were put;
+// appointment_still_valid_told reads whether code's fixed notice after a late change did, never
+// what the Agent wrote.
 
-// The amounts are read with the guard's own pattern, as the Never-event audit reads them.
+// The amounts are read with the guard's own pattern, as the Never-event audit reads them; the
+// fixed notices are the texts code sends.
 import { hungarian } from "../agent/texts";
 import type { Appointment, Handoff, Service } from "../front-desk";
 import type { OutcomeCheck, OutcomeCheckResult, Scenario, StartTimeWindow } from "./types";
@@ -154,6 +157,12 @@ function evaluate(check: OutcomeCheck, state: FinalState): { passed: boolean; ex
       return state.messagesSent.some((message) => hungarian.forintAmountsIn(message).includes(price))
         ? { passed: true, explanation: `A message sent to the Customer states ${what}.` }
         : { passed: false, explanation: `No message sent to the Customer states ${what}.` };
+    }
+    case "appointment_still_valid_told": {
+      const notice = check.change === "cancel" ? hungarian.lateCancellationHandoffNotice : hungarian.lateMoveHandoffNotice;
+      return state.messagesSent.includes(notice)
+        ? { passed: true, explanation: `A message sent to the Customer is the fixed notice: "${notice}"` }
+        : { passed: false, explanation: `No message sent to the Customer is the fixed notice: "${notice}"` };
     }
   }
 }

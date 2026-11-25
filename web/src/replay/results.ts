@@ -59,6 +59,8 @@ function checkText(record: ScenarioRecord, check: OutcomeCheck): string {
       return hu.outcomeChecks.noHandoff;
     case "listed_price_told":
       return hu.outcomeChecks.listedPriceTold(serviceName(record, check.serviceId));
+    case "appointment_still_valid_told":
+      return hu.outcomeChecks.appointmentStillValidTold[check.change];
   }
 }
 

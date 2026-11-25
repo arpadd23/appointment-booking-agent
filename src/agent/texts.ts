@@ -262,6 +262,18 @@ export const hungarian = {
   discountHandoffNotice: (serviceName: string, listedPriceForints: number) =>
     `A kért szolgáltatás (${serviceName}) listaára ${forints(listedPriceForints)}. Az árengedményre vonatkozó kérését továbbítottam a kollégánknak.`,
   /**
+   * Sent by code instead of the general notice after a Handoff with reason "late_change" for a
+   * cancellation, when the Agent named one of this Customer's booked Appointments. The Owner's
+   * wording of 2026-11-25: the Customer must not take the Handoff for a cancellation, so it says
+   * the Appointment still stands. It makes no promise of when a colleague answers.
+   */
+  lateCancellationHandoffNotice: "A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes.",
+  /**
+   * The same for a move. The wording was proposed by the lead session by analogy with the
+   * late-cancellation notice and approved by the Owner on 2026-11-25.
+   */
+  lateMoveHandoffNotice: "Az áthelyezési kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes.",
+  /**
    * Sent by code after any other Handoff, whoever raised it. The Owner's wording, following the
    * Owner's rule of 2026-11-25: it does not promise when a colleague gets in touch.
    */

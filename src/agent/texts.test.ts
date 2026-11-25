@@ -8,6 +8,8 @@ describe("the fixed texts code sends after a Handoff", () => {
     ["handoffNotice", hungarian.handoffNotice],
     ["conversationClosed", hungarian.conversationClosed],
     ["discountHandoffNotice", hungarian.discountHandoffNotice("Extra socket", 18000)],
+    ["lateCancellationHandoffNotice", hungarian.lateCancellationHandoffNotice],
+    ["lateMoveHandoffNotice", hungarian.lateMoveHandoffNotice],
   ])("%s promises no time for a colleague's answer", (_name, text) => {
     expect(text).not.toMatch(/hamarosan|azonnal/i);
   });
