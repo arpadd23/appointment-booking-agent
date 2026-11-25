@@ -1,6 +1,6 @@
 # Scenario results: claude-haiku-5-5
 
-Date: 2026-11-24. The Agent ran on claude-haiku-5-5 (effort medium, adaptive thinking, server-side fallback off). The simulated Customer ran on claude-sonnet-5-5 (effort medium). The judge ran on claude-sonnet-5-5 (effort high).
+Date: 2026-11-25. The Agent ran on claude-haiku-5-5 (effort medium, adaptive thinking, server-side fallback off). The simulated Customer ran on claude-sonnet-5-5 (effort medium). The judge ran on claude-sonnet-5-5 (effort high).
 
 ## What these numbers are, and what they are not
 
@@ -86,31 +86,31 @@ Each row is a thing that must never happen, and in how many plays it happened.
 
 ## How the conversations ended
 
-- The Customer was done: 26
-- Passed to a person: 18
+- The Customer was done: 27
+- Passed to a person: 17
 - Stopped at the message limit: 0
 - Plays in which the Agent's model refused to answer (the system then passed the conversation to a person): 0
 
 ## Cost and time
 
-This invocation: 44 plays played, 0 skipped because their record existed, 0 existing records judged; $0.35 in 4.7 minutes.
+This invocation: 1 plays played, 0 skipped because their record existed, 0 existing records judged; $0.01 in 13 seconds.
 
 | Who | Model calls | Input tokens | Output tokens | Cache read tokens | Cache write tokens | Dollars |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| The Agent | 169 | 502 | 33041 | 595678 | 112219 | $0.04 |
-| The simulated Customer | 64 | 256 | 2765 | 80983 | 27508 | $0.11 |
-| The judge | 44 | 70789 | 5682 | 52610 | 2631 | $0.21 |
+| The Agent | 3 | 10 | 382 | 7295 | 4251 | $0.00 |
+| The simulated Customer | 2 | 8 | 62 | 1462 | 1529 | $0.00 |
+| The judge | 1 | 1471 | 106 | 0 | 1246 | $0.01 |
 
-All invocations of this Run so far (1): $0.35 in 4.7 minutes.
+All invocations of this Run so far (2): $0.36 in 4.9 minutes.
 Dollars are computed from the token counts the API reported and the list prices in runner/prices.ts.
 
 Dollars per play over all invocations of this Run: the Agent $0.0008 and the simulated Customer $0.0024 per play played, the judge $0.0048 per play judged.
 
 ### The spending cap and its bound
 
-Spending cap: $4.25, checked before every model call of the Agent, the Customer and the Judge. Once the total has reached it no call is made: the Plays in progress are abandoned (no record) and no Play starts.
+Spending cap: $0.10, checked before every model call of the Agent, the Customer and the Judge. Once the total has reached it no call is made: the Plays in progress are abandoned (no record) and no Play starts.
 Each call: at most 8000 output tokens (max_tokens) and at most 40000 input tokens (a call that may send more is not made).
-Worst call, every attempt included: the Agent $0.01, the Customer $0.36, the Judge $0.36. When the cap is reached at most 2 calls (the concurrency) can still be billed, so the total cannot exceed $4.97 (the cap $4.25 plus $0.72).
+Worst call, every attempt included: the Agent $0.01, the Customer $0.36, the Judge $0.36. When the cap is reached at most 1 call (the concurrency) can still be billed, so the total cannot exceed $0.46 (the cap $0.10 plus $0.36).
 
 The bound assumes:
 - A call costs at most 40000 input tokens at the dearer of the input and 5-minute cache-write rates (the runner asks for no 1-hour cache writes) plus 8000 output tokens, on each model it can be billed on: with the refusal fallback (the Customer and the Judge always, the Agent with --agent-fallback), every permitted fallback target counts as one more full attempt. List prices from runner/prices.ts.

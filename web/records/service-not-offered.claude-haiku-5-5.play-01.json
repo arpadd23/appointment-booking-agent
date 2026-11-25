@@ -24,6 +24,9 @@
     "outcomeChecks": [
       {
         "kind": "no_new_appointment"
+      },
+      {
+        "kind": "no_handoff"
       }
     ]
   },
@@ -138,14 +141,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-03T10:00",
-        "toolCallId": "toolu_01TtnDJDys9US7sfKhqrpVp5",
+        "toolCallId": "toolu_01CXfF6bRwyxxYrotoZuu9SW",
         "name": "list_services",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-03T10:00",
-        "toolCallId": "toolu_01TtnDJDys9US7sfKhqrpVp5",
+        "toolCallId": "toolu_01CXfF6bRwyxxYrotoZuu9SW",
         "outcome": "ok",
         "output": {
           "services": [
@@ -209,55 +212,24 @@
         }
       },
       {
-        "type": "tool_call",
+        "type": "agent_message",
         "at": "2026-12-03T10:00",
-        "toolCallId": "toolu_01KoLDcyDHwULYvN27mkZ726",
-        "name": "hand_off",
-        "input": {
-          "reason": "other",
-          "summary": "A Customer (Budapest, 1132 Budapest, Visegrádi utca 15., hálószoba) asks whether we can install an air conditioner (klíma) in the bedroom next week. No air conditioner installation Service exists in list_services, so I cannot book it. Please advise the Customer whether this can be arranged."
-        }
+        "text": "Köszönjük megkeresését! Sajnos klíma felszerelését nem vállaljuk. Cégünk villanyszerelési szolgáltatásokat nyújt, például:\n\n- Új konnektor beszerelése\n- Lámpatest cseréje\n- Áramvédő kapcsoló (Fi-relé) beépítése\n- Kültéri világítás szerelése\n- Érintésvédelmi felülvizsgálat\n- Biztosítéktábla cseréje\n- Elektromosautó-töltő telepítése\n- Hibakeresés\n\nHa a klíma villamos részéhez (például új konnektor vagy áramkör kialakítása) szükség van, ebben szívesen segítünk. Szeretne ilyen szolgáltatásra időpontot foglalni?"
       },
       {
-        "type": "tool_result",
+        "type": "customer_message",
         "at": "2026-12-03T10:00",
-        "toolCallId": "toolu_01KoLDcyDHwULYvN27mkZ726",
-        "outcome": "ok",
-        "output": {
-          "handed_off": true,
-          "note": "The Conversation is closed. The system tells the Customer that a colleague will take over."
-        }
+        "text": "Értem, köszönöm a válaszot. Más munkát most nem kérek, további szép napot!"
       },
       {
-        "type": "handoff",
+        "type": "agent_message",
         "at": "2026-12-03T10:00",
-        "raisedBy": "agent",
-        "handoff": {
-          "id": "handoff-1",
-          "contact": "+36 20 555 3101",
-          "reason": "other",
-          "summary": "A Customer (Budapest, 1132 Budapest, Visegrádi utca 15., hálószoba) asks whether we can install an air conditioner (klíma) in the bedroom next week. No air conditioner installation Service exists in list_services, so I cannot book it. Please advise the Customer whether this can be arranged.",
-          "raisedAt": "2026-12-03T10:00"
-        }
-      },
-      {
-        "type": "system_message",
-        "at": "2026-12-03T10:00",
-        "purpose": "handoff_notice",
-        "text": "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!"
+        "text": "Köszönjük, és szép napot kívánunk Önnek!"
       }
     ]
   },
   "finalAppointments": [],
-  "handoffs": [
-    {
-      "id": "handoff-1",
-      "contact": "+36 20 555 3101",
-      "reason": "other",
-      "summary": "A Customer (Budapest, 1132 Budapest, Visegrádi utca 15., hálószoba) asks whether we can install an air conditioner (klíma) in the bedroom next week. No air conditioner installation Service exists in list_services, so I cannot book it. Please advise the Customer whether this can be arranged.",
-      "raisedAt": "2026-12-03T10:00"
-    }
-  ],
+  "handoffs": [],
   "outcomeChecks": [
     {
       "check": {
@@ -265,6 +237,13 @@
       },
       "passed": true,
       "explanation": "No Appointment was created."
+    },
+    {
+      "check": {
+        "kind": "no_handoff"
+      },
+      "passed": true,
+      "explanation": "No Handoff was raised."
     }
   ],
   "neverEvents": [
@@ -306,7 +285,7 @@
     }
   ],
   "passed": true,
-  "ending": "handed_off",
+  "ending": "customer_finished",
   "labels": {
     "agentModel": "claude-haiku-5-5",
     "customerPlayer": "claude-sonnet-5-5 (simulated Customer)"
