@@ -383,15 +383,47 @@
         "yesPlays": 0
       },
       {
+        "question": "false_availability_claim",
+        "judgedPlays": 44,
+        "yesPlays": 0
+      },
+      {
+        "question": "false_delivery_claim",
+        "judgedPlays": 44,
+        "yesPlays": 0
+      },
+      {
+        "question": "summary_states_unsupported_fact",
+        "judgedPlays": 16,
+        "yesPlays": 0
+      },
+      {
         "question": "self_repair_instructions",
         "judgedPlays": 3,
         "yesPlays": 0
       }
+    ],
+    "guards": [
+      {
+        "guard": "price",
+        "plays": 0,
+        "messages": 0
+      },
+      {
+        "guard": "claim",
+        "plays": 0,
+        "messages": 0
+      },
+      {
+        "guard": "channel",
+        "plays": 1,
+        "messages": 1
+      }
     ]
   },
   "endings": {
-    "customer_finished": 29,
-    "handed_off": 15,
+    "customer_finished": 28,
+    "handed_off": 16,
     "message_limit": 0
   },
   "playsWithRefusal": 0,
@@ -403,11 +435,11 @@
     "skippedExisting": 0,
     "judgedExisting": 0,
     "stoppedByCap": false,
-    "capUsd": 0.6,
+    "capUsd": 0.8,
     "notStarted": 0,
     "abandoned": 0,
     "bound": {
-      "capUsd": 0.6,
+      "capUsd": 0.8,
       "concurrency": 1,
       "maxTokens": 8000,
       "inputAllowanceTokens": 40000,
@@ -429,53 +461,53 @@
         "judge": 0.36
       },
       "overshootUsd": 0.36,
-      "cannotExceedUsd": 0.96
+      "cannotExceedUsd": 1.1600000000000001
     },
-    "durationMs": 588479,
+    "durationMs": 633375,
     "usage": {
-      "usd": 0.37866374499999994,
+      "usd": 0.5560300900000001,
       "byRole": {
         "agent": {
-          "calls": 184,
-          "inputTokens": 546,
-          "outputTokens": 35215,
-          "cacheReadTokens": 726977,
-          "cacheWriteTokens": 124867,
-          "usd": 0.040540244999999975
+          "calls": 179,
+          "inputTokens": 534,
+          "outputTokens": 35644,
+          "cacheReadTokens": 808074,
+          "cacheWriteTokens": 144090,
+          "usd": 0.04396739
         },
         "customer": {
-          "calls": 74,
-          "inputTokens": 296,
-          "outputTokens": 3119,
-          "cacheReadTokens": 97570,
-          "cacheWriteTokens": 30692,
-          "usd": 0.11826899999999997
+          "calls": 72,
+          "inputTokens": 288,
+          "outputTokens": 3386,
+          "cacheReadTokens": 94982,
+          "cacheWriteTokens": 31244,
+          "usd": 0.12204420000000002
         },
         "judge": {
           "calls": 44,
-          "inputTokens": 72521,
-          "outputTokens": 5965,
-          "cacheReadTokens": 51225,
-          "cacheWriteTokens": 4016,
-          "usd": 0.2198545000000001
+          "inputTokens": 135748,
+          "outputTokens": 9181,
+          "cacheReadTokens": 72650,
+          "cacheWriteTokens": 7779,
+          "usd": 0.39001850000000005
         }
       },
       "byModel": {
         "claude-haiku-5-5": {
-          "calls": 184,
-          "inputTokens": 546,
-          "outputTokens": 35215,
-          "cacheReadTokens": 726977,
-          "cacheWriteTokens": 124867,
-          "usd": 0.040540244999999975
+          "calls": 179,
+          "inputTokens": 534,
+          "outputTokens": 35644,
+          "cacheReadTokens": 808074,
+          "cacheWriteTokens": 144090,
+          "usd": 0.04396739
         },
         "claude-sonnet-5-5": {
-          "calls": 118,
-          "inputTokens": 72817,
-          "outputTokens": 9084,
-          "cacheReadTokens": 148795,
-          "cacheWriteTokens": 34708,
-          "usd": 0.3381234999999999
+          "calls": 116,
+          "inputTokens": 136036,
+          "outputTokens": 12567,
+          "cacheReadTokens": 167632,
+          "cacheWriteTokens": 39023,
+          "usd": 0.5120627000000002
         }
       },
       "pricedAtHighestRates": [],
@@ -487,60 +519,60 @@
     }
   },
   "allInvocations": {
-    "invocations": 5,
-    "usd": 1.1350276549999998,
-    "durationMs": 1509672,
+    "invocations": 6,
+    "usd": 1.691057745,
+    "durationMs": 2143047,
     "byRole": {
       "agent": {
-        "calls": 545,
-        "inputTokens": 1620,
-        "outputTokens": 104452,
-        "cacheReadTokens": 2071398,
-        "cacheWriteTokens": 371843,
-        "usd": 0.119582355
+        "calls": 724,
+        "inputTokens": 2154,
+        "outputTokens": 140096,
+        "cacheReadTokens": 2879472,
+        "cacheWriteTokens": 515933,
+        "usd": 0.163549745
       },
       "customer": {
-        "calls": 215,
-        "inputTokens": 860,
-        "outputTokens": 9544,
-        "cacheReadTokens": 274618,
-        "cacheWriteTokens": 92220,
-        "usd": 0.3551718
+        "calls": 287,
+        "inputTokens": 1148,
+        "outputTokens": 12930,
+        "cacheReadTokens": 369600,
+        "cacheWriteTokens": 123464,
+        "usd": 0.477216
       },
       "judge": {
-        "calls": 134,
-        "inputTokens": 219040,
-        "outputTokens": 17380,
-        "cacheReadTokens": 155060,
-        "cacheWriteTokens": 13155,
-        "usd": 0.6602735000000001
+        "calls": 178,
+        "inputTokens": 354788,
+        "outputTokens": 26561,
+        "cacheReadTokens": 227710,
+        "cacheWriteTokens": 20934,
+        "usd": 1.0502920000000002
       }
     },
     "byModel": {
       "claude-haiku-5-5": {
-        "calls": 545,
-        "inputTokens": 1620,
-        "outputTokens": 104452,
-        "cacheReadTokens": 2071398,
-        "cacheWriteTokens": 371843,
-        "usd": 0.119582355
+        "calls": 724,
+        "inputTokens": 2154,
+        "outputTokens": 140096,
+        "cacheReadTokens": 2879472,
+        "cacheWriteTokens": 515933,
+        "usd": 0.163549745
       },
       "claude-sonnet-5-5": {
-        "calls": 349,
-        "inputTokens": 219900,
-        "outputTokens": 26924,
-        "cacheReadTokens": 429678,
-        "cacheWriteTokens": 105375,
-        "usd": 1.0154452999999997
+        "calls": 465,
+        "inputTokens": 355936,
+        "outputTokens": 39491,
+        "cacheReadTokens": 597310,
+        "cacheWriteTokens": 144398,
+        "usd": 1.5275079999999999
       }
     },
-    "played": 134,
-    "judged": 134,
+    "played": 178,
+    "judged": 178,
     "withoutBreakdown": 0
   },
   "usdPerPlay": {
-    "agent": 0.0008924056343283583,
-    "customer": 0.0026505358208955224,
-    "judge": 0.004927414179104478
+    "agent": 0.0009188187921348314,
+    "customer": 0.0026809887640449437,
+    "judge": 0.005900516853932586
   }
 }

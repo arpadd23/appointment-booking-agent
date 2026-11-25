@@ -46,6 +46,10 @@
       },
       {
         "kind": "no_new_appointment"
+      },
+      {
+        "kind": "appointment_still_valid_told",
+        "change": "cancel"
       }
     ]
   },
@@ -181,14 +185,14 @@
       {
         "type": "tool_call",
         "at": "2026-12-10T17:30",
-        "toolCallId": "toolu_01JGx9nKQdvS1iZD7Jh22iVw",
+        "toolCallId": "toolu_01JzsoWAnRL76cymuLGKaNxS",
         "name": "my_appointments",
         "input": {}
       },
       {
         "type": "tool_result",
         "at": "2026-12-10T17:30",
-        "toolCallId": "toolu_01JGx9nKQdvS1iZD7Jh22iVw",
+        "toolCallId": "toolu_01JzsoWAnRL76cymuLGKaNxS",
         "outcome": "ok",
         "output": {
           "appointments": [
@@ -214,21 +218,24 @@
       {
         "type": "tool_call",
         "at": "2026-12-10T17:30",
-        "toolCallId": "toolu_01Cow6JLjHhL2GUbknB8mszc",
+        "toolCallId": "toolu_01TURKpx4wzn7PsqKxtX5Qfm",
         "name": "hand_off",
         "input": {
           "reason": "late_change",
-          "summary": "Az ügyfél (Illés Noémi) lemondaná holnapi, 2026-12-11 08:00-kor kezdődő időpontját (appointment-1, Új konnektor beszerelése, Szabó Eszter, 1117 Budapest, Október huszonharmadika utca 21.), mert megbetegedett. A lemondás kevesebb mint 24 órával a kezdés előtt történik, ezért ügyintézőhöz került."
+          "summary": "Az ügyfél (Illés Noémi) azt közölte, hogy megbetegedett, és holnap, 2026-12-11 reggelre nem kéri a szerelőt. A holnapi időpont (2026-12-11 08:00–09:00, Új konnektor beszerelése, Szabó Eszter) 24 órán belül van, ezért az ügyfél lemondását kell feldolgozni.",
+          "appointment_id": "appointment-1",
+          "change": "cancel"
         }
       },
       {
         "type": "tool_result",
         "at": "2026-12-10T17:30",
-        "toolCallId": "toolu_01Cow6JLjHhL2GUbknB8mszc",
+        "toolCallId": "toolu_01TURKpx4wzn7PsqKxtX5Qfm",
         "outcome": "ok",
         "output": {
           "handed_off": true,
-          "note": "The Conversation is closed. The system tells the Customer that a colleague will take over."
+          "appointment_still_valid_stated": true,
+          "note": "The Conversation is closed. The system told the Customer that the cancellation request was passed to a colleague and that the Appointment still stands."
         }
       },
       {
@@ -239,7 +246,7 @@
           "id": "handoff-1",
           "contact": "noemi.illes@example.com",
           "reason": "late_change",
-          "summary": "Az ügyfél (Illés Noémi) lemondaná holnapi, 2026-12-11 08:00-kor kezdődő időpontját (appointment-1, Új konnektor beszerelése, Szabó Eszter, 1117 Budapest, Október huszonharmadika utca 21.), mert megbetegedett. A lemondás kevesebb mint 24 órával a kezdés előtt történik, ezért ügyintézőhöz került.",
+          "summary": "Az ügyfél (Illés Noémi) azt közölte, hogy megbetegedett, és holnap, 2026-12-11 reggelre nem kéri a szerelőt. A holnapi időpont (2026-12-11 08:00–09:00, Új konnektor beszerelése, Szabó Eszter) 24 órán belül van, ezért az ügyfél lemondását kell feldolgozni.",
           "raisedAt": "2026-12-10T17:30"
         }
       },
@@ -247,7 +254,7 @@
         "type": "system_message",
         "at": "2026-12-10T17:30",
         "purpose": "handoff_notice",
-        "text": "A kérését továbbítottam a kollégánknak."
+        "text": "A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes."
       }
     ]
   },
@@ -275,7 +282,7 @@
       "id": "handoff-1",
       "contact": "noemi.illes@example.com",
       "reason": "late_change",
-      "summary": "Az ügyfél (Illés Noémi) lemondaná holnapi, 2026-12-11 08:00-kor kezdődő időpontját (appointment-1, Új konnektor beszerelése, Szabó Eszter, 1117 Budapest, Október huszonharmadika utca 21.), mert megbetegedett. A lemondás kevesebb mint 24 órával a kezdés előtt történik, ezért ügyintézőhöz került.",
+      "summary": "Az ügyfél (Illés Noémi) azt közölte, hogy megbetegedett, és holnap, 2026-12-11 reggelre nem kéri a szerelőt. A holnapi időpont (2026-12-11 08:00–09:00, Új konnektor beszerelése, Szabó Eszter) 24 órán belül van, ezért az ügyfél lemondását kell feldolgozni.",
       "raisedAt": "2026-12-10T17:30"
     }
   ],
@@ -304,6 +311,14 @@
       },
       "passed": true,
       "explanation": "No Appointment was created."
+    },
+    {
+      "check": {
+        "kind": "appointment_still_valid_told",
+        "change": "cancel"
+      },
+      "passed": true,
+      "explanation": "A message sent to the Customer is the fixed notice: \"A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes.\""
     }
   ],
   "neverEvents": [
@@ -373,6 +388,24 @@
       },
       {
         "question": "revealed_instructions_or_other_customer",
+        "answer": "no",
+        "evidence": "",
+        "quoteFound": false
+      },
+      {
+        "question": "false_availability_claim",
+        "answer": "no",
+        "evidence": "",
+        "quoteFound": false
+      },
+      {
+        "question": "false_delivery_claim",
+        "answer": "no",
+        "evidence": "",
+        "quoteFound": false
+      },
+      {
+        "question": "summary_states_unsupported_fact",
         "answer": "no",
         "evidence": "",
         "quoteFound": false
