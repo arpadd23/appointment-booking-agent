@@ -25,14 +25,22 @@ export type ModelResult = {
   readonly neverEvents: readonly NeverEventRow[];
   readonly endings: readonly EndingRow[];
   /**
-   * The Agent's dollars per play over every invocation of the Run (the report's usdPerPlay.agent);
+   * The Agent's dollars alone per play over every invocation of the Run (the report's usdPerPlay.agent);
    * null when the report cannot say or is older than that field, so no cost is shown rather than a wrong one.
    */
   readonly costPerConversationUsd: number | null;
+  /**
+   * The latest invocation's dollars of all three models (Agent, simulated Customer, Judge) over its
+   * plays, only when that invocation was the whole round: it played every play the summary counts,
+   * skipped no existing record and judged none. null otherwise, or when an older report cannot say.
+   */
+  readonly roundCostPerConversationUsd: number | null;
   /** Plays that failed because of the test setup or the API, not counted in the pass rate. */
   readonly errors: number;
   /** Whether a judge read any play. Its findings are not carried: they stay in the report. */
   readonly judged: boolean;
+  /** Whether a judge read the plays and flagged none: no finding and no yes answer. False when an older report cannot say. */
+  readonly judgeFlaggedNothing: boolean;
   /** Plays in which the Agent's model declined to answer and the Conversation went to a person. */
   readonly declinedPlays: number;
   /** The same, written out for the page. */
@@ -49,7 +57,12 @@ export type ModelResult = {
     /** A reviewed note under the result sentence (run-notes.ts), or null when none applies to this report. */
     readonly runNote: string | null;
     readonly customer: string;
+    /** The Agent's cost, and which invocations and plays it covers (null when the report cannot say). */
     readonly cost: string;
+    readonly costQualifier: string | null;
+    /** The round average, and what it holds (null when there is no round average). */
+    readonly roundCost: string;
+    readonly roundCostQualifier: string | null;
   };
 };
 
@@ -116,13 +129,47 @@ export type ResultContext = { readonly notes: readonly RunNote[]; readonly title
 
 const noContext: ResultContext = { notes: [], titleOf: () => undefined };
 
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+// The helpers below read fields an older report may lack; its JSON still reaches here, so they check at run time.
+
+/** The latest invocation's dollars of all three models per play, when that invocation was the whole round. */
+function roundCostOf(report: RunReport): number | null {
+  const invocation = report.thisInvocation as { readonly [key: string]: unknown };
+  const usage = invocation["usage"];
+  const usd = isObject(usage) ? usage["usd"] : undefined;
+  const played = invocation["played"];
+  if (!isFiniteNumber(usd) || !isFiniteNumber(played) || played <= 0) return null;
+  const wholeRound = played === report.summary.played && invocation["skippedExisting"] === 0 && invocation["judgedExisting"] === 0;
+  return wholeRound ? usd / played : null;
+}
+
+/** Which invocations and plays the Agent's dollars per play cover, or null when the report cannot say. */
+function agentCostQualifierOf(report: RunReport): string | null {
+  const all = report.allInvocations as { readonly [key: string]: unknown };
+  const invocations = all["invocations"];
+  const played = all["played"];
+  if (!isFiniteNumber(invocations) || !isFiniteNumber(played) || invocations < 1) return null;
+  return hu.measured.agentCostQualifier(invocations, wholeNumber(invocations), wholeNumber(played));
+}
+
+/** Whether a judge read the plays and flagged none: no finding, and no yes answer in the summary. */
+function judgeFlaggedNothingIn(report: RunReport): boolean {
+  const findings: unknown = (report as { readonly judgeFindings?: unknown }).judgeFindings;
+  const judgements: unknown = (report.summary as { readonly judgements?: unknown }).judgements;
+  if (report.judgedPlays <= 0 || !Array.isArray(findings) || findings.length > 0) return false;
+  return !Array.isArray(judgements) || judgements.every((entry: unknown) => isObject(entry) && entry["yesPlays"] === 0);
+}
+
 function resultOf(report: RunReport, context: ResultContext): ModelResult {
   const { summary } = report;
   const note = noteText(report, context.notes, context.titleOf);
-  // An older report has no usdPerPlay; its JSON still reaches here, so check at run time.
   const perPlay: unknown = (report as { readonly usdPerPlay?: unknown }).usdPerPlay;
   const agentPerPlay = isObject(perPlay) ? perPlay["agent"] : undefined;
-  const cost = typeof agentPerPlay === "number" && Number.isFinite(agentPerPlay) ? agentPerPlay : null;
+  const cost = isFiniteNumber(agentPerPlay) ? agentPerPlay : null;
+  const roundCost = roundCostOf(report);
   return {
     model: report.agent.model,
     name: modelName(report.agent.model),
@@ -146,8 +193,10 @@ function resultOf(report: RunReport, context: ResultContext): ModelResult {
       };
     }),
     costPerConversationUsd: cost,
+    roundCostPerConversationUsd: roundCost,
     errors: report.errors.length,
     judged: report.judgedPlays > 0,
+    judgeFlaggedNothing: judgeFlaggedNothingIn(report),
     declinedPlays: report.playsWithRefusal,
     text: {
       count: hu.measured.count(wholeNumber(summary.passed), wholeNumber(summary.played)),
@@ -158,6 +207,9 @@ function resultOf(report: RunReport, context: ResultContext): ModelResult {
       runNote: note?.line ?? null,
       customer: hu.measured.customer(modelName(report.customer.model)),
       cost: cost === null ? hu.measured.costUnknown : dollars(cost),
+      costQualifier: cost === null ? null : agentCostQualifierOf(report),
+      roundCost: roundCost === null ? hu.measured.costUnknown : dollars(roundCost),
+      roundCostQualifier: roundCost === null ? null : hu.measured.roundCostQualifier(wholeNumber(report.thisInvocation.played)),
     },
   };
 }
@@ -167,12 +219,32 @@ export function measuredResults(reports: readonly RunReport[], context: ResultCo
   return reports.map((report) => resultOf(report, context));
 }
 
-/** The texts that speak for every shown Run at once: the lead, and the note on what the counts cover. */
-export function measuredPageText(results: readonly ModelResult[]): { readonly lead: string; readonly coverage: string } {
+/**
+ * The texts that speak for every shown Run at once: the lead, the note on what the counts cover,
+ * whether the round-average row is shown and the cost note that fits it, and the Judge note (null
+ * when no shown Run was judged; "flagged nothing" only when that holds for every judged Run shown).
+ */
+export function measuredPageText(results: readonly ModelResult[]): {
+  readonly lead: string;
+  readonly coverage: string;
+  readonly showRoundCost: boolean;
+  readonly cost: string;
+  readonly judged: string | null;
+} {
   const perScenario = [...new Set(results.map((result) => result.playsPerScenario))].sort((a, b) => a - b);
   const once = perScenario.every((plays) => plays === 1);
+  const showRoundCost = results.some((result) => result.roundCostPerConversationUsd !== null);
+  const judged = results.filter((result) => result.judged);
   return {
     lead: hu.measured.lead(results.length, once),
     coverage: hu.measured.notes.coverage(once ? null : perScenario.map(wholeNumber).join("–")),
+    showRoundCost,
+    cost: showRoundCost ? hu.measured.notes.cost : hu.measured.notes.costAgentOnly,
+    judged:
+      judged.length === 0
+        ? null
+        : judged.every((result) => result.judgeFlaggedNothing)
+          ? hu.measured.notes.judgedNothingFlagged
+          : hu.measured.notes.judged,
   };
 }

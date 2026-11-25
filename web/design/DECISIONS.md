@@ -85,10 +85,12 @@
   cost covers, what is not audited, and that judge findings exist but are not shown. The lead says
   "egyszer" when every shown Run played each situation once, "többször" otherwise. The section is absent without a report file; Judgements are
   never read into the page (only whether any play was judged).
-- **Cost of one Conversation** is the report's `usdPerPlay.agent`: the Agent's dollars over every
-  invocation of the Run divided by the plays played (runner/report.ts keeps a per-role ledger). The
-  simulated Customer and the Judge are left out: they exist only for testing. A report without the
-  field (written before it existed) shows "nem mérhető", never a figure computed another way.
+- **Two cost rows** (the Owner, 2026-11-25). The round average is `thisInvocation.usage.usd /
+  thisInvocation.played` (Agent, simulated Customer and Judge together), shown only when that
+  invocation was the whole round: it played `summary.played` Plays and skipped or judged no existing
+  Record. The Agent's row is `usdPerPlay.agent` over every invocation, with their count and Plays.
+  Below $1: five decimals without trailing zeros, never fewer than two significant digits. A field
+  missing from an older report shows "nem mérhető", never a figure computed another way.
 - **Records load on demand.** Every record used to be bundled into the page's script; 400 real
   records would make it many megabytes. Now the build (`web/vite-data.ts`) keeps only a small index
   (title, tags, model, passed) in the script, and each record becomes its own file, fetched from the

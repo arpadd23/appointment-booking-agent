@@ -1636,6 +1636,16 @@ input {
   padding-left: var(--s5);
 }
 
+/* What a cost covers, under the figure: quieter than the value. */
+.cell-note {
+  display: block;
+  margin-top: var(--s1);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+  overflow-wrap: break-word;
+}
+
 .cell-mark {
   display: inline-flex;
   align-items: center;

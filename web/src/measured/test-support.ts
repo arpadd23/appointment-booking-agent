@@ -15,10 +15,14 @@ import { recordFileName, type PlayError } from "../../../runner/run";
 
 const zero: UsageTotals = { calls: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, usd: 0 };
 
-function totals(agentUsd: number, customerUsd: number): MeterTotals {
+function totals(agentUsd: number, customerUsd: number, judgeUsd: number): MeterTotals {
   return {
-    usd: agentUsd + customerUsd,
-    byRole: { agent: { ...zero, calls: 1, usd: agentUsd }, customer: { ...zero, calls: 1, usd: customerUsd }, judge: zero },
+    usd: agentUsd + customerUsd + judgeUsd,
+    byRole: {
+      agent: { ...zero, calls: 1, usd: agentUsd },
+      customer: { ...zero, calls: 1, usd: customerUsd },
+      judge: judgeUsd === 0 ? zero : { ...zero, calls: 1, usd: judgeUsd },
+    },
     byModel: {},
     pricedAtHighestRates: [],
     fallbackServed: { agent: 0, customer: 0, judge: 0 },
@@ -30,6 +34,7 @@ export type FixtureInvocation = {
   readonly played: number;
   readonly agentUsd: number;
   readonly customerUsd?: number;
+  readonly judgeUsd?: number;
   readonly errors?: readonly PlayError[];
 };
 
@@ -81,7 +86,7 @@ export function fixtureReport(options: {
           stoppedByCap: false,
           notStarted: 0,
           overshoot: { plays: 0, usd: 0 },
-          usage: totals(invocation.agentUsd, invocation.customerUsd ?? 0),
+          usage: totals(invocation.agentUsd, invocation.customerUsd ?? 0, invocation.judgeUsd ?? 0),
           durationMs: 60_000,
         },
       });

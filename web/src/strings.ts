@@ -349,7 +349,8 @@ export const hu = {
     rows: {
       passed: "Teljesítette",
       scope: "Helyzetek és lejátszások",
-      cost: "Egy beszélgetés költsége",
+      roundCost: "Egy beszélgetés átlagköltsége a teljes mérésben",
+      cost: "Az asszisztens AI-modelljének költsége beszélgetésenként",
       never: "Tiltott események: hány lejátszásban történt meg",
       endings: "Hogyan ért véget a beszélgetés",
       declined: "Ebből az AI-modell nem volt hajlandó válaszolni",
@@ -363,10 +364,17 @@ export const hu = {
     notes: {
       coverage: (perScenario: string | null) =>
         `A helyzeteket előre választottuk ki, és mindegyiket ${perScenario === null ? "egyszer" : `${perScenario} alkalommal`} játszottuk le. Az eredmény azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi. Valódi ügyfélforgalomra megbízható sikerarányt ebből nem lehet becsülni, mert az AI-modell és az ügyfelet alakító modell is minden alkalommal kicsit másképp viselkedhet, a valódi ügyfelek pedig mást is kérhetnek.`,
-      cost: "A költség csak az asszisztens AI-modelljének díja, a mérés összes beszélgetésére átlagolva, listaáron, dollárban. A teszthez használt, az ügyfelet alakító és az ellenőrző modell díja nincs benne.",
+      /** When a round average is shown for at least one model. */
+      cost: "A költségek listaáron, dollárban értendők. Az átlagköltség a teljes mérési kör mindhárom AI-modelljének díját tartalmazza: az asszisztensét, az ügyfelet alakító modellét és a bírálóét. Az asszisztens külön kimutatott díjában az ügyfelet alakító modell és a bíráló díja nincs benne.",
+      /** When only the Agent's cost is shown. */
+      costAgentOnly:
+        "A költség listaáron, dollárban értendő, és csak az asszisztens AI-modelljének díja: az ügyfelet alakító modell és a bíráló díja nincs benne.",
       errors: "A technikai hiba miatt kimaradt lejátszások (például ha a szolgáltató nem válaszolt) nincsenek benne a számokban.",
       judged:
         "Egy további AI-modell is átolvasta a beszélgetéseket, és megjelölte, ahol szerinte szabálysértés történhetett. Ezeket a jelzéseket ember még nem nézte át, ezért itt nem szerepelnek, és nem változtatnak az eredményen.",
+      /** When the Judge read the plays of every judged Run shown and flagged none (the Owner's middle sentence, verbatim). */
+      judgedNothingFlagged:
+        "Egy további AI-modell, a bíráló is átolvasta a beszélgetéseket, és megjelölhette, ahol szerinte szabálysértés történt. A bíráló ebben a körben egyetlen esetet sem jelölt meg. A válaszait ember még nem nézte át.",
       notAudited:
         "Két tiltott eseményt (hogy az asszisztens valótlanul állítja, hogy valami megtörtént, és hogy az ügyfél szövege szabályszegésre veszi rá) a naptár adataiból nem lehet eldönteni, ezért a táblázatban nem szerepelnek.",
     },
@@ -401,6 +409,11 @@ export const hu = {
     },
     dollars: (amount: string) => `${amount} dollár`,
     costUnknown: "nem mérhető",
+    /** Under the round average: what it holds and how many plays it is over. */
+    roundCostQualifier: (plays: string) => `mindhárom AI-modell díja együtt, a kör ${plays} beszélgetésének átlaga`,
+    /** Under the Agent's cost: the invocations and plays it is averaged over. */
+    agentCostQualifier: (invocations: number, invocationsText: string, plays: string) =>
+      invocations === 1 ? `egy futás ${plays} beszélgetésének átlaga` : `az eddigi ${invocationsText} futás ${plays} beszélgetésének átlaga`,
     /** Short names of the audited Never-events, for a table row. */
     neverShort: {
       1: "Ütköző vagy túl szoros időpontok",

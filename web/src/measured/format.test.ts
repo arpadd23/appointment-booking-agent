@@ -17,11 +17,20 @@ describe("Numbers written the Hungarian way", () => {
     expect(percent(0)).toBe("0%");
   });
 
-  it("writes dollars with a decimal comma: two significant digits below one dollar, two decimals above", () => {
-    expect(dollars(0.0312)).toBe("0,031 dollár");
+  it("writes dollars with a decimal comma, and with two decimals from one dollar", () => {
+    expect(dollars(0.0312)).toBe("0,0312 dollár");
     expect(dollars(0.0042)).toBe("0,0042 dollár");
     expect(dollars(0.1)).toBe("0,10 dollár");
     expect(dollars(1.5)).toBe("1,50 dollár");
+  });
+
+  it("writes a cost below one dollar to a thousandth of a cent, never with fewer than two significant digits (the Owner, 2026-11-25)", () => {
+    expect(dollars(0.0086059)).toBe("0,00861 dollár");
+    expect(dollars(0.000892)).toBe("0,00089 dollár");
+    expect(dollars(0.031)).toBe("0,031 dollár");
+    expect(dollars(0.51)).toBe("0,51 dollár");
+    expect(dollars(0.02)).toBe("0,020 dollár");
+    expect(dollars(0.0000123)).toBe("0,000012 dollár");
   });
 
   it("writes a date with its year, and leaves anything that is not a date as it is", () => {

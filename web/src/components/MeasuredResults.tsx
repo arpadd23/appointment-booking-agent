@@ -16,6 +16,16 @@ function NeverCell({ plays, value }: { readonly plays: number; readonly value: s
   );
 }
 
+/** A cost, with what it covers in quieter type under it. */
+function CostCell({ value, qualifier }: { readonly value: string; readonly qualifier: string | null }) {
+  return (
+    <>
+      {value}
+      {qualifier !== null && <span className="cell-note">{qualifier}</span>}
+    </>
+  );
+}
+
 /** The Run's report for each model, side by side. Present only when reports exist. */
 export function MeasuredResults({ results, reviewBuild }: Props) {
   const first = results[0];
@@ -65,10 +75,22 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
                 <td key={result.model}>{result.text.passedCell}</td>
               ))}
             </tr>
+            {page.showRoundCost && (
+              <tr>
+                <th scope="row">{hu.measured.rows.roundCost}</th>
+                {results.map((result) => (
+                  <td key={result.model}>
+                    <CostCell value={result.text.roundCost} qualifier={result.text.roundCostQualifier} />
+                  </td>
+                ))}
+              </tr>
+            )}
             <tr>
               <th scope="row">{hu.measured.rows.cost}</th>
               {results.map((result) => (
-                <td key={result.model}>{result.text.cost}</td>
+                <td key={result.model}>
+                  <CostCell value={result.text.cost} qualifier={result.text.costQualifier} />
+                </td>
               ))}
             </tr>
             <tr>
@@ -141,10 +163,10 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
             <li key={sentence}>{sentence}</li>
           ))}
           <li>{page.coverage}</li>
-          <li>{hu.measured.notes.cost}</li>
+          <li>{page.cost}</li>
           {results.some((result) => result.errors > 0) && <li>{hu.measured.notes.errors}</li>}
           <li>{hu.measured.notes.notAudited}</li>
-          {results.some((result) => result.judged) && <li>{hu.measured.notes.judged}</li>}
+          {page.judged !== null && <li>{page.judged}</li>}
         </ul>
       </div>
     </section>

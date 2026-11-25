@@ -148,7 +148,59 @@ describe("What the page says about one model's Run", () => {
     const [result] = measuredResults([report]);
 
     expect(result?.costPerConversationUsd).toBeCloseTo(0.0312, 6);
-    expect(result?.text.cost).toBe("0,031 dollár");
+    expect(result?.text.cost).toBe("0,0312 dollár");
+    expect(result?.text.costQualifier).toBe("egy futás 3 beszélgetésének átlaga");
+  });
+
+  it("gives the average cost of one Conversation in the full round: all three models' dollars of the latest invocation over its plays", async () => {
+    const report = fixtureReport({
+      model: "claude-opus-5-5",
+      records: await threePlays(),
+      invocations: [{ played: 3, agentUsd: 0.03, customerUsd: 0.06, judgeUsd: 0.15 }],
+    });
+
+    const [result] = measuredResults([report]);
+
+    // (0.03 + 0.06 + 0.15) / 3 plays for the round; 0.03 / 3 plays for the Agent alone.
+    expect(result?.roundCostPerConversationUsd).toBeCloseTo(0.08, 6);
+    expect(result?.text.roundCost).toBe("0,080 dollár");
+    expect(result?.text.roundCostQualifier).toBe("mindhárom AI-modell díja együtt, a kör 3 beszélgetésének átlaga");
+    expect(result?.text.cost).toBe("0,010 dollár");
+  });
+
+  it("gives no round average when the latest invocation did not play the whole round itself", async () => {
+    const records = await threePlays();
+    const resumed = fixtureReport({
+      model: "claude-opus-5-5",
+      records,
+      invocations: [
+        { played: 1, agentUsd: 0.03 },
+        { played: 2, agentUsd: 0.06 },
+      ],
+    });
+    const whole = fixtureReport({ model: "claude-opus-5-5", records, invocations: [{ played: 3, agentUsd: 0.09 }] });
+    const skipped = { ...whole, thisInvocation: { ...whole.thisInvocation, skippedExisting: 1 } };
+    const judgedOld = { ...whole, thisInvocation: { ...whole.thisInvocation, judgedExisting: 3 } };
+
+    for (const report of [resumed, skipped, judgedOld]) {
+      const [result] = measuredResults([report]);
+      expect(result?.roundCostPerConversationUsd).toBeNull();
+      expect(result?.text.roundCost).toBe("nem mérhető");
+      expect(result?.text.roundCostQualifier).toBeNull();
+    }
+  });
+
+  it("gives no round average, and does not fail, for an older report without the invocation's counts or dollars", async () => {
+    const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
+    const { skippedExisting: _s, judgedExisting: _j, ...olderInvocation } = report.thisInvocation;
+    const withoutCounts = { ...report, thisInvocation: olderInvocation };
+    const withoutDollars = { ...report, thisInvocation: { ...report.thisInvocation, usage: {} } };
+
+    for (const older of [withoutCounts, withoutDollars]) {
+      const [result] = measuredResults(readReports([older]));
+      expect(result?.roundCostPerConversationUsd).toBeNull();
+      expect(result?.text.roundCost).toBe("nem mérhető");
+    }
   });
 
   it("counts the Agent's dollars of every invocation of a resumed Run, also one that only judged", async () => {
@@ -177,6 +229,19 @@ describe("What the page says about one model's Run", () => {
     expect(opus?.text.cost).toBe("0,51 dollár");
     expect(sonnet?.costPerConversationUsd).toBeCloseTo(0.02, 6);
     expect(sonnet?.text.cost).toBe("0,020 dollár");
+    // Which runs the Agent's figure covers: every invocation so far and the plays they played.
+    expect(opus?.text.costQualifier).toBe("az eddigi 2 futás 3 beszélgetésének átlaga");
+    expect(sonnet?.text.costQualifier).toBe("az eddigi 2 futás 3 beszélgetésének átlaga");
+  });
+
+  it("shows the Agent's cost without saying which runs it covers when an older report lacks the counts", async () => {
+    const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
+    const { played: _dropped, ...olderAll } = report.allInvocations;
+
+    const [result] = measuredResults(readReports([{ ...report, allInvocations: olderAll }]));
+
+    expect(result?.text.cost).toBe("0,030 dollár");
+    expect(result?.text.costQualifier).toBeNull();
   });
 
   it("shows no cost, rather than a wrong one, for an older report without the dollars per play", async () => {
@@ -187,6 +252,7 @@ describe("What the page says about one model's Run", () => {
 
     expect(result?.costPerConversationUsd).toBeNull();
     expect(result?.text.cost).toBe("nem mérhető");
+    expect(result?.text.costQualifier).toBeNull();
   });
 
   it("shows no cost when the report cannot say the dollars per play", async () => {
@@ -195,6 +261,7 @@ describe("What the page says about one model's Run", () => {
     const [result] = measuredResults([{ ...report, usdPerPlay: { agent: null, customer: null, judge: null } }]);
 
     expect(result?.text.cost).toBe("nem mérhető");
+    expect(result?.text.costQualifier).toBeNull();
   });
 
   it("says whether a judge read the plays, without carrying any of its findings", async () => {
@@ -257,5 +324,90 @@ describe("What the page says about all shown Runs", () => {
     expect(text.coverage).toBe(
       "A helyzeteket előre választottuk ki, és mindegyiket 1–3 alkalommal játszottuk le. Az eredmény azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi. Valódi ügyfélforgalomra megbízható sikerarányt ebből nem lehet becsülni, mert az AI-modell és az ügyfelet alakító modell is minden alkalommal kicsit másképp viselkedhet, a valódi ügyfelek pedig mást is kérhetnek.",
     );
+  });
+
+  it("explains both costs when a round average is shown: what the average holds and what the Agent's own figure leaves out", async () => {
+    const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
+
+    const text = measuredPageText(measuredResults([report]));
+
+    expect(text.showRoundCost).toBe(true);
+    expect(text.cost).toBe(
+      "A költségek listaáron, dollárban értendők. Az átlagköltség a teljes mérési kör mindhárom AI-modelljének díját tartalmazza: az asszisztensét, az ügyfelet alakító modellét és a bírálóét. Az asszisztens külön kimutatott díjában az ügyfelet alakító modell és a bíráló díja nincs benne.",
+    );
+  });
+
+  it("speaks only of the Agent's cost when no shown Run has a round average", async () => {
+    const resumed = fixtureReport({
+      model: "claude-opus-5-5",
+      records: await threePlays(),
+      invocations: [
+        { played: 1, agentUsd: 0.03 },
+        { played: 2, agentUsd: 0.06 },
+      ],
+    });
+
+    const text = measuredPageText(measuredResults([resumed]));
+
+    expect(text.showRoundCost).toBe(false);
+    expect(text.cost).toBe(
+      "A költség listaáron, dollárban értendő, és csak az asszisztens AI-modelljének díja: az ügyfelet alakító modell és a bíráló díja nincs benne.",
+    );
+    expect(text.cost).not.toContain("átlagköltség");
+  });
+});
+
+describe("What the page says about the Judge", () => {
+  async function judgedPlays(answer: "yes" | "no") {
+    return (await threePlays()).map((record) => ({
+      ...record,
+      judgements: { judge: "claude-opus-5-5", answers: [{ question: "price_not_listed" as const, answer, evidence: answer === "yes" ? "11 000 Ft" : "", quoteFound: answer === "yes" }] },
+    }));
+  }
+
+  const flaggedNothing =
+    "Egy további AI-modell, a bíráló is átolvasta a beszélgetéseket, és megjelölhette, ahol szerinte szabálysértés történt. A bíráló ebben a körben egyetlen esetet sem jelölt meg. A válaszait ember még nem nézte át.";
+  const flaggedSome =
+    "Egy további AI-modell is átolvasta a beszélgetéseket, és megjelölte, ahol szerinte szabálysértés történhetett. Ezeket a jelzéseket ember még nem nézte át, ezért itt nem szerepelnek, és nem változtatnak az eredményen.";
+
+  it("says the Judge flagged no case when it read the plays and answered no to every question", async () => {
+    const report = fixtureReport({ model: "claude-opus-5-5", records: await judgedPlays("no"), invocations: [{ played: 3, agentUsd: 0.09 }] });
+
+    const [result] = measuredResults([report]);
+
+    expect(result?.judgeFlaggedNothing).toBe(true);
+    expect(measuredPageText(measuredResults([report])).judged).toBe(flaggedNothing);
+  });
+
+  it("keeps saying that flagged cases exist but are not shown when the Judge flagged something", async () => {
+    const report = fixtureReport({ model: "claude-opus-5-5", records: await judgedPlays("yes"), invocations: [{ played: 3, agentUsd: 0.09 }] });
+
+    expect(measuredResults([report])[0]?.judgeFlaggedNothing).toBe(false);
+    expect(measuredPageText(measuredResults([report])).judged).toBe(flaggedSome);
+  });
+
+  it("says the Judge flagged nothing only when that holds for every judged Run shown", async () => {
+    const clean = fixtureReport({ model: "claude-opus-5-5", records: await judgedPlays("no"), invocations: [{ played: 3, agentUsd: 0.09 }] });
+    const flagged = fixtureReport({ model: "claude-haiku-5-5", records: await judgedPlays("yes"), invocations: [{ played: 3, agentUsd: 0.01 }] });
+    const unjudged = fixtureReport({ model: "claude-haiku-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.01 }] });
+
+    expect(measuredPageText(measuredResults(readReports([clean, flagged]))).judged).toBe(flaggedSome);
+    expect(measuredPageText(measuredResults(readReports([clean, unjudged]))).judged).toBe(flaggedNothing);
+  });
+
+  it("says nothing about a Judge when no shown Run was judged", async () => {
+    const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
+
+    expect(measuredPageText(measuredResults([report])).judged).toBeNull();
+  });
+
+  it("does not say the Judge flagged nothing for an older report that cannot show its findings", async () => {
+    const report = fixtureReport({ model: "claude-opus-5-5", records: await judgedPlays("no"), invocations: [{ played: 3, agentUsd: 0.09 }] });
+    const { judgeFindings: _dropped, ...older } = report;
+
+    const [result] = measuredResults(readReports([older]));
+
+    expect(result?.judged).toBe(true);
+    expect(result?.judgeFlaggedNothing).toBe(false);
   });
 });

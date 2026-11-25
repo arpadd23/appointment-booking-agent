@@ -23,9 +23,16 @@ export function percent(share: number): string {
   return `${Math.round(share * 100)}%`;
 }
 
-/** Dollars: two significant digits below one dollar ("0,031"), two decimals from one dollar ("1,50"). */
+/**
+ * Dollars. Below one dollar: rounded to five decimals (a thousandth of a cent) without trailing
+ * zeros, but never shorter than two significant digits ("0,00861", "0,00089", "0,020", "0,000012";
+ * the Owner, 2026-11-25). From one dollar: two decimals ("1,50").
+ */
 export function dollars(amount: number): string {
-  const text = amount < 1 ? amount.toPrecision(2) : amount.toFixed(2);
+  if (amount >= 1) return hu.measured.dollars(amount.toFixed(2).replace(".", ","));
+  const twoSignificant = amount.toPrecision(2);
+  const fiveDecimals = amount.toFixed(5).replace(/0+$/, "").replace(/[.]$/, "");
+  const text = fiveDecimals.length < twoSignificant.length ? twoSignificant : fiveDecimals;
   return hu.measured.dollars(text.replace(".", ","));
 }
 
