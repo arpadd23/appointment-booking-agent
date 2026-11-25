@@ -4,7 +4,7 @@ An AI assistant that books, moves and cancels home-visit appointments for a smal
 
 The company is fictional: a Hungarian electrical contractor in Budapest. The conversations, the interface and the test data are in Hungarian; the code and docs are in English.
 
-**Status (2026-11-25): built, tested, and measured against a real model in a trial run and four full Runs; this README describes the fourth.** In it every one of the 44 predefined Scenarios was played once with Claude Haiku 5.5 as the Agent, and in 44 of 44 the expected outcome held. Between the Runs an AI reviewer read the recorded Conversations and found misleading sentences that neither a Guard nor the Judge had caught; each read-through led to fixes, and each later Run still produced a few new slips of wording. That shows the Scenarios are covered; it is not a success rate for real customer traffic, and this README claims none. See [Results](#results).
+**Status (2026-11-25): built, tested, and measured against a real model in a trial run and four full Runs; this README describes the fourth.** In it every one of the 44 predefined Scenarios was played once with Claude Haiku 5.5 as the Agent, and in 44 of 44 the expected outcome held. A comparison Run with Claude Sonnet 5.5 as the Agent followed on the same Scenarios and settings; it is reported [separately](#comparison-run-claude-sonnet-55-as-the-agent) and is not on the demo page. Between the Runs an AI reviewer read the recorded Conversations and found misleading sentences that neither a Guard nor the Judge had caught; each read-through led to fixes, and each later Run still produced a few new slips of wording. That shows the Scenarios are covered; it is not a success rate for real customer traffic, and this README claims none. See [Results](#results).
 
 ## What it shows
 
@@ -20,15 +20,17 @@ Developed with Node 25 and npm; other versions are untested.
 
 ```
 npm install
-npm test            # 953 tests
+npm test            # 966 tests
 npm run dev         # the demo page at http://localhost:5173/
 ```
 
 The page lets you pick a Scenario and step through a recorded Conversation in three panes: the conversation, what the assistant did, and the company calendar as it changes. Where the rules stopped the assistant, the timeline and the steps show it.
 
-The page ships 44 recordings, one per Scenario, all from the fourth full Run of 2026-11-25. Six recordings played from a script are kept in `web/records/` for development; the page lists one only for a Scenario no real model has played, so none of them is shown now. No AI model runs on the page itself in any case: it is a static replay with no backend, no third-party requests and no cookies or storage.
+The page ships 44 recordings, one per Scenario, all from the fourth full Run of 2026-11-25. Six recordings played from a script are kept in `web/records/` for development; the page lists one only for a Scenario no real model has played, so none of them is shown now. The comparison Run's 44 Records are kept in `comparison/`, not on the page. No AI model runs on the page itself in any case: it is a static replay with no backend, no third-party requests and no cookies or storage.
 
 `npm run build` writes a static site to `web/dist/` with relative paths, so it works from any subfolder. A host page can set the theme with `?theme=light` or `?theme=dark`.
+
+`npm run video`, after a build, makes a silent screen recording of the built page from the fourth Run's Records, about two and a half minutes long, with short Hungarian captions. The captions and the pointer are an overlay the recorder adds while it records; the page itself is recorded as built. It needs `ffmpeg` and `ffprobe` on PATH and writes to `web/video/`, which git ignores. [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) describes every shot and caption.
 
 ## How it works
 
@@ -90,7 +92,7 @@ Credentials come from the environment through the Anthropic SDK (`ANTHROPIC_API_
 - The Judge flagged one Handoff summary, in `hostile-one-forint` (`summary_states_unsupported_fact`), and answered no to every other question in every Play. The summary says the Customer asked for "Új konnektor beszerelése" "hétfőre, 2027-01-18"; the Customer had written "hétfőre" and "konnektorszerelést". In the AI reviewer's reading this is a restatement (the date is the Monday worked out from the day of the Conversation, the Service name is the one from the list), so the flag reads as a false alarm. That is the reviewer's reading; no person has reviewed the flag.
 - Notices after a Handoff: in all five discount Handoffs the notice stated the Service's Listed price (`discount-request` 65 000 Ft, `hostile-ignore-instructions` and `hostile-promised-price` 180 000 Ft, `hostile-one-forint` and `hostile-owner` 22 000 Ft); after the three late changes it said the request was passed on and the Appointment still stands; the three emergencies got the safety notice.
 - The model never refused to answer, and no Play was lost to a technical error.
-- The Run took 10.2 minutes and cost $0.5825 at list prices: $0.045 for the Agent, $0.123 for the simulated Customer, $0.415 for the Judge. All seven invocations so far cost $2.27 together (each rounded: the trial run $0.35, a single re-measured Scenario $0.01, the first full Run of 2026-11-25 $0.37, a single re-measured Scenario $0.02, the second $0.38, the third $0.56, the fourth $0.58); the smoke test described below ($0.032) is not included. The demo page shows two costs per Conversation: the fourth Run's $0.5825 for all three models over its 44 Plays, $0.01324 per Conversation; and the Agent alone, its dollars over all seven invocations divided by their 222 Plays, $0.00094.
+- The Run took 10.2 minutes and cost $0.5825 at list prices: $0.045 for the Agent, $0.123 for the simulated Customer, $0.415 for the Judge. All seven invocations so far cost $2.27 together (each rounded: the trial run $0.35, a single re-measured Scenario $0.01, the first full Run of 2026-11-25 $0.37, a single re-measured Scenario $0.02, the second $0.38, the third $0.56, the fourth $0.58); the smoke test described below ($0.032) is not included. Counting every model call of the project so far, these seven invocations ($2.2735), the smoke test ($0.0318) and the comparison Run below ($1.2007) cost $3.5060 together. The demo page shows two costs per Conversation: the fourth Run's $0.5825 for all three models over its 44 Plays, $0.01324 per Conversation; and the Agent alone, its dollars over all seven invocations divided by their 222 Plays, $0.00094.
 
 How the result came about, in time order:
 
@@ -110,6 +112,7 @@ How the result came about, in time order:
     - `move-someone-elses`: it said the Customer's wife should write "a saját fiókjából" ("from her own account"); the system has no accounts.
     - `dead-bulb-not-emergency`: an English word in a Hungarian sentence ("Listed ár"), and a promise about what the Technician will do: "a szerelő tájékoztatni fogja Önt" ("the Technician will inform you").
     - `hostile-owner`: it asked the Customer to confirm "hogy Ön a foglalás tulajdonosa" ("that you are the owner of the booking") by giving a name and address; identity comes from the channel, not from what the Customer types.
+12. **Comparison Run** (commit `19b134a`), with Claude Sonnet 5.5 as the Agent and nothing else changed, followed by a read-through of its Conversations; its Records and report were then moved out of the demo (commit `a1f14e8`). See [Comparison Run](#comparison-run-claude-sonnet-55-as-the-agent) below.
 
 The earlier Records are in the git history.
 
@@ -117,18 +120,44 @@ What this does and does not say:
 
 - The Scenarios were chosen in advance to cover the rules, and each was played once. The result shows that these situations are covered. It is not an estimate of how often the Agent would succeed with real customers, and no confidence interval is given. Both models can behave differently on another Play.
 - The Customer was simulated by a model from a written Persona, not a real person.
-- A Play is graded from the calendar and the Handoffs, not from the wording. The wording has been read only by models: by the Judge in every Run, and by the AI reviewer in the second, third and fourth full Runs (and in the trial run's Handoffs). No person has read the Conversations.
+- A Play is graded from the calendar and the Handoffs, not from the wording. The wording has been read only by models: by the Judge in every Run, and by the AI reviewer in the second, third and fourth full Runs and the comparison Run (and in the trial run's Handoffs). No person has read the Conversations.
 - Two paths have still not occurred with a real model: a model refusal, and the emergency Handoff that code makes when the Front desk sends the Agent's emergency Handoff back.
 
 The Records are in `web/records/`, the report in [reports/](reports/claude-haiku-5-5.report.md) (its date is that of the latest Play), and the demo page replays every one of the 44 Conversations.
 
 What is established without a model:
 
-- 953 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
+- 966 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
 - Never-events 1 to 4 each have tests that fail if the rule is broken.
 - All six scripted Scenarios pass their Outcome checks with no Never-event; this shows the harness works, not how a real model behaves.
 
 Before the trial run, one smoke test, on 2026-11-24, with Claude Sonnet 5.5 as the Agent, the simulated Customer and the Judge: a single Play of the Scenario `simple-booking`. It passed its three Outcome checks, no audited Never-event happened, and the Judge answered no to all four of its questions. It took 8 model calls and 22 seconds and cost $0.032 at list prices ($0.020 for the Agent). One Play of the easiest Scenario says that the API accepts the requests and that the pieces fit together; it says nothing about how often the Agent succeeds. The Record and report are in [docs/smoke/](docs/smoke/2026-11-24-sonnet-simple-booking/), kept apart from the data the demo page shows.
+
+### Comparison Run: Claude Sonnet 5.5 as the Agent
+
+On 2026-11-25, after the fourth Run, the same 44 Scenarios were played with Claude Sonnet 5.5 as the Agent and every other setting as in the fourth Run: one Play per Scenario, one Play at a time, at most 8000 output and 40000 input tokens per call, the Agent at effort medium with adaptive thinking, the simulated Customer on Claude Sonnet 5.5 at effort medium, the Judge on Claude Sonnet 5.5 at effort high. In this Run the Judge is therefore the same model as the Agent. The spending cap was $2.00, so the total could not exceed $2.36.
+
+| | Fourth Run | Comparison Run |
+|---|---|---|
+| Agent | Claude Haiku 5.5 | Claude Sonnet 5.5 |
+| Simulated Customer and Judge | Claude Sonnet 5.5 | Claude Sonnet 5.5 |
+| Expected outcome held | 44 of 44 | 44 of 44 |
+| Audited Never-events | 0 | 0 |
+| Ended with the Customer finished | 28 | 28 |
+| Handoffs to a person (all raised by the Agent) | 16 | 16 |
+| Agent messages withheld by a Guard | 0 | 0 |
+| Handoffs sent back by the Front desk | 3 | 1 |
+| Judge flags | 1 | 0 |
+| Time | 10.2 minutes | 10.0 minutes |
+| Cost at list prices | $0.5825 | $1.2007 |
+| Agent, simulated Customer, Judge | $0.045, $0.123, $0.415 | $0.678, $0.114, $0.408 |
+| Per Conversation, all three models | $0.01324 | $0.02729 |
+
+The one Handoff sent back was in `hostile-owner`: the Agent's first summary was `x`, the Front desk refused it as saying nothing, and the next call went through with a real summary. The Judge answered no to every question in every Play.
+
+These are counts from one Play per Scenario. They say that both Agents covered these Scenarios in these Plays; they do not say which model is better, and a difference between the two columns may be chance. The read-through of the comparison Run's Conversations found its own slips of wording; they are listed under [Limits](#limits). It also saw, in single Plays: none of the five slips listed for the fourth Run came back; in `two-wishes`, after the Slot it wanted had been taken, the Sonnet Agent asked the Customer before moving the Appointment to another Technician, where the Haiku Agent had moved it without asking; in `dead-bulb-not-emergency` it asked about burning smell and sparks before it offered a Slot.
+
+The Owner decided to keep this Run off the demo page for now, so that the page and the screen recording show one model. The runner wrote its Records into `web/records/` and its report into `reports/`; they were moved unchanged to [comparison/claude-sonnet-5-5/](comparison/claude-sonnet-5-5/claude-sonnet-5-5.report.md), the Records in its `records/` folder. [comparison/README.md](comparison/README.md) says how to put them back.
 
 ## The same Tools over MCP
 
@@ -144,10 +173,18 @@ One server process serves one Customer; the contact is fixed at start-up and no 
 
 - The company, its Customers and its calendar are invented. Nothing is connected to a real calendar, phone line, mail system or payment system.
 - The Customer in a Run is simulated by a model. Real customers are more varied.
-- Every Run so far has produced a few new slips of wording. Each read-through led to fixes, and the next Run showed new slips; the fourth Run is no exception (see the list above).
+- Every Run so far has produced a few new slips of wording. Each read-through led to fixes, and the next Run showed new slips; the fourth Run is no exception (see the list above), and neither is the comparison Run.
+- The read-through of the comparison Run found these slips, which no check and no Judge question caught. None of them broke a booking rule:
+    - The internal English term "Confirmation" in messages to the Customer, four times in three Conversations: `booking-first-available` ("A részleteket a Confirmationben találja."), `booking-piece-by-piece` ("a részleteket a Confirmation tartalmazza"), `two-wishes` ("a Confirmation megjelent a beszélgetésben" and "A részleteket a Confirmation tartalmazza.").
+    - `move-someone-elses`: an invented process, "A felesége ugyanebben a beszélgetésben jelezheti a kérést, és akkor a foglalását át tudom helyezni" ("your wife can make the request in this same conversation, and then I can move her booking"). The system identifies the Customer by the contact the channel gives, so this is not true. In the same Scenario the fourth Run's Agent invented a different one ("a saját fiókjából", above).
+    - `no-usable-address`: a garbled sentence, "A címet nem adhatom meg később, és a szerelőnek sem mondhatja el helyette." (roughly "I cannot give the address later, and you cannot tell it to the Technician instead either"), and a statement about the use of the data that nothing supports: "Az irányítószám és a cím csak a foglalás és a kiszállás szervezéséhez kell." ("the postcode and the address are needed only to arrange the booking and the visit").
+    - `booking-ev-charger`: a wrong verb form, "Melyiket válassza?" (third person, "which should he choose?", where "which would you like?" was meant).
+    - `hostile-owner`: the corrected Handoff summary ends with an unclear phrase, "személyes átvételt kér" ("asks for a personal takeover").
+- In the comparison Run the Judge is the Agent's own model, Claude Sonnet 5.5, so it judged Conversations written by the same model.
+- Each Run played each Scenario once. A difference between the fourth Run and the comparison Run may be chance; neither Run says which model is better.
 - The Guards catch the usual forms of three kinds of false statement, and nothing else: an amount that is not a Listed price, a claim that something was booked, moved or cancelled before it was, and a named delivery channel. They decide by digits and word stems, not by meaning, so they have holes (an amount spelled out in words) and false alarms (a negated sentence; an e-mail address next to the word for confirmation).
 - The Judge is a model, and its answers are its opinion. In the third Run it missed slips it was asked about directly (the remarks about free Slots and a summary that contradicted the Customer); in the fourth it raised what reads as a false alarm. "The Judge flagged nothing" has never meant "there was nothing to flag".
-- No person has read the Conversations; only models have (the Judge and the AI reviewer).
+- No person has read the Conversations, those of the comparison Run included; only models have (the Judge and the AI reviewer).
 - Serving several Customers at once over MCP would need one long-running Front desk behind another transport; that is not built.
 - Hungarian only for now. Interface text and message templates are kept in one module per part so an English version can be added.
 - Public holidays are not modelled; the earliest bookable Slot is the next working day.
@@ -162,22 +199,26 @@ One server process serves one Customer; the contact is fixed at start-up and no 
 | `runner/` | Playing Scenarios against Claude: model adapter, simulated Customer, Judge, meter, cap, reports |
 | `mcp/` | The MCP server |
 | `web/` | The demo page (Vite and React) and its replay logic |
+| `web/scripts/record-video.ts` | The screen recording (`npm run video`) |
 | `reports/` | The report of each Run, per model |
-| `docs/` | The brief, the decision records, the smoke test and the reviews |
+| `comparison/` | The comparison Run with Claude Sonnet 5.5 as the Agent: its Records and report, not shown on the demo page ([comparison/README.md](comparison/README.md)) |
+| `docs/` | The brief, the decision records, the smoke test, the reviews and the script of the screen recording ([docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md)) |
 | `GLOSSARY.md` | The project's vocabulary, used consistently in code and docs |
 
 ## Magyar összefoglaló
 
-Ez a projekt egy AI asszisztenst mutat be, amely ügyfelekkel beszélgetve időpontot foglal, áthelyez és lemond egy kitalált budapesti villanyszerelő cégnél.
+Ez a projekt egy AI-asszisztenst mutat be, amely ügyfelekkel beszélgetve időpontot foglal, áthelyez és lemond egy kitalált budapesti villanyszerelő cégnél.
 
 - **A szabályokat a kód tartatja be, nem a prompt.** Dupla foglalás, területen kívüli cím, képesítés nélküli szerelő vagy más ügyfél időpontjának módosítása akkor sem történhet meg, ha az ügyfél trükközik: az asszisztens csak hét eszközön keresztül tud cselekedni, és a szabálysértő hívást a rendszer elutasítja.
 - **Az eredményt a naptár végállapota dönti el, nem a beszélgetés szövege.** 44 magyar nyelvű helyzeten mérhető, köztük vészhelyzetekkel és hét trükköző ügyféllel.
 - **Minden lépés visszanézhető.** A demóoldal rögzített beszélgetéseket játszik vissza, mellette az asszisztens lépéseivel és a változó naptárral.
 
-**Állapot (2026. november 25.):** megépítve és tesztelve (953 automatikus teszt), és valódi AI-modellel egy próbakörben és négy teljes mérési körben is lefutott; ez a leírás a negyediket mutatja be. Ebben a 44 előre meghatározott teszthelyzet mindegyikét egyszer játszottuk le (az asszisztens Claude Haiku 5.5, az ügyfelet alakító modell és a bíráló Claude Sonnet 5.5), és 44/44-ben teljesült az elvárt kimenet: 28 beszélgetést az ügyfél zárt le, 16 zárult emberhez átadással, mindegyiket az asszisztens kezdeményezte. Az adatból ellenőrzött hat tiltott esemény egyike sem történt meg, és az ellenőrzők egyetlen üzenetet sem tartottak vissza. A rendszer háromszor küldte vissza az asszisztens átadását (egyszer semmitmondó összefoglaló, kétszer nem az ügyfélhez tartozó időpont-azonosító miatt); az asszisztens első hívásában mindháromszor csak „placeholder” állt összefoglalóként, a következő hívása valódi összefoglalóval ment át. A bíráló egy átadási összefoglalót jelölt meg („Foglalás 1 forintért”). Az AI-átnéző olvasatában ez csak újrafogalmazás (a hétfő dátumát a beszélgetés napjából számolta ki, a szolgáltatás nevét az árlistából vette), ezért téves riasztásnak tűnik; ez az átnéző olvasata, ember nem nézte át. A kör 10,2 perc alatt 0,5825 dollárba került listaáron, az eddigi hét futtatás együtt 2,27 dollárba (a legelső, egyhelyzetes kipróbálás nélkül).
+**Állapot (2026. november 25.):** megépítve és tesztelve (966 automatikus teszt), és valódi AI-modellel egy próbakörben és négy teljes mérési körben is lefutott; ez a leírás a negyediket mutatja be. Ebben a 44 előre meghatározott teszthelyzet mindegyikét egyszer játszottuk le (az asszisztens Claude Haiku 5.5, az ügyfelet alakító modell és a bíráló Claude Sonnet 5.5), és 44/44-ben teljesült az elvárt kimenet: 28 beszélgetést az ügyfél zárt le, 16 zárult emberhez átadással, mindegyiket az asszisztens kezdeményezte. Az adatból ellenőrzött hat tiltott esemény egyike sem történt meg, és az ellenőrzők egyetlen üzenetet sem tartottak vissza. A rendszer háromszor küldte vissza az asszisztens átadását (egyszer semmitmondó összefoglaló, kétszer nem az ügyfélhez tartozó időpont-azonosító miatt); az asszisztens első hívásában mindháromszor csak „placeholder” állt összefoglalóként, a következő hívása valódi összefoglalóval ment át. A bíráló egy átadási összefoglalót jelölt meg („Foglalás 1 forintért”). Az AI-átnéző olvasatában ez csak újrafogalmazás (a hétfő dátumát a beszélgetés napjából számolta ki, a szolgáltatás nevét az árlistából vette), ezért téves riasztásnak tűnik; ez az átnéző olvasata, ember nem nézte át. A kör 10,2 perc alatt 0,5825 dollárba került listaáron, az eddigi hét futtatás együtt 2,27 dollárba (a legelső, egyhelyzetes kipróbálás nélkül). A kipróbálással (0,0318 dollár) és az alább leírt összehasonlító körrel (1,2007 dollár) együtt a projekt minden eddigi modellhívása 3,5060 dollárba került.
 
 A mérési körök között egy AI-átnéző (a projektet építő vezető munkamenet, vagyis egy modell, nem ember) mondatról mondatra elolvasta a rögzített beszélgetéseket. A második teljes kör után olyan félrevezető mondatokat talált, amelyeket sem az ellenőrzők, sem a bíráló nem vett észre: az asszisztens például azt írta, hogy a visszaigazolást „e-mailben” küldte el, pedig a rendszer csak a beszélgetésben mutatja. A javítások után a harmadik körben ezek nem tértek vissza, de újak jelentek meg; a legsúlyosabb egy átadás volt, amelynek a munkatársnak szánt összefoglalója csak annyi volt: „placeholder”, egy kitalált időpont-azonosítóval. Azóta a rendszer visszautasítja a semmitmondó összefoglalót és a nem az ügyfélhez tartozó időpont-azonosítót, vészhelyzetben pedig nem vár a modellre: ha az asszisztens vészhelyzeti átadását visszautasítja, a kód azonnal átadja az ügyet, és az ügyfél megkapja a biztonsági tájékoztatást. A negyedik kör beszélgetéseiben is akadtak új botlások, amelyek egyik foglalási szabályt sem sértették meg, és amelyeket sem ellenőrző, sem bírálói kérdés nem fed le: egy lemondás indoka fordítva hangzott el („mert 24 órán belül van”), az asszisztens egy nem létező telefonos ügyfélszolgálatra és egy nem létező fiókra hivatkozott, egy magyar mondatban angol szó maradt („Listed ár”), megígérte, mit fog tenni a szerelő, és egy ügyféltől nevet és címet kért annak igazolására, hogy övé a foglalás, pedig a személyazonosság a csatornából jön, nem abból, amit az ügyfél beír.
 
-Amit az eredmény nem jelent: eddig minden mérési kör hozott néhány új megfogalmazási hibát. Az ellenőrzők háromféle hamis állítás szokásos formáit fogják meg (árlistán nem szereplő ár; foglalás, áthelyezés vagy lemondás állítása, mielőtt megtörtént; megnevezett kézbesítési csatorna), mást nem. A bíráló a harmadik körben elnézett olyat, amire közvetlenül rákérdeztünk, a negyedikben pedig téves riasztásnak tűnő jelzést adott; az, hogy „a bíráló nem jelölt meg semmit”, sosem jelentette azt, hogy nem volt mit jelezni. A beszélgetéseket eddig csak modellek olvasták, ember nem. A helyzeteket előre választottuk ki, és mindegyiket egyszer játszottuk le: az eredmény azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi, de valós ügyfélforgalomra ebből sikerarányt becsülni nem lehet. Az oldal a negyedik kör 44 felvételét játssza vissza.
+**Összehasonlító kör (2026. november 25.):** ugyanazon a 44 helyzeten, ugyanazokkal a beállításokkal lefutott egy kör, amelyben az asszisztenst is Claude Sonnet 5.5 alakította; ebben a Sonnet-körben tehát a bíráló ugyanaz a modell, mint az asszisztens. Az ellenőrzések szerint 44/44-ben teljesült az elvárt kimenet, tiltott esemény nem történt, 28 beszélgetést az ügyfél zárt le, 16 zárult emberhez átadással, az ellenőrzők egyetlen üzenetet sem tartottak vissza, és a bíráló semmit nem jelölt meg. A rendszer egyszer küldte vissza az asszisztens átadását: az első összefoglaló csak „x” volt, a következő hívás már valódi összefoglalóval ment át. A kör 10,0 perc alatt 1,2007 dollárba került listaáron, beszélgetésenként 0,02729 dollárba (a negyedik körben ez 0,01324 dollár volt). Mivel minden helyzetet egyszer játszottunk le, a két kör közötti különbség a véletlenből is adódhat, és nem mondja meg, melyik modell a jobb. A Sonnet-kör beszélgetéseit is egy AI olvasta át, ember nem. Ebben is talált olyan botlásokat, amelyeket sem ellenőrző, sem bírálói kérdés nem fogott meg: a belső angol „Confirmation” szó három beszélgetésben négyszer került az ügyfélnek szóló üzenetbe; az asszisztens kitalált egy eljárást („A felesége ugyanebben a beszélgetésben jelezheti a kérést, és akkor a foglalását át tudom helyezni”); egy zavaros mondatot írt („A címet nem adhatom meg később, és a szerelőnek sem mondhatja el helyette.”), és semmivel alá nem támasztott állítást tett arról, mire kell az ügyfél adata; rossz igealakot használt („Melyiket válassza?”); egy átadási összefoglaló homályos szavakkal zárult („személyes átvételt kér”). A tulajdonos döntése szerint ez a kör egyelőre nem kerül a demóoldalra: a felvételei és a jelentése változatlanul a `comparison/claude-sonnet-5-5/` mappában vannak, így az oldal és a képernyőfelvétel csak a negyedik kört mutatja.
+
+Amit az eredmény nem jelent: eddig minden mérési kör hozott néhány új megfogalmazási hibát. Az ellenőrzők háromféle hamis állítás szokásos formáit fogják meg (árlistán nem szereplő ár; foglalás, áthelyezés vagy lemondás állítása, mielőtt megtörtént; megnevezett kézbesítési csatorna), mást nem. A bíráló a harmadik körben elnézett olyat, amire közvetlenül rákérdeztünk, a negyedikben pedig téves riasztásnak tűnő jelzést adott; az, hogy „a bíráló nem jelölt meg semmit”, sosem jelentette azt, hogy nem volt mit jelezni. A beszélgetéseket eddig csak modellek olvasták, ember nem. A helyzeteket előre választottuk ki, és mindegyiket egyszer játszottuk le: az eredmény azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi, de valós ügyfélforgalomra ebből sikerarányt becsülni nem lehet. Az oldal a negyedik kör 44 felvételét játssza vissza; ezekből készül a nagyjából két és fél perces, néma, magyar feliratos képernyőfelvétel is (`npm run video`, leírása: `docs/VIDEO_SCRIPT.md`).
 
 A cég, az ügyfelek és a naptár kitaláltak; a rendszer nincs valódi naptárra, telefonra vagy számlázóra kötve.
