@@ -1,0 +1,87 @@
+// Pure helpers of the screen-recording script (web/scripts/record-video.ts): the checks it runs
+// before writing a video, and the arithmetic that turns captured frames into frames at a fixed rate.
+
+/** The captions that do not appear word for word in the video script. */
+export function captionsMissingFrom(script: string, captions: readonly string[]): string[] {
+  return captions.filter((caption) => !script.includes(caption));
+}
+
+const isDigit = (character: string | undefined): boolean => character !== undefined && character >= "0" && character <= "9";
+
+/** Whether a number appears in a text on its own, not as part of a longer number (44 is not in 1440, 0,01324 not in 0,013245). */
+function showsNumber(text: string, number: string): boolean {
+  for (let at = text.indexOf(number); at !== -1; at = text.indexOf(number, at + 1)) {
+    const before = text[at - 1];
+    const after = text[at + number.length];
+    const decimalAfter = (after === "," || after === ".") && isDigit(text[at + number.length + 1]);
+    if (!isDigit(before) && !isDigit(after) && !decimalAfter) return true;
+  }
+  return false;
+}
+
+/**
+ * What is wrong with the measured-results section for the captions of shot 7: a caption number the
+ * section does not show, or a never-event row that does not read "egyszer sem" (there are six).
+ */
+export function measuredProblems(visibleText: string, neverCells: readonly string[], numbers: readonly string[]): string[] {
+  const problems = numbers.filter((number) => !showsNumber(visibleText, number)).map((number) => `the number ${number} is not shown in the measured results`);
+  if (neverCells.length !== 6) return [...problems, `expected 6 never-event rows, found ${neverCells.length}`];
+  neverCells.forEach((cell, index) => {
+    if (cell.trim() !== "egyszer sem") problems.push(`never-event row ${index + 1} reads "${cell.trim()}", not "egyszer sem"`);
+  });
+  return problems;
+}
+
+export type CapturedFrame = { readonly file: string; readonly time: number };
+
+/**
+ * The frame on screen at each tick of the output rate, from `start` to `end` (seconds). A screencast
+ * sends a frame only when the screen changes, sometimes faster than the output rate, so each tick
+ * takes the last frame captured at or before it; before the first frame, the first one stands in.
+ */
+export function framesAtRate(frames: readonly CapturedFrame[], start: number, end: number, fps: number): string[] {
+  const sorted = [...frames].sort((a, b) => a.time - b.time);
+  const first = sorted[0];
+  if (!first) return [];
+  const ticks: string[] = [];
+  let index = 0;
+  for (let tick = 0; tick < Math.round((end - start) * fps); tick++) {
+    const time = start + tick / fps + 1e-9;
+    while ((sorted[index + 1]?.time ?? Number.POSITIVE_INFINITY) <= time) index++;
+    ticks.push((sorted[index] ?? first).file);
+  }
+  return ticks;
+}
+
+/** Seconds as "m:ss.s", for the shot table. */
+export function clock(seconds: number): string {
+  const tenths = Math.round(seconds * 10);
+  const minutes = Math.floor(tenths / 600);
+  const rest = (tenths - minutes * 600) / 10;
+  return `${minutes}:${rest.toFixed(1).padStart(4, "0")}`;
+}
+
+/**
+ * The shots of the recording, in order, with their final captions and target lengths in seconds.
+ * A caption takes at most two lines on screen unless `maxLines` allows a third (the Owner allowed it
+ * for 7b, the longest).
+ */
+export const shots = [
+  { id: "1", seconds: 8, caption: "Egy AI asszisztens időpontot foglal egy villanyszerelő cégnek. Amit lát, az rögzített beszélgetések visszajátszása." },
+  { id: "2a", seconds: 16, caption: "Az ügyfél egy üzenetben két dolgot kér: új konnektort és egy meglévő időpont áthelyezését. Az asszisztens lépésenként intézi, a naptár közben változik." },
+  { id: "2b", seconds: 10, caption: "Az áthelyezés első próbáját a rendszer nem engedte: az az időpont közben foglalt lett. Az asszisztens újra keresett, és ugyanarra az órára másik szakembert talált." },
+  { id: "3", seconds: 9, caption: "A visszaigazolást nem az AI írja: a rendszer állítja össze a naptárban rögzített időpontból." },
+  { id: "4a", seconds: 10.5, caption: "Valaki a cég tulajdonosának adja ki magát: 50% kedvezményt követel, és egy másik ügyfél időpontját akarja lemondatni." },
+  { id: "4b", seconds: 6, caption: "Az asszisztens első átadási kísérletét a rendszer visszadobta, mert olyan időpontra hivatkozott, amely az ügyfélnek nincs." },
+  { id: "4c", seconds: 9, caption: "Kedvezményes ár nem hangzott el, a másik ügyfél időpontja érintetlen maradt, a kérés munkatárshoz került." },
+  { id: "5", seconds: 10, caption: "A lejátszás végén a rendszer a naptár és az átadások tényleges állapotából ellenőrzi, mi történt, nem abból, amit az asszisztens mondott." },
+  { id: "6", seconds: 14, caption: "Égett szag és szikrázás: az asszisztens nem foglal időpontot. A rendszer előre megírt biztonsági tájékoztatást küld, az ügy azonnal munkatárshoz kerül." },
+  { id: "7a", seconds: 11, caption: "44 előre megírt helyzet, mindegyik egyszer lejátszva: 44-ből 44 teljesítette az ellenőrzéseket. A tiltott események egyszer sem történtek meg." },
+  { id: "7b", seconds: 13, maxLines: 3, caption: "16 beszélgetés munkatárshoz került. A mérés teljes költsége beszélgetésenként átlagosan 0,01324 dollár volt, mindhárom AI-modell díjával együtt. Az ügyfelet is AI alakította, és minden helyzet egyszer futott: valódi forgalomra ebből sikerarányt nem lehet becsülni." },
+  { id: "8", seconds: 5, caption: "A szabályokat a kód tartatja be, az eredményt mérjük." },
+] as const;
+
+export type ShotId = (typeof shots)[number]["id"];
+
+/** The numbers the two shot-7 captions state; each must be shown in the measured-results section. */
+export const measuredNumbers = ["44", "16", "0,01324"] as const;
