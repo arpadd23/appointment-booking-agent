@@ -14,8 +14,8 @@ export type RunNote = {
   readonly remeasured: { readonly date: string; readonly scenarioIds: readonly string[] };
 };
 
-// Empty as of 2026-11-25: all 44 Scenarios were played again in one Run (commit a242d1f), so
-// every shipped Record comes from one invocation with the same instructions and nothing is mixed.
-// The note for the earlier mixed Run (43 plays of 2026-11-24, service-not-offered re-measured on
-// 2026-11-25) is in the git history. Add a note here when a Run is mixed again.
+// Empty as of 2026-11-25: after the claim Guard fix all 44 Scenarios were played again in one Run
+// (commit e921f04), so every shipped Record comes from one invocation with the same instructions
+// and Guards, and nothing is mixed. The earlier notes (the mixed Run of 2026-11-24 with
+// service-not-offered re-measured) are in the git history. Add a note here when a Run is mixed again.
 export const runNotes: readonly RunNote[] = [];

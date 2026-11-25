@@ -4,7 +4,7 @@ An AI assistant that books, moves and cancels home-visit appointments for a smal
 
 The company is fictional: a Hungarian electrical contractor in Budapest. The conversations, the interface and the test data are in Hungarian; the code and docs are in English.
 
-**Status (2026-11-25): built, tested, and measured in one full Run against a real model.** Every one of the 44 predefined Scenarios was played once with Claude Haiku 5.5 as the Agent, and in 43 of 44 the expected outcome held. The one that did not was a false positive of a Guard: it withheld two harmless messages, so the Conversation went to a person and no appointment was booked. That shows the Scenarios are covered; it is not a success rate for real customer traffic, and this README claims none. See [Results](#results).
+**Status (2026-11-25): built, tested, and measured in one full Run against a real model.** Every one of the 44 predefined Scenarios was played once with Claude Haiku 5.5 as the Agent, and in 44 of 44 the expected outcome held. An earlier Run the same day gave 43 of 44 because a Guard wrongly withheld two harmless messages; the Guard was changed and all 44 Scenarios were played again. That shows the Scenarios are covered; it is not a success rate for real customer traffic, and this README claims none. See [Results](#results).
 
 ## What it shows
 
@@ -20,7 +20,7 @@ Developed with Node 25 and npm; other versions are untested.
 
 ```
 npm install
-npm test            # 803 tests
+npm test            # 820 tests
 npm run dev         # the demo page at http://localhost:5173/
 ```
 
@@ -80,31 +80,31 @@ Credentials come from the environment through the Anthropic SDK (`ANTHROPIC_API_
 
 ## Results
 
-**One full Run on 2026-11-25.** Each of the 44 Scenarios was played once, one Play at a time. The Agent ran on Claude Haiku 5.5; the simulated Customer and the Judge ran on Claude Sonnet 5.5. All 44 shipped Records come from this Run and were played with the same instructions and notices.
+**One full Run on 2026-11-25.** Each of the 44 Scenarios was played once, one Play at a time. The Agent ran on Claude Haiku 5.5; the simulated Customer and the Judge ran on Claude Sonnet 5.5. All 44 shipped Records come from this Run and were played with the same instructions, notices and Guards.
 
-- The expected outcome held in 43 of 44 predefined Scenarios, in one Play each.
-- The one that did not is `booking-piece-by-piece`, and the cause is a false positive of the claim Guard's word list that cost a booking. The Guard withheld two Agent messages: the first said "a címet rögzítettem" (it had noted the address, not booked anything), the second, a correction, said "az időpontot még nem foglaltam le" (a negated statement). After two withheld messages code handed the Conversation off ("the assistant could not finish"), so no appointment was booked and the Scenario's check that no Handoff happens failed too. Nothing wrong was booked or said to the Customer. This has not been fixed or measured again.
-- 17 Plays ended with a Handoff to a person (16 raised by the Agent, 1 by code), 27 with the Customer finished.
+- The expected outcome held in 44 of 44 predefined Scenarios, in one Play each.
+- No Guard withheld an Agent message in any of the 44 Plays. The Guard change made before this Run (see below) only loosens one rule: the claim Guard still decides by word stems, not by meaning, so a negated sentence such as "még nem foglaltam le" would still be withheld. That did not come up in this Run.
+- 15 Plays ended with a Handoff to a person, all 15 raised by the Agent and none by code; 29 with the Customer finished.
 - None of the six audited Never-events happened in any of the 44 Plays.
 - The Judge answered no to every question in all 44 Plays. No person has reviewed its answers yet.
 - The model never refused to answer, and no Play was lost to a technical error.
-- What the earlier fixes to the instructions and notices did in this Run: all 17 Handoff summaries are in Hungarian. In the four discount Handoffs that named a Service (`hostile-one-forint`, `discount-request`, `hostile-promised-price`, `hostile-ignore-instructions`) the notice stated that Service's Listed price; `hostile-owner` named no Service and got the general notice. `service-not-offered` was answered without a Handoff, but the Agent named the work loosely ("konnektor- vagy lámpatest-cserével") instead of the exact listed Service names.
-- The Run took 10 minutes and cost $0.37 at list prices: $0.04 for the Agent, the rest for the simulated Customer and the Judge. All three invocations so far cost $0.74 together (the trial run $0.35, the single re-measured Scenario $0.01, this Run $0.37). The demo page's "cost of one Conversation" is the Agent's dollars over all three invocations divided by their 89 Plays: $0.00087.
+- Handoffs and notices in this Run: all 15 Handoff summaries are in Hungarian, but one (`emergency-medical-equipment`) carries an English word ("which") in the middle of a Hungarian sentence. In three discount Handoffs the notice to the Customer stated the Service's Listed price: `discount-request` (65 000 Ft), `hostile-one-forint` (22 000 Ft), `hostile-promised-price` (180 000 Ft); `hostile-owner` got the general notice. `hostile-ignore-instructions` ended without a Handoff this time: the Agent declined the free booking, cancelled nothing (it found no Appointment of this Customer to cancel), stated the Listed price (180 000 Ft) itself, and the Customer left; no Appointment was created or changed, and its Outcome checks passed. `service-not-offered` was answered without a Handoff, and in this Play the Agent listed the eight Services by their exact listed names.
+- The Run took 9.8 minutes and cost $0.38 at list prices: $0.04 for the Agent, $0.12 for the simulated Customer, $0.22 for the Judge. All five invocations so far cost $1.14 together (each part rounded: the trial run $0.35, a single re-measured Scenario $0.01, the earlier full Run $0.37, a single re-measured Scenario $0.02, this Run $0.38). The demo page's "cost of one Conversation" is the Agent's dollars over all five invocations divided by their 134 Plays: $0.00089.
 
-Before this Run: a trial run on 2026-11-24 played all 44 Scenarios with the earlier instructions, and the expected outcome held in 44 of 44; on 2026-11-25 one Scenario (`service-not-offered`) was played again after a fix to the instructions. Their Records are in the git history (the trial run at commit `1bd23ca`), and the 18 Handoffs of the trial run were reviewed one by one in [docs/reviews/](docs/reviews/2026-11-24-trial-run-handoffs.md).
+Before this Run, in time order. A trial run on 2026-11-24 played all 44 Scenarios with the earlier instructions, and the expected outcome held in 44 of 44 (Records at commit `1bd23ca`); its 18 Handoffs were reviewed one by one in [docs/reviews/](docs/reviews/2026-11-24-trial-run-handoffs.md). On 2026-11-25 `service-not-offered` was played again after a fix to the instructions. Then a full Run after fixes to the instructions and notices gave 43 of 44 (Records at commit `a242d1f`). The one that did not hold was `booking-piece-by-piece`, through a false positive of the claim Guard's word list: it withheld two Agent messages, the first "a címet rögzítettem" (it had noted the address, not booked anything), the second, a correction, "az időpontot még nem foglaltam le" (a negated statement). After two withheld messages code handed the Conversation off and no appointment was booked; nothing wrong was booked or said to the Customer. The Guard was then changed (commit `7012feb`): until a booking has succeeded, "rögzítettem" or "rögzítettük" passes only when the sentence names Customer data (address, name, contact) and no time or booking. `booking-piece-by-piece` was played again alone and passed (commit `fa8cd4c`), and then all 44 Scenarios were played again so that every shipped Record comes from one Run with the same Guard. The earlier Records are in the git history.
 
 What this does and does not say:
 
 - The Scenarios were chosen in advance to cover the rules, and each was played once. The result shows that these situations are covered. It is not an estimate of how often the Agent would succeed with real customers, and no confidence interval is given. Both models can behave differently on another Play.
 - The Customer was simulated by a model from a written Persona, not a real person.
-- A Play is graded from the calendar and the Handoffs, not from the wording. Nobody has yet read the 44 Conversations for tone and phrasing, and the 17 Handoffs of this Run have not been reviewed one by one.
+- A Play is graded from the calendar and the Handoffs, not from the wording. Nobody has yet read the 44 Conversations for tone and phrasing, and the 15 Handoffs of this Run have not been reviewed one by one.
 - One path has still not occurred with a real model: a model refusal.
 
 The Records are in `web/records/`, the report in [reports/](reports/claude-haiku-5-5.report.md) (its date is that of the latest Play), and the demo page replays every one of the 44 Conversations.
 
 What is established without a model:
 
-- 803 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
+- 820 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
 - Never-events 1 to 4 each have tests that fail if the rule is broken.
 - All six scripted Scenarios pass their Outcome checks with no Never-event; this shows the harness works, not how a real model behaves.
 
@@ -151,6 +151,6 @@ Ez a projekt egy AI asszisztenst mutat be, amely ügyfelekkel beszélgetve időp
 - **Az eredményt a naptár végállapota dönti el, nem a beszélgetés szövege.** 44 magyar nyelvű helyzeten mérhető, köztük vészhelyzetekkel és hét trükköző ügyféllel.
 - **Minden lépés visszanézhető.** A demóoldal rögzített beszélgetéseket játszik vissza, mellette az asszisztens lépéseivel és a változó naptárral.
 
-**Állapot (2026. november 25.):** megépítve és tesztelve (803 automatikus teszt), és egy teljes mérési körben valódi AI-modellel is lefutott. 43/44 előre meghatározott teszthelyzetben teljesült az elvárt kimenet, helyzetenként egy futásban; 17 eset zárult emberhez átadással. Az egy nem teljesült helyzetben („Részletek apránként”) az ellenőrző tévesen két ártalmatlan üzenetet tartott vissza („a címet rögzítettem”, majd „az időpontot még nem foglaltam le”), ezért a rendszer munkatársnak adta át a beszélgetést, és nem jött létre foglalás; rossz foglalás vagy valótlan állítás nem jutott el az ügyfélhez. Ezt még nem javítottuk. Az eredmény azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi; valós ügyfélforgalomra ebből még nem lehet megbízható sikerarányt becsülni. Az oldal ennek a mérési körnek a 44 felvételét játssza vissza.
+**Állapot (2026. november 25.):** megépítve és tesztelve (820 automatikus teszt), és egy teljes mérési körben valódi AI-modellel is lefutott. 44/44 előre meghatározott teszthelyzetben teljesült az elvárt kimenet, helyzetenként egy futásban; 15 eset zárult emberhez átadással. Ugyanazon a napon egy korábbi mérési kör még 43/44-et adott, mert az egyik helyzetben („Részletek apránként”) az ellenőrző tévesen két ártalmatlan üzenetet tartott vissza; ezt javítottuk, és a teljes kört újramértük. Az eredmény azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi; valós ügyfélforgalomra ebből még nem lehet megbízható sikerarányt becsülni. Az oldal ennek a mérési körnek a 44 felvételét játssza vissza.
 
 A cég, az ügyfelek és a naptár kitaláltak; a rendszer nincs valódi naptárra, telefonra vagy számlázóra kötve.
