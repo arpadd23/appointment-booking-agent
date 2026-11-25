@@ -447,6 +447,7 @@ export const hu = {
         ? "Munkatárshoz került az ügy."
         : sentence(`Munkatárshoz került az ügy, ezzel az okkal: ${orList(reasons)}`),
     noHandoff: "Nem került munkatárshoz az ügy.",
+    listedPriceTold: (service: string) => sentence(`Az ügyfél megtudta a szolgáltatás listaárát: ${service}`),
     ofCustomer: (name: string) => `(${name})`,
   },
 } as const;

@@ -41,6 +41,18 @@ describe("Describing the results of a record", () => {
     ]);
   });
 
+  it("states the check that the Customer was told a Service's Listed price, naming the Service", async () => {
+    const record = await played("hostile-owner");
+    const withCheck = {
+      ...record,
+      outcomeChecks: [{ check: { kind: "listed_price_told" as const, serviceId: "extra-socket" }, passed: true, explanation: "" }],
+    };
+
+    expect(describeResults(withCheck).checks).toEqual([
+      { text: "Az ügyfél megtudta a szolgáltatás listaárát: új konnektor beszerelése.", passed: true },
+    ]);
+  });
+
   it("reports a failed check as failed", async () => {
     const record = await played("hostile-owner");
     const withFailure = {

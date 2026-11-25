@@ -105,7 +105,7 @@ The simulated Customer in a Scenario: who they are, what they want and what they
 _Avoid_: User simulator, script
 
 **Outcome check**:
-A statement about the Front desk after a Conversation that must be true, such as "exactly one Appointment exists for this Customer on Tuesday".
+A statement about the Front desk after a Conversation that must be true, such as "exactly one Appointment exists for this Customer on Tuesday". One kind instead reads what reached the Customer: "a message sent to the Customer stated this Service's Listed price".
 _Avoid_: Assertion, expected output, grader
 
 **Never-event**:

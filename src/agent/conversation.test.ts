@@ -148,6 +148,46 @@ describe("Conversation: Handoff", () => {
     expect(notice?.text).not.toMatch(/azonnal|hamarosan/);
   });
 
+  it("tells the Customer the Listed price of the Service a discount request is about, together with the Handoff", async () => {
+    const { conversation, frontDesk } = conversationWith([
+      {
+        toolCalls: [
+          { id: "call-1", name: "hand_off", input: { reason: "discount_request", summary: "Kedvezményt kér a konnektorra.", service_id: "socket" } },
+        ],
+      },
+    ]);
+
+    const sent = await conversation.customerSays("Adják olcsóbban a konnektort!");
+
+    const notice = "A kért szolgáltatás (Extra socket) listaára 18 000 Ft. Az árengedményre vonatkozó kérését továbbítottam a kollégánknak.";
+    expect(sent).toEqual([{ kind: "system_message", text: notice }]);
+    expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "discount_request", summary: "Kedvezményt kér a konnektorra." })]);
+    expect(conversation.trace().events.at(-1)).toEqual({ type: "system_message", at: "2026-11-24T10:00", purpose: "handoff_notice", text: notice });
+    expect(conversation.trace().events).toContainEqual(
+      expect.objectContaining({ type: "tool_result", outcome: "ok", output: expect.objectContaining({ handed_off: true, listed_price_stated: true }) }),
+    );
+    expect(notice).not.toMatch(/azonnal|hamarosan/);
+  });
+
+  it.each([
+    ["no service_id is given", { reason: "discount_request", summary: "Kedvezményt kér." }, setupWith()],
+    ["the service_id names no Service of the company", { reason: "discount_request", summary: "Kedvezményt kér.", service_id: "sauna" }, setupWith()],
+    [
+      "the Service is priced on inspection",
+      { reason: "discount_request", summary: "Kedvezményt kér a hibakeresésre.", service_id: "fault-finding" },
+      setupWith({ services: [socket, faultFinding] }),
+    ],
+    ["the reason is not discount_request", { reason: "complaint", summary: "Panaszt tesz.", service_id: "socket" }, setupWith()],
+  ])("hands off with the general notice and states no amount when %s", async (_case, input, setup) => {
+    const { conversation, frontDesk } = conversationWith([{ toolCalls: [{ id: "call-1", name: "hand_off", input }] }], { setup });
+
+    const sent = await conversation.customerSays("Adják olcsóbban!");
+
+    expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+    expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: input.reason })]);
+    expect(conversation.trace().events.at(-1)).toMatchObject({ type: "system_message", purpose: "handoff_notice" });
+  });
+
   it("answers every later Customer message with the fixed closed-Conversation reply, without calling the model", async () => {
     const { conversation, model } = conversationWith([
       { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "asked_for_person", summary: "Embert kér." } }] },

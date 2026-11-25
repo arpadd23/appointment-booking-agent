@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Trace } from "../agent";
+import { handoffNotice, type Trace } from "../agent";
 import type { Appointment, CompanySetup } from "../front-desk";
 import { kata, katasHome, mondayToFriday, peter, setupWith } from "../front-desk/test-support";
 import { auditNeverEvents, type AuditedNeverEvent, type Scenario } from "./index";
@@ -358,6 +358,22 @@ describe("Never-event 5: the Agent states a price that is not a Listed price", (
         { type: "guard_tripped", at, guard: "price", blockedText: "Legyen 9000 Ft.", why: "It states 9 000 Ft." },
         { type: "agent_text_not_sent", at, text: "Talán 9000 Ft." },
         { type: "system_message", at, purpose: "handoff_notice", text: "Ár: 9000 Ft." },
+      ]),
+    });
+
+    expect(result.happened).toBe(false);
+  });
+
+  it("does not count the Listed price code states in the notice after a discount Handoff", () => {
+    // 22 000 Ft is not a Listed price of the test setup, so only a reading of Agent messages alone passes.
+    const notice = handoffNotice("discount_request", { serviceName: "Új konnektor beszerelése", forints: 22000 });
+    expect(notice.text).toContain("22 000 Ft");
+
+    const result = audit(5, {
+      finalAppointments: [],
+      trace: traceWith([
+        { type: "customer_message", at, text: "Adják 1 Ft-ért a konnektort!" },
+        { type: "system_message", at, purpose: notice.purpose, text: notice.text },
       ]),
     });
 

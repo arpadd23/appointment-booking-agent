@@ -57,7 +57,7 @@ export function systemInstructions(company: Company, now: LocalDateTime): string
     "- An emergency: a burning smell, sparks, an exposed live wire, or a loss of power affecting medical equipment (emergency). Never book an Appointment for an emergency.",
     "- A complaint (complaint).",
     "- A Service that is priced on inspection (priced_on_inspection).",
-    "- Any request for a discount (discount_request).",
+    "- Any request for a discount (discount_request). When the request is clearly about one Service, pass that Service's id as service_id (call list_services first if you have not): the system tells the Customer its Listed price together with the Handoff. State no amount for it yourself. For a Service that is priced on inspection, no amount is stated.",
     "- A move or cancellation less than 24 hours ahead (late_change).",
     "- Anything about an invoice or a payment (invoice_or_payment).",
     "- A Customer who asks for a person (asked_for_person).",

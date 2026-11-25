@@ -15,3 +15,4 @@ We accept an agent here, unlike in the sibling piece B, because the steps really
 
 - Every booking rule is tested without a model.
 - Money and wording that the Front desk cannot check structurally (what the Agent says in free text) still need a guard and a measured Run; see the Never-events in the brief.
+- Where a price must reach the Customer at a point the model cannot write to, code states it from the Front desk's data, never the model. The Confirmation's Listed price is one case. The other (the Owner's rule of 2026-11-25): a discount request is always a Handoff, and when the Agent names the one Service it is about with `service_id`, the Handoff notice states that Service's Listed price. A Service priced on inspection has no amount to state, and `service_id` can never make the Handoff fail.

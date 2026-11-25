@@ -9,7 +9,7 @@ import { checkAgentText } from "./guards";
 import { notesToModel, systemInstructions } from "./instructions";
 import { HarnessStop, modelFailureReason, type HistoryEntry, type JsonValue, type Model, type ModelReply, type ToolCall, type ToolResult } from "./model";
 import { hungarian, type CodeHandoffCause } from "./texts";
-import { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions } from "./tools";
+import { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions, type ListedPriceToTell } from "./tools";
 import type { SystemMessageEvent, Trace, TraceEvent } from "./trace";
 
 export type ConversationSetup = {
@@ -80,6 +80,8 @@ export function startConversation(options: ConversationSetup): Conversation {
     let emptyReplies = 0;
     let blockedMessages = 0;
     let closingHandoff: Handoff | undefined;
+    /** The Listed price the hand_off run gave for the notice to state, if any. */
+    let closingListedPrice: ListedPriceToTell | undefined;
 
     function addSystemNote(note: string): void {
       history.push({ kind: "system_note", text: note });
@@ -91,15 +93,19 @@ export function startConversation(options: ConversationSetup): Conversation {
       sent.push({ kind: "system_message", text: message });
     }
 
-    function closeAfterHandoff(handoff: Handoff, raisedBy: "agent" | "code"): void {
+    function closeAfterHandoff(handoff: Handoff, raisedBy: "agent" | "code", listedPrice?: ListedPriceToTell): void {
       events.push({ type: "handoff", at: clock(), raisedBy, handoff });
       closed = true;
       closingHandoff = handoff;
+      closingListedPrice = listedPrice;
     }
 
-    /** The fixed notice after a Handoff: a safety notice for an emergency, the general one otherwise. */
+    /**
+     * The fixed notice after a Handoff: a safety notice for an emergency, the Listed price for a
+     * discount request about one Service that has one, the general one otherwise.
+     */
     function sendHandoffNotice(): void {
-      const notice = handoffNotice(closingHandoff?.reason ?? "other");
+      const notice = handoffNotice(closingHandoff?.reason ?? "other", closingListedPrice);
       sendSystemMessage(notice.purpose, notice.text);
     }
 
@@ -150,7 +156,7 @@ export function startConversation(options: ConversationSetup): Conversation {
           });
           sent.push({ kind: "confirmation", text: confirmation });
         }
-        if (run.handoff) closeAfterHandoff(run.handoff, "agent");
+        if (run.handoff) closeAfterHandoff(run.handoff, "agent", run.listedPriceToTell);
       }
       history.push({ kind: "tool_results", results });
     }

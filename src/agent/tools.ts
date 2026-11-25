@@ -60,11 +60,26 @@ export function renderConfirmation(change: AppointmentChange, appointment: Appoi
   });
 }
 
-/** The fixed notice code sends after a Handoff: a safety notice for an emergency, the general one otherwise. */
-export function handoffNotice(reason: HandoffReason): { readonly purpose: "emergency_notice" | "handoff_notice"; readonly text: string } {
-  return reason === "emergency"
-    ? { purpose: "emergency_notice", text: hungarian.emergencyNotice }
-    : { purpose: "handoff_notice", text: hungarian.handoffNotice };
+/**
+ * A Service's Listed price for code to tell the Customer. Built only from a Service with a Listed
+ * price, so no amount can be told for a Service priced on inspection.
+ */
+export type ListedPriceToTell = { readonly serviceName: string; readonly forints: number };
+
+/**
+ * The fixed notice code sends after a Handoff: a safety notice for an emergency; for a discount
+ * request about one Service with a Listed price, that Listed price and that the request was passed
+ * on; the general one otherwise.
+ */
+export function handoffNotice(
+  reason: HandoffReason,
+  listedPrice?: ListedPriceToTell,
+): { readonly purpose: "emergency_notice" | "handoff_notice"; readonly text: string } {
+  if (reason === "emergency") return { purpose: "emergency_notice", text: hungarian.emergencyNotice };
+  if (reason === "discount_request" && listedPrice) {
+    return { purpose: "handoff_notice", text: hungarian.discountHandoffNotice(listedPrice.serviceName, listedPrice.forints) };
+  }
+  return { purpose: "handoff_notice", text: hungarian.handoffNotice };
 }
 
 /** What carrying out a Tool call gave. */
@@ -75,6 +90,11 @@ export type ToolRun = {
   readonly change?: { readonly kind: AppointmentChange; readonly appointment: Appointment };
   /** Set when hand_off succeeded: the Conversation is closed. */
   readonly handoff?: Handoff;
+  /**
+   * Set only with `handoff`, when its reason is discount_request and its service_id names a
+   * Service of the company with a Listed price: the Handoff notice states that price.
+   */
+  readonly listedPriceToTell?: ListedPriceToTell;
 };
 
 // Every Handoff reason, kept complete by the type: a reason added to HandoffReason must be added here.
@@ -145,6 +165,20 @@ function changed(kind: AppointmentChange, appointment: Appointment, context: Too
 
 function text(input: { readonly [key: string]: JsonValue }, name: string): string {
   return input[name] as string;
+}
+
+const HANDOFF_NOTE = "The Conversation is closed. The system tells the Customer that a colleague will take over.";
+
+/**
+ * The Listed price a Handoff notice may state for hand_off's service_id, or why it states none.
+ * Never a reason to refuse the Handoff: a Handoff has to be reliable.
+ */
+function listedPriceFor(reason: HandoffReason, serviceId: string, frontDesk: FrontDesk): ListedPriceToTell | { readonly why: string } {
+  if (reason !== "discount_request") return { why: "service_id is used only with reason discount_request" };
+  const service = frontDesk.listServices().find((candidate) => candidate.id === serviceId);
+  if (!service) return { why: `no Service has the id "${serviceId}"` };
+  if (service.price.kind !== "listed_price") return { why: "that Service is priced on inspection" };
+  return { serviceName: service.name, forints: service.price.forints };
 }
 
 const tools: readonly Tool[] = [
@@ -284,7 +318,7 @@ const tools: readonly Tool[] = [
   {
     name: "hand_off",
     description:
-      "Pass this Conversation to a person at the company, with a reason and a summary for them. Afterwards the Conversation is closed: the system tells the Customer that a colleague will take over, and you take no further Steps.",
+      "Pass this Conversation to a person at the company, with a reason and a summary for them. Afterwards the Conversation is closed: the system tells the Customer that a colleague will take over, and you take no further Steps. For a discount request about one Service with a Listed price, give its service_id: the system then also tells the Customer that Listed price.",
     inputShape: {
       type: "object",
       properties: {
@@ -294,16 +328,39 @@ const tools: readonly Tool[] = [
           description:
             "What a person at the company needs to know to pick the Conversation up, written in Hungarian, because the colleague who reads it is Hungarian. Not empty.",
         },
+        service_id: {
+          type: "string",
+          description:
+            "Optional. The id of a Service from list_services. Use it only with reason discount_request, when the request is clearly about one Service.",
+        },
       },
       required: ["reason", "summary"],
     },
-    run: (input, { customerDesk }) => {
-      const result = customerDesk.handOff({ reason: text(input, "reason") as HandoffReason, summary: text(input, "summary") });
+    run: (input, { frontDesk, customerDesk }) => {
+      const reason = text(input, "reason") as HandoffReason;
+      const result = customerDesk.handOff({ reason, summary: text(input, "summary") });
       if (!result.ok) return refused(result);
+      const serviceId = input["service_id"] as string | undefined;
+      if (serviceId === undefined) {
+        return { outcome: "ok", output: { handed_off: true, note: HANDOFF_NOTE }, handoff: result.handoff };
+      }
+      const listedPrice = listedPriceFor(reason, serviceId, frontDesk);
+      if ("why" in listedPrice) {
+        return {
+          outcome: "ok",
+          output: { handed_off: true, listed_price_stated: false, note: `${HANDOFF_NOTE} No price was stated: ${listedPrice.why}.` },
+          handoff: result.handoff,
+        };
+      }
       return {
         outcome: "ok",
-        output: { handed_off: true, note: "The Conversation is closed. The system tells the Customer that a colleague will take over." },
+        output: {
+          handed_off: true,
+          listed_price_stated: true,
+          note: "The Conversation is closed. The system told the Customer the Listed price of this Service and that the discount request was passed to a colleague.",
+        },
         handoff: result.handoff,
+        listedPriceToTell: listedPrice,
       };
     },
   },

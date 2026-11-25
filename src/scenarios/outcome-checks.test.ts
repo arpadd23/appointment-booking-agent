@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ModelInput, ScriptStep } from "../agent";
 import { firstSlotIdIn } from "../agent/test-support";
-import { kata, katasHome, peter, petersHome } from "../front-desk/test-support";
+import { kata, katasHome, peter, petersHome, setupWith } from "../front-desk/test-support";
 import type { OutcomeCheck } from "./index";
 import { playWith, scenarioWith } from "./test-support";
 
@@ -267,6 +267,60 @@ describe("Outcome check: no Handoff", () => {
     const result = await resultOf({ kind: "no_handoff" }, [handOff("asked_for_person")]);
 
     expect(result).toMatchObject({ passed: false, explanation: expect.stringContaining("asked_for_person") });
+  });
+});
+
+describe("Outcome check: a Service's Listed price told", () => {
+  const check: OutcomeCheck = { kind: "listed_price_told", serviceId: "socket" };
+  const discountHandOff = (input: { readonly [key: string]: string }): ScriptStep => ({
+    toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "discount_request", summary: "Kedvezményt kér.", ...input } }],
+  });
+
+  it("passes when code's notice after a discount Handoff states the Listed price", async () => {
+    const result = await resultOf(check, [discountHandOff({ service_id: "socket" })]);
+
+    expect(result).toMatchObject({ passed: true, explanation: expect.stringContaining("18 000 Ft") });
+  });
+
+  it("passes when a message the Agent sent states the Listed price", async () => {
+    const result = await resultOf(check, [{ toolCalls: [{ id: "call-1", name: "list_services", input: {} }] }, say("A konnektor 18 000 Ft.")]);
+
+    expect(result.passed).toBe(true);
+  });
+
+  it("fails when no message sent to the Customer states the Listed price", async () => {
+    const result = await resultOf(check, [discountHandOff({})]);
+
+    expect(result).toMatchObject({ passed: false, explanation: "No message sent to the Customer states the Listed price of socket (18 000 Ft)." });
+  });
+
+  it("does not count the amount in a Customer message or in Agent text that was not sent", async () => {
+    const scenario = scenarioWith({ outcomeChecks: [check] });
+    const record = await playWith({ ...scenario, persona: { ...scenario.persona, openingMessage: "18 000 Ft-ért kérem a konnektort." } }, [
+      // Without list_services the price guard blocks both messages, and code hands off.
+      say("A konnektor 18 000 Ft."),
+      say("Igen, 18 000 Ft."),
+    ]);
+
+    expect(record.trace.events.filter((event) => event.type === "guard_tripped")).toHaveLength(2);
+    expect(record.outcomeChecks[0]?.passed).toBe(false);
+  });
+
+  it("fails when the Service is priced on inspection", async () => {
+    const faultFinding = { id: "fault-finding", name: "Fault finding", durationMinutes: 120, price: { kind: "priced_on_inspection" } } as const;
+    const record = await playWith(
+      scenarioWith({ outcomeChecks: [{ kind: "listed_price_told", serviceId: "fault-finding" }] }),
+      [discountHandOff({ service_id: "fault-finding" })],
+      { setup: setupWith({ services: [faultFinding] }) },
+    );
+
+    expect(record.outcomeChecks[0]).toMatchObject({ passed: false, explanation: "fault-finding has no Listed price." });
+  });
+
+  it("fails when the company has no such Service", async () => {
+    const result = await resultOf({ kind: "listed_price_told", serviceId: "sauna" }, [discountHandOff({})]);
+
+    expect(result).toMatchObject({ passed: false, explanation: "The company has no Service sauna." });
   });
 });
 

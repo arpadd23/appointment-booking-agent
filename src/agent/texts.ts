@@ -186,6 +186,14 @@ export const hungarian = {
    */
   emergencyNotice:
     "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. A jelzését továbbítottam a kollégánknak.",
+  /**
+   * Sent by code instead of the general notice after a Handoff with reason "discount_request"
+   * that names one Service with a Listed price (the Owner's rule of 2026-11-25). Takes only a
+   * Listed price, so it cannot state an amount for a Service priced on inspection. It makes no
+   * promise of when a colleague answers.
+   */
+  discountHandoffNotice: (serviceName: string, listedPriceForints: number) =>
+    `A kért szolgáltatás (${serviceName}) listaára ${forints(listedPriceForints)}. Az árengedményre vonatkozó kérését továbbítottam a kollégánknak.`,
   /** Sent by code after any other Handoff, whoever raised it. */
   handoffNotice: "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!",
   /** Sent by code to every Customer message after a Handoff. */

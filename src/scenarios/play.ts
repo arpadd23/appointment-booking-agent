@@ -65,14 +65,16 @@ export async function playScenario(options: PlayOptions): Promise<ScenarioRecord
 
   const finalAppointments = frontDesk.appointments();
   const handoffs = frontDesk.handoffs();
+  const trace = conversation.trace();
   const outcomeChecks = evaluateOutcomeChecks(scenario.outcomeChecks, {
     contact: normaliseContact(scenario.contact),
     startingAppointments,
     finalAppointments,
     handoffs,
+    services: frontDesk.listServices(),
+    messagesSent: trace.events.flatMap((event) => (event.type === "agent_message" || event.type === "system_message" ? [event.text] : [])),
   });
 
-  const trace = conversation.trace();
   const neverEvents = auditNeverEvents({
     setup,
     scenario,

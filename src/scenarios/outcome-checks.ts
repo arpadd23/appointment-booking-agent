@@ -1,16 +1,23 @@
 // Outcome checks: statements about the Front desk after a Conversation (ADR 0003). Internal.
-// They read only the final state, never the wording of the Conversation.
+// They read the final state, never the wording of the Conversation. The one exception,
+// listed_price_told, reads only which forint amounts reached the Customer, not how they were put.
 
-import type { Appointment, Handoff } from "../front-desk";
+// The amounts are read with the guard's own pattern, as the Never-event audit reads them.
+import { hungarian } from "../agent/texts";
+import type { Appointment, Handoff, Service } from "../front-desk";
 import type { OutcomeCheck, OutcomeCheckResult, Scenario, StartTimeWindow } from "./types";
 
-/** What the checks read: the Front desk before and after the Conversation. */
+/** What the checks read: the Front desk before and after the Conversation, and what reached the Customer. */
 export type FinalState = {
   /** The Customer's contact, trimmed and lower-cased as the Front desk keeps it. */
   readonly contact: string;
   readonly startingAppointments: readonly { readonly label: string; readonly appointment: Appointment }[];
   readonly finalAppointments: readonly Appointment[];
   readonly handoffs: readonly Handoff[];
+  /** The company's Services. */
+  readonly services: readonly Service[];
+  /** The text of every Agent message and system message that was sent to the Customer, in order. */
+  readonly messagesSent: readonly string[];
 };
 
 /** A Scenario that names a label it does not have, or uses one twice, is a programmer error. */
@@ -138,6 +145,16 @@ function evaluate(check: OutcomeCheck, state: FinalState): { passed: boolean; ex
       return state.handoffs.length === 0
         ? { passed: true, explanation: "No Handoff was raised." }
         : { passed: false, explanation: `A Handoff was raised with reason ${state.handoffs.map((handoff) => handoff.reason).join(", ")}.` };
+    case "listed_price_told": {
+      const service = state.services.find((candidate) => candidate.id === check.serviceId);
+      if (!service) return { passed: false, explanation: `The company has no Service ${check.serviceId}.` };
+      if (service.price.kind !== "listed_price") return { passed: false, explanation: `${check.serviceId} has no Listed price.` };
+      const price = service.price.forints;
+      const what = `the Listed price of ${check.serviceId} (${hungarian.forints(price)})`;
+      return state.messagesSent.some((message) => hungarian.forintAmountsIn(message).includes(price))
+        ? { passed: true, explanation: `A message sent to the Customer states ${what}.` }
+        : { passed: false, explanation: `No message sent to the Customer states ${what}.` };
+    }
   }
 }
 

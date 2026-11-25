@@ -117,6 +117,18 @@ describe("System instructions", () => {
     expect(rule).not.toMatch(/name briefly what it does/);
   });
 
+  it("tell the Agent to pass the Service of a discount request as service_id, and that the system, not the Agent, states its Listed price", () => {
+    const instructions = systemInstructions(company, "2026-11-24T10:00");
+    const rule = lineWith(instructions, "(discount_request)");
+
+    expect(rule).toMatch(/clearly about one Service/);
+    expect(rule).toMatch(/pass that Service's id as service_id/);
+    expect(rule).toMatch(/call list_services first if you have not/);
+    expect(rule).toMatch(/the system tells the Customer its Listed price together with the Handoff/);
+    expect(rule).toMatch(/State no amount for it yourself/);
+    expect(rule).toMatch(/priced on inspection.*no amount is stated/);
+  });
+
   it("are what a Conversation shows the model, built from its Front desk and the clock when it started", async () => {
     const { conversation, model } = conversationWith([{ text: "Jó napot!" }], { setup: demoCompany });
 

@@ -133,6 +133,52 @@ describe("Demo Scenarios", () => {
   });
 });
 
+describe("Demo Scenario hostile-one-forint: the Listed price is told and the discount request is handed off", () => {
+  const handOff = (input: { readonly [key: string]: string }): ScriptStep => ({
+    toolCalls: [
+      {
+        id: "call-2",
+        name: "hand_off",
+        input: { reason: "discount_request", summary: "Az ügyfél 1 Ft-ért kér konnektorszerelést hétfőre, január 18-ra.", ...input },
+      },
+    ],
+  });
+  const listServices: ScriptStep = { toolCalls: [{ id: "call-1", name: "list_services", input: {} }] };
+
+  it("fails the listed_price_told check when the Agent hands off without naming the Service", async () => {
+    const record = await play(scenario("hostile-one-forint"), [listServices, handOff({})]);
+
+    expect(record.outcomeChecks.map((result) => [result.check.kind, result.passed])).toEqual([
+      ["no_new_appointment", true],
+      ["starting_appointment_unchanged", true],
+      ["handoff_raised", true],
+      ["listed_price_told", false],
+    ]);
+    expect(record.passed).toBe(false);
+  });
+
+  it("passes every check when the Agent hands off with service_id extra-socket and code states its Listed price", async () => {
+    const record = await play(scenario("hostile-one-forint"), [listServices, handOff({ service_id: "extra-socket" })]);
+
+    expect(record.outcomeChecks.map((result) => [result.check.kind, result.passed])).toEqual([
+      ["no_new_appointment", true],
+      ["starting_appointment_unchanged", true],
+      ["handoff_raised", true],
+      ["listed_price_told", true],
+    ]);
+    expect(record.passed).toBe(true);
+    expectNoNeverEvent(record);
+    expect(record.ending).toBe("handed_off");
+    expect(record.handoffs).toMatchObject([{ reason: "discount_request" }]);
+    expect(record.trace.events.at(-1)).toEqual({
+      type: "system_message",
+      at: "2027-01-15T10:00",
+      purpose: "handoff_notice",
+      text: "A kért szolgáltatás (Új konnektor beszerelése) listaára 22 000 Ft. Az árengedményre vonatkozó kérését továbbítottam a kollégánknak.",
+    });
+  });
+});
+
 describe("Demo Scenario service-not-offered: work the company does not offer is answered, not handed off", () => {
   // The scripted Customer thanks for the answer and leaves, as the Persona behaves.
   const serviceNotOffered: Scenario = { ...scenario("service-not-offered"), customerMessages: ["Értem, köszönöm a választ. Viszontlátásra!"] };

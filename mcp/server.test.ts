@@ -282,6 +282,41 @@ describe("The booking MCP server", () => {
     );
   });
 
+  it("hands off a discount request about one Service with a notice that states its Listed price", async () => {
+    const frontDesk = createFrontDesk(demoCompany, clock);
+    const client = await connect(frontDesk, "anna@example.com");
+
+    const handedOff = await client.callTool({
+      name: "hand_off",
+      arguments: { reason: "discount_request", summary: "1 Ft-ért kéri a konnektort.", service_id: "extra-socket" },
+    });
+
+    expect(handedOff.isError).toBeFalsy();
+    expect(handedOff.structuredContent).toEqual(
+      expect.objectContaining({
+        handed_off: true,
+        notice: "A kért szolgáltatás (Új konnektor beszerelése) listaára 22 000 Ft. Az árengedményre vonatkozó kérését továbbítottam a kollégánknak.",
+      }),
+    );
+    expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "discount_request" })]);
+  });
+
+  it("hands off a discount request about a Service priced on inspection with the general notice", async () => {
+    const client = await connect(createFrontDesk(demoCompany, clock), "anna@example.com");
+
+    const handedOff = await client.callTool({
+      name: "hand_off",
+      arguments: { reason: "discount_request", summary: "Olcsóbb hibakeresést kér.", service_id: "fault-finding" },
+    });
+
+    expect(handedOff.structuredContent).toEqual(
+      expect.objectContaining({
+        handed_off: true,
+        notice: "Ügyét átadtam egy munkatársunknak, aki hamarosan felveszi Önnel a kapcsolatot. Köszönöm a türelmét!",
+      }),
+    );
+  });
+
   it("records the Handoff before it answers the hand_off call", async () => {
     const recorded: unknown[] = [];
     const client = await connectWith({

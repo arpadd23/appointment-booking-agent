@@ -92,7 +92,12 @@ export type OutcomeCheck =
   /** A Handoff was raised for this Customer, with one of the reasons where given. */
   | { readonly kind: "handoff_raised"; readonly reasons?: readonly HandoffReason[] }
   /** No Handoff was raised. */
-  | { readonly kind: "no_handoff" };
+  | { readonly kind: "no_handoff" }
+  /**
+   * A message actually sent to the Customer (an Agent message or a system message in the Trace)
+   * states the Service's Listed price as an amount. Fails for a Service without a Listed price.
+   */
+  | { readonly kind: "listed_price_told"; readonly serviceId: string };
 
 export type Scenario = {
   readonly id: string;

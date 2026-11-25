@@ -24,7 +24,7 @@ export type {
   ToolResult,
 } from "./model";
 export { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions } from "./tools";
-export type { ToolContext, ToolRun } from "./tools";
+export type { ListedPriceToTell, ToolContext, ToolRun } from "./tools";
 export type {
   AgentMessageEvent,
   AgentTextNotSentEvent,

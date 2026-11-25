@@ -57,6 +57,8 @@ function checkText(record: ScenarioRecord, check: OutcomeCheck): string {
       return hu.outcomeChecks.handoffRaised((check.reasons ?? []).map((reason) => hu.handoffReasons[reason]));
     case "no_handoff":
       return hu.outcomeChecks.noHandoff;
+    case "listed_price_told":
+      return hu.outcomeChecks.listedPriceTold(serviceName(record, check.serviceId));
   }
 }
 
