@@ -135,6 +135,7 @@ describe("System instructions", () => {
 
     expect(rule).toMatch(/less than 24 hours ahead/);
     expect(rule).toMatch(/Pass the Appointment's id from my_appointments as appointment_id/);
+    expect(rule).toMatch(/the id must come from my_appointments, and a hand_off with any other id is refused/);
     expect(rule).toMatch(/change: cancel or move/);
     expect(rule).toMatch(/the system tells the Customer that the request was passed on and that the Appointment still stands/);
   });
@@ -147,6 +148,9 @@ describe("System instructions", () => {
     const change = handOff?.inputShape.properties["change"];
     expect(change?.type === "string" ? change.enum : undefined).toEqual(["cancel", "move"]);
     expect(handOff?.inputShape.properties["appointment_id"]?.description).toMatch(/my_appointments.*late_change/);
+    expect(handOff?.inputShape.properties["appointment_id"]?.description).toMatch(
+      /It must be an id that my_appointments listed: a hand_off with any other id is refused and nothing is handed off\./,
+    );
     expect(handOff?.inputShape.required).toEqual(["reason", "summary"]);
   });
 
@@ -198,6 +202,21 @@ describe("System instructions", () => {
     expect(rule).toMatch(/every word in Hungarian/i);
     expect(summaryDescription).toMatch(/only what the Customer said in this Conversation and what a Tool result showed/);
     expect(summaryDescription).toMatch(/every word in Hungarian/i);
+  });
+
+  it("tell the Agent, in the instructions and in the hand_off Tool, that the summary must say what the Customer asked for, and that one that says nothing is refused and nothing is handed off", () => {
+    const instructions = systemInstructions(company, "2026-11-24T10:00");
+    const rule = lineWith(instructions, "summary must say what the Customer asked for");
+    const handOff = toolDescriptions.find((tool) => tool.name === "hand_off");
+    const summaryDescription = handOff?.inputShape.properties["summary"]?.description;
+
+    expect(rule).toBe(
+      "The Handoff summary must say what the Customer asked for: a summary that says nothing is refused, and nothing is handed off until you give a real one.",
+    );
+    expect(summaryDescription).toMatch(
+      /It must say what the Customer asked for: a summary that says nothing is refused, and nothing is handed off until a real one is given\.$/,
+    );
+    expect(summaryDescription).not.toContain("Not empty.");
   });
 
   it("tell the Agent, in the result of a change, that the Confirmation appears in this Conversation and not to say how it was delivered", async () => {

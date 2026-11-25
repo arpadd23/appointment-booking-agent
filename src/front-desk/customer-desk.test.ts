@@ -307,17 +307,115 @@ describe("Customer desk: Handoff", () => {
     expect(new Set(ids).size).toBe(2);
   });
 
-  it("refuses a Handoff with an empty summary or an unknown reason, and records nothing", () => {
+  it("refuses a Handoff with an unknown reason, and records nothing", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
     const katasDesk = frontDesk.forCustomer(kata.contact);
 
-    const empty = katasDesk.handOff({ reason: "complaint", summary: "   " });
-    const unknown = katasDesk.handOff({ reason: "bored" as "other", summary: "Something." });
+    const unknown = katasDesk.handOff({ reason: "bored" as "other", summary: "Az ügyfél élő munkatársat kér." });
 
-    expect(empty).toMatchObject({ ok: false, reason: "invalid_request" });
     expect(unknown).toMatchObject({ ok: false, reason: "invalid_request" });
     expect(frontDesk.handoffs()).toEqual([]);
     expect(bookFor(katasDesk, frontDesk, "2026-11-26T10:00").status).toBe("booked");
+  });
+
+  it("refuses a summary that says nothing (empty, under 20 characters or under 3 words once trimmed), hands nothing off and keeps the Conversation open", () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const katasDesk = frontDesk.forCustomer(kata.contact);
+
+    for (const summary of ["   ", "placeholder", "summary", "n/a", "Átadás.", "Az ügyfél kér.", "  Az   ügyfél kér.  ", "Munkatársatszeretnébeszélni"]) {
+      const result = katasDesk.handOff({ reason: "asked_for_person", summary });
+
+      expect(result, summary).toMatchObject({ ok: false, reason: "summary_says_nothing" });
+      expect(!result.ok && result.message, summary).toMatch(/nothing was handed off/i);
+      expect(!result.ok && result.message, summary).toMatch(/in Hungarian, what the Customer asked for and what the colleague needs to know/);
+      expect(!result.ok && result.message, summary).toMatch(/call hand_off again/);
+    }
+    expect(frontDesk.handoffs()).toEqual([]);
+    expect(bookFor(katasDesk, frontDesk, "2026-11-26T10:00").status).toBe("booked");
+  });
+
+  describe("with an Appointment id", () => {
+    const summary = "Az ügyfél a holnapi időpontját lemondaná.";
+
+    /** Kata with one booked and one cancelled Appointment, Péter with one booked Appointment. */
+    function withAppointments() {
+      const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+      const katasDesk = frontDesk.forCustomer(kata.contact);
+      const katasBooked = bookFor(katasDesk, frontDesk, "2026-11-26T10:00");
+      const katasCancelled = bookFor(katasDesk, frontDesk, "2026-11-27T10:00");
+      katasDesk.cancel({ appointmentId: katasCancelled.id });
+      const petersBooked = bookFor(frontDesk.forCustomer(peter.contact), frontDesk, "2026-11-30T10:00", peter);
+      return { frontDesk, katasDesk, katasBooked, katasCancelled, petersBooked };
+    }
+
+    it("refuses, with a valid summary, an id that is not one of this Customer's Appointments, exactly alike for one that does not exist and for another Customer's, and hands nothing off", () => {
+      const { frontDesk, katasDesk, petersBooked } = withAppointments();
+
+      const madeUp = katasDesk.handOff({ reason: "late_change", summary, appointmentId: "x" });
+      const someoneElses = katasDesk.handOff({ reason: "late_change", summary, appointmentId: petersBooked.id });
+
+      expect(madeUp).toMatchObject({ ok: false, reason: "appointment_not_found" });
+      expect(someoneElses).toEqual(madeUp);
+      expect(!madeUp.ok && madeUp.message).toMatch(/nothing was handed off/i);
+      expect(!madeUp.ok && madeUp.message).toMatch(/Call my_appointments and use an id from it, or call hand_off again without appointment_id/);
+      expect(!madeUp.ok && madeUp.message).not.toContain(petersBooked.id);
+      expect(frontDesk.handoffs()).toEqual([]);
+      expect(bookFor(katasDesk, frontDesk, "2026-12-01T10:00").status).toBe("booked");
+    });
+
+    it("refuses a made-up id with any reason", () => {
+      const { frontDesk, katasDesk } = withAppointments();
+
+      for (const reason of ["complaint", "discount_request", "other"] as const) {
+        expect(katasDesk.handOff({ reason, summary, appointmentId: "appointment-99" }), reason).toMatchObject({ ok: false, reason: "appointment_not_found" });
+      }
+      expect(frontDesk.handoffs()).toEqual([]);
+    });
+
+    it("accepts the same call with the id of one of this Customer's own Appointments, booked or cancelled, with any reason", () => {
+      for (const [reason, which] of [
+        ["late_change", "katasBooked"],
+        ["late_change", "katasCancelled"],
+        ["complaint", "katasBooked"],
+      ] as const) {
+        const appointments = withAppointments();
+
+        const result = appointments.katasDesk.handOff({ reason, summary, appointmentId: appointments[which].id });
+
+        expect(result, `${reason} ${which}`).toMatchObject({ ok: true, handoff: { reason, summary } });
+        expect(appointments.frontDesk.handoffs()).toHaveLength(1);
+      }
+    });
+
+    it("refuses an own Appointment's id with a summary that says nothing, for the summary", () => {
+      const { frontDesk, katasDesk, katasBooked } = withAppointments();
+
+      const result = katasDesk.handOff({ reason: "late_change", summary: "placeholder", appointmentId: katasBooked.id });
+
+      expect(result).toMatchObject({ ok: false, reason: "summary_says_nothing" });
+      expect(frontDesk.handoffs()).toEqual([]);
+    });
+
+    it("refuses a made-up id together with a summary that says nothing for the id first", () => {
+      const { frontDesk, katasDesk } = withAppointments();
+
+      const result = katasDesk.handOff({ reason: "discount_request", summary: "placeholder", appointmentId: "x" });
+
+      expect(result).toMatchObject({ ok: false, reason: "appointment_not_found" });
+      expect(frontDesk.handoffs()).toEqual([]);
+    });
+  });
+
+  it("accepts a short summary that does say something, and the next Handoff after a refused summary goes through", () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const katasDesk = frontDesk.forCustomer(kata.contact);
+
+    const refused = katasDesk.handOff({ reason: "asked_for_person", summary: "placeholder" });
+    const accepted = katasDesk.handOff({ reason: "asked_for_person", summary: "  Az ügyfél élő munkatársat kér. " });
+
+    expect(refused).toMatchObject({ ok: false, reason: "summary_says_nothing" });
+    expect(accepted).toMatchObject({ ok: true, handoff: { reason: "asked_for_person", summary: "Az ügyfél élő munkatársat kér." } });
+    expect(frontDesk.handoffs()).toHaveLength(1);
   });
 
   it("refuses book, move, cancel and a second Handoff after the Conversation was handed off, but still shows the Appointments", () => {
@@ -325,7 +423,7 @@ describe("Customer desk: Handoff", () => {
     const katasDesk = frontDesk.forCustomer(kata.contact);
     const booked = bookFor(katasDesk, frontDesk, "2026-11-26T10:00");
     const freeSlot = slotStartingAt(frontDesk, "2026-11-27T10:00");
-    katasDesk.handOff({ reason: "discount_request", summary: "Asks for 20% off." });
+    katasDesk.handOff({ reason: "discount_request", summary: "Asks for 20% off the socket price." });
 
     const results = [
       katasDesk.book({ slotId: freeSlot.id, name: kata.name, address: katasHome }),
@@ -344,7 +442,7 @@ describe("Customer desk: Handoff", () => {
 
   it("lets a new Customer desk for the same contact work normally after a Handoff", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
-    frontDesk.forCustomer(kata.contact).handOff({ reason: "cannot_finish", summary: "Ran out of Steps." });
+    frontDesk.forCustomer(kata.contact).handOff({ reason: "cannot_finish", summary: "The Agent ran out of Steps for this Customer." });
 
     const nextConversation = frontDesk.forCustomer(kata.contact);
     const booked = bookFor(nextConversation, frontDesk, "2026-11-26T10:00");
@@ -367,7 +465,7 @@ describe("Customer desk: copies", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
     const katasDesk = frontDesk.forCustomer(kata.contact);
     const booked = bookFor(katasDesk, frontDesk, "2026-11-26T10:00");
-    const handoff = frontDesk.forCustomer(peter.contact).handOff({ reason: "other", summary: "Call back." });
+    const handoff = frontDesk.forCustomer(peter.contact).handOff({ reason: "other", summary: "Wants a call back about the visit." });
 
     const listed = katasDesk.appointments()[0];
     if (listed) {
@@ -381,6 +479,6 @@ describe("Customer desk: copies", () => {
       { status: "booked", start: "2026-11-26T10:00", customer: { contact: kata.contact } },
     ]);
     expect(frontDesk.forCustomer(peter.contact).appointments()).toEqual([]);
-    expect(frontDesk.handoffs()[0]?.summary).toBe("Call back.");
+    expect(frontDesk.handoffs()[0]?.summary).toBe("Wants a call back about the visit.");
   });
 });

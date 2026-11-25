@@ -88,6 +88,57 @@ describe("Describing a Step in plain Hungarian", () => {
     expect(steps[1]?.description.result).toBe("A rendszer nem engedte: 24 órán belüli időpontot csak munkatárs módosíthat.");
   });
 
+  it("titles a Handoff sent back because its summary said nothing as an attempt, and only the one that went through as handed off", async () => {
+    const steps = await stepsAtEnd("simple-booking", [
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "complaint", summary: "placeholder" } }] },
+      { toolCalls: [{ id: "call-2", name: "hand_off", input: { reason: "complaint", summary: "Az ügyfél panaszt tesz a legutóbbi munkára." } }] },
+    ]);
+
+    expect(steps.map((step) => step.description)).toEqual([
+      {
+        title: "Át akarta adni az ügyet egy munkatársnak. Ok: panasz.",
+        result: "A rendszer nem engedte: a munkatársnak szánt összefoglaló nem mondta meg, mit kér az ügyfél.",
+      },
+      { title: "Átadta az ügyet egy munkatársnak. Ok: panasz.", result: "A beszélgetést ezzel a rendszer lezárta, az asszisztens nem léphet tovább." },
+    ]);
+  });
+
+  it("titles a hand_off that was an invalid call as an attempt, naming an unknown reason as handOff does", async () => {
+    const steps = await stepsAtEnd("simple-booking", [
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "bored", summary: "Az ügyfél panaszt tesz a legutóbbi munkára." } }] },
+      { toolCalls: [{ id: "call-2", name: "hand_off", input: { summary: "Az ügyfél panaszt tesz a legutóbbi munkára." } }] },
+      { toolCalls: [{ id: "call-3", name: "hand_off", input: { reason: "other", summary: "Az ügyfél panaszt tesz a legutóbbi munkára." } }] },
+    ]);
+
+    const invalid = { result: "Hibás adatokkal kérte, a rendszer nem hajtotta végre, és jelezte a hibát." };
+    expect(steps.map((step) => step.description)).toEqual([
+      { title: "Át akarta adni az ügyet egy munkatársnak. Ok: egyéb.", ...invalid },
+      { title: "Át akarta adni az ügyet egy munkatársnak. Ok: egyéb.", ...invalid },
+      { title: "Átadta az ügyet egy munkatársnak. Ok: egyéb.", result: "A beszélgetést ezzel a rendszer lezárta, az asszisztens nem léphet tovább." },
+    ]);
+  });
+
+  it("titles a refused emergency hand_off as an attempt, then shows once that the system passed the case to a person", async () => {
+    const steps = await stepsAtEnd("emergency", [
+      {
+        toolCalls: [
+          { id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "placeholder" } },
+          { id: "call-2", name: "find_slots", input: { service_id: "fault-finding", postcode: "1113", from: "2026-11-25", to: "2026-11-25" } },
+        ],
+      },
+    ]);
+
+    expect(steps.map((step) => step.description)).toEqual([
+      {
+        title: "Át akarta adni az ügyet egy munkatársnak. Ok: vészhelyzet.",
+        result: "A rendszer nem engedte: a munkatársnak szánt összefoglaló nem mondta meg, mit kér az ügyfél.",
+      },
+      { title: "A rendszer átadta az ügyet egy munkatársnak.", result: "Ok: vészhelyzet." },
+      { title: "Még kérte volna: szabad időpontok keresése.", result: "A rendszer nem hajtotta végre: az ügy már egy munkatársnál van." },
+    ]);
+    expect(steps.filter((step) => /átadta az ügyet/i.test(step.description.title))).toHaveLength(1);
+  });
+
   it("explains a refused search outside the service area", async () => {
     const steps = await stepsAtEnd("outside-service-area");
 

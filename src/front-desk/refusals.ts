@@ -66,6 +66,15 @@ export const refusals = {
       "This Customer has no Appointment with this id. Use an id from this Customer's own Appointments.",
   }),
 
+  // The same reason, and the same answer for an id that does not exist and for another Customer's,
+  // for the Appointment a Handoff names. The message says how to go on, since nothing was handed off.
+  handoffAppointmentNotFound: (): Refusal => ({
+    ok: false,
+    reason: "appointment_not_found",
+    message:
+      "This Customer has no Appointment with this id, so nothing was handed off and the Conversation is still open. Call my_appointments and use an id from it, or call hand_off again without appointment_id.",
+  }),
+
   appointmentCancelled: (): Refusal => ({
     ok: false,
     reason: "appointment_cancelled",
@@ -85,5 +94,12 @@ export const refusals = {
     reason: "handed_off",
     message:
       "This Conversation has been handed off to a person at the company. Take no further Steps in it: do not book, move, cancel or hand off again.",
+  }),
+
+  summarySaysNothing: (): Refusal => ({
+    ok: false,
+    reason: "summary_says_nothing",
+    message:
+      "This Handoff summary says nothing the colleague can use, so nothing was handed off and the Conversation is still open. Write, in Hungarian, what the Customer asked for and what the colleague needs to know to pick the Conversation up, then call hand_off again.",
   }),
 };

@@ -157,7 +157,7 @@ describe("The calendar file of the MCP server", () => {
     if (!firstHandoff.ok) throw new Error(firstHandoff.message);
     first.recordHandoff(firstHandoff.handoff);
     const later = openCalendar(path, clock);
-    const laterHandoff = later.frontDesk.forCustomer("bela@example.com").handOff({ reason: "complaint", summary: "Panaszt tesz." });
+    const laterHandoff = later.frontDesk.forCustomer("bela@example.com").handOff({ reason: "complaint", summary: "Az ügyfél panaszt tesz a legutóbbi munkára." });
     if (!laterHandoff.ok) throw new Error(laterHandoff.message);
 
     later.recordHandoff(laterHandoff.handoff);
@@ -165,7 +165,7 @@ describe("The calendar file of the MCP server", () => {
     const lines = readFileSync(`${path}.handoffs.jsonl`, "utf8").split(String.fromCharCode(10));
     expect(lines.map((line) => (line === "" ? "" : JSON.parse(line)))).toEqual([
       { id: "handoff-1", contact: "anna@example.com", reason: "emergency", summary: "Szikrázik a konnektor.", raisedAt: "2026-11-24T10:00" },
-      { id: "handoff-1", contact: "bela@example.com", reason: "complaint", summary: "Panaszt tesz.", raisedAt: "2026-11-24T10:00" },
+      { id: "handoff-1", contact: "bela@example.com", reason: "complaint", summary: "Az ügyfél panaszt tesz a legutóbbi munkára.", raisedAt: "2026-11-24T10:00" },
       "",
     ]);
   });

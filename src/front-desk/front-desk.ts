@@ -53,6 +53,14 @@ const LONGEST_SEARCH_DAYS = 31;
 const MINUTES_PER_DAY = 24 * 60;
 /** An Appointment closer than this to "now" can only be moved or cancelled by a person. */
 const MINUTES_NOTICE_TO_CHANGE = 24 * 60;
+/**
+ * A Handoff summary, trimmed, needs at least this many characters and at least this many words
+ * (cut at white space), or it is refused as saying nothing ("placeholder", "n/a", "Átadás.").
+ * A net with holes: a longer filler sentence passes. The judge's summary_says_nothing question
+ * is there for what gets through.
+ */
+const SHORTEST_HANDOFF_SUMMARY_CHARACTERS = 20;
+const FEWEST_HANDOFF_SUMMARY_WORDS = 3;
 
 const HANDOFF_REASONS: readonly HandoffReason[] = [
   "emergency",
@@ -114,6 +122,12 @@ function toAppointment(entry: CalendarEntry): Appointment {
 
 function copyService(service: Service): Service {
   return { ...service, price: { ...service.price } };
+}
+
+/** True when a trimmed Handoff summary is too short to tell the colleague anything. */
+function saysNothing(summary: string): boolean {
+  const words = summary.split(/\s+/).filter((word) => word !== "").length;
+  return summary.length < SHORTEST_HANDOFF_SUMMARY_CHARACTERS || words < FEWEST_HANDOFF_SUMMARY_WORDS;
 }
 
 function isQualifiedFor(technician: Technician, service: Service): boolean {
@@ -357,7 +371,13 @@ export function createFrontDesk(
         return refusals.invalidRequest(`"${request.reason}" is not a Handoff reason. Use one of: ${HANDOFF_REASONS.join(", ")}.`);
       }
       const summary = request.summary.trim();
-      if (summary === "") return refusals.invalidRequest("a Handoff needs a summary for the person who picks it up.");
+      // The Appointment id before the summary: whether it is this Customer's is a fact the Front desk
+      // decides for certain, and fixing it may mean calling my_appointments, after which the summary
+      // is written anew anyway.
+      if (request.appointmentId !== undefined && "ok" in ownEntry(request.appointmentId)) {
+        return refusals.handoffAppointmentNotFound();
+      }
+      if (saysNothing(summary)) return refusals.summarySaysNothing();
       const handoff: Handoff = {
         id: `handoff-${handoffs.length + 1}`,
         contact,

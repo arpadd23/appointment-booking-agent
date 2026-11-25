@@ -6,7 +6,7 @@ export { demoScenarios } from "./library";
 export { playScenario } from "./play";
 export type { PlayOptions } from "./play";
 export { summariseRecords } from "./summary";
-export type { RecordsSummary, ScenarioSummary } from "./summary";
+export type { HandoffSentBackReason, RecordsSummary, ScenarioSummary } from "./summary";
 export type {
   AuditedNeverEvent,
   ConversationLine,

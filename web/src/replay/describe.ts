@@ -173,8 +173,12 @@ function describeToolCall(call: Extract<TraceEvent, { type: "tool_call" }>, resu
       if (outcome === "ok") return { title: hu.describe.cancelled(what), result: hu.describe.changeDone };
       return build(hu.describe.tryCancel(what), describeResult(() => undefined, appointmentId));
     }
-    case "hand_off":
-      return build(hu.describe.handOff(handoffReason(asString(input["reason"]))), describeResult(() => hu.describe.handOffDone));
+    case "hand_off": {
+      // Only a hand_off that went through is titled as handed off; a refused or invalid one was an attempt.
+      const reason = handoffReason(asString(input["reason"]));
+      const title = outcome === "refusal" || outcome === "invalid_call" ? hu.describe.tryHandOff(reason) : hu.describe.handOff(reason);
+      return build(title, describeResult(() => hu.describe.handOffDone));
+    }
     default:
       return { title: hu.describe.unknownTool, result: hu.describe.unknownToolResult };
   }

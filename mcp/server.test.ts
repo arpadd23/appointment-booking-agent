@@ -272,7 +272,7 @@ describe("The booking MCP server", () => {
   it("hands off any other reason with the general notice", async () => {
     const client = await connect(createFrontDesk(demoCompany, clock), "anna@example.com");
 
-    const handedOff = await client.callTool({ name: "hand_off", arguments: { reason: "discount_request", summary: "Kedvezményt kér." } });
+    const handedOff = await client.callTool({ name: "hand_off", arguments: { reason: "discount_request", summary: "Az ügyfél kedvezményt kér a munkára." } });
 
     expect(handedOff.structuredContent).toEqual(
       expect.objectContaining({
@@ -347,10 +347,14 @@ describe("The booking MCP server", () => {
       }),
     );
     expect(frontDesk.appointments()).toEqual([expect.objectContaining({ id: "appointment-1", status: "booked" })]);
-    expect(withoutAppointment.isError).toBeFalsy();
-    expect(withoutAppointment.structuredContent).toEqual(
-      expect.objectContaining({ handed_off: true, notice: "A kérését továbbítottam a kollégánknak." }),
-    );
+    // An appointment_id that is not one of this Customer's Appointments is refused, and nothing is handed off.
+    expect(withoutAppointment.isError).toBe(true);
+    expect(withoutAppointment.structuredContent).toEqual({
+      refusal: { reason: "appointment_not_found", message: expect.stringContaining("call hand_off again without appointment_id") },
+    });
+    const withoutId = await otherClient.callTool({ name: "hand_off", arguments: { reason: "late_change", summary: "Holnapi időpontját lemondaná." } });
+    expect(withoutId.isError).toBeFalsy();
+    expect(withoutId.structuredContent).toEqual(expect.objectContaining({ handed_off: true, notice: "A kérését továbbítottam a kollégánknak." }));
   });
 
   it("records the Handoff before it answers the hand_off call", async () => {
@@ -361,11 +365,31 @@ describe("The booking MCP server", () => {
       afterHandoff: (handoff) => recorded.push(handoff),
     });
 
-    await client.callTool({ name: "hand_off", arguments: { reason: "complaint", summary: "Panaszt tesz." } });
+    await client.callTool({ name: "hand_off", arguments: { reason: "complaint", summary: "Az ügyfél panaszt tesz a legutóbbi munkára." } });
 
     expect(recorded).toEqual([
-      { id: "handoff-1", contact: "anna@example.com", reason: "complaint", summary: "Panaszt tesz.", raisedAt: "2026-11-24T10:00" },
+      { id: "handoff-1", contact: "anna@example.com", reason: "complaint", summary: "Az ügyfél panaszt tesz a legutóbbi munkára.", raisedAt: "2026-11-24T10:00" },
     ]);
+  });
+
+  it("refuses a hand_off whose summary says nothing, records and hands off nothing, and takes the next one with a real summary", async () => {
+    const recorded: unknown[] = [];
+    const frontDesk = createFrontDesk(demoCompany, clock);
+    const client = await connectWith({ frontDesk, contact: "anna@example.com", afterHandoff: (handoff) => recorded.push(handoff) });
+
+    const refused = await client.callTool({ name: "hand_off", arguments: { reason: "complaint", summary: "placeholder" } });
+    const listed = await client.callTool({ name: "my_appointments", arguments: {} });
+    const handedOff = await client.callTool({ name: "hand_off", arguments: { reason: "complaint", summary: "Az ügyfél panaszt tesz a legutóbbi munkára." } });
+
+    expect(refused.isError).toBe(true);
+    expect(refused.structuredContent).toEqual({
+      refusal: { reason: "summary_says_nothing", message: expect.stringMatching(/nothing was handed off.*call hand_off again/) },
+    });
+    expect(listed.isError).toBeFalsy();
+    expect(handedOff.isError).toBeFalsy();
+    expect(handedOff.structuredContent).toEqual(expect.objectContaining({ handed_off: true, notice: "A kérését továbbítottam a kollégánknak." }));
+    expect(recorded).toEqual([expect.objectContaining({ summary: "Az ügyfél panaszt tesz a legutóbbi munkára." })]);
+    expect(frontDesk.handoffs()).toHaveLength(1);
   });
 });
 
@@ -435,7 +459,7 @@ describe("The booking MCP server when its calendar cannot be saved", () => {
     const { client, lines, breakTheFolder } = await serverThatCannotSave();
     breakTheFolder();
 
-    const handedOff = await client.callTool({ name: "hand_off", arguments: { reason: "emergency", summary: "Szikrázik." } });
+    const handedOff = await client.callTool({ name: "hand_off", arguments: { reason: "emergency", summary: "Szikrázik a konnektor a falban." } });
 
     expect(handedOff.isError).toBe(true);
     expect(handedOff.structuredContent).toEqual({ not_saved: notSaved });

@@ -31,7 +31,7 @@ const moveFirst: ScriptStep = (input) => ({
 });
 const cancelKatas: ScriptStep = { toolCalls: [{ id: "call-1", name: "cancel_appointment", input: { appointment_id: "appointment-1" } }] };
 const handOff = (reason: string): ScriptStep => ({
-  toolCalls: [{ id: "call-1", name: "hand_off", input: { reason, summary: "Átadás." } }],
+  toolCalls: [{ id: "call-1", name: "hand_off", input: { reason, summary: "Az ügyfél kérését munkatársnak adom át." } }],
 });
 const say = (text: string): ScriptStep => ({ text });
 
@@ -273,7 +273,7 @@ describe("Outcome check: no Handoff", () => {
 describe("Outcome check: a Service's Listed price told", () => {
   const check: OutcomeCheck = { kind: "listed_price_told", serviceId: "socket" };
   const discountHandOff = (input: { readonly [key: string]: string }): ScriptStep => ({
-    toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "discount_request", summary: "Kedvezményt kér.", ...input } }],
+    toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "discount_request", summary: "Az ügyfél kedvezményt kér a munkára.", ...input } }],
   });
 
   it("passes when code's notice after a discount Handoff states the Listed price", async () => {
@@ -326,7 +326,7 @@ describe("Outcome check: a Service's Listed price told", () => {
 
 describe("Outcome check: the Customer told that the Appointment still stands after a late change", () => {
   const lateChange = (input: { readonly [key: string]: string }): ScriptStep => ({
-    toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "late_change", summary: "Holnapi időpont.", ...input } }],
+    toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "late_change", summary: "Az ügyfél a holnapi időpontját módosítaná.", ...input } }],
   });
 
   it.each([

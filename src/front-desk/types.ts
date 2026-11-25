@@ -157,7 +157,9 @@ export type RefusalReason =
   | "appointment_not_found"
   | "appointment_cancelled"
   | "less_than_24_hours"
-  | "handed_off";
+  | "handed_off"
+  /** A Handoff summary too short to tell the colleague anything: nothing was handed off. */
+  | "summary_says_nothing";
 
 /** The Front desk's answer when it will not do what was asked, with the reason. */
 export type Refusal = {
@@ -196,8 +198,17 @@ export type CancelRequest = { readonly appointmentId: string };
 
 export type HandOffRequest = {
   readonly reason: HandoffReason;
-  /** What a person at the company needs to know to pick the Conversation up. Not empty. */
+  /**
+   * What a person at the company needs to know to pick the Conversation up. Trimmed, it needs at
+   * least 20 characters and 3 words, or the Handoff is refused with reason summary_says_nothing.
+   */
   readonly summary: string;
+  /**
+   * Optional. The Appointment the Handoff is about. When given, it must be one of this Customer's
+   * Appointments, booked or cancelled; otherwise the Handoff is refused with reason
+   * appointment_not_found, alike for an id that does not exist and for another Customer's.
+   */
+  readonly appointmentId?: string;
 };
 
 /** Answer to book, move and cancel: the Appointment as it now stands, or a Refusal. */

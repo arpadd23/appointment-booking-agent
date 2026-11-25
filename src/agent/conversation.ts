@@ -36,6 +36,11 @@ function listedPricesIn(output: JsonValue): number[] {
   );
 }
 
+/** True for a hand_off input whose reason is emergency. */
+function isEmergencyHandOff(input: JsonValue): boolean {
+  return typeof input === "object" && input !== null && !Array.isArray(input) && (input as { readonly reason?: JsonValue }).reason === "emergency";
+}
+
 /**
  * A message sent to the Customer. "agent_message" is text the model wrote and the guards passed;
  * "confirmation" is rendered by code from an Appointment; "system_message" is a fixed text from code.
@@ -126,6 +131,18 @@ export function startConversation(options: ConversationSetup): Conversation {
       closeAfterHandoff(result.handoff, "code");
     }
 
+    /**
+     * An emergency never waits on the model's summary (the lead session's decision of 2026-11-25):
+     * when the Front desk refuses the Agent's hand_off with reason emergency, code hands off as an
+     * emergency at once, so the Customer gets the safety notice.
+     */
+    function handOffEmergencyByCode(): void {
+      const result = customerDesk.handOff({ reason: "emergency", summary: hungarian.codeEmergencyHandoffSummary(text) });
+      // The desk refuses only after a Handoff, and a closed Conversation never gets here.
+      if (!result.ok) throw new Error(`The Front desk refused the emergency Handoff by code: ${result.reason}`);
+      closeAfterHandoff(result.handoff, "code");
+    }
+
     /** Carries out the Tool calls of one reply in order, and adds their results to the history. */
     function carryOut(replyText: string | undefined, toolCalls: readonly ToolCall[]): void {
       if (replyText !== undefined && replyText.trim() !== "") {
@@ -166,6 +183,8 @@ export function startConversation(options: ConversationSetup): Conversation {
           sent.push({ kind: "confirmation", text: confirmation });
         }
         if (run.handoff) closeAfterHandoff(run.handoff, "agent", run.listedPriceToTell, run.appointmentStillValidToTell);
+        // The refused call and its Refusal stay in the Trace as they happened; later calls are skipped.
+        if (call.name === "hand_off" && run.outcome === "refusal" && isEmergencyHandOff(call.input)) handOffEmergencyByCode();
       }
       history.push({ kind: "tool_results", results });
     }

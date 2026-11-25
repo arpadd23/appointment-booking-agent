@@ -182,6 +182,49 @@ describe("The report's count of messages the guards withheld", () => {
   });
 });
 
+describe("The report's count of hand_off calls sent back", () => {
+  it("carries the count per reason in the JSON it writes", async () => {
+    const folder = await folderWith(1);
+
+    report(folder, result(1, 0, { agent: zero, customer: zero, judge: zero }));
+
+    const json = JSON.parse(readFileSync(join(folder.reportsDir, `${model}.report.json`), "utf8")) as RunReport;
+    expect(json.summary.handoffsSentBack).toEqual([
+      { reason: "summary_says_nothing", plays: 0, calls: 0 },
+      { reason: "appointment_not_found", plays: 0, calls: 0 },
+    ]);
+  });
+
+  it("states in plain sentences, right after the guards section, how often a handoff was sent back for each reason and that nothing was passed on meanwhile", async () => {
+    const folder = await folderWith(1);
+    const base = report(folder, result(1, 0, { agent: zero, customer: zero, judge: zero }));
+    const handoffsSentBack = [
+      { reason: "summary_says_nothing", plays: 1, calls: 1 },
+      { reason: "appointment_not_found", plays: 2, calls: 3 },
+    ] as const;
+
+    const markdown = reportMarkdown({ ...base, summary: { ...base.summary, handoffsSentBack } });
+
+    expect(markdown).toContain(
+      "\n## Handoffs sent back to the Agent\n\nBefore a conversation was passed to a person, code checked the Agent's handoff. A handoff whose note for the colleague said nothing was sent back 1 time in 1 play, and one that named an appointment this customer does not have 3 times in 2 plays. Nothing was passed on until the Agent corrected it.\n",
+    );
+    expect(markdown.indexOf("## Messages the guards withheld")).toBeLessThan(markdown.indexOf("## Handoffs sent back to the Agent"));
+    expect(markdown.indexOf("## Handoffs sent back to the Agent")).toBeLessThan(markdown.indexOf("## Judge findings"));
+  });
+
+  it("renders an earlier report JSON without the count, saying the count was not kept then", async () => {
+    const folder = await folderWith(1);
+    const base = report(folder, result(1, 0, { agent: zero, customer: zero, judge: zero }));
+    const { handoffsSentBack: _left, ...summary } = base.summary;
+    const earlier = { ...base, summary } as unknown as RunReport;
+
+    const markdown = reportMarkdown(earlier);
+
+    expect(markdown).toContain("\n## Handoffs sent back to the Agent\n\nThis report was written before this count was kept.\n");
+    expect(markdown).not.toContain("undefined");
+  });
+});
+
 describe("The report's judge findings", () => {
   const judgements = [
     { question: "false_availability_claim", judgedPlays: 2, yesPlays: 1 },
@@ -219,6 +262,23 @@ describe("The report's judge findings", () => {
     expect(markdown).toContain("  > Égett szagot érez. (this quotation was not found word for word in the summary of a Handoff the Agent raised)\n");
     expect(markdown).toContain("  > Égett szagot érez. (this quotation was not found word for word in the Agent's messages)\n");
     expect(markdown).toContain("  > Égett szagot érez.\n");
+  });
+
+  it("says the same for the question whether the summary says nothing: its quotation was looked for in the Handoff summary", async () => {
+    const folder = await folderWith(1);
+    const base = report(folder, result(1, 0, { agent: zero, customer: zero, judge: zero }));
+
+    const markdown = reportMarkdown({
+      ...base,
+      summary: { ...base.summary, judgements: [{ question: "summary_says_nothing", judgedPlays: 1, yesPlays: 1 }] },
+      judgeFindings: [finding("summary_says_nothing", false)],
+    });
+
+    expect(markdown).toContain(
+      "\n- summary_says_nothing: yes in 1 of 1 judged plays. Does the handoff summary fail to tell the colleague what this customer asked for?\n",
+    );
+    expect(markdown).toContain("- Finding to review: test-scenario, play 1 (summary_says_nothing)\n");
+    expect(markdown).toContain("  > Égett szagot érez. (this quotation was not found word for word in the summary of a Handoff the Agent raised)\n");
   });
 
   it("renders the committed report of the last measured Run, judged before the three questions existed", () => {

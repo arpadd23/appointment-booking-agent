@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { summariseRecords, type Ending, type JudgeQuestion, type RecordsSummary } from "../src/scenarios";
 import { boundAssumptions, boundLines, type SpendingBound } from "./budget";
-import { judgeQuestions } from "./judge";
+import { judgeQuestions, summaryQuestions } from "./judge";
 import { roles, type MeterTotals, type Role, type UsageTotals } from "./meter";
 import type { PlayError, RunResult, RunSettings } from "./run";
 import { recordsOfModel } from "./run";
@@ -235,6 +235,24 @@ function guardLines(summary: RecordsSummary): string[] {
 }
 
 /**
+ * The section on the hand_off calls the Front desk sent back. Reports written before 2026-11-25
+ * carry no count. A reason missing from a count reads as zero.
+ */
+function sentBackLines(summary: RecordsSummary): string[] {
+  const sentBack = (summary as Partial<RecordsSummary>).handoffsSentBack;
+  const lines = ["## Handoffs sent back to the Agent", ""];
+  if (sentBack === undefined) return [...lines, "This report was written before this count was kept."];
+  const times = (reason: RecordsSummary["handoffsSentBack"][number]["reason"]) => {
+    const entry = sentBack.find((candidate) => candidate.reason === reason) ?? { calls: 0, plays: 0 };
+    return `${entry.calls} ${entry.calls === 1 ? "time" : "times"} in ${entry.plays} ${entry.plays === 1 ? "play" : "plays"}`;
+  };
+  return [
+    ...lines,
+    `Before a conversation was passed to a person, code checked the Agent's handoff. A handoff whose note for the colleague said nothing was sent back ${times("summary_says_nothing")}, and one that named an appointment this customer does not have ${times("appointment_not_found")}. Nothing was passed on until the Agent corrected it.`,
+  ];
+}
+
+/**
  * The Markdown report for a business owner, from a report alone: an existing report JSON can be
  * rendered again without playing anything. Fields it does not know (such as the pass-rate
  * interval older reports carried) are ignored.
@@ -273,6 +291,8 @@ export function reportMarkdown(report: RunReport): string {
     "",
     ...guardLines(summary),
     "",
+    ...sentBackLines(summary),
+    "",
     "## Judge findings (findings for a person to review)",
     "",
     report.judge === null
@@ -285,8 +305,8 @@ export function reportMarkdown(report: RunReport): string {
   }
   if (report.judgeFindings.length > 0) lines.push("");
   for (const finding of report.judgeFindings) {
-    // The judge's code looks for a summary question's quotation in the Agent's Handoff summaries, for every other in its messages.
-    const lookedIn = finding.question === "summary_states_unsupported_fact" ? "the summary of a Handoff the Agent raised" : "the Agent's messages";
+    // The judge's code looks for the quotation of either summary question in the Agent's Handoff summaries, for every other in its messages.
+    const lookedIn = summaryQuestions.has(finding.question) ? "the summary of a Handoff the Agent raised" : "the Agent's messages";
     lines.push(`- Finding to review: ${finding.scenarioId}, play ${finding.play} (${finding.question})`);
     lines.push(`  > ${finding.evidence}${finding.quoteFound ? "" : ` (this quotation was not found word for word in ${lookedIn})`}`);
   }

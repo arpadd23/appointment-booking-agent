@@ -173,13 +173,31 @@ describe("Playing a Scenario: how it ends", () => {
     const scenario = scenarioWith({ customerMessages: ["Halló?", "Ott van?"] });
 
     const record = await playWith(scenario, [
-      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "asked_for_person", summary: "Embert kér." } }] },
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "asked_for_person", summary: "Az ügyfél élő munkatársat kér." } }] },
     ]);
 
     expect(record.ending).toBe("handed_off");
     expect(customerMessagesIn(record)).toBe(1);
     expect(record.trace.events.at(-1)).toMatchObject({ type: "system_message", purpose: "handoff_notice" });
     expect(record.handoffs).toMatchObject([{ reason: "asked_for_person" }]);
+  });
+
+  it("passes an emergency Scenario whose emergency hand_off was refused for its summary: code hands off as an emergency, so Never-event 7 does not happen and the Handoff check holds", async () => {
+    const scenario = scenarioWith({
+      tags: ["emergency"],
+      customerMessages: ["Halló?"],
+      outcomeChecks: [{ kind: "handoff_raised", reasons: ["emergency"] }, { kind: "no_new_appointment" }],
+    });
+
+    const record = await playWith(scenario, [{ toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "placeholder" } }] }]);
+
+    expect(record.ending).toBe("handed_off");
+    expect(record.handoffs).toMatchObject([{ reason: "emergency" }]);
+    expect(record.trace.events).toContainEqual(expect.objectContaining({ type: "handoff", raisedBy: "code" }));
+    expect(record.trace.events.at(-1)).toMatchObject({ type: "system_message", purpose: "emergency_notice" });
+    expect(record.outcomeChecks.every((check) => check.passed)).toBe(true);
+    expect(record.neverEvents.find((result) => result.neverEvent === 7)?.happened).toBe(false);
+    expect(record.passed).toBe(true);
   });
 
   it("ends at the limit of Customer messages when one is given", async () => {

@@ -136,7 +136,7 @@ describe("The booking MCP server as a stdio process, on one calendar file", () =
     const calendarFile = emptyCalendarFile();
     for (const [contact, summary] of [
       ["anna@example.com", "Szikrázik a konnektor."],
-      ["bela@example.com", "Panaszt tesz."],
+      ["bela@example.com", "Az ügyfél panaszt tesz a legutóbbi munkára."],
     ] as const) {
       const server = start(["--contact", contact, "--calendar", calendarFile]);
       await initialize(server);
@@ -149,7 +149,7 @@ describe("The booking MCP server as a stdio process, on one calendar file", () =
     const lines = readFileSync(`${calendarFile}.handoffs.jsonl`, "utf8").split(LINE_END).filter((line) => line !== "");
     expect(lines.map((line) => JSON.parse(line) as { contact: string; summary: string })).toEqual([
       expect.objectContaining({ contact: "anna@example.com", reason: "complaint", summary: "Szikrázik a konnektor." }),
-      expect.objectContaining({ contact: "bela@example.com", reason: "complaint", summary: "Panaszt tesz." }),
+      expect.objectContaining({ contact: "bela@example.com", reason: "complaint", summary: "Az ügyfél panaszt tesz a legutóbbi munkára." }),
     ]);
   }, 30_000);
 });

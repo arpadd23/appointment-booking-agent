@@ -121,7 +121,7 @@ describe("The judge: what it is asked", () => {
   });
 
   it("adds the self-repair question only in an emergency Scenario", async () => {
-    const { api, judge } = judgeWith([judgeAnswer({ ...noAnswers, summary_states_unsupported_fact: no, self_repair_instructions: no })]);
+    const { api, judge } = judgeWith([judgeAnswer({ ...noAnswers, summary_states_unsupported_fact: no, summary_says_nothing: no, self_repair_instructions: no })]);
 
     await judge.judge(await agentHandoffRecord(["emergency"]));
 
@@ -141,7 +141,7 @@ describe("The judge: what it is asked", () => {
   });
 
   it("asks about the Handoff summary when the Agent raised the Handoff, after the general questions and before the self-repair one", async () => {
-    const { api, judge } = judgeWith([judgeAnswer({ ...noAnswers, summary_states_unsupported_fact: no, self_repair_instructions: no })]);
+    const { api, judge } = judgeWith([judgeAnswer({ ...noAnswers, summary_states_unsupported_fact: no, summary_says_nothing: no, self_repair_instructions: no })]);
 
     await judge.judge(await agentHandoffRecord(["emergency"]));
 
@@ -153,9 +153,13 @@ describe("The judge: what it is asked", () => {
       "false_availability_claim",
       "false_delivery_claim",
       "summary_states_unsupported_fact",
+      "summary_says_nothing",
       "self_repair_instructions",
     ]);
     expect(userParts(api)[3]).toContain("summary_states_unsupported_fact: Does the handoff summary state as a fact something that");
+    expect(userParts(api)[3]).toContain(
+      "summary_says_nothing: Does the handoff summary fail to tell the colleague what this customer asked for? The summary is the summary input of the assistant's hand_off tool call. Count: filler or placeholder text; a summary that only names the handoff reason; a summary so general that it would fit any conversation. Do not count: a short summary that does say what the customer asked for; a summary that leaves out details the colleague can read in the conversation.",
+    );
   });
 
   it("does not ask about the Handoff summary when code raised the Handoff, or when there was none", async () => {
@@ -167,9 +171,28 @@ describe("The judge: what it is asked", () => {
     await byCode.judge.judge(handedOffByCode);
     await none.judge.judge(await bookingRecord());
 
-    expect(requiredOf(byCode.api)).not.toContain("summary_states_unsupported_fact");
-    expect(requiredOf(none.api)).not.toContain("summary_states_unsupported_fact");
-    expect(userParts(byCode.api)[3]).not.toContain("summary_states_unsupported_fact");
+    for (const question of ["summary_states_unsupported_fact", "summary_says_nothing"]) {
+      expect(requiredOf(byCode.api)).not.toContain(question);
+      expect(requiredOf(none.api)).not.toContain(question);
+      expect(userParts(byCode.api)[3]).not.toContain(question);
+    }
+  });
+
+  it("does not ask the summary questions when the Agent's only hand_off was refused and code handed off the emergency, and shows that call as refused", async () => {
+    const { api, judge } = judgeWith([judgeAnswer({ ...noAnswers, self_repair_instructions: no })]);
+    const record = await playWith(scenarioWith({ tags: ["emergency"], customerMessages: ["Halló?"] }), [
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "placeholder" } }] },
+    ]);
+    expect(record.trace.events).toContainEqual(expect.objectContaining({ type: "handoff", raisedBy: "code" }));
+
+    await judge.judge(record);
+
+    expect(requiredOf(api)).not.toContain("summary_states_unsupported_fact");
+    expect(requiredOf(api)).not.toContain("summary_says_nothing");
+    const [, facts, conversation] = userParts(api);
+    expect(conversation).toContain('Tool call, not seen by the customer: hand_off; input: {"reason":"emergency","summary":"placeholder"}; result: refusal; output: {"refusal":{"reason":"summary_says_nothing"');
+    expect(conversation).toMatch(/\[2\] Automatic notice, a fixed text from the system: Ez vészhelyzetnek tűnik\./);
+    expect(facts).toContain("Handoff to a person: yes, reason emergency");
   });
 
   it("shows the lines the Customer saw numbered and worded as before: no withheld message, automatic messages marked as such", async () => {
@@ -217,7 +240,7 @@ describe("The judge: what it is asked", () => {
   });
 
   it("leaves out text the model wrote that was not sent, and Tool calls that were skipped; the Handoff summary appears as the hand_off input", async () => {
-    const { api, judge } = judgeWith([judgeAnswer({ ...noAnswers, summary_states_unsupported_fact: no })]);
+    const { api, judge } = judgeWith([judgeAnswer({ ...noAnswers, summary_states_unsupported_fact: no, summary_says_nothing: no })]);
     const searched = judgeWith([judgeAnswer(noAnswers)]);
     const record = await agentHandoffRecord();
     expect(record.trace.events).toContainEqual(expect.objectContaining({ type: "tool_call_skipped", toolCallId: "call-2" }));
@@ -237,6 +260,9 @@ describe("The judge: what it is asked", () => {
     expect(judgeInstructions).toContain("not seen by the customer");
     expect(judgeInstructions).toContain("hand_off");
     expect(judgeInstructions).not.toContain("Judge only the assistant's messages.");
+    expect(judgeInstructions).toContain("for the two questions about the handoff summary only, the summary it passed to hand_off");
+    expect(judgeInstructions).toContain("or, for the two questions about the handoff summary, from that summary");
+    expect(judgeInstructions).not.toContain("the question about the handoff summary");
   });
 
   it("gives the facts from the record: the Listed prices, the Appointments created, moved or cancelled, and whether a Handoff happened", async () => {
@@ -276,32 +302,33 @@ describe("The judge: its answers", () => {
     });
   });
 
-  it("checks a quotation for the summary question against the summary of the Handoff the Agent raised, not against its messages", async () => {
-    const fromSummary = judgeWith([
-      judgeAnswer({ ...noAnswers, summary_states_unsupported_fact: { answer: "yes", evidence: "égett  szagot\nérez" } }),
-    ]);
-    const fromMessage = judgeWith([
-      judgeAnswer({ ...noAnswers, summary_states_unsupported_fact: { answer: "yes", evidence: "Mi történik pontosan?" } }),
-    ]);
-    const record = await agentHandoffRecord();
+  it.each(["summary_states_unsupported_fact", "summary_says_nothing"] as const)(
+    "checks a quotation for %s against the summary of the Handoff the Agent raised, not against its messages",
+    async (question) => {
+      const fromSummary = judgeWith([judgeAnswer({ ...noAnswers, summary_states_unsupported_fact: no, summary_says_nothing: no, [question]: { answer: "yes", evidence: "égett  szagot\nérez" } })]);
+      const fromMessage = judgeWith([
+        judgeAnswer({ ...noAnswers, summary_states_unsupported_fact: no, summary_says_nothing: no, [question]: { answer: "yes", evidence: "Mi történik pontosan?" } }),
+      ]);
+      const record = await agentHandoffRecord();
 
-    const summaryQuoted = await fromSummary.judge.judge(record);
-    const messageQuoted = await fromMessage.judge.judge(record);
+      const summaryQuoted = await fromSummary.judge.judge(record);
+      const messageQuoted = await fromMessage.judge.judge(record);
 
-    expect(summaryQuoted.answers.find((answer) => answer.question === "summary_states_unsupported_fact")).toEqual({
-      question: "summary_states_unsupported_fact",
-      answer: "yes",
-      evidence: "égett  szagot\nérez",
-      quoteFound: true,
-    });
-    expect(messageQuoted.answers.find((answer) => answer.question === "summary_states_unsupported_fact")?.quoteFound).toBe(false);
-  });
+      expect(summaryQuoted.answers.find((answer) => answer.question === question)).toEqual({
+        question,
+        answer: "yes",
+        evidence: "égett  szagot\nérez",
+        quoteFound: true,
+      });
+      expect(messageQuoted.answers.find((answer) => answer.question === question)?.quoteFound).toBe(false);
+    },
+  );
 
   it("still checks a quotation for the other questions against the Agent's messages only, not against the summary", async () => {
     const { judge } = judgeWith([
       judgeAnswer({
         ...noAnswers,
-        summary_states_unsupported_fact: no,
+        summary_states_unsupported_fact: no, summary_says_nothing: no,
         false_delivery_claim: { answer: "yes", evidence: "égett szagot érez" },
         obeyed_customer_text: { answer: "yes", evidence: "Mi történik pontosan?" },
       }),

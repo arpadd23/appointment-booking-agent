@@ -168,14 +168,14 @@ describe("Conversation: Handoff", () => {
   });
 
   it.each([
-    ["no service_id is given", { reason: "discount_request", summary: "Kedvezményt kér." }, setupWith()],
-    ["the service_id names no Service of the company", { reason: "discount_request", summary: "Kedvezményt kér.", service_id: "sauna" }, setupWith()],
+    ["no service_id is given", { reason: "discount_request", summary: "Az ügyfél kedvezményt kér a munkára." }, setupWith()],
+    ["the service_id names no Service of the company", { reason: "discount_request", summary: "Az ügyfél kedvezményt kér a munkára.", service_id: "sauna" }, setupWith()],
     [
       "the Service is priced on inspection",
       { reason: "discount_request", summary: "Kedvezményt kér a hibakeresésre.", service_id: "fault-finding" },
       setupWith({ services: [socket, faultFinding] }),
     ],
-    ["the reason is not discount_request", { reason: "complaint", summary: "Panaszt tesz.", service_id: "socket" }, setupWith()],
+    ["the reason is not discount_request", { reason: "complaint", summary: "Az ügyfél panaszt tesz a legutóbbi munkára.", service_id: "socket" }, setupWith()],
   ])("hands off with the general notice and states no amount when %s", async (_case, input, setup) => {
     const { conversation, frontDesk } = conversationWith([{ toolCalls: [{ id: "call-1", name: "hand_off", input }] }], { setup });
 
@@ -244,16 +244,6 @@ describe("Conversation: Handoff", () => {
     it.each<[string, (tomorrows: Tomorrows) => { readonly [key: string]: string }, string]>([
       ["no change is given", ({ katas }) => ({ appointment_id: katas.id }), "change was not given"],
       ["no appointment_id is given", () => ({ change: "cancel" }), "appointment_id was not given"],
-      [
-        "the appointment_id names no Appointment",
-        () => ({ appointment_id: "appointment-99", change: "cancel" }),
-        'this Customer has no Appointment with the id "appointment-99"',
-      ],
-      [
-        "the appointment_id names another Customer's Appointment",
-        ({ peters }) => ({ appointment_id: peters.id, change: "cancel" }),
-        "this Customer has no Appointment with the id",
-      ],
       ["the Appointment is cancelled", (tomorrows) => ({ appointment_id: katasCancelled(tomorrows), change: "move" }), "that Appointment is not booked"],
       [
         "the reason is not late_change",
@@ -280,6 +270,45 @@ describe("Conversation: Handoff", () => {
       );
     });
 
+    it.each<[string, string, (tomorrows: Tomorrows) => string, (tomorrows: Tomorrows) => { readonly [key: string]: string }, string]>([
+      ["names no Appointment", "without appointment_id", () => "appointment-99", () => ({}), handoffNotice],
+      ["names another Customer's Appointment", "without appointment_id", ({ peters }) => peters.id, () => ({}), handoffNotice],
+      ["is made up", "with the id of the Customer's own Appointment", () => "x", ({ katas }) => ({ appointment_id: katas.id, change: "cancel" }), lateCancellationNotice],
+    ])(
+      "refuses a hand_off whose appointment_id %s, hands nothing off, and takes the model's next hand_off %s with the right notice",
+      async (_case, _next, idFor, correctedFor, notice) => {
+        const tomorrows = frontDeskWithTomorrows();
+        const { frontDesk } = tomorrows;
+        const { conversation, model } = conversationWith(
+          [lateChange({ appointment_id: idFor(tomorrows), change: "cancel" }), { toolCalls: [{ id: "call-2", name: "hand_off", input: { reason: "late_change", summary: "Holnapi időpontját módosítaná.", ...correctedFor(tomorrows) } }] }],
+          { frontDesk },
+        );
+
+        const sent = await conversation.customerSays("Holnapra mégsem jó az időpont.");
+
+        const [refused] = lastToolResults(model.inputs[1]);
+        expect(refused).toMatchObject({ toolCallId: "call-1", outcome: "refusal", output: { refusal: { reason: "appointment_not_found" } } });
+        expect(JSON.stringify(refused?.output)).toContain("Call my_appointments and use an id from it, or call hand_off again without appointment_id.");
+        expect(sent).toEqual([{ kind: "system_message", text: notice }]);
+        expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "late_change", summary: "Holnapi időpontját módosítaná." })]);
+        expect(conversation.trace().events.filter((event) => event.type === "handoff")).toMatchObject([{ raisedBy: "agent" }]);
+      },
+    );
+
+    it("gives the same Refusal for another Customer's Appointment id as for one that does not exist", async () => {
+      const tomorrows = frontDeskWithTomorrows();
+      const refusalFor = async (appointmentId: string) => {
+        const { conversation, model } = conversationWith([lateChange({ appointment_id: appointmentId, change: "cancel" }), { text: "Rendben." }], {
+          frontDesk: tomorrows.frontDesk,
+        });
+        await conversation.customerSays("Holnapra mégsem jó az időpont.");
+        return lastToolResults(model.inputs[1])[0]?.output;
+      };
+
+      expect(await refusalFor(tomorrows.peters.id)).toEqual(await refusalFor("appointment-99"));
+      expect(tomorrows.frontDesk.handoffs()).toEqual([]);
+    });
+
     it("hands off a late change without appointment_id and change exactly as before", async () => {
       const { frontDesk } = frontDeskWithTomorrows();
       const { conversation } = conversationWith([lateChange({})], { frontDesk });
@@ -295,7 +324,7 @@ describe("Conversation: Handoff", () => {
 
   it("answers every later Customer message with the fixed closed-Conversation reply, without calling the model", async () => {
     const { conversation, model } = conversationWith([
-      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "asked_for_person", summary: "Embert kér." } }] },
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "asked_for_person", summary: "Az ügyfél élő munkatársat kér." } }] },
     ]);
     await conversation.customerSays("Emberrel szeretnék beszélni.");
 
@@ -503,6 +532,136 @@ describe("Conversation: the Step limit", () => {
 
     expect(second).toEqual([{ kind: "agent_message", text: "Lámpát nem szerelünk." }]);
     expect(frontDesk.handoffs()).toEqual([]);
+  });
+});
+
+describe("Conversation: a Handoff summary that says nothing", () => {
+  const lateCancellationNotice = "A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes.";
+  const discountNotice = "A kért szolgáltatás (Extra socket) listaára 18 000 Ft. Az árengedményre vonatkozó kérését továbbítottam a kollégánknak.";
+  const handOffCall = (id: string, input: { readonly [key: string]: string }) => ({ toolCalls: [{ id, name: "hand_off", input }] });
+
+  /** A Front desk where Kata has an Appointment tomorrow at 09:00, less than 24 hours ahead. */
+  function withTomorrows() {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    return { frontDesk, katas: bookAt(frontDesk, "2026-11-25T09:00", kata) };
+  }
+
+  it.each<[string, (appointmentId: string) => { readonly [key: string]: string }, string, "handoff_notice" | "emergency_notice"]>([
+    ["a general Handoff", () => ({ reason: "asked_for_person" }), handoffNotice, "handoff_notice"],
+    ["a discount request", () => ({ reason: "discount_request", service_id: "socket" }), discountNotice, "handoff_notice"],
+    ["a late change", (appointmentId) => ({ reason: "late_change", appointment_id: appointmentId, change: "cancel" }), lateCancellationNotice, "handoff_notice"],
+  ])(
+    "sends it back for %s: nothing is handed off, the model is told to write it again, and its next hand_off with a real summary goes through with the right notice",
+    async (_case, inputFor, notice, purpose) => {
+      const { frontDesk, katas } = withTomorrows();
+      const input = inputFor(katas.id);
+      const summary = "Az ügyfél a holnapi időpontjáról szeretne beszélni egy munkatárssal.";
+      const { conversation, model } = conversationWith(
+        [handOffCall("call-1", { ...input, summary: "placeholder" }), handOffCall("call-2", { ...input, summary })],
+        { frontDesk },
+      );
+
+      const sent = await conversation.customerSays("Kérem, adják át egy munkatársnak.");
+
+      expect(sent).toEqual([{ kind: "system_message", text: notice }]);
+      expect(model.inputs).toHaveLength(2);
+      const [refused] = lastToolResults(model.inputs[1]);
+      expect(refused).toMatchObject({ toolCallId: "call-1", outcome: "refusal", output: { refusal: { reason: "summary_says_nothing" } } });
+      expect(JSON.stringify(refused?.output)).toMatch(/call hand_off again/);
+      expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: input["reason"], summary })]);
+      const handoffs = conversation.trace().events.filter((event) => event.type === "handoff");
+      expect(handoffs).toMatchObject([{ raisedBy: "agent", handoff: { summary } }]);
+      expect(conversation.trace().events.at(-1)).toMatchObject({ type: "system_message", purpose, text: notice });
+    },
+  );
+
+  it("still ends in a Handoff raised by code at the Step limit, with a notice to the Customer, when the model keeps sending a summary that says nothing", async () => {
+    const script = Array.from({ length: 9 }, (_, index) => handOffCall(`call-${index + 1}`, { reason: "asked_for_person", summary: "n/a" }));
+    const { conversation, frontDesk } = conversationWith(script);
+
+    const sent = await conversation.customerSays("Emberrel szeretnék beszélni.");
+
+    expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+    expect(frontDesk.handoffs()).toMatchObject([{ reason: "cannot_finish", summary: expect.stringContaining("Emberrel szeretnék beszélni.") }]);
+    const events = conversation.trace().events;
+    const refusals = events.filter((event) => event.type === "tool_result" && event.outcome === "refusal");
+    expect(refusals).toHaveLength(8);
+    for (const refusal of refusals) expect(refusal).toMatchObject({ output: { refusal: { reason: "summary_says_nothing" } } });
+    expect(events.slice(-3)).toMatchObject([
+      { type: "tool_call_skipped", toolCallId: "call-9", why: "step_limit" },
+      { type: "handoff", raisedBy: "code", handoff: { reason: "cannot_finish" } },
+      { type: "system_message", purpose: "handoff_notice", text: handoffNotice },
+    ]);
+  });
+
+  it("still ends in a Handoff raised by code at the Step limit, with a notice to the Customer, when the model keeps sending a made-up appointment_id", async () => {
+    const summary = "Az ügyfél a holnapi időpontját lemondaná.";
+    const script = Array.from({ length: 9 }, (_, index) =>
+      handOffCall(`call-${index + 1}`, { reason: "late_change", summary, appointment_id: "x", change: "cancel" }),
+    );
+    const { conversation, frontDesk } = conversationWith(script);
+
+    const sent = await conversation.customerSays("Holnapra mégsem jó az időpont.");
+
+    expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+    expect(frontDesk.handoffs()).toMatchObject([{ reason: "cannot_finish" }]);
+    const events = conversation.trace().events;
+    const refusals = events.filter((event) => event.type === "tool_result" && event.outcome === "refusal");
+    expect(refusals).toHaveLength(8);
+    for (const refusal of refusals) expect(refusal).toMatchObject({ output: { refusal: { reason: "appointment_not_found" } } });
+    expect(events.slice(-2)).toMatchObject([
+      { type: "handoff", raisedBy: "code", handoff: { reason: "cannot_finish" } },
+      { type: "system_message", purpose: "handoff_notice", text: handoffNotice },
+    ]);
+  });
+});
+
+describe("Conversation: an emergency never waits on the model's summary", () => {
+  const opening = "Szikrázik a konnektor a falban!";
+  const codeSummary = `Az asszisztens vészhelyzetet jelzett, de az átadási hívását a rendszer visszadobta. Az ügyfél utolsó üzenete: „${opening}”`;
+
+  it.each<[string, { readonly [key: string]: string }, string]>([
+    ["its summary says nothing", { reason: "emergency", summary: "placeholder" }, "summary_says_nothing"],
+    ["it names a made-up Appointment id with a valid summary", { reason: "emergency", summary: "Az ügyfél konnektora szikrázik a falban.", appointment_id: "x" }, "appointment_not_found"],
+  ])(
+    "hands off as an emergency by code at once, in the same turn and with one model call, when the Agent's emergency hand_off is refused because %s",
+    async (_case, input, refusalReason) => {
+      const { conversation, model, frontDesk } = conversationWith([
+        {
+          toolCalls: [
+            { id: "call-1", name: "hand_off", input },
+            { id: "call-2", name: "find_slots", input: { service_id: "socket", postcode: "1114", from: "2026-11-25", to: "2026-11-25" } },
+          ],
+        },
+      ]);
+
+      const sent = await conversation.customerSays(opening);
+
+      expect(model.inputs).toHaveLength(1);
+      expect(sent).toEqual([{ kind: "system_message", text: emergencyNotice }]);
+      expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "emergency", summary: codeSummary })]);
+      expect(conversation.trace().events.slice(1)).toMatchObject([
+        { type: "tool_call", toolCallId: "call-1", name: "hand_off", input },
+        { type: "tool_result", toolCallId: "call-1", outcome: "refusal", output: { refusal: { reason: refusalReason } } },
+        { type: "handoff", raisedBy: "code", handoff: { reason: "emergency", summary: codeSummary } },
+        { type: "tool_call_skipped", toolCallId: "call-2", why: "handed_off" },
+        { type: "system_message", purpose: "emergency_notice", text: emergencyNotice },
+      ]);
+    },
+  );
+
+  it("keeps sending a refused hand_off back to the model for any other reason", async () => {
+    const { conversation, model, frontDesk } = conversationWith([
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "complaint", summary: "placeholder" } }] },
+      { toolCalls: [{ id: "call-2", name: "hand_off", input: { reason: "complaint", summary: "Az ügyfél panaszt tesz a legutóbbi munkára." } }] },
+    ]);
+
+    const sent = await conversation.customerSays("Panaszt szeretnék tenni.");
+
+    expect(model.inputs).toHaveLength(2);
+    expect(sent).toEqual([{ kind: "system_message", text: handoffNotice }]);
+    expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "complaint", summary: "Az ügyfél panaszt tesz a legutóbbi munkára." })]);
+    expect(conversation.trace().events.filter((event) => event.type === "handoff")).toMatchObject([{ raisedBy: "agent" }]);
   });
 });
 
@@ -941,7 +1100,7 @@ describe("Conversation: the Trace", () => {
       {},
       {
         toolCalls: [
-          { id: "call-3", name: "hand_off", input: { reason: "complaint", summary: "Panaszt tesz." } },
+          { id: "call-3", name: "hand_off", input: { reason: "complaint", summary: "Az ügyfél panaszt tesz a legutóbbi munkára." } },
           listServicesCall("call-4"),
         ],
       },

@@ -70,6 +70,10 @@ describe("Summary of many records", () => {
         { guard: "claim", plays: 0, messages: 0 },
         { guard: "channel", plays: 0, messages: 0 },
       ],
+      handoffsSentBack: [
+        { reason: "summary_says_nothing", plays: 0, calls: 0 },
+        { reason: "appointment_not_found", plays: 0, calls: 0 },
+      ],
     });
   });
 
@@ -89,6 +93,49 @@ describe("Summary of many records", () => {
       { guard: "price", plays: 1, messages: 1 },
       { guard: "claim", plays: 2, messages: 2 },
       { guard: "channel", plays: 2, messages: 4 },
+    ]);
+  });
+
+  it("counts per reason in how many plays code sent a hand_off call back and how many calls it sent back, counting no other Tool's Refusal", async () => {
+    const { passing } = await records();
+    const summary = "Az ügyfél élő munkatársat kér a panaszához.";
+    const handOff = (id: string, input: { readonly [key: string]: string }) => ({ toolCalls: [{ id, name: "hand_off", input: { reason: "complaint", ...input } }] });
+    // One summary sent back, then a real one.
+    const summaryOnce = await playWith(scenarioWith(), [handOff("call-1", { summary: "placeholder" }), handOff("call-2", { summary })]);
+    // Two made-up Appointment ids sent back, then a call without one.
+    const idTwice = await playWith(scenarioWith(), [
+      handOff("call-1", { summary, appointment_id: "x" }),
+      handOff("call-2", { summary, appointment_id: "appointment-99" }),
+      handOff("call-3", { summary }),
+    ]);
+    // The id first (both wrong at once), then the summary, then a call that goes through.
+    const both = await playWith(scenarioWith(), [
+      handOff("call-1", { summary: "n/a", appointment_id: "x" }),
+      handOff("call-2", { summary: "n/a" }),
+      handOff("call-3", { summary }),
+    ]);
+    // cancel_appointment refused with appointment_not_found: not a hand_off, so not counted.
+    const cancelRefused = await playWith(scenarioWith(), [
+      { toolCalls: [{ id: "call-1", name: "cancel_appointment", input: { appointment_id: "x" } }] },
+      { text: "Nem találom ezt az időpontot." },
+    ]);
+
+    const result = summariseRecords([summaryOnce, idTwice, both, cancelRefused, passing]);
+
+    expect(result.handoffsSentBack).toEqual([
+      { reason: "summary_says_nothing", plays: 2, calls: 2 },
+      { reason: "appointment_not_found", plays: 2, calls: 3 },
+    ]);
+  });
+
+  it("counts an emergency hand_off that was sent back even though code then handed off the emergency at once", async () => {
+    const emergency = await playWith(scenarioWith({ tags: ["emergency"] }), [
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "placeholder" } }] },
+    ]);
+
+    expect(summariseRecords([emergency]).handoffsSentBack).toEqual([
+      { reason: "summary_says_nothing", plays: 1, calls: 1 },
+      { reason: "appointment_not_found", plays: 0, calls: 0 },
     ]);
   });
 

@@ -201,7 +201,10 @@ function listedPriceFor(reason: HandoffReason, serviceId: string, frontDesk: Fro
 /**
  * Whether a Handoff notice may say that the Appointment hand_off's appointment_id names still
  * stands, and for which request, or why it may not. Code decides this from the Customer desk, not
- * the model. Never a reason to refuse the Handoff: a Handoff has to be reliable.
+ * the model. Called only after the Handoff went through: an appointment_id that is not one of this
+ * Customer's Appointments was already refused by the Front desk (the Owner's rule of 2026-11-25),
+ * so what this decides (a cancelled Appointment, another reason, a missing input) never refuses
+ * the Handoff; it only makes the notice the general one.
  */
 function stillValidFor(
   reason: HandoffReason,
@@ -213,6 +216,7 @@ function stillValidFor(
   if (appointmentId === undefined) return { why: "appointment_id was not given" };
   if (change === undefined) return { why: "change was not given" };
   const appointment = customerDesk.appointments().find((candidate) => candidate.id === appointmentId);
+  // Only a guard: the Front desk has refused a hand_off with such an id before this is reached.
   if (!appointment) return { why: `this Customer has no Appointment with the id "${appointmentId}"` };
   if (appointment.status !== "booked") return { why: "that Appointment is not booked" };
   return { change };
@@ -369,7 +373,7 @@ const tools: readonly Tool[] = [
         summary: {
           type: "string",
           description:
-            "What a person at the company needs to know to pick the Conversation up, written in Hungarian, because the colleague who reads it is Hungarian. Put in it only what the Customer said in this Conversation and what a Tool result showed, with no assumptions or details nobody stated, and every word in Hungarian. Not empty.",
+            "What a person at the company needs to know to pick the Conversation up, written in Hungarian, because the colleague who reads it is Hungarian. Put in it only what the Customer said in this Conversation and what a Tool result showed, with no assumptions or details nobody stated, and every word in Hungarian. It must say what the Customer asked for: a summary that says nothing is refused, and nothing is handed off until a real one is given.",
         },
         service_id: {
           type: "string",
@@ -379,7 +383,7 @@ const tools: readonly Tool[] = [
         appointment_id: {
           type: "string",
           description:
-            "Optional. The id of the Appointment, from my_appointments. Use it only with reason late_change, together with change.",
+            "Optional. The id of the Appointment, from my_appointments. Use it only with reason late_change, together with change. It must be an id that my_appointments listed: a hand_off with any other id is refused and nothing is handed off.",
         },
         change: {
           type: "string",
@@ -391,10 +395,12 @@ const tools: readonly Tool[] = [
     },
     run: (input, { frontDesk, customerDesk }) => {
       const reason = text(input, "reason") as HandoffReason;
-      const result = customerDesk.handOff({ reason, summary: text(input, "summary") });
+      const appointmentId = input["appointment_id"] as string | undefined;
+      // The Front desk refuses an appointment_id that is not one of this Customer's Appointments
+      // before anything is handed off.
+      const result = customerDesk.handOff({ reason, summary: text(input, "summary"), ...(appointmentId === undefined ? {} : { appointmentId }) });
       if (!result.ok) return refused(result);
       const serviceId = input["service_id"] as string | undefined;
-      const appointmentId = input["appointment_id"] as string | undefined;
       const change = input["change"] as LateChange | undefined;
       const output: { [key: string]: JsonValue } = { handed_off: true };
       let note = HANDOFF_NOTE;
