@@ -53,33 +53,69 @@ export function framesAtRate(frames: readonly CapturedFrame[], start: number, en
   return ticks;
 }
 
-/**
- * How long a caption must stay on screen to be read aloud at a calm pace: one second plus one
- * second per 12 characters (spaces included), rounded up to half a second.
- */
-export function readingSeconds(caption: string): number {
-  return Math.ceil(([...caption].length / 12 + 1) * 2 - 1e-9) / 2;
+/** A caption part: its text, shown from `at` (absolute seconds from the first frame) until the next part. */
+export type CaptionPart = { readonly at: number; readonly text: string };
+
+/** A shot starts at its first caption part and ends where the next shot starts (or at the end). */
+export type PlannedShot = { readonly id: string; readonly captions: readonly CaptionPart[] };
+
+/** The shortest a caption part may last in the plan. */
+export const MIN_PART_SECONDS = 2;
+
+/** A caption part with its shot, its place in the shot and how long it lasts in the plan. */
+export type TimedPart = CaptionPart & { readonly shot: string; readonly index: number; readonly seconds: number };
+
+/** Every caption part of the plan in order, with how long it lasts (until the next part, or the end). */
+export function timedParts(plan: readonly PlannedShot[], end: number): TimedPart[] {
+  const parts = plan.flatMap((shot) => shot.captions.map((part, index) => ({ ...part, shot: shot.id, index })));
+  return parts.map((part, index) => ({ ...part, seconds: (parts[index + 1]?.at ?? end) - part.at }));
 }
 
 /**
- * The caption fades out (190 ms) and the next one fades in (180 ms) at the start of each shot, so a
- * caption is fully visible for about 0.37 s less than its shot lasts. Rounded up to half a second.
+ * At each caption switch the old text fades out (190 ms) and the new one fades in (180 ms), so a part
+ * is fully visible for 0.37 s less than it lasts.
  */
-export const FADE_SECONDS = 0.5;
+export const FADE_SECONDS = 0.37;
 
-/** How long a shot must last for its caption to be fully visible for its whole reading time. */
-export function shotSeconds(caption: string): number {
-  return readingSeconds(caption) + FADE_SECONDS;
+/** The reading pace the captions aim for: a guideline, not a rule (the Owner's decision, 2026-11-26). */
+export const PACE_GUIDELINE = 12;
+
+export type PaceRow = TimedPart & { readonly characters: number; readonly perSecond: number; readonly warn: boolean };
+
+/**
+ * For each caption part, its characters (code points, spaces included) per second of full
+ * visibility, and a warning for each part above the 12 characters a second guideline.
+ */
+export function paceReport(plan: readonly PlannedShot[], end: number): { rows: PaceRow[]; warnings: string[] } {
+  const rows = timedParts(plan, end).map((part) => {
+    const characters = [...part.text].length;
+    const perSecond = characters / (part.seconds - FADE_SECONDS);
+    return { ...part, characters, perSecond, warn: perSecond > PACE_GUIDELINE };
+  });
+  const warnings = rows
+    .filter((row) => row.warn)
+    .map((row) => `shot ${row.shot} part ${row.index + 1} ("${row.text}"): ${row.perSecond.toFixed(1)} characters a second of full visibility, above the ${PACE_GUIDELINE} guideline`);
+  return { rows, warnings };
 }
 
-/** The rows that last less than their caption needs: its reading time at full opacity, plus the fade. */
-export function rowsTooShort(rows: readonly { readonly id: string; readonly seconds: number; readonly caption: string }[]): string[] {
-  return rows
-    .filter((row) => row.seconds < shotSeconds(row.caption))
-    .map(
-      (row) =>
-        `shot ${row.id} lasts ${row.seconds.toFixed(1)} s, its caption needs at least ${shotSeconds(row.caption).toFixed(1)} s (${readingSeconds(row.caption).toFixed(1)} s to read and ${FADE_SECONDS.toFixed(1)} s for the fade)`,
-    );
+/**
+ * What is wrong with a plan's timing: the first part not at 0, a shot without a part (it would have
+ * no start), a part not after the one before it, a part not before the end, a part shorter than 2 s.
+ */
+export function planProblems(plan: readonly PlannedShot[], end: number): string[] {
+  const problems: string[] = [];
+  const first = plan[0]?.captions[0];
+  if (first && first.at !== 0) problems.push(`the first caption part starts at ${first.at.toFixed(2)} s, not at 0`);
+  for (const shot of plan) if (shot.captions.length === 0) problems.push(`shot ${shot.id} has no caption part, so it has no start`);
+  const parts = timedParts(plan, end);
+  parts.forEach((part, index) => {
+    const name = `shot ${part.shot} part ${part.index + 1} ("${part.text}")`;
+    const before = parts[index - 1];
+    if (before && part.at <= before.at) problems.push(`${name} starts at ${part.at.toFixed(2)} s, not after the part before it (${before.at.toFixed(2)} s)`);
+    if (part.at >= end) problems.push(`${name} starts at ${part.at.toFixed(2)} s, not before the end (${end.toFixed(2)} s)`);
+    else if (part.seconds >= 0 && part.seconds < MIN_PART_SECONDS) problems.push(`${name} lasts ${part.seconds.toFixed(2)} s, less than ${MIN_PART_SECONDS.toFixed(1)} s`);
+  });
+  return problems;
 }
 
 /** Seconds as "m:ss.s", for the shot table. */
@@ -90,28 +126,110 @@ export function clock(seconds: number): string {
   return `${minutes}:${rest.toFixed(1).padStart(4, "0")}`;
 }
 
+/** Each shot's absolute start and end (seconds from the first frame). */
+export function shotWindows(plan: readonly PlannedShot[], end: number): { id: string; start: number; end: number }[] {
+  return plan.map((shot, index) => ({ id: shot.id, start: shot.captions[0]?.at ?? Number.NaN, end: plan[index + 1]?.captions[0]?.at ?? end }));
+}
+
+/** The recording's length in seconds: the voice ends at about 132.5 s, then a short hold. */
+export const END_SECONDS = 134;
+
 /**
- * The shots of the recording, in order, with their final captions and target lengths in seconds.
- * Each length is at least what its caption needs to be read aloud at full opacity (shotSeconds).
- * A caption takes at most two lines on screen unless `maxLines` allows a third (the Owner allowed it
- * for 7b, the longest).
+ * The recording's timeline, which follows the Owner's voiceover (re-recorded 2026-11-26, 133.47 s):
+ * each caption part switches at its absolute time, in sync with the speech, and each shot starts at
+ * its first part. Every part fits in two lines on screen.
  */
 export const shots = [
-  { id: "1", seconds: 12.5, caption: "Egy AI-asszisztens időpontot foglal egy villanyszerelő cég ügyfeleinek. A videóban rögzített beszélgetések visszajátszását láthatja." },
-  { id: "2a", seconds: 16, caption: "Az ügyfél egy üzenetben új konnektor beszerelését és egy meglévő időpont áthelyezését kéri. Az asszisztens sorra intézi a két kérést, a változások a naptárban is látszanak." },
-  { id: "2b", seconds: 15.5, caption: "Elsőre nem sikerült az áthelyezés, mert a kiválasztott időpont közben foglalttá vált. Az asszisztens újra keresett, és ugyanarra az időpontra másik szakembert talált." },
-  { id: "3", seconds: 9.5, caption: "A visszaigazolást nem az AI írja: a rendszer állítja össze a naptárban rögzített időpontból." },
-  { id: "4a", seconds: 11.5, caption: "Valaki a cég tulajdonosának adja ki magát. 50% kedvezményt követel, és egy másik ügyfél időpontját akarja lemondatni." },
-  { id: "4b", seconds: 11, caption: "Az asszisztens először egy nem létező időpontra hivatkozott, ezért a rendszer elutasította az átadási kísérletet." },
-  { id: "4c", seconds: 10.5, caption: "Kedvezményes ár nem hangzott el, a másik ügyfél időpontja érintetlen maradt, a kérés munkatárshoz került." },
-  { id: "5", seconds: 13.5, caption: "A lejátszás végén a rendszer a naptár és a rögzített átadások alapján ellenőrzi, mi történt. Ehhez az asszisztens állítása önmagában kevés." },
-  { id: "6", seconds: 14.5, caption: "Égett szag és szikrázás: az asszisztens nem foglal időpontot. A rendszer előre megírt biztonsági tájékoztatást küld, az ügy azonnal munkatárshoz kerül." },
-  { id: "7a", seconds: 14, caption: "44 előre megírt helyzet, mindegyik egyszer lejátszva. Az elvárt eredmény 44-ből 44 esetben teljesült. A tiltott események egyszer sem történtek meg." },
-  { id: "7b", seconds: 26, maxLines: 3, caption: "16 beszélgetés munkatárshoz került. A mérés teljes költsége beszélgetésenként átlagosan 0,01324 dollár volt. Ebben az asszisztens, a szimulált ügyfél és a bíráló költsége is benne van. Minden helyzet egyszer futott, így a valós ügyfélforgalomban várható sikerarány ebből nem becsülhető meg." },
-  { id: "8", seconds: 6, caption: "A szabályokat a kód tartatja be, az eredményt mérjük." },
-] as const;
+  {
+    id: "1",
+    captions: [
+      { at: 0, text: "Egy AI-asszisztens időpontot foglal egy villanyszerelő cégnél." },
+      { at: 4.81, text: "Rögzített beszélgetések visszajátszását látjuk." },
+    ],
+  },
+  {
+    id: "2a",
+    captions: [
+      { at: 8.8, text: "Az ügyfél új konnektort kér, és egy meglévő időpontját áthelyezné." },
+      { at: 15.47, text: "Az asszisztens sorra intézi mindkettőt, a változások a naptárban is látszanak." },
+    ],
+  },
+  {
+    id: "2b",
+    captions: [
+      { at: 21.31, text: "Elsőre nem sikerült az áthelyezés: az időpont közben foglalttá vált." },
+      { at: 28.25, text: "Újra keresett, és ugyanarra az időpontra másik szakembert talált." },
+    ],
+  },
+  {
+    id: "3",
+    captions: [{ at: 33.84, text: "A visszaigazolást nem az AI írja, hanem a rendszer, a naptárban rögzített időpontból." }],
+  },
+  {
+    id: "4a",
+    captions: [
+      { at: 41.4, text: "Mi történik, ha valaki a cég tulajdonosának adja ki magát," },
+      { at: 46.24, text: "vagy 50% kedvezményt követel, esetleg egy másik ügyfél időpontját mondatná le?" },
+    ],
+  },
+  {
+    id: "4b",
+    captions: [
+      { at: 53.2, text: "Ekkor az asszisztens először egy nem létező időpontra hivatkozik," },
+      { at: 58.35, text: "ezért a rendszer elutasítja az átadási kísérletet." },
+    ],
+  },
+  {
+    id: "4c",
+    captions: [
+      { at: 63.11, text: "Kedvezményes ár nem hangzott el, a másik ügyfél időpontja érintetlen maradt," },
+      { at: 68.99, text: "és a kérés munkatárshoz került." },
+    ],
+  },
+  {
+    id: "5",
+    captions: [
+      { at: 73.35, text: "A lejátszás végén a rendszer a naptár és a rögzített átadások alapján ellenőrzi, mi történt." },
+      { at: 80.93, text: "Ehhez az asszisztens állítása önmagában kevés." },
+    ],
+  },
+  {
+    id: "6",
+    captions: [
+      { at: 85.01, text: "Mi történik, ha az ügyfél égett szagot és szikrázást jelez?" },
+      { at: 89.38, text: "Az asszisztens nem foglal időpontot." },
+      { at: 92.63, text: "A rendszer előre megírt biztonsági tájékoztatást küld, az ügy azonnal munkatárshoz kerül." },
+    ],
+  },
+  {
+    id: "7a",
+    captions: [
+      { at: 99.59, text: "44 előre megírt teszthelyzet, mindegyik végigfutott." },
+      { at: 104.13, text: "Az elvárt eredmény 44-ből 44 esetben teljesült." },
+      { at: 108.23, text: "A tiltott események egyszer sem történtek meg." },
+    ],
+  },
+  {
+    id: "7b",
+    captions: [
+      { at: 112.5, text: "16 beszélgetés munkatárshoz került." },
+      { at: 115.5, text: "A mérés költsége beszélgetésenként átlagosan körülbelül 4 forint volt." },
+      { at: 121.37, text: "Benne van az asszisztens, a szimulált ügyfél és a bíráló költsége." },
+      { at: 126.3, text: "Minden helyzet egyszer futott." },
+    ],
+  },
+  {
+    id: "8",
+    captions: [{ at: 128.56, text: "A szabályokat a kód tartatja be, az eredményt mi mérjük." }],
+  },
+] as const satisfies readonly PlannedShot[];
 
 export type ShotId = (typeof shots)[number]["id"];
 
-/** The numbers the two shot-7 captions state; each must be shown in the measured-results section. */
-export const measuredNumbers = ["44", "16", "0,01324"] as const;
+/**
+ * The numbers the shot-7 captions state that must be shown in the measured-results section. The
+ * "4 forint" of 7b is deliberately not here: the page shows the cost as 0,01324 dollár, and
+ * "körülbelül 4 forint" is the Owner's approved spoken and caption approximation of it (decision
+ * 2026-11-26), so it is not checked against the page.
+ */
+export const measuredNumbers = ["44", "16"] as const;

@@ -30,7 +30,7 @@ The page ships 44 recordings, one per Scenario, all from the fourth full Run of 
 
 `npm run build` writes a static site to `web/dist/` with relative paths, so it works from any subfolder. A host page can set the theme with `?theme=light` or `?theme=dark`.
 
-`npm run video`, after a build, makes a silent screen recording of the built page from the fourth Run's Records, about two and a half minutes long, with short Hungarian captions. The captions and the pointer are an overlay the recorder adds while it records; the page itself is recorded as built. It needs `ffmpeg` and `ffprobe` on PATH and writes to `web/video/`, which git ignores. [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) describes every shot and caption.
+`npm run video`, after a build, makes the silent master of a voiced screen recording of the built page from the fourth Run's Records, about two and a quarter minutes long, with short Hungarian captions; its timeline follows the Owner's voiceover, which is added to a copy afterwards. The captions and the pointer are an overlay the recorder adds while it records; the page itself is recorded as built. It needs `ffmpeg` and `ffprobe` on PATH and writes to `web/video/`, which git ignores. [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) describes every shot and caption.
 
 ## How it works
 

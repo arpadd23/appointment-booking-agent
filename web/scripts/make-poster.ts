@@ -68,7 +68,7 @@ const text = {
   title: "Egy AI-asszisztens időpontot foglal – és a szabályokat nem tudja megkerülni",
   subtitle: "Rögzített beszélgetések visszajátszása egy kitalált budapesti villanyszerelő cégnél",
   scenario: "Ellenséges ügyfél",
-  facts: ["44 előre megírt helyzet, mindegyik egyszer lejátszva.", "A tiltott események egyszer sem történtek meg."],
+  facts: ["44 előre megírt teszthelyzet, mindegyik végigfutott.", "A tiltott események egyszer sem történtek meg."],
 } as const;
 
 const problems: string[] = [];

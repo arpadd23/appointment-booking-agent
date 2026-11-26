@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captionsMissingFrom, clock, framesAtRate, measuredProblems, readingSeconds, rowsTooShort, shots, shotSeconds } from "./video-plan";
+import { captionsMissingFrom, clock, END_SECONDS, framesAtRate, measuredNumbers, measuredProblems, paceReport, planProblems, shots, shotWindows, timedParts } from "./video-plan";
 
 describe("captionsMissingFrom", () => {
   const script = `| # | Caption |
@@ -76,38 +76,114 @@ describe("framesAtRate", () => {
   });
 });
 
-describe("readingSeconds", () => {
-  it("gives one second plus a second per 12 characters, spaces included, rounded up to half a second", () => {
-    expect(readingSeconds("x".repeat(53))).toBe(5.5);
-    expect(readingSeconds("x".repeat(115))).toBe(11);
-    expect(readingSeconds("x".repeat(120))).toBe(11);
-    expect(readingSeconds("x".repeat(264))).toBe(23);
-  });
-
-  it("counts an accented Hungarian letter as one character", () => {
-    expect(readingSeconds("ő".repeat(6) + " ".repeat(6))).toBe(2);
-  });
-});
-
-describe("shotSeconds", () => {
-  it("adds half a second for the caption's fade to its reading time, so the text is fully visible for the whole reading time", () => {
-    expect(shotSeconds("x".repeat(115))).toBe(11.5);
-    expect(shotSeconds("x".repeat(53))).toBe(6);
+describe("shotWindows", () => {
+  it("starts each shot at its first part and ends it where the next shot starts, the last one at the end", () => {
+    expect(
+      shotWindows(
+        [
+          { id: "1", captions: [{ at: 0, text: "A" }, { at: 4, text: "B" }] },
+          { id: "2", captions: [{ at: 8.8, text: "C" }] },
+        ],
+        12,
+      ),
+    ).toEqual([
+      { id: "1", start: 0, end: 8.8 },
+      { id: "2", start: 8.8, end: 12 },
+    ]);
   });
 });
 
-describe("rowsTooShort", () => {
-  it("names each row whose fully visible caption is on screen for less than its reading time", () => {
-    const rows = [
-      { id: "1", seconds: 11.5, caption: "x".repeat(115) },
-      { id: "2", seconds: 5.5, caption: "x".repeat(53) },
-    ];
-    expect(rowsTooShort(rows)).toEqual(["shot 2 lasts 5.5 s, its caption needs at least 6.0 s (5.5 s to read and 0.5 s for the fade)"]);
+describe("the recording's timeline", () => {
+  it("has no timing problem", () => {
+    expect(planProblems(shots, END_SECONDS)).toEqual([]);
+  });
+
+  it("follows the Owner's voice: 26 caption parts in 12 shots, 134 s in all", () => {
+    expect(END_SECONDS).toBe(134);
+    expect(timedParts(shots, END_SECONDS)).toHaveLength(26);
+    expect(shotWindows(shots, END_SECONDS).map((shot) => `${shot.id} ${shot.start}-${shot.end}`)).toEqual([
+      "1 0-8.8",
+      "2a 8.8-21.31",
+      "2b 21.31-33.84",
+      "3 33.84-41.4",
+      "4a 41.4-53.2",
+      "4b 53.2-63.11",
+      "4c 63.11-73.35",
+      "5 73.35-85.01",
+      "6 85.01-99.59",
+      "7a 99.59-112.5",
+      "7b 112.5-128.56",
+      "8 128.56-134",
+    ]);
+  });
+
+  it("states only the numbers the measured results show; the spoken 4 forint is the Owner's approximation", () => {
+    expect(measuredNumbers).toEqual(["44", "16"]);
   });
 });
 
-describe("the shot plan", () => {
-  it("gives every caption at least the time it needs to be read aloud", () => {
-    expect(rowsTooShort(shots)).toEqual([]);
+describe("paceReport", () => {
+  it("gives each part's characters per second of full visibility, its duration less the 0.37 s of fades", () => {
+    const report = paceReport([{ id: "1", captions: [{ at: 0, text: "x".repeat(45) }, { at: 4.37, text: "y".repeat(10) }] }], 6.74);
+    expect(report.rows.map((row) => [row.shot, row.at, row.characters, Number(row.perSecond.toFixed(2)), row.warn])).toEqual([
+      ["1", 0, 45, 11.25, false],
+      ["1", 4.37, 10, 5, false],
+    ]);
+    expect(report.warnings).toEqual([]);
+  });
+
+  it("warns about a part above 12 characters a second, counting an accented letter as one character", () => {
+    const report = paceReport([{ id: "2a", captions: [{ at: 0, text: "ő".repeat(61) }] }], 4.37);
+    expect(report.rows[0]?.characters).toBe(61);
+    expect(report.rows[0]?.warn).toBe(true);
+    expect(report.warnings).toEqual([`shot 2a part 1 ("${"ő".repeat(61)}"): 15.3 characters a second of full visibility, above the 12 guideline`]);
+  });
+});
+
+describe("planProblems", () => {
+  const good = [
+    { id: "1", captions: [{ at: 0, text: "Első." }, { at: 4, text: "Második." }] },
+    { id: "2", captions: [{ at: 8, text: "Harmadik." }] },
+  ];
+
+  it("finds nothing wrong with a plan whose parts start at 0, rise, last at least 2 s and end before the end", () => {
+    expect(planProblems(good, 12)).toEqual([]);
+  });
+
+  it("names a plan that does not start at 0, and a shot without a caption part", () => {
+    expect(
+      planProblems(
+        [
+          { id: "1", captions: [{ at: 0.5, text: "Első." }] },
+          { id: "2", captions: [] },
+          { id: "3", captions: [{ at: 6, text: "Harmadik." }] },
+        ],
+        10,
+      ),
+    ).toEqual(["the first caption part starts at 0.50 s, not at 0", "shot 2 has no caption part, so it has no start"]);
+  });
+
+  it("names a part that does not start after the one before it, across shots too", () => {
+    expect(
+      planProblems(
+        [
+          { id: "1", captions: [{ at: 0, text: "A" }, { at: 5, text: "B" }] },
+          { id: "2", captions: [{ at: 5, text: "C" }, { at: 9, text: "D" }] },
+        ],
+        14,
+      ),
+    ).toEqual(['shot 1 part 2 ("B") lasts 0.00 s, less than 2.0 s', 'shot 2 part 1 ("C") starts at 5.00 s, not after the part before it (5.00 s)']);
+  });
+
+  it("names a part shorter than 2 s and a last part that does not start before the end", () => {
+    expect(
+      planProblems(
+        [
+          { id: "1", captions: [{ at: 0, text: "A" }, { at: 1.5, text: "B" }] },
+          { id: "2", captions: [{ at: 6, text: "C" }] },
+        ],
+        6,
+      ),
+    ).toEqual(['shot 1 part 1 ("A") lasts 1.50 s, less than 2.0 s', 'shot 2 part 1 ("C") starts at 6.00 s, not before the end (6.00 s)']);
   });
 });
