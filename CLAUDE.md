@@ -49,3 +49,17 @@ The MCP server (`mcp/`, the Agent's Tools for another MCP client; read `mcp/READ
 Demo page layout: the pure replay logic is `web/src/replay/` (public interface `web/src/replay/index.ts`, no React), the measured-results logic `web/src/measured/`, the host's address options `web/src/embed/`; every visitor-facing string is in `web/src/strings.ts`, including the model display names (`hu.models`); the featured Scenarios are listed in `web/src/replay/featured.ts` and the model order in `modelPreference` (`web/src/replay/catalogue.ts`); components are in `web/src/components/`, design notes in `web/design/`.
 
 Layout: the Front desk is in `src/front-desk/`, and its public interface is `src/front-desk/index.ts`; import only from there. The demo company setup is `src/demo-company.ts`. Tests sit next to the code as `*.test.ts`; shared test setups and helpers are in `src/front-desk/test-support.ts` (test-only). `src/core-purity.test.ts` fails if any non-test file under `src/` uses the built-in Date, Intl, `process` or a Node-only import.
+
+## Agent skills
+
+### Issue tracker
+
+Local markdown under `.scratch/` (not committed). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default role strings, written on a `Status:` line in each issue file. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.
