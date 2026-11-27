@@ -56,7 +56,8 @@ _Avoid_: Escalation, transfer, ticket
 
 **Agent**:
 The model-driven part that pursues what the Customer wants by choosing Tools, inside the limits the Front desk enforces.
-_Avoid_: Bot, assistant, AI employee, receptionist
+_Shown to visitors as_: AI assistant (English), AI-asszisztens or asszisztens (Hungarian): on the demo page, in the video, in the README's opening line and in the Hungarian summary.
+_Avoid_ (everywhere else): Bot, assistant, AI employee, receptionist
 
 **Tool**:
 One thing the Agent may ask the Front desk to do.
