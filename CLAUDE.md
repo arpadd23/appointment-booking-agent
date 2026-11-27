@@ -9,6 +9,7 @@ The Owner set this method on 2026-11-24.
 - **The main session is the brain.** It designs, writes a brief for each slice, reviews the result and talks to the Owner. It does not write production code itself.
 - **Builders are Opus 5.5 subagents.** Spawn them with the Agent tool and `model: "opus"`, one slice each. A builder knows only what its brief says, so name the files to read, the slice's goal, what done looks like, and what is out of scope.
 - **Test first.** Builders load `mattpocock-skills:tdd` and work red, green, refactor. A slice is done when its tests pass and the brain has run them itself and read the diff. A builder's report is a claim, not proof.
+- **Coding standards.** The decided rules are in [CODING_STANDARDS.md](CODING_STANDARDS.md). Name it in every builder brief; the Standards review checks against it.
 - **Grill before guessing.** If a business rule is unclear or looks wrong, ask the Owner with `mattpocock-skills:grilling` instead of picking silently. Update GLOSSARY.md the moment a term is settled.
 
 ## Boundaries
