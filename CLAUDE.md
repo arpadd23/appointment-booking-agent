@@ -29,6 +29,7 @@ Gotcha (measured 2026-11-24): in Git Bash, enter the folder as `cd C:/Mr_Rick/A`
 - `npm install`: install the dependencies (`@anthropic-ai/sdk`, `@modelcontextprotocol/sdk`) and the dev dependencies (typescript, vitest, @types/node; for the demo page vite, react, react-dom, @vitejs/plugin-react, their types, tsx and playwright).
 - `npm test`: run every Vitest test once (`vitest run`, not watch mode), the core's, `runner/`, `mcp/` and the demo page's (`web/src/**/*.test.ts`).
 - `npm run typecheck`: type-check everything with `tsc --noEmit` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`): first the core, `scripts/`, `runner/` and `mcp/`, then `web/` with its own `web/tsconfig.json`.
+- `npm run check:readme`: run the whole suite and fail if any test count in README.md differs from the measured total (`--readme <file>` and `--results <vitest json>` for a counter-test). Run it after any change that adds or removes tests, and update the README numbers from its output.
 - `npx vitest run src/front-desk`: run the tests of one folder or file.
 - `npx vitest`: watch mode while working.
 

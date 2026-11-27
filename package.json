@@ -8,6 +8,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p web/tsconfig.json",
     "records:standin": "tsx scripts/record-standin.ts",
+    "check:readme": "tsx scripts/check-readme.ts",
     "scenarios:play": "tsx runner/play-command.ts",
     "dev": "vite web",
     "build": "vite build web",
