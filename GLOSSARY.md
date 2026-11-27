@@ -137,6 +137,10 @@ _Avoid_: Score, verdict, grade
 The running count of tokens used and what they cost, by model and by who used them (the Agent, the simulated Customer, the Judge).
 _Avoid_: Tracker, counter, billing
 
+**Invocation**:
+One start of the runner with its settings, against one model. It plays the Scenarios it is given and has its own Spending cap. A Run can take several Invocations, for example when an interrupted one is resumed.
+_Avoid_: Session, job, batch, attempt
+
 **Spending cap**:
-The dollar amount at which a Run makes no more model calls. It is asked before every call; a Play in progress when it is reached is abandoned and leaves no Record.
+The dollar amount at which an Invocation makes no more model calls. It is asked before every call; a Play in progress when it is reached is abandoned and leaves no Record. Each Invocation starts from zero: the cap does not add up across the Invocations of a Run.
 _Avoid_: Budget, limit, quota
