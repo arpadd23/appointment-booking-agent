@@ -39,6 +39,13 @@ not change voice. Raw data uses the system monospace.
 Scale (ratio 1.2 from 16 px): 13 / 14 / 16 / 19 / 23 / clamp(28-42) for the one h1. Weights: 400
 text, 600 headings and labels. Line height 1.5 for text, 1.2 for headings. Prose max 68ch.
 
+Additional steps outside the ratio, with the classes in `web/src/styles.css` that use them:
+
+- 15 px: `.notice-box`, `.shelf`, `.pick-title`, `.caption`, `.slip-body`, `.step-result`,
+  `.step-quote`, `.agenda-item`, `.measured-summary-sentence`, and `.summary` below 760 px.
+- 12 px: `.raw pre`, `.lane-name`, `.tag`.
+- 11 px: `.tick` (the calendar's hour labels).
+
 ## Space, radius, shadow
 
 4 px base: 4, 8, 12, 16, 24, 32, 48. Breakpoints: below 760 px one pane at a time (tabs); 760 to

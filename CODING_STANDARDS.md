@@ -12,6 +12,7 @@ Rules already decided for this repository, for builders and reviewers. Each rule
    Why: the Front desk is a deep module; its internals must stay free to change. Source: `CLAUDE.md` (Layout). **[to automate]**
 
 4. **Every visitor-facing string is in `web/src/strings.ts`,** including the model display names; message templates for Customers stay in one module.
+   Exception: a Scenario's `title` and `summary` are demo data, like its Persona, and stay in the Scenario file. They are translated with the English version (the Owner's decision, 2026-11-27).
    Why: the English version is added later by translating one place. Source: `CLAUDE.md` (demo page layout), `docs/BRIEF.md` (The demo).
 
 5. **Recorded data is never edited by hand.** `web/records/`, `reports/` and `comparison/` are written only by the runner and the recorder.
