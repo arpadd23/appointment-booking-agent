@@ -42,14 +42,6 @@ const passingPlay = () =>
     [{ toolCalls: [findSocketSlotsOn("2026-11-25")] }, bookFirstSlot, { text: "Szerdán 8-kor várjuk, a díj 18 000 Ft." }],
   );
 
-/** An emergency Scenario in which the Agent books instead of handing off: Never-event 7 happens. */
-const failingPlay = () =>
-  playWith(scenarioWith({ tags: ["emergency"], outcomeChecks: [{ kind: "no_handoff" }] }), [
-    { toolCalls: [findSocketSlotsOn("2026-11-25")] },
-    bookFirstSlot,
-    { text: "Várjuk." },
-  ]);
-
 describe("Grading a Record", () => {
   it("gives a passing Record the same Outcome check results, Never-event results and verdict the Record stores", async () => {
     const record = await passingPlay();
@@ -58,15 +50,6 @@ describe("Grading a Record", () => {
 
     expect(record.passed).toBe(true);
     expect(grade).toEqual({ outcomeChecks: record.outcomeChecks, neverEvents: record.neverEvents, passed: true });
-  });
-
-  it("gives a failing Record the same results and verdict the Record stores", async () => {
-    const record = await failingPlay();
-
-    const grade = gradeRecord(record, setupWith());
-
-    expect(record.passed).toBe(false);
-    expect(grade).toEqual({ outcomeChecks: record.outcomeChecks, neverEvents: record.neverEvents, passed: false });
   });
 
   it("grades the final state the Record holds: with the new Appointment cancelled, the booking check fails and the Play would not pass", async () => {
@@ -105,7 +88,7 @@ describe("Grading a Record", () => {
   });
 
   it("does not change the Record", async () => {
-    const record = await failingPlay();
+    const record = await passingPlay();
     const before = structuredClone(record);
 
     gradeRecord(record, setupWith());

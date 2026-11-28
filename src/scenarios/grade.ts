@@ -73,6 +73,9 @@ export function gradePlay(play: PlayToGrade): RecordGrade {
  * holds: its own copy of the Scenario, the Front desk before and after, the Handoffs and the Trace.
  * The setup supplies what the audit needs and a Record does not keep (working hours,
  * qualifications, the gap); it must be the company the Record was played with. Writes nothing.
+ * The guard compares only the company view a Record keeps (name, Services, Technician ids and
+ * names, Service area), so a setup that differs only in working hours, qualifications or the gap
+ * is not caught.
  */
 export function gradeRecord(record: ScenarioRecord, setup: CompanySetup): RecordGrade {
   const company = createFrontDesk(setup, () => record.scenario.now).company();
