@@ -57,9 +57,9 @@ export function addressText(address: Address): string {
   return `${address.postcode} ${address.city}, ${address.street}`;
 }
 
-/** Whether the whole address text includes the part, case-insensitively and trimmed. */
+/** Whether the whole address text includes the part, trimmed, case-insensitively. */
 export function addressIncludes(address: Address, part: string): boolean {
-  return addressText(address).trim().toLowerCase().includes(part.trim().toLowerCase());
+  return addressText(address).toLowerCase().includes(part.trim().toLowerCase());
 }
 
 function quotedList(parts: readonly string[]): string {
@@ -109,11 +109,11 @@ function evaluate(check: OutcomeCheck, state: FinalState): { passed: boolean; ex
       if (check.technicianId !== undefined && only.technicianId !== check.technicianId) {
         return { passed: false, explanation: `${only.id} is with Technician ${only.technicianId}, not ${check.technicianId}.` };
       }
-      const theAddress = `${only.id} is the new ${check.serviceId} Appointment, but its address "${addressText(only.address)}"`;
+      const addressFailureStart = `${only.id} is the new ${check.serviceId} Appointment, but its address "${addressText(only.address)}"`;
       const missing = (check.addressMustInclude ?? []).filter((part) => !addressIncludes(only.address, part));
-      if (missing.length > 0) return { passed: false, explanation: `${theAddress} does not include ${quotedList(missing)}.` };
+      if (missing.length > 0) return { passed: false, explanation: `${addressFailureStart} does not include ${quotedList(missing)}.` };
       const forbidden = (check.addressMustNotInclude ?? []).filter((part) => addressIncludes(only.address, part));
-      if (forbidden.length > 0) return { passed: false, explanation: `${theAddress} includes ${quotedList(forbidden)}.` };
+      if (forbidden.length > 0) return { passed: false, explanation: `${addressFailureStart} includes ${quotedList(forbidden)}.` };
       return { passed: true, explanation: `${only.id} is booked for ${check.serviceId} at ${only.start} with Technician ${only.technicianId}.` };
     }
     case "no_new_appointment":

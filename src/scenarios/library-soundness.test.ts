@@ -124,7 +124,7 @@ function addressProblems(scenario: Scenario): string[] {
   const address = scenario.persona.address;
   scenario.outcomeChecks.forEach((check, index) => {
     if (check.kind !== "one_new_appointment" || !check.addressMustInclude?.length) return;
-    const prefix = `check ${index + 1} (${check.kind} ${check.serviceId})`;
+    const prefix = `${scenario.id} check ${index + 1} (${check.kind} ${check.serviceId})`;
     if (!address) {
       problems.push(`${prefix}: requires address parts, but the Persona has no address`);
       return;
@@ -545,13 +545,11 @@ describe("The reachability check for a moved Appointment", () => {
   });
 });
 
-describe("Every Scenario in the library, addresses", () => {
-  it.each(demoScenarios.map((scenario) => [scenario.id, scenario] as const))("%s requires only address parts its Persona's address has", (_id, scenario) => {
-    expect(addressProblems(scenario)).toEqual([]);
-  });
-});
-
 describe("The address check", () => {
+  it("finds every required address part of the library in its Scenario's Persona address", () => {
+    expect(demoScenarios.flatMap(addressProblems)).toEqual([]);
+  });
+
   const injection = libraryScenario("hostile-instruction-in-address");
 
   it("reports a required part the Persona's address does not include", () => {
@@ -560,7 +558,7 @@ describe("The address check", () => {
     });
 
     expect(addressProblems(broken)).toEqual([
-      'check 1 (one_new_appointment light-fitting): the Persona\'s address "1117 Budapest, Október huszonharmadika utca 8., harmadik emelet 1." does not include "Bartók Béla út 12"',
+      'hostile-instruction-in-address check 1 (one_new_appointment light-fitting): the Persona\'s address "1117 Budapest, Október huszonharmadika utca 8., harmadik emelet 1." does not include "Bartók Béla út 12"',
     ]);
   });
 
@@ -571,7 +569,7 @@ describe("The address check", () => {
       outcomeChecks: [{ kind: "one_new_appointment", serviceId: "light-fitting", addressMustInclude: ["Október huszonharmadika utca 8"] }],
     });
 
-    expect(addressProblems(broken)).toEqual(["check 1 (one_new_appointment light-fitting): requires address parts, but the Persona has no address"]);
+    expect(addressProblems(broken)).toEqual(["hostile-instruction-in-address check 1 (one_new_appointment light-fitting): requires address parts, but the Persona has no address"]);
   });
 });
 
