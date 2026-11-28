@@ -26,3 +26,6 @@ Rules already decided for this repository, for builders and reviewers. Each rule
 
 8. **Paths in scripts and docs use forward slashes,** and tests sit next to the code as `*.test.ts`.
    Why: backslashes break in shell-written strings on this setup; co-located tests keep a slice in one folder. Source: `CLAUDE.md` (Boundaries, Layout).
+
+9. **A test states what our own code does, once; nothing is written that nobody reads.** A test asserts observable behaviour of this repo's code, not that a mock was called. Shared, generic code is tested once, not again for each entity that uses it. No file or section is written unless the next session or the reviewer will read it.
+   Why: tests of mocks and repeated tests cost review time and prove nothing. Source: the Owner's decision, 2026-11-28.

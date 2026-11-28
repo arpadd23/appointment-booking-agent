@@ -11,6 +11,12 @@ The Owner set this method on 2026-11-24.
 - **Test first.** Builders load `mattpocock-skills:tdd` and work red, green, refactor. A slice is done when its tests pass and the brain has run them itself and read the diff. A builder's report is a claim, not proof.
 - **Coding standards.** The decided rules are in [CODING_STANDARDS.md](CODING_STANDARDS.md). Name it in every builder brief; the Standards review checks against it.
 - **Grill before guessing.** If a business rule is unclear or looks wrong, ask the Owner with `mattpocock-skills:grilling` instead of picking silently. Update GLOSSARY.md the moment a term is settled.
+- **Lanes (the Owner's decision, 2026-11-28).** Before each piece of work, propose a lane in one sentence; the Owner's GO decides.
+  - **Light**, when all of these hold: at most two source files; no new Owner decision, and no change to the spec, the glossary or an ADR; no shared interface, data model or recorded data touched; about an hour or less. How it runs: put 1-3 "done when" lines in the proposal, and the GO approves them; one builder with a short brief; the brain runs the affected tests and reads the diff once; local commit. No grilling, no spec, no ticket, no two-axis code review.
+  - **Standard and full:** the method above, unchanged. The existing tickets are standard work.
+  - **Stepping up:** if a light piece needs an Owner decision, would change the spec, or its fix fails twice, stop; it becomes standard work. An unclear business rule is never light: "Grill before guessing" still applies.
+  - The Boundaries section holds in every lane.
+- **Measured line (the Owner's decision, 2026-11-28).** When a ticket in `.scratch/publikalas/issues/` closes, add a `**Measured:**` line under its `**Status:**` line: lane · number of sessions · time of the first and the last commit · fix commits after the review · questions put to the Owner during the build. A ticket's slice is committed once the brain has run the tests and read the diff, before the review, so the review's fixes are commits of their own. Commit times and fix commits come from git; the sessions and the questions are written by the session that closes the ticket, never estimated later. Light work needs no extra line.
 
 ## Boundaries
 
