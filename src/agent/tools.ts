@@ -201,10 +201,11 @@ function listedPriceFor(reason: HandoffReason, serviceId: string, frontDesk: Fro
 /**
  * Whether a Handoff notice may say that the Appointment hand_off's appointment_id names still
  * stands, and for which request, or why it may not. Code decides this from the Customer desk, not
- * the model. Called only after the Handoff went through: an appointment_id that is not one of this
- * Customer's Appointments was already refused by the Front desk (the Owner's rule of 2026-11-25),
- * so what this decides (a cancelled Appointment, another reason, a missing input) never refuses
- * the Handoff; it only makes the notice the general one.
+ * the model. Called only after the Handoff went through: the Front desk refuses an appointment_id
+ * that is not one of this Customer's Appointments for every reason except emergency, where it drops
+ * it (the Owner's rules of 2026-11-25 and 2026-11-27). So what this decides (a cancelled
+ * Appointment, another reason, a missing input) never refuses the Handoff; it only makes the
+ * notice the general one.
  */
 function stillValidFor(
   reason: HandoffReason,
@@ -397,7 +398,7 @@ const tools: readonly Tool[] = [
       const reason = text(input, "reason") as HandoffReason;
       const appointmentId = input["appointment_id"] as string | undefined;
       // The Front desk refuses an appointment_id that is not one of this Customer's Appointments
-      // before anything is handed off.
+      // before anything is handed off, except for an emergency, where it drops it.
       const result = customerDesk.handOff({ reason, summary: text(input, "summary"), ...(appointmentId === undefined ? {} : { appointmentId }) });
       if (!result.ok) return refused(result);
       const serviceId = input["service_id"] as string | undefined;

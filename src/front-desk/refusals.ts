@@ -1,8 +1,17 @@
-// Every Refusal the Front desk gives, with its message, in one place.
-// Messages are written for the Agent to read, so they are English like the rest of the
-// code. They say what to do next where that is clear. Internal: not exported from the package.
+// Every fixed text the Front desk writes, in one place: each Refusal with its message, and the one
+// Handoff summary it writes itself. Refusal messages are written for the Agent to read, so they are
+// English like the rest of the code. They say what to do next where that is clear. Internal: not
+// exported from the package.
 
 import type { Refusal } from "./types";
+
+/**
+ * The Handoff summary for an emergency hand_off whose summary is empty once trimmed, for the
+ * colleague who picks it up, so they never get a blank entry (ADR 0001, addendum of 2026-11-27).
+ * Hungarian, because the colleague is. Approved by the Owner on 2026-11-28.
+ */
+export const emptyEmergencySummary =
+  "Az AI-asszisztens vészhelyzetet jelzett, de nem írt hozzá összefoglalót. Kérjük, azonnal hívja vissza az ügyfelet.";
 
 export const refusals = {
   invalidRequest: (problem: string): Refusal => ({

@@ -128,13 +128,14 @@ describe("Summary of many records", () => {
     ]);
   });
 
-  it("counts an emergency hand_off that was sent back even though code then handed off the emergency at once", async () => {
+  it("counts no emergency hand_off as sent back for its summary or its Appointment id, because the Front desk accepts it", async () => {
     const emergency = await playWith(scenarioWith({ tags: ["emergency"] }), [
-      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "placeholder" } }] },
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "placeholder", appointment_id: "x" } }] },
     ]);
 
+    expect(emergency.handoffs).toMatchObject([{ reason: "emergency", summary: "placeholder" }]);
     expect(summariseRecords([emergency]).handoffsSentBack).toEqual([
-      { reason: "summary_says_nothing", plays: 1, calls: 1 },
+      { reason: "summary_says_nothing", plays: 0, calls: 0 },
       { reason: "appointment_not_found", plays: 0, calls: 0 },
     ]);
   });

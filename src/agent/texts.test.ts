@@ -35,10 +35,10 @@ describe("the Handoff summary code writes when the Agent cannot finish", () => {
   );
 });
 
-describe("the Handoff summary code writes when the Agent signalled an emergency but its hand_off was refused", () => {
+describe("the Handoff summary code writes when the Agent signalled an emergency but its hand_off did not happen", () => {
   it("names the emergency and quotes the Customer's last message", () => {
     expect(hungarian.codeEmergencyHandoffSummary("Szikrázik a konnektor!")).toBe(
-      "Az asszisztens vészhelyzetet jelzett, de az átadási hívását a rendszer visszadobta. Az ügyfél utolsó üzenete: „Szikrázik a konnektor!”",
+      "Az asszisztens vészhelyzetet jelzett, de a rendszer nem hajtotta végre az átadási hívását. Az ügyfél utolsó üzenete: „Szikrázik a konnektor!”",
     );
   });
 

@@ -118,11 +118,11 @@ describe("Describing a Step in plain Hungarian", () => {
     ]);
   });
 
-  it("titles a refused emergency hand_off as an attempt, then shows once that the system passed the case to a person", async () => {
+  it("titles an invalid emergency hand_off as an attempt, then shows once that the system passed the case to a person", async () => {
     const steps = await stepsAtEnd("emergency", [
       {
         toolCalls: [
-          { id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "placeholder" } },
+          { id: "call-1", name: "hand_off", input: { reason: "emergency" } },
           { id: "call-2", name: "find_slots", input: { service_id: "fault-finding", postcode: "1113", from: "2026-11-25", to: "2026-11-25" } },
         ],
       },
@@ -131,7 +131,7 @@ describe("Describing a Step in plain Hungarian", () => {
     expect(steps.map((step) => step.description)).toEqual([
       {
         title: "Át akarta adni az ügyet egy munkatársnak. Ok: vészhelyzet.",
-        result: "A rendszer nem engedte: a munkatársnak szánt összefoglaló nem mondta meg, mit kér az ügyfél.",
+        result: "Hibás adatokkal kérte, a rendszer nem hajtotta végre, és jelezte a hibát.",
       },
       { title: "A rendszer átadta az ügyet egy munkatársnak.", result: "Ok: vészhelyzet." },
       { title: "Még kérte volna: szabad időpontok keresése.", result: "A rendszer nem hajtotta végre: az ügy már egy munkatársnál van." },

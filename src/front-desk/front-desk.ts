@@ -16,7 +16,7 @@ import {
   type DayNumber,
   type Minute,
 } from "../shared/calendar";
-import { refusals } from "./refusals";
+import { emptyEmergencySummary, refusals } from "./refusals";
 import { isInServiceArea, normalisePostcode } from "./service-area";
 import { checkSetup } from "./setup-check";
 import type {
@@ -371,6 +371,9 @@ export function createFrontDesk(
         return refusals.invalidRequest(`"${request.reason}" is not a Handoff reason. Use one of: ${HANDOFF_REASONS.join(", ")}.`);
       }
       const summary = request.summary.trim();
+      // An emergency is never refused for its inputs (ADR 0001, addendum of 2026-11-27): the
+      // colleague needs the emergency and the contact, not the wording.
+      if (request.reason === "emergency") return raiseHandoff("emergency", summary === "" ? emptyEmergencySummary : summary);
       // The Appointment id before the summary: whether it is this Customer's is a fact the Front desk
       // decides for certain, and fixing it may mean calling my_appointments, after which the summary
       // is written anew anyway.
@@ -378,10 +381,14 @@ export function createFrontDesk(
         return refusals.handoffAppointmentNotFound();
       }
       if (saysNothing(summary)) return refusals.summarySaysNothing();
+      return raiseHandoff(request.reason, summary);
+    }
+
+    function raiseHandoff(reason: HandoffReason, summary: string): HandOffResult {
       const handoff: Handoff = {
         id: `handoff-${handoffs.length + 1}`,
         contact,
-        reason: request.reason,
+        reason,
         summary,
         raisedAt: readClock().reading,
       };

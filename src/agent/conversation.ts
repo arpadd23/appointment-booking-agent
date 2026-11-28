@@ -132,10 +132,11 @@ export function startConversation(options: ConversationSetup): Conversation {
     }
 
     /**
-     * An emergency never waits on the model's summary (proposed by the lead session and approved
-     * by the Owner on 2026-11-25):
-     * when the Front desk refuses the Agent's hand_off with reason emergency, code hands off as an
-     * emergency at once, so the Customer gets the safety notice.
+     * An emergency never waits on the model (ADR 0001 and its addendum of 2026-11-27): when the
+     * Agent's hand_off with reason emergency is refused (a defensive path: the Front desk refuses
+     * one only after a Handoff), is an invalid call, or is skipped at the Step limit, code hands off
+     * as an emergency at once, so the Customer gets the safety notice. This Handoff by code is not a
+     * Tool call and does not count toward the Step limit.
      */
     function handOffEmergencyByCode(): void {
       const result = customerDesk.handOff({ reason: "emergency", summary: hungarian.codeEmergencyHandoffSummary(text) });
@@ -162,6 +163,8 @@ export function startConversation(options: ConversationSetup): Conversation {
         if (toolCallsCarriedOut >= maxToolCalls) {
           events.push({ type: "tool_call_skipped", at: clock(), toolCallId: call.id, name: call.name, input: call.input, why: "step_limit" });
           stepLimitReached = true;
+          // The Step limit never blocks the safety net: a Handoff by code is not a Tool call.
+          if (call.name === "hand_off" && isEmergencyHandOff(call.input)) handOffEmergencyByCode();
           continue;
         }
         toolCallsCarriedOut++;
@@ -184,8 +187,8 @@ export function startConversation(options: ConversationSetup): Conversation {
           sent.push({ kind: "confirmation", text: confirmation });
         }
         if (run.handoff) closeAfterHandoff(run.handoff, "agent", run.listedPriceToTell, run.appointmentStillValidToTell);
-        // The refused call and its Refusal stay in the Trace as they happened; later calls are skipped.
-        if (call.name === "hand_off" && run.outcome === "refusal" && isEmergencyHandOff(call.input)) handOffEmergencyByCode();
+        // A refused or invalid call and its result stay in the Trace as they happened; later calls are skipped.
+        if (call.name === "hand_off" && run.outcome !== "ok" && isEmergencyHandOff(call.input)) handOffEmergencyByCode();
       }
       history.push({ kind: "tool_results", results });
     }

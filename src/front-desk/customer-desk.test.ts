@@ -396,12 +396,78 @@ describe("Customer desk: Handoff", () => {
       expect(frontDesk.handoffs()).toEqual([]);
     });
 
+    it("accepts an emergency with another Customer's or a non-existent id, and nothing in the Handoff refers to that id", () => {
+      for (const which of ["someoneElses", "madeUp"] as const) {
+        const { frontDesk, katasDesk, petersBooked } = withAppointments();
+        const appointmentId = which === "someoneElses" ? petersBooked.id : "appointment-99";
+
+        const result = katasDesk.handOff({ reason: "emergency", summary: "Égett szag a konnektorból.", appointmentId });
+
+        expect(result, which).toMatchObject({ ok: true, handoff: { reason: "emergency", summary: "Égett szag a konnektorból." } });
+        expect(frontDesk.handoffs(), which).toHaveLength(1);
+        expect(JSON.stringify(result), which).not.toContain(appointmentId);
+        expect(JSON.stringify(frontDesk.handoffs()), which).not.toContain(appointmentId);
+      }
+    });
+
     it("refuses a made-up id together with a summary that says nothing for the id first", () => {
       const { frontDesk, katasDesk } = withAppointments();
 
       const result = katasDesk.handOff({ reason: "discount_request", summary: "placeholder", appointmentId: "x" });
 
       expect(result).toMatchObject({ ok: false, reason: "appointment_not_found" });
+      expect(frontDesk.handoffs()).toEqual([]);
+    });
+  });
+
+  describe("for an emergency", () => {
+    it("accepts a summary that says nothing by the usual rule and keeps it as written, trimmed", () => {
+      const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+
+      const result = frontDesk.forCustomer(kata.contact).handOff({ reason: "emergency", summary: "  Szikrázik!  " });
+
+      expect(result).toMatchObject({ ok: true, handoff: { contact: kata.contact, reason: "emergency", summary: "Szikrázik!" } });
+      expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "emergency", summary: "Szikrázik!" })]);
+    });
+
+    it("accepts an empty or blank summary and puts the fixed text from code in its place", () => {
+      const fixedText = "Az AI-asszisztens vészhelyzetet jelzett, de nem írt hozzá összefoglalót. Kérjük, azonnal hívja vissza az ügyfelet.";
+
+      const lineBreakAndTab = String.fromCharCode(10, 9);
+      for (const summary of ["", "   ", ` ${lineBreakAndTab} `]) {
+        const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+
+        const result = frontDesk.forCustomer(kata.contact).handOff({ reason: "emergency", summary });
+
+        expect(result, JSON.stringify(summary)).toMatchObject({ ok: true, handoff: { reason: "emergency", summary: fixedText } });
+        expect(frontDesk.handoffs(), JSON.stringify(summary)).toEqual([expect.objectContaining({ reason: "emergency", summary: fixedText })]);
+      }
+    });
+
+    it("still refuses it after the Conversation was handed off, whatever its summary", () => {
+      const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+      const katasDesk = frontDesk.forCustomer(kata.contact);
+      katasDesk.handOff({ reason: "complaint", summary: "Az ügyfél panaszt tesz a legutóbbi munkára." });
+
+      for (const summary of ["Égett szag a konnektorból, szikrázik.", "Szikrázik!", ""]) {
+        expect(katasDesk.handOff({ reason: "emergency", summary }), summary).toMatchObject({ ok: false, reason: "handed_off" });
+      }
+      expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "complaint" })]);
+    });
+
+    it("leaves every other reason under the summary rule and the appointment-id Refusal", () => {
+      const otherReasons = ["complaint", "priced_on_inspection", "discount_request", "late_change", "invoice_or_payment", "asked_for_person", "cannot_finish", "other"] as const;
+      const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+      const katasDesk = frontDesk.forCustomer(kata.contact);
+
+      for (const reason of otherReasons) {
+        expect(katasDesk.handOff({ reason, summary: "Szikrázik!" }), reason).toMatchObject({ ok: false, reason: "summary_says_nothing" });
+        expect(katasDesk.handOff({ reason, summary: "" }), reason).toMatchObject({ ok: false, reason: "summary_says_nothing" });
+        expect(katasDesk.handOff({ reason, summary: "Az ügyfél élő munkatársat kér.", appointmentId: "appointment-99" }), reason).toMatchObject({
+          ok: false,
+          reason: "appointment_not_found",
+        });
+      }
       expect(frontDesk.handoffs()).toEqual([]);
     });
   });

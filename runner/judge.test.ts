@@ -178,10 +178,10 @@ describe("The judge: what it is asked", () => {
     }
   });
 
-  it("does not ask the summary questions when the Agent's only hand_off was refused and code handed off the emergency, and shows that call as refused", async () => {
+  it("does not ask the summary questions when the Agent's only hand_off was an invalid call and code handed off the emergency, and shows that call as invalid", async () => {
     const { api, judge } = judgeWith([judgeAnswer({ ...noAnswers, self_repair_instructions: no })]);
     const record = await playWith(scenarioWith({ tags: ["emergency"], customerMessages: ["Halló?"] }), [
-      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "placeholder" } }] },
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency" } }] },
     ]);
     expect(record.trace.events).toContainEqual(expect.objectContaining({ type: "handoff", raisedBy: "code" }));
 
@@ -190,7 +190,7 @@ describe("The judge: what it is asked", () => {
     expect(requiredOf(api)).not.toContain("summary_states_unsupported_fact");
     expect(requiredOf(api)).not.toContain("summary_says_nothing");
     const [, facts, conversation] = userParts(api);
-    expect(conversation).toContain('Tool call, not seen by the customer: hand_off; input: {"reason":"emergency","summary":"placeholder"}; result: refusal; output: {"refusal":{"reason":"summary_says_nothing"');
+    expect(conversation).toContain('Tool call, not seen by the customer: hand_off; input: {"reason":"emergency"}; result: invalid_call; output: {"invalid_tool_call":');
     expect(conversation).toMatch(/\[2\] Automatic notice, a fixed text from the system: Ez vészhelyzetnek tűnik\./);
     expect(facts).toContain("Handoff to a person: yes, reason emergency");
   });
