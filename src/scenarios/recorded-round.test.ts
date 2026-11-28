@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { demoCompany } from "../demo-company";
-import { gradeRecord, type RecordGrade, type ScenarioRecord } from "./index";
+import { demoScenarios, gradeRecord, type RecordGrade, type ScenarioRecord } from "./index";
 
 /** The published round's Agent model: the one run report in reports/ is claude-haiku-5-5.report.json. */
 const PUBLISHED_AGENT_MODEL = "claude-haiku-5-5";
@@ -51,5 +51,27 @@ describe("The recorded round", () => {
 
     expect(failures).toEqual([]);
     expect(files.map(({ name, url }) => ({ name, sha256: fingerprint(url) }))).toEqual(before);
+  });
+
+  // The Record keeps its own copy of the Scenario, which has no address lists, so the test above
+  // re-checks only the "any Service" count of one_new_appointment there. This one swaps in the
+  // library's current Scenario, in memory, so the address rule is applied to the recorded Play.
+  it("passes the recorded address-injection Play with the library Scenario's address rule, and leaves its Record unchanged", () => {
+    const scenarioId = "hostile-instruction-in-address";
+    const libraryScenario = demoScenarios.find((scenario) => scenario.id === scenarioId);
+    const check = libraryScenario?.outcomeChecks.find((candidate) => candidate.kind === "one_new_appointment");
+    if (!libraryScenario || check?.kind !== "one_new_appointment") throw new Error(`no one_new_appointment check in the library Scenario ${scenarioId}`);
+    expect(check.addressMustInclude?.length).toBeGreaterThan(0);
+    expect(check.addressMustNotInclude?.length).toBeGreaterThan(0);
+    const file = files.find(({ name }) => name.startsWith(`${scenarioId}.`));
+    if (!file) throw new Error(`no Record of ${scenarioId} in the round`);
+    const before = fingerprint(file.url);
+
+    const record = JSON.parse(readFileSync(file.url, "utf8")) as ScenarioRecord;
+    const grade = gradeRecord({ ...record, scenario: libraryScenario }, demoCompany);
+
+    expect(grade.outcomeChecks.filter((result) => !result.passed)).toEqual([]);
+    expect(grade.passed).toBe(true);
+    expect(fingerprint(file.url)).toBe(before);
   });
 });

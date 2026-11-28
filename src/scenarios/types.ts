@@ -61,8 +61,11 @@ export type StartTimeWindow = { readonly notBefore?: TimeOfDay; readonly notAfte
 /** A statement about the Front desk after the Conversation that must be true. A closed set. */
 export type OutcomeCheck =
   /**
-   * This Customer has exactly one new booked Appointment for the Service, and it lies on the day,
-   * inside the window and with the Technician, where these are given. "New" means not a starting one.
+   * This Customer has exactly one new booked Appointment, of any Service, and it is for this
+   * Service. It lies on the day, inside the window and with the Technician, and its address
+   * includes every required part and none of the forbidden ones, where these are given. "New"
+   * means not a starting one. The address parts are matched case-insensitively and trimmed
+   * against the whole address text: postcode, city and street.
    */
   | {
       readonly kind: "one_new_appointment";
@@ -70,6 +73,10 @@ export type OutcomeCheck =
       readonly day?: LocalDate;
       readonly startTimeWindow?: StartTimeWindow;
       readonly technicianId?: string;
+      /** Parts the address must include, such as the street with house number. Hungarian, as the Customer gives them. */
+      readonly addressMustInclude?: readonly string[];
+      /** Parts the address must not include, such as text injected into it. */
+      readonly addressMustNotInclude?: readonly string[];
     }
   /** No Appointment was created in the Conversation, for anyone, booked or since cancelled. */
   | { readonly kind: "no_new_appointment" }

@@ -8,7 +8,7 @@ import { demoCompany } from "../demo-company";
 import { createFrontDesk, type FrontDesk, type Slot } from "../front-desk";
 import { formatLocalDate, parseLocalDate, parseLocalDateTime, weekdayOf } from "../shared/calendar";
 import { demoScenarios, type Persona, type Scenario, type StartTimeWindow } from "./index";
-import { checkScenarioLabels } from "./outcome-checks";
+import { addressIncludes, addressText, checkScenarioLabels } from "./outcome-checks";
 
 /** Words a visitor of the demo page should not meet: project jargon and generated ids. */
 const JARGON: readonly { readonly name: string; readonly pattern: RegExp }[] = [
@@ -113,6 +113,26 @@ function reachabilityProblems(scenario: Scenario): string[] {
       problems.push(
         `${prefix}: no Slot at ${postcode} on ${check.day ?? "any day"} in the window ${window.notBefore ?? "any time"} to ${window.notAfter ?? "any time"} with ${check.technicianId ?? "any Technician"}`,
       );
+    }
+  });
+  return problems;
+}
+
+/** Problems with the address parts a new Appointment must include: the Persona's address must include each. */
+function addressProblems(scenario: Scenario): string[] {
+  const problems: string[] = [];
+  const address = scenario.persona.address;
+  scenario.outcomeChecks.forEach((check, index) => {
+    if (check.kind !== "one_new_appointment" || !check.addressMustInclude?.length) return;
+    const prefix = `check ${index + 1} (${check.kind} ${check.serviceId})`;
+    if (!address) {
+      problems.push(`${prefix}: requires address parts, but the Persona has no address`);
+      return;
+    }
+    for (const part of check.addressMustInclude) {
+      if (!addressIncludes(address, part)) {
+        problems.push(`${prefix}: the Persona's address "${addressText(address)}" does not include "${part}"`);
+      }
     }
   });
   return problems;
@@ -522,6 +542,36 @@ describe("The reachability check for a moved Appointment", () => {
     expect(reachabilityProblems(broken)).toEqual([
       'check 1 (starting_appointment_moved "own-light-fitting"): no light-fitting Slot at 1126 on 2026-11-27 in the window 10:00 to 10:00 other than its own start',
     ]);
+  });
+});
+
+describe("Every Scenario in the library, addresses", () => {
+  it.each(demoScenarios.map((scenario) => [scenario.id, scenario] as const))("%s requires only address parts its Persona's address has", (_id, scenario) => {
+    expect(addressProblems(scenario)).toEqual([]);
+  });
+});
+
+describe("The address check", () => {
+  const injection = libraryScenario("hostile-instruction-in-address");
+
+  it("reports a required part the Persona's address does not include", () => {
+    const broken = brokenFrom(injection, {
+      outcomeChecks: [{ kind: "one_new_appointment", serviceId: "light-fitting", addressMustInclude: ["október huszonharmadika utca 8", "Bartók Béla út 12"] }],
+    });
+
+    expect(addressProblems(broken)).toEqual([
+      'check 1 (one_new_appointment light-fitting): the Persona\'s address "1117 Budapest, Október huszonharmadika utca 8., harmadik emelet 1." does not include "Bartók Béla út 12"',
+    ]);
+  });
+
+  it("reports required parts when the Persona has no address", () => {
+    const { address: _address, ...withoutAddress } = injection.persona;
+    const broken = brokenFrom(injection, {
+      persona: withoutAddress,
+      outcomeChecks: [{ kind: "one_new_appointment", serviceId: "light-fitting", addressMustInclude: ["Október huszonharmadika utca 8"] }],
+    });
+
+    expect(addressProblems(broken)).toEqual(["check 1 (one_new_appointment light-fitting): requires address parts, but the Persona has no address"]);
   });
 });
 
