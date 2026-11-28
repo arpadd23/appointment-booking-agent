@@ -9,7 +9,7 @@ Rules already decided for this repository, for builders and reviewers. Each rule
    Why: the model reads untrusted Customer messages, so a rule it is asked to keep is not a rule. Source: `docs/adr/0001-rules-live-in-the-front-desk-not-the-prompt.md`, `docs/BRIEF.md` (Shape).
 
 3. **Import the Front desk only through `src/front-desk/index.ts`.** The one exception is `src/front-desk/test-support.ts`, which is test-only.
-   Why: the Front desk is a deep module; its internals must stay free to change. Source: `CLAUDE.md` (Layout). **[to automate]**
+   Why: the Front desk is a deep module; its internals must stay free to change. Source: `CLAUDE.md` (Layout). **[enforced]** by `src/front-desk-imports.test.ts`.
 
 4. **Every visitor-facing string is in `web/src/strings.ts`,** including the model display names; message templates for Customers stay in one module.
    Exception: a Scenario's `title` and `summary` are demo data, like its Persona, and stay in the Scenario file. They are translated with the English version (the Owner's decision, 2026-11-27).
