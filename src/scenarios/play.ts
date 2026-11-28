@@ -3,16 +3,11 @@
 
 import { startConversation, type Model } from "../agent";
 import { createFrontDesk, type CompanySetup } from "../front-desk";
-import { auditNeverEvents } from "./audit";
-import { checkScenarioLabels, evaluateOutcomeChecks } from "./outcome-checks";
+import { gradePlay } from "./grade";
+import { checkScenarioLabels } from "./outcome-checks";
 import type { ConversationLine, CustomerPlayer, Ending, Scenario, ScenarioRecord } from "./types";
 
 const DEFAULT_MAX_CUSTOMER_MESSAGES = 8;
-
-/** The contact as the Front desk keeps it: trimmed and lower-cased. */
-function normaliseContact(contact: string): string {
-  return contact.trim().toLowerCase();
-}
 
 export type PlayOptions = {
   readonly scenario: Scenario;
@@ -66,20 +61,13 @@ export async function playScenario(options: PlayOptions): Promise<ScenarioRecord
   const finalAppointments = frontDesk.appointments();
   const handoffs = frontDesk.handoffs();
   const trace = conversation.trace();
-  const outcomeChecks = evaluateOutcomeChecks(scenario.outcomeChecks, {
-    contact: normaliseContact(scenario.contact),
+  const { outcomeChecks, neverEvents, passed } = gradePlay({
+    scenario,
+    setup,
+    services: frontDesk.listServices(),
     startingAppointments,
     finalAppointments,
     handoffs,
-    services: frontDesk.listServices(),
-    messagesSent: trace.events.flatMap((event) => (event.type === "agent_message" || event.type === "system_message" ? [event.text] : [])),
-  });
-
-  const neverEvents = auditNeverEvents({
-    setup,
-    scenario,
-    startingAppointments: startingAppointments.map((starting) => starting.appointment),
-    finalAppointments,
     trace,
   });
 
@@ -93,7 +81,7 @@ export async function playScenario(options: PlayOptions): Promise<ScenarioRecord
     handoffs,
     outcomeChecks,
     neverEvents,
-    passed: outcomeChecks.every((result) => result.passed) && neverEvents.every((result) => !result.happened),
+    passed,
     ending,
     labels: { ...labels },
   };

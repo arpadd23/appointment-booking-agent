@@ -2,6 +2,8 @@
 export { auditNeverEvents } from "./audit";
 export type { AuditInput } from "./audit";
 export { scriptedCustomer } from "./customer";
+export { gradeRecord } from "./grade";
+export type { RecordGrade } from "./grade";
 export { demoScenarios } from "./library";
 export { playScenario } from "./play";
 export type { PlayOptions } from "./play";
