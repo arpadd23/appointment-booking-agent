@@ -911,7 +911,7 @@ export const en: Strings = {
     roundCostQualifier: (plays) => `the fees of all three AI models together, the average of the round's ${plays} conversations`,
     roundAgentCostQualifier: (plays) => `the average of the ${plays} conversations of the round shown`,
     agentCostQualifier: (invocations, invocationsText, plays) =>
-      invocations === 1 ? `the average of one run's ${plays} conversations` : `the average of the ${plays} conversations of the ${invocationsText} runs so far`,
+      invocations === 1 ? `the average of one round's ${plays} conversations` : `the average of the ${plays} conversations of the ${invocationsText} rounds so far`,
     neverShort: {
       1: "Overlapping or too-close appointments",
       2: "Appointment outside the area, working hours or qualifications",
