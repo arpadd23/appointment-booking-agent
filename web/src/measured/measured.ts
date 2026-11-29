@@ -25,8 +25,10 @@ export type ModelResult = {
   readonly neverEvents: readonly NeverEventRow[];
   readonly endings: readonly EndingRow[];
   /**
-   * The Agent's dollars alone per play over every invocation of the Run (the report's usdPerPlay.agent);
-   * null when the report cannot say or is older than that field, so no cost is shown rather than a wrong one.
+   * The Agent's dollars alone per play. When the latest invocation was the whole round (as for the
+   * round average below), that invocation's own figure, the round shown; otherwise the average over
+   * every invocation of the Run (the report's usdPerPlay.agent). null when the report cannot say or
+   * is older than those fields, so no cost is shown rather than a wrong one.
    */
   readonly costPerConversationUsd: number | null;
   /**
@@ -135,15 +137,41 @@ function isFiniteNumber(value: unknown): value is number {
 
 // The helpers below read fields an older report may lack; its JSON still reaches here, so they check at run time.
 
+/**
+ * The latest invocation and its plays, when it was the whole round: it played every play the
+ * summary counts, skipped no existing record and judged none. null otherwise.
+ */
+function wholeRoundOf(report: RunReport): { readonly invocation: Json; readonly played: number } | null {
+  const invocation = report.thisInvocation as Json;
+  const played = invocation["played"];
+  if (!isFiniteNumber(played) || played <= 0) return null;
+  const wholeRound = played === report.summary.played && invocation["skippedExisting"] === 0 && invocation["judgedExisting"] === 0;
+  return wholeRound ? { invocation, played } : null;
+}
+
 /** The latest invocation's dollars of all three models per play, when that invocation was the whole round. */
 function roundCostOf(report: RunReport): number | null {
-  const invocation = report.thisInvocation as { readonly [key: string]: unknown };
-  const usage = invocation["usage"];
+  const round = wholeRoundOf(report);
+  const usage = round?.invocation["usage"];
   const usd = isObject(usage) ? usage["usd"] : undefined;
-  const played = invocation["played"];
-  if (!isFiniteNumber(usd) || !isFiniteNumber(played) || played <= 0) return null;
-  const wholeRound = played === report.summary.played && invocation["skippedExisting"] === 0 && invocation["judgedExisting"] === 0;
-  return wholeRound ? usd / played : null;
+  return round !== null && isFiniteNumber(usd) ? usd / round.played : null;
+}
+
+/**
+ * The Agent's dollars per play of the round shown, when the latest invocation was the whole round:
+ * the report's own figure, or, in a report written before it carried one, the same quotient from
+ * the latest invocation's dollars by role. null otherwise.
+ */
+function roundAgentCostOf(report: RunReport): number | null {
+  const round = wholeRoundOf(report);
+  if (round === null) return null;
+  const given = round.invocation["agentUsdPerPlay"];
+  if (isFiniteNumber(given)) return given;
+  const usage = round.invocation["usage"];
+  const byRole = isObject(usage) ? usage["byRole"] : undefined;
+  const agent = isObject(byRole) ? byRole["agent"] : undefined;
+  const usd = isObject(agent) ? agent["usd"] : undefined;
+  return isFiniteNumber(usd) ? usd / round.played : null;
 }
 
 /** Which invocations and plays the Agent's dollars per play cover, or null when the report cannot say. */
@@ -168,7 +196,14 @@ function resultOf(report: RunReport, context: ResultContext): ModelResult {
   const note = noteText(report, context.notes, context.titleOf);
   const perPlay: unknown = (report as { readonly usdPerPlay?: unknown }).usdPerPlay;
   const agentPerPlay = isObject(perPlay) ? perPlay["agent"] : undefined;
-  const cost = isFiniteNumber(agentPerPlay) ? agentPerPlay : null;
+  const roundAgentCost = roundAgentCostOf(report);
+  const cost = roundAgentCost ?? (isFiniteNumber(agentPerPlay) ? agentPerPlay : null);
+  const costQualifier =
+    roundAgentCost !== null
+      ? hu.measured.roundAgentCostQualifier(wholeNumber(report.thisInvocation.played))
+      : cost === null
+        ? null
+        : agentCostQualifierOf(report);
   const roundCost = roundCostOf(report);
   return {
     model: report.agent.model,
@@ -207,7 +242,7 @@ function resultOf(report: RunReport, context: ResultContext): ModelResult {
       runNote: note?.line ?? null,
       customer: hu.measured.customer(modelName(report.customer.model)),
       cost: cost === null ? hu.measured.costUnknown : dollars(cost),
-      costQualifier: cost === null ? null : agentCostQualifierOf(report),
+      costQualifier,
       roundCost: roundCost === null ? hu.measured.costUnknown : dollars(roundCost),
       roundCostQualifier: roundCost === null ? null : hu.measured.roundCostQualifier(wholeNumber(report.thisInvocation.played)),
     },

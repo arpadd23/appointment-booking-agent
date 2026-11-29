@@ -418,7 +418,9 @@ export const hu = {
     costUnknown: "nem mérhető",
     /** Under the round average: what it holds and how many plays it is over. */
     roundCostQualifier: (plays: string) => `mindhárom AI-modell díja együtt, a kör ${plays} beszélgetésének átlaga`,
-    /** Under the Agent's cost: the invocations and plays it is averaged over. */
+    /** Under the Agent's cost when it is the round shown: the latest invocation played the whole round. */
+    roundAgentCostQualifier: (plays: string) => `a bemutatott kör ${plays} beszélgetésének átlaga`,
+    /** Under the Agent's cost otherwise: the invocations and plays it is averaged over. */
     agentCostQualifier: (invocations: number, invocationsText: string, plays: string) =>
       invocations === 1 ? `egy futás ${plays} beszélgetésének átlaga` : `az eddigi ${invocationsText} futás ${plays} beszélgetésének átlaga`,
     /** Short names of the audited Never-events, for a table row. */

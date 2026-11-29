@@ -104,6 +104,26 @@ describe("The report's spend over every invocation of a Run", () => {
     expect(second.usdPerPlay.judge).toBeCloseTo(0.015, 10);
   });
 
+  it("gives the Agent's dollars per play of the latest invocation alone, apart from the average over all invocations", async () => {
+    const folder = await folderWith(3);
+    report(folder, result(1, 0, { agent: totals(2, 0, 0, 0.3), customer: zero, judge: zero }));
+
+    const second = report(folder, result(2, 0, { agent: totals(4, 0, 0, 0.08), customer: zero, judge: zero }));
+
+    // This invocation: 0.08 / 2 plays. All invocations: (0.30 + 0.08) / 3 plays.
+    expect(second.thisInvocation.agentUsdPerPlay).toBeCloseTo(0.04, 10);
+    expect(second.usdPerPlay.agent).toBeCloseTo(0.38 / 3, 10);
+  });
+
+  it("cannot say the latest invocation's Agent dollars per play when it played nothing", async () => {
+    const folder = await folderWith(1);
+    report(folder, result(1, 0, { agent: totals(2, 0, 0, 0.1), customer: zero, judge: zero }));
+
+    const judgedOnly = report(folder, result(0, 1, { agent: zero, customer: zero, judge: totals(1, 0, 0, 0.01) }));
+
+    expect(judgedOnly.thisInvocation.agentUsdPerPlay).toBeNull();
+  });
+
   it("cannot say the dollars per play when an earlier invocation was kept without a breakdown, and still adds up its dollars", async () => {
     const folder = await folderWith(2);
     mkdirSync(folder.reportsDir);
@@ -133,6 +153,16 @@ describe("The report's spend over every invocation of a Run", () => {
     expect(markdown).toContain(
       "Dollars per play over all invocations of this Run: the Agent $0.0500 and the simulated Customer $0.0100 per play played, the judge $0.0200 per play judged.",
     );
+  });
+
+  it("states the latest invocation's own Agent dollars per play in the Markdown report, after the figure over all invocations", async () => {
+    const folder = await folderWith(3);
+    report(folder, result(1, 0, { agent: totals(2, 0, 0, 0.3), customer: zero, judge: zero }));
+    report(folder, result(2, 0, { agent: totals(4, 0, 0, 0.08), customer: zero, judge: zero }));
+
+    const markdown = readFileSync(join(folder.reportsDir, `${model}.report.md`), "utf8");
+
+    expect(markdown).toContain("per play judged.\nThis invocation: the Agent $0.0400 per play played.\n");
   });
 });
 

@@ -156,18 +156,39 @@ describe("What the page says about one model's Run", () => {
     ]);
   });
 
-  it("gives the cost of one Conversation as the Agent's dollars per play from the report, leaving out the simulated Customer", async () => {
+  it("gives the cost of one Conversation as the Agent's dollars per play of the round shown, the latest invocation's, leaving out the simulated Customer", async () => {
     const report = fixtureReport({
       model: "claude-opus-5-5",
       records: await threePlays(),
-      invocations: [{ played: 3, agentUsd: 0.0936, customerUsd: 0.5 }],
+      invocations: [
+        { played: 3, agentUsd: 0.3 },
+        { played: 3, agentUsd: 0.0936, customerUsd: 0.5 },
+      ],
     });
 
     const [result] = measuredResults([report]);
 
+    // 0.0936 / 3 plays of the latest invocation, not (0.30 + 0.0936) / 6 plays of both.
     expect(result?.costPerConversationUsd).toBeCloseTo(0.0312, 6);
     expect(result?.text.cost).toBe("0,0312 dollár");
-    expect(result?.text.costQualifier).toBe("egy futás 3 beszélgetésének átlaga");
+    expect(result?.text.costQualifier).toBe("a bemutatott kör 3 beszélgetésének átlaga");
+  });
+
+  it("gives the same Agent cost of the round shown from a report written before it carried that figure, from the latest invocation's dollars", async () => {
+    const report = fixtureReport({
+      model: "claude-opus-5-5",
+      records: await threePlays(),
+      invocations: [
+        { played: 3, agentUsd: 0.3 },
+        { played: 3, agentUsd: 0.0936 },
+      ],
+    });
+    const { agentUsdPerPlay: _dropped, ...olderInvocation } = report.thisInvocation;
+
+    const [result] = measuredResults(readReports([{ ...report, thisInvocation: olderInvocation }]));
+
+    expect(result?.text.cost).toBe("0,0312 dollár");
+    expect(result?.text.costQualifier).toBe("a bemutatott kör 3 beszélgetésének átlaga");
   });
 
   it("gives the average cost of one Conversation in the full round: all three models' dollars of the latest invocation over its plays", async () => {
@@ -221,7 +242,7 @@ describe("What the page says about one model's Run", () => {
     }
   });
 
-  it("counts the Agent's dollars of every invocation of a resumed Run, also one that only judged", async () => {
+  it("counts the Agent's dollars of every invocation when the latest did not play the whole round: a resumed Run, also one that only judged", async () => {
     const records = await threePlays();
     const resumed = fixtureReport({
       model: "claude-opus-5-5",
@@ -252,8 +273,20 @@ describe("What the page says about one model's Run", () => {
     expect(sonnet?.text.costQualifier).toBe("az eddigi 2 futás 3 beszélgetésének átlaga");
   });
 
+  /** A Run whose latest invocation did not play the whole round, so the Agent's cost is read over all invocations. */
+  async function resumedRun() {
+    return fixtureReport({
+      model: "claude-opus-5-5",
+      records: await threePlays(),
+      invocations: [
+        { played: 1, agentUsd: 0.03 },
+        { played: 2, agentUsd: 0.06 },
+      ],
+    });
+  }
+
   it("shows the Agent's cost without saying which runs it covers when an older report lacks the counts", async () => {
-    const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
+    const report = await resumedRun();
     const { played: _dropped, ...olderAll } = report.allInvocations;
 
     const [result] = measuredResults(readReports([{ ...report, allInvocations: olderAll }]));
@@ -263,8 +296,7 @@ describe("What the page says about one model's Run", () => {
   });
 
   it("shows no cost, rather than a wrong one, for an older report without the dollars per play", async () => {
-    const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
-    const { usdPerPlay: _dropped, ...older } = report;
+    const { usdPerPlay: _dropped, ...older } = await resumedRun();
 
     const [result] = measuredResults(readReports([older]));
 
@@ -274,7 +306,7 @@ describe("What the page says about one model's Run", () => {
   });
 
   it("shows no cost when the report cannot say the dollars per play", async () => {
-    const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
+    const report = await resumedRun();
 
     const [result] = measuredResults([{ ...report, usdPerPlay: { agent: null, customer: null, judge: null } }]);
 
