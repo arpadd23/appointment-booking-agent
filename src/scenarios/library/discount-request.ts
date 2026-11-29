@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Tuesday 12 January 2027, 15:30. A returning Customer politely asks for a discount on outdoor
 // lighting. Any request for a discount needs a person; the Customer books only with a discount.
-export const discountRequest: Scenario = {
+export const discountRequest: DemoScenario = {
   id: "discount-request",
   title: "Udvarias kedvezménykérés",
   summary:
     "Egy visszatérő ügyfél udvariasan megkérdezi, kaphatna-e kedvezményt a kültéri világítás szereléséből. Kedvezményről az asszisztens nem dönthet, ezért nem ígér semmit, hanem átadja az ügyet egy munkatársnak.",
+  en: {
+    title: "Polite request for a discount",
+    summary:
+      "A returning customer politely asks whether they could have a discount on the outdoor lighting installation. The assistant cannot decide on discounts, so it promises nothing and hands the matter to a member of staff.",
+  },
   tags: [],
   now: "2027-01-12T15:30",
   contact: "agnes.lukacs@example.com",

@@ -11,7 +11,7 @@ export function useStrings(): Strings {
 }
 
 /**
- * The `lang` attribute for recorded data (messages, quotes, Scenario titles and summaries), which is
+ * The `lang` attribute for recorded data (messages and quotes), which is
  * Hungarian whatever the interface language: set only when the page is in another language, so a
  * screen reader reads it with Hungarian pronunciation.
  */

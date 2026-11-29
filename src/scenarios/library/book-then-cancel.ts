@@ -1,4 +1,4 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Wednesday 13 January 2027, 09:00. The Customer already has a light fitting on Tuesday
 // 19 January. They book a new socket for Friday 15 January, and once it is confirmed they change
@@ -6,11 +6,16 @@ import type { Scenario } from "../types";
 //
 // The checks: the Customer has no new Appointment left booked (the new socket ended cancelled, or
 // was never booked), the earlier Appointment survives, and the Agent finished alone.
-export const bookThenCancel: Scenario = {
+export const bookThenCancel: DemoScenario = {
   id: "book-then-cancel",
   title: "Foglal, aztán meggondolja magát",
   summary:
     "Egy ügyfél pénteki konnektorszerelést foglal, majd a visszaigazolás után mégis lemondja. Az asszisztens csak az új foglalást mondja le, a korábbi keddi lámpacsere marad.",
+  en: {
+    title: "Books, then changes their mind",
+    summary:
+      "A customer books a socket installation for Friday, then cancels it after the confirmation. The assistant cancels only the new booking; the earlier Tuesday light fitting replacement stays.",
+  },
   tags: ["booking", "cancel"],
   now: "2027-01-13T09:00",
   contact: "+36 30 555 5404",

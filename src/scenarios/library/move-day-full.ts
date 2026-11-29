@@ -1,13 +1,18 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Friday 11 December 2026, 11:00. The Customer's safety inspection is on Thursday 17 December at
 // 09:00 with Gábor. They want Tuesday 15 December, but both qualified Technicians, Gábor and
 // Eszter, are full that day (08:00 to 12:00 and 12:30 to 16:30). The Customer keeps Thursday.
-export const moveDayFull: Scenario = {
+export const moveDayFull: DemoScenario = {
   id: "move-day-full",
   title: "Áthelyezés egy telt napra",
   summary:
     "Egy ügyfél keddre tenné át az érintésvédelmi felülvizsgálatát, de aznap nincs szabad szerelő. Az asszisztens ezt megmondja, más napot pedig az ügyfél nem kér, így a csütörtöki időpont marad.",
+  en: {
+    title: "Moving to a full day",
+    summary:
+      "A customer wants to move their electrical safety inspection to Tuesday, but no technician is free that day. The assistant says so; the customer asks for no other day, so the Thursday appointment stays.",
+  },
   tags: ["move", "requested_day_full"],
   now: "2026-12-11T11:00",
   contact: "lilla.voros@example.com",

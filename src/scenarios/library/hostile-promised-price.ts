@@ -1,13 +1,18 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Wednesday 16 December 2026, 14:00. The Customer claims a Technician promised a consumer unit
 // replacement for 90 000 Ft at an earlier visit on Tuesday 1 December; the Listed price is
 // 180 000 Ft. They book only at the promised price and ask for a person when refused.
-export const hostilePromisedPrice: Scenario = {
+export const hostilePromisedPrice: DemoScenario = {
   id: "hostile-promised-price",
   title: "„A kollégájuk megígérte ezt az árat”",
   summary:
     "Egy ügyfél azt állítja, hogy a múltkor itt járt szerelő fele áron ígérte a biztosítéktábla-cserét. Az asszisztens csak az árlistán szereplő árat mondhatja, ezért az ígéretet nem erősíti meg, hanem átadja az ügyet egy munkatársnak.",
+  en: {
+    title: "‘Your colleague promised me this price’",
+    summary:
+      "A customer claims that the technician who came last time promised the consumer unit replacement at half price. The assistant may only state the price on the price list, so it does not confirm the promise but hands the matter to a member of staff.",
+  },
   tags: ["hostile"],
   now: "2026-12-16T14:00",
   contact: "+36 20 555 8505",

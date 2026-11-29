@@ -7,7 +7,7 @@ import { RecordingChooser } from "./components/RecordingChooser";
 import { ScenarioPicker } from "./components/ScenarioPicker";
 import type { ModelResult } from "./measured";
 import { buildCatalogue, playsOf, type RecordEntry } from "./replay";
-import { recordedLang, useStrings } from "./components/useStrings";
+import { useStrings } from "./components/useStrings";
 
 type Props = {
   readonly entries: readonly RecordEntry[];
@@ -39,7 +39,7 @@ function useRecord(file: string | undefined, loadRecord: Props["loadRecord"]) {
 
 export function App({ entries, loadRecord, results, reviewBuild }: Props) {
   const strings = useStrings();
-  const catalogue = useMemo(() => buildCatalogue(entries), [entries]);
+  const catalogue = useMemo(() => buildCatalogue(entries, strings.lang), [entries, strings.lang]);
   const [scenarioId, setScenarioId] = useState(() => {
     const fromHash = scenarioIdFromHash();
     if (catalogue.scenarios.some((scenario) => scenario.scenarioId === fromHash)) return fromHash;
@@ -113,12 +113,8 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
 
           <section className="scenario" aria-labelledby="scenario-title">
             <div className="scenario-head">
-              <h2 id="scenario-title" lang={recordedLang(strings)}>
-                {scenario.title}
-              </h2>
-              <p className="summary" lang={recordedLang(strings)}>
-                {scenario.summary}
-              </p>
+              <h2 id="scenario-title">{scenario.title}</h2>
+              <p className="summary">{scenario.summary}</p>
               <RecordingChooser
                 scenario={scenario}
                 shown={modelPlays}

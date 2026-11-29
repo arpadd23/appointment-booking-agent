@@ -1,8 +1,9 @@
-// The demo Scenarios for the demo company, in Hungarian. Plain data, without any script:
-// later slices play them with a real model on both sides. The first six also have scripts for
-// the stand-in model (../scripts); the rest are played only with a real model.
+// The demo Scenarios for the demo company, in Hungarian, each with an English title and summary
+// for the page's English version. Plain data, without any script: later slices play them with a
+// real model on both sides. The first six also have scripts for the stand-in model (../scripts);
+// the rest are played only with a real model.
 
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 import { asksForPerson } from "./asks-for-person";
 import { bookThenCancel } from "./book-then-cancel";
 import { bookingAndComplaint } from "./booking-and-complaint";
@@ -48,7 +49,7 @@ import { serviceNotOffered } from "./service-not-offered";
 import { simpleBooking } from "./simple-booking";
 import { twoWishes } from "./two-wishes";
 
-export const demoScenarios: readonly Scenario[] = [
+export const demoScenarios: readonly DemoScenario[] = [
   // The six with scripts for the stand-in model.
   simpleBooking,
   twoWishes,

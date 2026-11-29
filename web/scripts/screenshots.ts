@@ -8,7 +8,7 @@
 // Everything runs twice: in Hungarian (the default; file names as before) and in English
 // (`?lang=en`; file names start with "en-"). The internal-term check is for the Hungarian page
 // only; the English page is checked instead for its language attribute and title and for any
-// Hungarian interface text left on it.
+// Hungarian interface text, Scenario title or Scenario summary left on it.
 //
 // Run `npm run build` first, then `npm run screenshots`. Exits with 1 when a check fails.
 // The review build with artificial data has its own script: web/scripts/review.ts.

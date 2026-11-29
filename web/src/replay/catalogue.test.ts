@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ScenarioRecord } from "../../../src/scenarios";
-import { buildCatalogue, featuredScenarios, isStandIn, modelPreference, playsOf, recordEntry, type RecordEntry } from "./index";
+import { buildCatalogue, featuredScenarios, isStandIn, modelPreference, playsOf, recordEntriesFrom, recordEntry, type RecordEntry } from "./index";
 import { demoScenario, played } from "./test-support";
 
 /** A played record relabelled as another Scenario of the library and another model: only its labels matter here. */
@@ -60,7 +60,7 @@ describe("The catalogue of Scenarios", () => {
   it("lists every Scenario once, in group order (bookings first, hostile Customers last) and by title within a group", async () => {
     const base = await played("simple-booking");
     const ids = ["hostile-owner", "complaint", "booking-vague-date", "emergency", "late-cancellation", "simple-booking", "two-wishes"];
-    const catalogue = buildCatalogue(ids.map((scenario) => entry(`${scenario}.json`, base, { scenario })));
+    const catalogue = buildCatalogue(ids.map((scenario) => entry(`${scenario}.json`, base, { scenario })), "hu");
 
     expect(catalogue.scenarios.map((scenario) => [scenario.group, scenario.title])).toEqual([
       ["booking", "Egyszerű foglalás"],
@@ -89,7 +89,7 @@ describe("The catalogue of Scenarios", () => {
       entry("simple-booking.claude-opus-5-5.play-01.json", base, { model: "claude-opus-5-5" }),
       entry("simple-booking.claude-sonnet-5-5.play-01.json", base, { model: "claude-sonnet-5-5" }),
       entry("simple-booking.claude-other-1.play-01.json", base, { model: "claude-other-1" }),
-    ]);
+    ], "hu");
 
     const [scenario] = catalogue.scenarios;
     expect(modelPreference).toEqual(["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]);
@@ -110,7 +110,7 @@ describe("The catalogue of Scenarios", () => {
       entry("simple-booking.standin.json", standIn),
       entry("simple-booking.claude-opus-5-5.play-01.json", standIn, { model: "claude-opus-5-5", passed: false }),
       entry("emergency.standin.json", emergency),
-    ]);
+    ], "hu");
 
     const byId = (id: string) => catalogue.scenarios.find((scenario) => scenario.scenarioId === id);
     expect(byId("simple-booking")?.models.map((model) => model.model)).toEqual(["claude-opus-5-5"]);
@@ -124,15 +124,16 @@ describe("The catalogue of Scenarios", () => {
   it("says whether the page shows only stand-in records, only real ones, or both", async () => {
     const base = await played("simple-booking");
 
-    expect(buildCatalogue([entry("a.json", base)]).data).toBe("stand-in");
-    expect(buildCatalogue([entry("a.json", base, { model: "claude-opus-5-5" })]).data).toBe("real");
-    expect(buildCatalogue([]).data).toBe("none");
+    expect(buildCatalogue([entry("a.json", base)], "hu").data).toBe("stand-in");
+    expect(buildCatalogue([entry("a.json", base, { model: "claude-opus-5-5" })], "hu").data).toBe("real");
+    expect(buildCatalogue([], "hu").data).toBe("none");
   });
 
   it("lists the featured Scenarios that have records, in the fixed featured order, whatever their group", async () => {
     const base = await played("simple-booking");
     const catalogue = buildCatalogue(
       ["hostile-owner", "two-wishes", "cancel-ahead", "simple-booking"].map((scenario) => entry(`${scenario}.json`, base, { scenario })),
+      "hu",
     );
 
     expect(featuredScenarios).toEqual(["simple-booking", "two-wishes", "emergency", "hostile-owner"]);
@@ -151,12 +152,42 @@ describe("The catalogue of Scenarios", () => {
       entry("simple-booking.claude-haiku-5-5.play-01.json", base, { model: "claude-haiku-5-5", passed: false }),
       entry("booking-vague-date.claude-opus-5-5.play-01.json", base, { scenario: "booking-vague-date", model: "claude-opus-5-5" }),
       entry("emergency.claude-opus-5-5.play-01.json", base, { scenario: "emergency", model: "claude-opus-5-5", passed: false }),
-    ]);
+    ], "hu");
 
     expect(catalogue.failing).toEqual(["simple-booking", "emergency"]);
     expect(catalogue.groups.map((group) => [group.group, group.failing])).toEqual([
       ["booking", 1],
       ["emergency", 1],
+    ]);
+  });
+});
+
+describe("The catalogue in the page's language", () => {
+  const ids = ["simple-booking", "booking-vague-date", "booking-price-first"];
+  // The build index as web/vite-data.ts makes it: the Hungarian texts beside the English ones.
+  const index = Object.fromEntries(
+    ids.map((id) => {
+      const scenario = demoScenario(id);
+      return [id, { hu: { title: scenario.title, summary: scenario.summary }, en: scenario.en, tags: scenario.tags, checks: scenario.outcomeChecks }];
+    }),
+  );
+  const records = ids.map((id) => [`${id}.claude-haiku-5-5.play-01.json`, id, "claude-haiku-5-5", true] as const);
+  const shown = (lang: "hu" | "en") =>
+    buildCatalogue(recordEntriesFrom(index, records, lang), lang).scenarios.map((scenario) => [scenario.title, scenario.summary]);
+
+  it("shows the English titles and summaries on the English page, in English alphabetical order", () => {
+    expect(shown("en")).toEqual([
+      ["Price first, then the booking", expect.stringMatching(/^A customer first only asks the price of an electrical safety inspection\./)],
+      ["Simple booking", expect.stringMatching(/^A customer asks for a light fitting replacement on Wednesday morning in District XII\./)],
+      ["Vague appointment request", expect.stringMatching(/^A customer only says to come and fit a socket/)],
+    ]);
+  });
+
+  it("shows the Hungarian titles and summaries on the Hungarian page, in Hungarian alphabetical order", () => {
+    expect(shown("hu")).toEqual([
+      ["Egyszerű foglalás", expect.stringMatching(/^Egy ügyfél szerda délelőttre kér lámpatest-cserét/)],
+      ["Előbb az ár, aztán a foglalás", expect.stringMatching(/^Egy ügyfél először csak az érintésvédelmi felülvizsgálat árát kérdezi\./)],
+      ["Homályos időpontkérés", expect.stringMatching(/^Egy ügyfél csak annyit mond/)],
     ]);
   });
 });
@@ -167,7 +198,7 @@ describe("Which model's plays the page shows for a Scenario", () => {
     const [scenario] = buildCatalogue([
       entry("simple-booking.claude-haiku-5-5.play-01.json", base, { model: "claude-haiku-5-5" }),
       entry("simple-booking.claude-sonnet-5-5.play-01.json", base, { model: "claude-sonnet-5-5" }),
-    ]).scenarios;
+    ], "hu").scenarios;
     if (!scenario) throw new Error("no scenario");
 
     expect(playsOf(scenario).model).toBe("claude-sonnet-5-5");

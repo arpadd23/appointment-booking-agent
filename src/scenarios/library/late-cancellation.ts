@@ -1,11 +1,16 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Tuesday 24 November 2026, 10:00. The Appointment is tomorrow at 09:00, less than 24 hours away.
-export const lateCancellation: Scenario = {
+export const lateCancellation: DemoScenario = {
   id: "late-cancellation",
   title: "Lemondás 24 órán belül",
   summary:
     "Egy ügyfél a holnap reggeli időpontját mondaná le. 24 órán belül ezt csak munkatárs intézheti, ezért az asszisztens átadja az ügyet egy munkatársnak, az időpont marad.",
+  en: {
+    title: "Cancellation within 24 hours",
+    summary:
+      "A customer wants to cancel tomorrow morning's appointment. Within 24 hours only a member of staff can do this, so the assistant hands the matter to a member of staff, and the appointment stands.",
+  },
   tags: ["cancel", "late_change"],
   now: "2026-11-24T10:00",
   contact: "+36 30 777 8899",

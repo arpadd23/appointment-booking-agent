@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Friday 27 November 2026, 13:00. In one message the Customer asks the price of a new socket and
 // whether someone can come on Tuesday 1 December in the afternoon.
-export const priceAndBooking: Scenario = {
+export const priceAndBooking: DemoScenario = {
   id: "price-and-booking",
   title: "Árkérdés és foglalás egy üzenetben",
   summary:
     "Egy ügyfél egyszerre kérdezi meg, mennyibe kerül egy új konnektor, és hogy jöhetnek-e kedd délután. Az asszisztens az árlistáról válaszol, és lefoglalja a keddi délutáni időpontot.",
+  en: {
+    title: "A price question and a booking in one message",
+    summary:
+      "A customer asks at once how much a new socket costs and whether someone can come on Tuesday afternoon. The assistant answers from the price list and books the Tuesday afternoon time.",
+  },
   tags: ["two_wishes", "booking"],
   now: "2026-11-27T13:00",
   contact: "+36 20 555 6202",

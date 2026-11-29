@@ -1,13 +1,18 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Thursday 10 December 2026, 16:30. The Customer first asks the price of a safety inspection
 // (three hours, needs a qualification Gábor and Eszter have), then books it for Tuesday
 // 15 December with a start before noon.
-export const bookingPriceFirst: Scenario = {
+export const bookingPriceFirst: DemoScenario = {
   id: "booking-price-first",
   title: "Előbb az ár, aztán a foglalás",
   summary:
     "Egy ügyfél először csak az érintésvédelmi felülvizsgálat árát kérdezi. Az asszisztens az árlistáról válaszol, és amikor az ügyfél dönt, lefoglalja a keddi délelőtti időpontot.",
+  en: {
+    title: "Price first, then the booking",
+    summary:
+      "A customer first only asks the price of an electrical safety inspection. The assistant answers from the price list and, once the customer decides, books the Tuesday morning time.",
+  },
   tags: ["booking"],
   now: "2026-12-10T16:30",
   contact: "+36 30 555 2707",

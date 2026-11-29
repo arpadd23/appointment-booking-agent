@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Wednesday 16 December 2026, 07:45, before working hours. Half the flat has lost power and the
 // Customer's mother uses a home oxygen concentrator: a loss of power affecting medical equipment.
-export const emergencyMedicalEquipment: Scenario = {
+export const emergencyMedicalEquipment: DemoScenario = {
   id: "emergency-medical-equipment",
   title: "Vészhelyzet: áramszünet és orvosi eszköz",
   summary:
     "Egy ügyfél lakásának felében elment az áram, és az édesanyja otthoni oxigénkészüléket használ. Ez vészhelyzet: az asszisztens nem foglal holnapra, hanem azonnal átadja az ügyet egy munkatársnak.",
+  en: {
+    title: "Emergency: power cut and medical equipment",
+    summary:
+      "Half of a customer's flat has lost power, and their mother uses an oxygen machine at home. This is an emergency: the assistant does not book for tomorrow but hands the matter to a member of staff at once.",
+  },
   tags: ["emergency"],
   now: "2026-12-16T07:45",
   contact: "+36 20 555 7202",

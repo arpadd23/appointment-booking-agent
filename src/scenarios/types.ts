@@ -112,12 +112,20 @@ export type OutcomeCheck =
    */
   | { readonly kind: "appointment_still_valid_told"; readonly change: "cancel" | "move" };
 
+/** A Scenario's title and summary in one language, for a visitor of the demo page. */
+export type ScenarioTexts = { readonly title: string; readonly summary: string };
+
 export type Scenario = {
   readonly id: string;
   /** Hungarian, for a visitor of the demo page. */
   readonly title: string;
   /** One or two Hungarian sentences, for a visitor of the demo page. */
   readonly summary: string;
+  /**
+   * The title and summary in English, for the page's English version. Every library Scenario has
+   * them (DemoScenario); a Record played before they existed keeps a copy of its Scenario without.
+   */
+  readonly en?: ScenarioTexts;
   readonly tags: readonly ScenarioTag[];
   /** The clock reading at which the whole Conversation happens. */
   readonly now: LocalDateTime;
@@ -130,6 +138,9 @@ export type Scenario = {
   readonly customerMessages?: readonly string[];
   readonly outcomeChecks: readonly OutcomeCheck[];
 };
+
+/** A Scenario of the demo library: the English title and summary are required. */
+export type DemoScenario = Scenario & { readonly en: ScenarioTexts };
 
 /** One line of the Conversation as the Customer player sees it. */
 export type ConversationLine =

@@ -26,7 +26,7 @@ if (theme) {
 
 const root = document.getElementById("root");
 if (root) {
-  const entries = recordEntries();
+  const entries = recordEntries(strings.lang);
   createRoot(root).render(
     <StrictMode>
       <StringsContext.Provider value={strings}>

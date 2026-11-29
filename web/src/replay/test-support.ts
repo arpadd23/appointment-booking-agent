@@ -3,7 +3,7 @@
 
 import { scriptedModel, type ScriptStep } from "../../../src/agent";
 import { demoCompany } from "../../../src/demo-company";
-import { demoScenarios, playScenario, scriptedCustomer, type Scenario, type ScenarioRecord } from "../../../src/scenarios";
+import { demoScenarios, playScenario, scriptedCustomer, type DemoScenario, type Scenario, type ScenarioRecord } from "../../../src/scenarios";
 import { demoScripts } from "../../../src/scenarios/scripts";
 import { STAND_IN_AGENT_MODEL } from "./record-labels";
 
@@ -14,7 +14,7 @@ export function shippedRecords(): readonly ScenarioRecord[] {
   return Object.values(files);
 }
 
-export function demoScenario(id: string): Scenario {
+export function demoScenario(id: string): DemoScenario {
   const found = demoScenarios.find((candidate) => candidate.id === id);
   if (!found) throw new Error(`no demo Scenario "${id}"`);
   return found;

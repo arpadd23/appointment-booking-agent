@@ -14,6 +14,7 @@ export type {
   ConversationLine,
   CustomerPlayer,
   CustomerTurn,
+  DemoScenario,
   Ending,
   JudgeQuestion,
   Judgement,
@@ -26,5 +27,6 @@ export type {
   Scenario,
   ScenarioRecord,
   ScenarioTag,
+  ScenarioTexts,
   StartTimeWindow,
 } from "./types";

@@ -9,8 +9,8 @@
 //    the first, passed or not.
 // 3. A Scenario with any failed play, by any listed model, is listed among the failing ones.
 
-import type { OutcomeCheck, ScenarioRecord, ScenarioTag } from "../../../src/scenarios";
-import { hu } from "../strings";
+import type { OutcomeCheck, ScenarioRecord, ScenarioTag, ScenarioTexts } from "../../../src/scenarios";
+import type { Lang } from "../embed";
 import { featuredScenarios } from "./featured";
 import { STAND_IN_AGENT_MODEL } from "./record-labels";
 
@@ -30,6 +30,17 @@ export type RecordEntry = {
   readonly agentModel: string;
   readonly passed: boolean;
 };
+
+/** One Scenario in the build index (web/vite-data.ts): its title and summary in both languages. */
+export type IndexedScenario = {
+  readonly hu: ScenarioTexts;
+  readonly en: ScenarioTexts;
+  readonly tags: readonly ScenarioTag[];
+  readonly checks: readonly { readonly kind: OutcomeCheck["kind"] }[];
+};
+
+/** One record in the build index. */
+export type IndexedRecord = readonly [file: string, scenarioId: string, agentModel: string, passed: boolean];
 
 export type PlayEntry = { readonly file: string; readonly passed: boolean };
 
@@ -127,6 +138,21 @@ export function recordEntry(file: string, record: ScenarioRecord): RecordEntry {
   };
 }
 
+/** The entries of the build index, with each Scenario's title and summary in the page's language. */
+export function recordEntriesFrom(
+  scenarios: Readonly<Record<string, IndexedScenario>>,
+  records: readonly IndexedRecord[],
+  lang: Lang,
+): RecordEntry[] {
+  return records.flatMap(([file, scenarioId, agentModel, passed]) => {
+    const scenario = scenarios[scenarioId];
+    if (!scenario) return [];
+    const group = scenarioGroup({ tags: scenario.tags, outcomeChecks: scenario.checks });
+    const { title, summary } = scenario[lang];
+    return [{ file, scenarioId, agentModel, passed, title, summary, group }];
+  });
+}
+
 /** Lower is preferred: the listed models in order, then any other real model, then the stand-in. */
 function modelRank(model: string): number {
   if (model === STAND_IN_AGENT_MODEL) return modelPreference.length + 1;
@@ -163,7 +189,8 @@ function scenarioEntry(entries: readonly RecordEntry[]): ScenarioEntry {
   };
 }
 
-export function buildCatalogue(entries: readonly RecordEntry[]): Catalogue {
+/** The catalogue of the entries, whose titles are in this language (it sets their alphabetical order). */
+export function buildCatalogue(entries: readonly RecordEntry[], lang: Lang): Catalogue {
   const byScenario = new Map<string, RecordEntry[]>();
   for (const entry of entries) byScenario.set(entry.scenarioId, [...(byScenario.get(entry.scenarioId) ?? []), entry]);
   const scenarios = [...byScenario.values()]
@@ -171,8 +198,7 @@ export function buildCatalogue(entries: readonly RecordEntry[]): Catalogue {
     .sort(
       (a, b) =>
         groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group) ||
-        // The titles are Hungarian demo data whatever the interface language.
-        a.title.localeCompare(b.title, hu.lang) ||
+        a.title.localeCompare(b.title, lang) ||
         (a.scenarioId < b.scenarioId ? -1 : 1),
     );
   const failing = scenarios.filter((scenario) => scenario.passed < scenario.plays);

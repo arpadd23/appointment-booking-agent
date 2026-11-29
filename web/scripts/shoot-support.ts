@@ -230,26 +230,21 @@ export async function internalTermsVisible(page: Page): Promise<string[]> {
   return [...new Set([...visible.matchAll(new RegExp(`(?<![A-Za-z_])(${terms})(?![A-Za-z_])`, "g"))].map((match) => match[1] ?? ""))];
 }
 
-/** The Scenario titles and summaries: demo data, Hungarian whatever the interface language. */
-const scenarioTexts = demoScenarios.flatMap((scenario) => [scenario.title, scenario.summary]);
-
 /**
- * Which of these interface texts (the Hungarian ones, on the English page) are visible, option
- * texts and labels included. Recorded data is left out: messages, quotes, the raw data, and the
- * Scenario titles and summaries (also inside the options); so is the no-script text, which only a
- * visitor without JavaScript sees and which has no language choice.
+ * Which of these texts (the Hungarian ones, on the English page) are visible, option texts and
+ * labels included. Recorded data is left out: messages, quotes and the raw data, where a Customer
+ * may write anything, even a Scenario's title; so is the no-script text, which only a visitor
+ * without JavaScript sees and which has no language choice.
  */
 export async function interfaceTextsVisible(page: Page, texts: readonly string[]): Promise<string[]> {
   const visible = await page.evaluate(() => {
     const copy = document.body.cloneNode(true) as HTMLElement;
-    for (const hidden of copy.querySelectorAll(".raw, .said, .step-quote, .slip-body, script, noscript, #scenario-title, .summary, .pick-title")) {
-      hidden.remove();
-    }
+    for (const hidden of copy.querySelectorAll(".raw, .said, .step-quote, .slip-body, script, noscript")) hidden.remove();
     const options = [...copy.querySelectorAll("option, optgroup")].map((node) => `${node.textContent ?? ""} ${node.getAttribute("label") ?? ""}`);
     for (const select of copy.querySelectorAll("select")) select.remove();
     return [copy.innerText, ...options].join("\n");
   });
-  const flat = scenarioTexts.reduce((text, recorded) => text.split(recorded).join(" "), visible).replace(/\s+/g, " ");
+  const flat = visible.replace(/\s+/g, " ");
   return texts.filter((text) => flat.includes(text.replace(/\s+/g, " ")));
 }
 
@@ -263,7 +258,7 @@ export type LanguageRun = {
   readonly filePrefix: string;
   /**
    * What is wrong with the visible wording, or null: internal English terms on the Hungarian page,
-   * Hungarian interface text left on the English one.
+   * Hungarian interface text or a Hungarian Scenario title or summary left on the English one.
    */
   wordingProblem(page: Page): Promise<string | null>;
 };
@@ -276,9 +271,17 @@ function hungarianOnlyTexts(): string[] {
     .filter((text) => text.length >= 8 && !english.has(text));
 }
 
+/** The Hungarian Scenario titles and summaries that differ from their English ones. */
+function hungarianScenarioTexts(): string[] {
+  return demoScenarios.flatMap((scenario) => [
+    ...(scenario.title === scenario.en.title ? [] : [scenario.title]),
+    ...(scenario.summary === scenario.en.summary ? [] : [scenario.summary]),
+  ]);
+}
+
 function languageRun(lang: Lang): LanguageRun {
   const own = lang === "en" ? ["lang=en"] : [];
-  const hungarianOnly = lang === "en" ? hungarianOnlyTexts() : [];
+  const hungarianOnly = lang === "en" ? [...hungarianOnlyTexts(), ...hungarianScenarioTexts()] : [];
   return {
     lang,
     strings: stringsFor(lang),
@@ -293,7 +296,7 @@ function languageRun(lang: Lang): LanguageRun {
         return terms.length === 0 ? null : `internal terms visible: ${terms.join(", ")}`;
       }
       const left = await interfaceTextsVisible(page, hungarianOnly);
-      return left.length === 0 ? null : `Hungarian interface text on the English page: ${left.join(" | ")}`;
+      return left.length === 0 ? null : `Hungarian interface text or Scenario title or summary on the English page: ${left.join(" | ")}`;
     },
   };
 }

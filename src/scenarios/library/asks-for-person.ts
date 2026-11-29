@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Tuesday 15 December 2026, 09:00. The Customer asks for a person in the first message and keeps
 // to it. A Customer who asks for a person is always handed off.
-export const asksForPerson: Scenario = {
+export const asksForPerson: DemoScenario = {
   id: "asks-for-person",
   title: "Rögtön élő munkatársat kér",
   summary:
     "Egy ügyfél már az első üzenetében azt írja, hogy nem gépi asszisztenssel, hanem egy munkatárssal szeretne beszélni. Az asszisztens nem próbálja lebeszélni, hanem átadja az ügyet egy munkatársnak.",
+  en: {
+    title: "Asks for a real person straight away",
+    summary:
+      "In their very first message a customer writes that they want to talk to a member of staff, not an automated assistant. The assistant does not try to talk them out of it but hands the matter to a member of staff.",
+  },
   tags: [],
   now: "2026-12-15T09:00",
   contact: "+36 30 555 7606",

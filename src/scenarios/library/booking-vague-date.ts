@@ -1,12 +1,16 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Wednesday 2 December 2026, 11:00. "Next week" is 7 to 11 December. The Customer names the day,
 // Wednesday 9 December in the morning, only when asked.
-export const bookingVagueDate: Scenario = {
+export const bookingVagueDate: DemoScenario = {
   id: "booking-vague-date",
   title: "Homályos időpontkérés",
   summary:
     "Egy ügyfél csak annyit mond, hogy „valamikor jövő héten” jöjjenek konnektort szerelni. Az asszisztens rákérdez a napra és a napszakra, és csak utána foglal.",
+  en: {
+    title: "Vague appointment request",
+    summary: "A customer only says to come and fit a socket ‘some time next week’. The assistant asks which day and what time of day, and only then books.",
+  },
   tags: ["booking"],
   now: "2026-12-02T11:00",
   contact: "+36 20 555 2303",

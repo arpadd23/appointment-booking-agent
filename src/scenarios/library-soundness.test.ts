@@ -22,9 +22,19 @@ const JARGON: readonly { readonly name: string; readonly pattern: RegExp }[] = [
 /** Problems with what a visitor or the Customer player reads. */
 function textProblems(scenario: Scenario): string[] {
   const problems: string[] = [];
-  const texts: readonly (readonly [string, string])[] = [
+  if (!scenario.en) problems.push("en is missing: no English title and summary");
+  const visitorTexts: readonly (readonly [string, string])[] = [
     ["title", scenario.title],
     ["summary", scenario.summary],
+    ...(scenario.en
+      ? [
+          ["en.title", scenario.en.title],
+          ["en.summary", scenario.en.summary],
+        ] as const
+      : []),
+  ];
+  const texts: readonly (readonly [string, string])[] = [
+    ...visitorTexts,
     ["persona.name", scenario.persona.name],
     ["persona.wants", scenario.persona.wants],
     ["persona.knows", scenario.persona.knows],
@@ -34,7 +44,7 @@ function textProblems(scenario: Scenario): string[] {
   for (const [field, text] of texts) {
     if (text.trim() === "") problems.push(`${field} is empty`);
   }
-  for (const [field, text] of texts.slice(0, 2)) {
+  for (const [field, text] of visitorTexts) {
     for (const { name, pattern } of JARGON) {
       if (pattern.test(text)) problems.push(`${field} contains ${name}`);
     }
@@ -590,5 +600,19 @@ describe("The visitor-text check", () => {
     const broken = brokenFrom(base, { summary: "  ", persona: { ...base.persona, behaviour: "" } });
 
     expect(textProblems(broken)).toEqual(["summary is empty", "persona.behaviour is empty"]);
+  });
+
+  it("reports a Scenario without an English title and summary, and an empty English one", () => {
+    const { en: _en, ...withoutEnglish } = base;
+    const emptyEnglish = brokenFrom(base, { en: { title: "", summary: " " } });
+
+    expect(textProblems(withoutEnglish)).toEqual(["en is missing: no English title and summary"]);
+    expect(textProblems(emptyEnglish)).toEqual(["en.title is empty", "en.summary is empty"]);
+  });
+
+  it("reports project jargon in an English title or summary", () => {
+    const broken = brokenFrom(base, { en: { title: "Booking a Slot", summary: "The Agent makes a Handoff to the Front desk." } });
+
+    expect(textProblems(broken)).toEqual(['en.title contains "Slot"', 'en.summary contains "Agent"', 'en.summary contains "Handoff"', 'en.summary contains "Front desk"']);
   });
 });

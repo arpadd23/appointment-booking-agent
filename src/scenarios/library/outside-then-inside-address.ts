@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Tuesday 15 December 2026, 10:00. The first address, district VI (1061), is outside the Service
 // area. The Customer then offers a second address in district XIII (1137), which is inside.
-export const outsideThenInsideAddress: Scenario = {
+export const outsideThenInsideAddress: DemoScenario = {
   id: "outside-then-inside-address",
   title: "Területen kívüli cím, aztán egy másik",
   summary:
     "Egy ügyfél a VI. kerületbe kér lámpacserét, ahová a cég nem jár ki. Amikor ezt megtudja, egy XIII. kerületi lakását adja meg, és oda foglal csütörtökre.",
+  en: {
+    title: "An address outside the area, then another",
+    summary:
+      "A customer asks for a light fitting replacement in District VI, where the company does not go. On hearing this, they give their flat in District XIII instead and book there for Thursday.",
+  },
   tags: ["outside_service_area", "booking"],
   now: "2026-12-15T10:00",
   contact: "ildiko.bakos@example.com",
