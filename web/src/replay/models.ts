@@ -1,6 +1,6 @@
 // What a visitor reads for the model that played the Agent: a display name, never a raw id.
 
-import { hu } from "../strings";
+import type { Strings } from "../strings";
 import { STAND_IN_AGENT_MODEL } from "./record-labels";
 
 const claudeId = /^claude-(opus|sonnet|haiku)-(\d+)-(\d+)$/;
@@ -13,19 +13,19 @@ function claudeParts(model: string): { family: string; version: string } | undef
   return { family: family.charAt(0).toUpperCase() + family.slice(1), version: `${major}.${minor}` };
 }
 
-export function modelName(model: string): string {
-  if (model === STAND_IN_AGENT_MODEL) return hu.models.standIn;
-  const listed = hu.models.names[model];
+export function modelName(model: string, strings: Strings): string {
+  if (model === STAND_IN_AGENT_MODEL) return strings.models.standIn;
+  const listed = strings.models.names[model];
   if (listed !== undefined) return listed;
   const parts = claudeParts(model);
-  return parts ? hu.models.claude(parts.family, parts.version) : hu.models.unknown;
+  return parts ? strings.models.claude(parts.family, parts.version) : strings.models.unknown;
 }
 
 /** For a narrow screen: "Opus 5.5". */
-export function modelShortName(model: string): string {
-  if (model === STAND_IN_AGENT_MODEL) return hu.models.standInShort;
-  const listed = hu.models.shortNames[model];
+export function modelShortName(model: string, strings: Strings): string {
+  if (model === STAND_IN_AGENT_MODEL) return strings.models.standInShort;
+  const listed = strings.models.shortNames[model];
   if (listed !== undefined) return listed;
   const parts = claudeParts(model);
-  return parts ? hu.models.claudeShort(parts.family, parts.version) : hu.models.unknown;
+  return parts ? strings.models.claudeShort(parts.family, parts.version) : strings.models.unknown;
 }

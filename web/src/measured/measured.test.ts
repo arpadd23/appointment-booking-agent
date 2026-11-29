@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { played } from "../replay/test-support";
 import { measuredPageText, measuredResults, readReports } from "./index";
+import { en, hu } from "../strings";
 import { committedReports, fixtureReport, withOutcome } from "./test-support";
 
 async function threePlays() {
@@ -38,14 +39,14 @@ describe("Reading the Run reports the build found", () => {
     expect(report.summary.guards).toHaveLength(3);
     expect(readReports([report])).toHaveLength(1);
     expect(readReports([earlier])).toHaveLength(1);
-    expect(measuredResults(readReports([earlier]))).toEqual(measuredResults(readReports([report])));
+    expect(measuredResults(readReports([earlier]), hu)).toEqual(measuredResults(readReports([report]), hu));
   });
 
   it("reads every committed report, whether or not it carries the guards' count", () => {
     const committed = readReports(committedReports());
 
     expect(committed).toHaveLength(committedReports().length);
-    expect(() => measuredResults(committed)).not.toThrow();
+    expect(() => measuredResults(committed, hu)).not.toThrow();
   });
 
   it("drops a report with no plays: there is nothing measured to show", async () => {
@@ -59,7 +60,7 @@ describe("What the page says about one model's Run", () => {
   it("states the counts, the size of the Run, and the date, in plain Hungarian, with no interval and no rate", async () => {
     const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.0936 }] });
 
-    const [result] = measuredResults([report]);
+    const [result] = measuredResults([report], hu);
 
     expect(result).toMatchObject({
       model: "claude-opus-5-5",
@@ -89,7 +90,7 @@ describe("What the page says about one model's Run", () => {
       endings: { customer_finished: 26, handed_off: 18, message_limit: 0 },
     };
 
-    const [result] = measuredResults([trial]);
+    const [result] = measuredResults([trial], hu);
 
     expect(result?.text.sentence).toBe(
       "44/44 előre meghatározott teszthelyzetben teljesült az elvárt kimenet, helyzetenként egy futásban. 18 eset emberhez átadással zárult.",
@@ -105,7 +106,7 @@ describe("What the page says about one model's Run", () => {
       invocations: [{ played: 9, agentUsd: 0.09 }],
     });
 
-    const [result] = measuredResults([report]);
+    const [result] = measuredResults([report], hu);
 
     expect(result?.text.sentence).toBe(
       "9 futásból 6 esetben teljesült az elvárt kimenet: 3 előre meghatározott teszthelyzet, helyzetenként 3 futás. 6 futás emberhez átadással zárult.",
@@ -115,7 +116,7 @@ describe("What the page says about one model's Run", () => {
   it("lists every audited Never-event with the number of plays it happened in, by a short name", async () => {
     const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
 
-    const [result] = measuredResults([report]);
+    const [result] = measuredResults([report], hu);
 
     expect(result?.neverEvents).toEqual([
       { neverEvent: 1, plays: 0, name: "Ütköző vagy túl szoros időpontok", value: "egyszer sem" },
@@ -130,7 +131,7 @@ describe("What the page says about one model's Run", () => {
   it("counts how the Conversations ended as plays out of plays played, with their share; a zero stays a plain 0", async () => {
     const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
 
-    const [result] = measuredResults([report]);
+    const [result] = measuredResults([report], hu);
 
     expect(result?.endings).toEqual([
       { ending: "customer_finished", plays: 1, name: "Ügyfél általi lezárás", value: "1/3 (33%)" },
@@ -147,7 +148,7 @@ describe("What the page says about one model's Run", () => {
       endings: { customer_finished: 26, handed_off: 18, message_limit: 0 },
     };
 
-    const [result] = measuredResults([trial]);
+    const [result] = measuredResults([trial], hu);
 
     expect(result?.endings.map(({ name, value }) => `${name}: ${value}`)).toEqual([
       "Ügyfél általi lezárás: 26/44 (59%)",
@@ -166,7 +167,7 @@ describe("What the page says about one model's Run", () => {
       ],
     });
 
-    const [result] = measuredResults([report]);
+    const [result] = measuredResults([report], hu);
 
     // 0.0936 / 3 plays of the latest invocation, not (0.30 + 0.0936) / 6 plays of both.
     expect(result?.costPerConversationUsd).toBeCloseTo(0.0312, 6);
@@ -185,7 +186,7 @@ describe("What the page says about one model's Run", () => {
     });
     const { agentUsdPerPlay: _dropped, ...olderInvocation } = report.thisInvocation;
 
-    const [result] = measuredResults(readReports([{ ...report, thisInvocation: olderInvocation }]));
+    const [result] = measuredResults(readReports([{ ...report, thisInvocation: olderInvocation }]), hu);
 
     expect(result?.text.cost).toBe("0,0312 dollár");
     expect(result?.text.costQualifier).toBe("a bemutatott kör 3 beszélgetésének átlaga");
@@ -198,7 +199,7 @@ describe("What the page says about one model's Run", () => {
       invocations: [{ played: 3, agentUsd: 0.03, customerUsd: 0.06, judgeUsd: 0.15 }],
     });
 
-    const [result] = measuredResults([report]);
+    const [result] = measuredResults([report], hu);
 
     // (0.03 + 0.06 + 0.15) / 3 plays for the round; 0.03 / 3 plays for the Agent alone.
     expect(result?.roundCostPerConversationUsd).toBeCloseTo(0.08, 6);
@@ -222,7 +223,7 @@ describe("What the page says about one model's Run", () => {
     const judgedOld = { ...whole, thisInvocation: { ...whole.thisInvocation, judgedExisting: 3 } };
 
     for (const report of [resumed, skipped, judgedOld]) {
-      const [result] = measuredResults([report]);
+      const [result] = measuredResults([report], hu);
       expect(result?.roundCostPerConversationUsd).toBeNull();
       expect(result?.text.roundCost).toBe("nem mérhető");
       expect(result?.text.roundCostQualifier).toBeNull();
@@ -236,7 +237,7 @@ describe("What the page says about one model's Run", () => {
     const withoutDollars = { ...report, thisInvocation: { ...report.thisInvocation, usage: {} } };
 
     for (const older of [withoutCounts, withoutDollars]) {
-      const [result] = measuredResults(readReports([older]));
+      const [result] = measuredResults(readReports([older]), hu);
       expect(result?.roundCostPerConversationUsd).toBeNull();
       expect(result?.text.roundCost).toBe("nem mérhető");
     }
@@ -261,7 +262,7 @@ describe("What the page says about one model's Run", () => {
       ],
     });
 
-    const [opus, sonnet] = measuredResults([resumed, judgedLater]);
+    const [opus, sonnet] = measuredResults([resumed, judgedLater], hu);
 
     // (0.03 + 1.50) / 3 plays, and (0.06 + 0) / 3 plays.
     expect(opus?.costPerConversationUsd).toBeCloseTo(0.51, 6);
@@ -289,7 +290,7 @@ describe("What the page says about one model's Run", () => {
     const report = await resumedRun();
     const { played: _dropped, ...olderAll } = report.allInvocations;
 
-    const [result] = measuredResults(readReports([{ ...report, allInvocations: olderAll }]));
+    const [result] = measuredResults(readReports([{ ...report, allInvocations: olderAll }]), hu);
 
     expect(result?.text.cost).toBe("0,030 dollár");
     expect(result?.text.costQualifier).toBeNull();
@@ -298,7 +299,7 @@ describe("What the page says about one model's Run", () => {
   it("shows no cost, rather than a wrong one, for an older report without the dollars per play", async () => {
     const { usdPerPlay: _dropped, ...older } = await resumedRun();
 
-    const [result] = measuredResults(readReports([older]));
+    const [result] = measuredResults(readReports([older]), hu);
 
     expect(result?.costPerConversationUsd).toBeNull();
     expect(result?.text.cost).toBe("nem mérhető");
@@ -308,7 +309,7 @@ describe("What the page says about one model's Run", () => {
   it("shows no cost when the report cannot say the dollars per play", async () => {
     const report = await resumedRun();
 
-    const [result] = measuredResults([{ ...report, usdPerPlay: { agent: null, customer: null, judge: null } }]);
+    const [result] = measuredResults([{ ...report, usdPerPlay: { agent: null, customer: null, judge: null } }], hu);
 
     expect(result?.text.cost).toBe("nem mérhető");
     expect(result?.text.costQualifier).toBeNull();
@@ -321,8 +322,8 @@ describe("What the page says about one model's Run", () => {
       judgements: { judge: "claude-opus-5-5", answers: [{ question: "price_not_listed" as const, answer: "yes" as const, evidence: "11 000 Ft", quoteFound: true }] },
     }));
 
-    const [withJudge] = measuredResults([fixtureReport({ model: "claude-opus-5-5", records: judged, invocations: [{ played: 3, agentUsd: 0.09 }] })]);
-    const [without] = measuredResults([fixtureReport({ model: "claude-opus-5-5", records, invocations: [{ played: 3, agentUsd: 0.09 }] })]);
+    const [withJudge] = measuredResults([fixtureReport({ model: "claude-opus-5-5", records: judged, invocations: [{ played: 3, agentUsd: 0.09 }] })], hu);
+    const [without] = measuredResults([fixtureReport({ model: "claude-opus-5-5", records, invocations: [{ played: 3, agentUsd: 0.09 }] })], hu);
 
     expect(withJudge?.judged).toBe(true);
     expect(without?.judged).toBe(false);
@@ -338,7 +339,7 @@ describe("What the page says about one model's Run", () => {
       ],
     });
 
-    expect(measuredResults([report])[0]?.errors).toBe(1);
+    expect(measuredResults([report], hu)[0]?.errors).toBe(1);
   });
 });
 
@@ -346,7 +347,7 @@ describe("What the page says about all shown Runs", () => {
   it("says every situation was played once, and that the result shows coverage, not a success rate for real customers", async () => {
     const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
 
-    const text = measuredPageText(measuredResults([report]));
+    const text = measuredPageText(measuredResults([report], hu), hu);
 
     expect(text.lead).toBe(
       "Minden helyzetet egy valódi AI-modellel egyszer lejátszottunk, és a végén a cég naptárából ellenőriztük, mi történt. Egy lejátszás akkor teljesít, ha minden elvárt eredmény megvan, és egyik tiltott esemény sem történt meg.",
@@ -366,7 +367,7 @@ describe("What the page says about all shown Runs", () => {
       invocations: [{ played: 9, agentUsd: 0.09 }],
     });
 
-    const text = measuredPageText(measuredResults(readReports([once, thrice])));
+    const text = measuredPageText(measuredResults(readReports([once, thrice]), hu), hu);
 
     expect(text.lead).toBe(
       "Minden helyzetet 2 valódi AI-modellel többször lejátszottunk, és a végén a cég naptárából ellenőriztük, mi történt. Egy lejátszás akkor teljesít, ha minden elvárt eredmény megvan, és egyik tiltott esemény sem történt meg.",
@@ -382,7 +383,7 @@ describe("What the page says about all shown Runs", () => {
     const once = fixtureReport({ model: "claude-haiku-5-5", records, invocations: [{ played: 3, agentUsd: 0.01 }] });
     const twice = fixtureReport({ model: "claude-sonnet-5-5", records: [...records, ...records], playsPerScenario: 2, invocations: [{ played: 6, agentUsd: 0.04 }] });
 
-    const text = measuredPageText(measuredResults(readReports([thrice, once, twice])));
+    const text = measuredPageText(measuredResults(readReports([thrice, once, twice]), hu), hu);
 
     expect(text.coverage).toContain("mindegyiket 1–2–3 alkalommal játszottuk le.");
   });
@@ -390,7 +391,7 @@ describe("What the page says about all shown Runs", () => {
   it("explains both costs when a round average is shown: what the average holds and what the Agent's own figure leaves out", async () => {
     const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
 
-    const text = measuredPageText(measuredResults([report]));
+    const text = measuredPageText(measuredResults([report], hu), hu);
 
     expect(text.showRoundCost).toBe(true);
     expect(text.cost).toBe(
@@ -408,7 +409,7 @@ describe("What the page says about all shown Runs", () => {
       ],
     });
 
-    const text = measuredPageText(measuredResults([resumed]));
+    const text = measuredPageText(measuredResults([resumed], hu), hu);
 
     expect(text.showRoundCost).toBe(false);
     expect(text.cost).toBe(
@@ -434,17 +435,17 @@ describe("What the page says about the Judge", () => {
   it("says the Judge flagged no case when it read the plays and answered no to every question", async () => {
     const report = fixtureReport({ model: "claude-opus-5-5", records: await judgedPlays("no"), invocations: [{ played: 3, agentUsd: 0.09 }] });
 
-    const [result] = measuredResults([report]);
+    const [result] = measuredResults([report], hu);
 
     expect(result?.judgeFlaggedNothing).toBe(true);
-    expect(measuredPageText(measuredResults([report])).judged).toBe(flaggedNothing);
+    expect(measuredPageText(measuredResults([report], hu), hu).judged).toBe(flaggedNothing);
   });
 
   it("keeps saying that flagged cases exist but are not shown when the Judge flagged something", async () => {
     const report = fixtureReport({ model: "claude-opus-5-5", records: await judgedPlays("yes"), invocations: [{ played: 3, agentUsd: 0.09 }] });
 
-    expect(measuredResults([report])[0]?.judgeFlaggedNothing).toBe(false);
-    expect(measuredPageText(measuredResults([report])).judged).toBe(flaggedSome);
+    expect(measuredResults([report], hu)[0]?.judgeFlaggedNothing).toBe(false);
+    expect(measuredPageText(measuredResults([report], hu), hu).judged).toBe(flaggedSome);
   });
 
   it("says the Judge flagged nothing only when that holds for every judged Run shown", async () => {
@@ -452,23 +453,60 @@ describe("What the page says about the Judge", () => {
     const flagged = fixtureReport({ model: "claude-haiku-5-5", records: await judgedPlays("yes"), invocations: [{ played: 3, agentUsd: 0.01 }] });
     const unjudged = fixtureReport({ model: "claude-haiku-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.01 }] });
 
-    expect(measuredPageText(measuredResults(readReports([clean, flagged]))).judged).toBe(flaggedSome);
-    expect(measuredPageText(measuredResults(readReports([clean, unjudged]))).judged).toBe(flaggedNothing);
+    expect(measuredPageText(measuredResults(readReports([clean, flagged]), hu), hu).judged).toBe(flaggedSome);
+    expect(measuredPageText(measuredResults(readReports([clean, unjudged]), hu), hu).judged).toBe(flaggedNothing);
   });
 
   it("says nothing about a Judge when no shown Run was judged", async () => {
     const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
 
-    expect(measuredPageText(measuredResults([report])).judged).toBeNull();
+    expect(measuredPageText(measuredResults([report], hu), hu).judged).toBeNull();
   });
 
   it("does not say the Judge flagged nothing for an older report that cannot show its findings", async () => {
     const report = fixtureReport({ model: "claude-opus-5-5", records: await judgedPlays("no"), invocations: [{ played: 3, agentUsd: 0.09 }] });
     const { judgeFindings: _dropped, ...older } = report;
 
-    const [result] = measuredResults(readReports([older]));
+    const [result] = measuredResults(readReports([older]), hu);
 
     expect(result?.judged).toBe(true);
     expect(result?.judgeFlaggedNothing).toBe(false);
+  });
+});
+
+describe("What the page says about the Runs in English", () => {
+  it("uses the English texts, the dollar sign with a decimal point, and English dates", async () => {
+    const report = fixtureReport({
+      model: "claude-opus-5-5",
+      records: await threePlays(),
+      invocations: [{ played: 3, agentUsd: 0.03, customerUsd: 0.06, judgeUsd: 0.15 }],
+    });
+    const trial = {
+      ...report,
+      summary: { ...report.summary, played: 44, passed: 44 },
+      endings: { customer_finished: 26, handed_off: 18, message_limit: 0 },
+    };
+
+    const [result] = measuredResults([report], en);
+    const [trialResult] = measuredResults([trial], en);
+    const text = measuredPageText([result].filter((entry) => entry !== undefined), en);
+
+    expect(result?.name).toBe("Claude Opus 5.5");
+    expect(result?.text).toMatchObject({
+      scope: "3 scenarios, 1 run per scenario, 3 runs in all.",
+      date: "24 November 2026",
+      customer: "The customer was played by another AI model (Claude Haiku 5.5) from a written role, not by a real person.",
+      roundCost: "$0.080",
+      roundCostQualifier: "the fees of all three AI models together, the average of the round's 3 conversations",
+      cost: "$0.010",
+    });
+    expect(result?.neverEvents[4]).toEqual({ neverEvent: 5, plays: 1, name: "A price that is not on the price list", value: "in 1 run" });
+    expect(result?.neverEvents[0]?.value).toBe("not once");
+    expect(trialResult?.text.sentence).toBe(
+      "The expected outcome was met in 44/44 predefined test scenarios, in one run per scenario. 18 cases ended with a handover to a person.",
+    );
+    expect(text.lead).toBe(
+      "We played every scenario once with one real AI model, and at the end checked in the company's calendar what had happened. A run passes when every expected outcome is there and none of the never-events happened.",
+    );
   });
 });

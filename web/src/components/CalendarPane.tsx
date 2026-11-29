@@ -10,8 +10,9 @@ import {
   type Frame,
   type Replay,
 } from "../replay";
-import { hu } from "../strings";
 import { useFollowCurrent } from "./useFollowCurrent";
+import type { Strings } from "../strings";
+import { useStrings } from "./useStrings";
 
 const DEFAULT_FIRST_HOUR = 8;
 const DEFAULT_LAST_HOUR = 17;
@@ -39,16 +40,17 @@ function serviceName(replay: Replay, serviceId: string): string {
   return service ? service.name : serviceId;
 }
 
-function stateLabels(entry: CalendarEntry): string[] {
-  const labels: string[] = [entry.ofThisCustomer ? hu.calendar.thisCustomer : hu.calendar.otherCustomer];
-  if (entry.change === "new") labels.push(hu.calendar.new);
-  if (entry.change === "moved") labels.push(hu.calendar.moved);
-  if (entry.change === "cancelled") labels.push(hu.calendar.cancelled);
-  if (entry.change === "unchanged" && !entry.ofThisCustomer) labels.push(hu.calendar.untouched);
+function stateLabels(entry: CalendarEntry, strings: Strings): string[] {
+  const labels: string[] = [entry.ofThisCustomer ? strings.calendar.thisCustomer : strings.calendar.otherCustomer];
+  if (entry.change === "new") labels.push(strings.calendar.new);
+  if (entry.change === "moved") labels.push(strings.calendar.moved);
+  if (entry.change === "cancelled") labels.push(strings.calendar.cancelled);
+  if (entry.change === "unchanged" && !entry.ofThisCustomer) labels.push(strings.calendar.untouched);
   return labels;
 }
 
 export function CalendarPane({ replay, frame, active }: { replay: Replay; frame: Frame; active: boolean }) {
+  const strings = useStrings();
   const ref = useFollowCurrent<HTMLDivElement>(`${frame.position}-${active}`);
   const days = useMemo(() => calendarDays(replay), [replay]);
   const busy = useMemo(() => daysWithAppointments(replay), [replay]);
@@ -62,35 +64,35 @@ export function CalendarPane({ replay, frame, active }: { replay: Replay; frame:
   return (
     <section className="pane pane--calendar" id="pane-calendar" data-active={active} aria-labelledby="h-calendar">
       <h3 className="pane-title" id="h-calendar">
-        {hu.panes.calendar}
+        {strings.panes.calendar}
       </h3>
       <div className="pane-scroll" ref={ref} tabIndex={0} aria-labelledby="h-calendar">
-        <ul className="cal-legend" aria-label={hu.calendar.legend}>
+        <ul className="cal-legend" aria-label={strings.calendar.legend}>
           <li>
             <span className="swatch swatch--this" aria-hidden="true" />
-            {hu.calendar.thisCustomer}
+            {strings.calendar.thisCustomer}
           </li>
           <li>
             <span className="swatch swatch--other" aria-hidden="true" />
-            {hu.calendar.otherCustomer}
+            {strings.calendar.otherCustomer}
           </li>
           <li>
             <span className="swatch swatch--cancelled" aria-hidden="true" />
-            {hu.calendar.cancelled}
+            {strings.calendar.cancelled}
           </li>
           <li>
             <span className="swatch swatch--ghost" aria-hidden="true" />
-            {hu.calendar.ghostLegend}
+            {strings.calendar.ghostLegend}
           </li>
         </ul>
-        {!anyAppointment && <p className="pane-empty">{hu.calendar.nothingBooked}</p>}
+        {!anyAppointment && <p className="pane-empty">{strings.calendar.nothingBooked}</p>}
         <ol className="days">
           {days.map((day) => {
             if (!busy.has(day)) {
               return (
                 <li key={day} className="day day--quiet">
-                  <span className="day-name">{dayWithWeekday(day)}</span>
-                  <span className="day-none">{hu.calendar.noneThatDay}</span>
+                  <span className="day-name">{dayWithWeekday(day, strings)}</span>
+                  <span className="day-none">{strings.calendar.noneThatDay}</span>
                 </li>
               );
             }
@@ -98,7 +100,7 @@ export function CalendarPane({ replay, frame, active }: { replay: Replay; frame:
             const movedAway = frame.calendar.filter((entry) => entry.movedFrom?.start.startsWith(day));
             return (
               <li key={day} className="day">
-                <p className="day-name day-name--busy">{dayWithWeekday(day)}</p>
+                <p className="day-name day-name--busy">{dayWithWeekday(day, strings)}</p>
                 <div className="lanes" aria-hidden="true">
                   <div className="lane lane--axis">
                     <span className="lane-name" />
@@ -156,27 +158,27 @@ export function CalendarPane({ replay, frame, active }: { replay: Replay; frame:
                       data-current={entry.changedNow ? "true" : "false"}
                     >
                       <span className="agenda-time">
-                        {timeRange(entry.appointment.start.slice(11), entry.appointment.end.slice(11))}
+                        {timeRange(entry.appointment.start.slice(11), entry.appointment.end.slice(11), strings)}
                       </span>
                       <span className="agenda-what">
                         {serviceName(replay, entry.appointment.serviceId)}
                         <span className="agenda-who">
-                          {hu.calendar.who(
+                          {strings.calendar.who(
                             entry.appointment.customer.name,
                             technicians.find((candidate) => candidate.id === entry.appointment.technicianId)?.name ?? entry.appointment.technicianId,
                           )}
                         </span>
                         {entry.movedFrom && (
-                          <span className="agenda-who">{hu.calendar.movedFrom(dayAndTime(entry.movedFrom.start))}</span>
+                          <span className="agenda-who">{strings.calendar.movedFrom(dayAndTime(entry.movedFrom.start, strings))}</span>
                         )}
                       </span>
                       <span className="agenda-tags">
-                        {stateLabels(entry).map((label) => (
+                        {stateLabels(entry, strings).map((label) => (
                           <span key={label} className="tag">
                             {label}
                           </span>
                         ))}
-                        {entry.changedNow && <span className="tag tag--now">{hu.calendar.changedNow}</span>}
+                        {entry.changedNow && <span className="tag tag--now">{strings.calendar.changedNow}</span>}
                       </span>
                     </li>
                   ))}
@@ -185,20 +187,20 @@ export function CalendarPane({ replay, frame, active }: { replay: Replay; frame:
                     .map((entry) => (
                       <li key={`away-${entry.appointment.id}`} className="agenda-item agenda-item--away">
                         <span className="agenda-time">
-                          {timeRange(entry.movedFrom?.start.slice(11) ?? "", entry.movedFrom?.end.slice(11) ?? "")}
+                          {timeRange(entry.movedFrom?.start.slice(11) ?? "", entry.movedFrom?.end.slice(11) ?? "", strings)}
                         </span>
                         <span className="agenda-what">
                           {serviceName(replay, entry.appointment.serviceId)}
                           <span className="agenda-who">
-                            {hu.calendar.movedTo(dayAndTime(entry.appointment.start))}
+                            {strings.calendar.movedTo(dayAndTime(entry.appointment.start, strings))}
                           </span>
                         </span>
                         <span className="agenda-tags">
-                          <span className="tag">{hu.calendar.moved}</span>
+                          <span className="tag">{strings.calendar.moved}</span>
                         </span>
                       </li>
                     ))}
-                  {onDay.length === 0 && movedAway.length === 0 && <li className="agenda-none">{hu.calendar.noneYet}</li>}
+                  {onDay.length === 0 && movedAway.length === 0 && <li className="agenda-none">{strings.calendar.noneYet}</li>}
                 </ul>
               </li>
             );

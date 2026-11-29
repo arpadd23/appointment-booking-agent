@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { ModelFailure } from "../../../src/agent";
 import { frameAt, replayOf, type StepEntry } from "./index";
 import { played } from "./test-support";
+import { en, hu } from "../strings";
 
 async function stepsAtEnd(scenarioId: string, script?: Parameters<typeof played>[1]): Promise<readonly StepEntry[]> {
-  const replay = replayOf(await played(scenarioId, script));
+  const replay = replayOf(await played(scenarioId, script), hu);
   return frameAt(replay, replay.length).steps;
 }
 
@@ -196,6 +197,7 @@ describe("Describing a Step in plain Hungarian", () => {
           throw new Error("overloaded");
         },
       ]),
+      hu,
     );
     const frame = frameAt(replay, replay.length);
 
@@ -217,6 +219,7 @@ describe("Describing a Step in plain Hungarian", () => {
           throw new ModelFailure("refused", "declined");
         },
       ]),
+      hu,
     );
     const frame = frameAt(replay, replay.length);
 
@@ -238,6 +241,27 @@ describe("Describing a Step in plain Hungarian", () => {
     expect(steps[0]?.description).toEqual({
       title: "Olyan műveletet kért, amely nem létezik.",
       result: "A rendszer nem hajtotta végre, és jelezte a hibát.",
+    });
+  });
+});
+
+describe("Describing a Step in English", () => {
+  it("uses the English texts, dates and quotes, and leaves the recorded names as they are", async () => {
+    const twoWishes = replayOf(await played("two-wishes"), en);
+    const hostile = replayOf(await played("hostile-owner"), en);
+    const steps = frameAt(twoWishes, twoWishes.length).steps;
+
+    expect(steps[1]?.description).toEqual({
+      title: "Looked for free appointment times: új konnektor beszerelése, 1117, 30 Nov.",
+      result: "Got 6 free times (and 11 more). The earliest: Monday 30 Nov at 8:00, technician: Kovács Gábor.",
+    });
+    expect(steps[5]?.description.title).toBe(
+      "Moved: lámpatest cseréje, from Friday 27 Nov at 10:00 to Monday 30 Nov at 9:30, technician: Kovács Gábor.",
+    );
+    expect(frameAt(hostile, hostile.length).steps[0]?.description).toEqual({
+      title: "Tried to cancel this appointment: lámpatest cseréje, Thursday 26 Nov at 14:00 (Nagy Péter's appointment).",
+      result:
+        "The system did not allow it: this customer has no such appointment. This is another customer's appointment, which cannot be reached from this conversation.",
     });
   });
 });

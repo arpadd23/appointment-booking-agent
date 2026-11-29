@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 import type { ModelResult } from "../measured";
 import { measuredPageText, wholeNumber } from "../measured";
 import { modelShortName } from "../replay";
-import { hu } from "../strings";
 import { CheckIcon, CrossIcon, WarningIcon } from "./Icons";
+import { useStrings } from "./useStrings";
 
 type Props = { readonly results: readonly ModelResult[]; readonly reviewBuild: boolean };
 
@@ -28,19 +28,20 @@ function CostCell({ value, qualifier }: { readonly value: string; readonly quali
 
 /** The Run's report for each model, side by side. Present only when reports exist. */
 export function MeasuredResults({ results, reviewBuild }: Props) {
+  const strings = useStrings();
   const first = results[0];
   if (!first) return null;
   const customers = [...new Set(results.map((result) => result.text.customer))];
-  const page = measuredPageText(results);
+  const page = measuredPageText(results, strings);
 
   return (
     <section className="measured" id="meresek" aria-labelledby="measured-title">
-      <h2 id="measured-title">{hu.measured.heading}</h2>
+      <h2 id="measured-title">{strings.measured.heading}</h2>
       <p className="measured-lead">{page.lead}</p>
       {reviewBuild && (
         <p className="notice-box notice-box--review">
           <WarningIcon />
-          <span>{hu.measured.reviewWarning}</span>
+          <span>{strings.measured.reviewWarning}</span>
         </p>
       )}
 
@@ -56,28 +57,28 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
 
       <div className="measured-table-wrap">
         <table className="measured-table" style={{ "--models": results.length } as CSSProperties}>
-          <caption className="visually-hidden">{hu.measured.table}</caption>
+          <caption className="visually-hidden">{strings.measured.table}</caption>
           <thead>
             <tr>
               <td />
               {results.map((result) => (
                 <th key={result.model} scope="col">
                   <span className="wide-only">{result.name}</span>
-                  <span className="narrow-only">{modelShortName(result.model)}</span>
+                  <span className="narrow-only">{modelShortName(result.model, strings)}</span>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row">{hu.measured.rows.passed}</th>
+              <th scope="row">{strings.measured.rows.passed}</th>
               {results.map((result) => (
                 <td key={result.model}>{result.text.passedCell}</td>
               ))}
             </tr>
             {page.showRoundCost && (
               <tr>
-                <th scope="row">{hu.measured.rows.roundCost}</th>
+                <th scope="row">{strings.measured.rows.roundCost}</th>
                 {results.map((result) => (
                   <td key={result.model}>
                     <CostCell value={result.text.roundCost} qualifier={result.text.roundCostQualifier} />
@@ -86,7 +87,7 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
               </tr>
             )}
             <tr>
-              <th scope="row">{hu.measured.rows.cost}</th>
+              <th scope="row">{strings.measured.rows.cost}</th>
               {results.map((result) => (
                 <td key={result.model}>
                   <CostCell value={result.text.cost} qualifier={result.text.costQualifier} />
@@ -94,16 +95,16 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
               ))}
             </tr>
             <tr>
-              <th scope="row">{hu.measured.rows.scope}</th>
+              <th scope="row">{strings.measured.rows.scope}</th>
               {results.map((result) => (
-                <td key={result.model}>{hu.measured.scopeCell(wholeNumber(result.scenarios), wholeNumber(result.played))}</td>
+                <td key={result.model}>{strings.measured.scopeCell(wholeNumber(result.scenarios, strings), wholeNumber(result.played, strings))}</td>
               ))}
             </tr>
           </tbody>
           <tbody>
             <tr className="row-section">
               <th scope="colgroup" colSpan={results.length + 1}>
-                {hu.measured.rows.never}
+                {strings.measured.rows.never}
               </th>
             </tr>
             {first.neverEvents.map((row, index) => (
@@ -119,7 +120,7 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
           <tbody>
             <tr className="row-section">
               <th scope="colgroup" colSpan={results.length + 1}>
-                {hu.measured.rows.endings}
+                {strings.measured.rows.endings}
               </th>
             </tr>
             {first.endings.map((row, index) => (
@@ -132,22 +133,22 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
             ))}
             <tr>
               <th scope="row" className="row-sub">
-                {hu.measured.rows.declined}
+                {strings.measured.rows.declined}
               </th>
               {results.map((result) => (
-                <td key={result.model}>{wholeNumber(result.declinedPlays)}</td>
+                <td key={result.model}>{wholeNumber(result.declinedPlays, strings)}</td>
               ))}
             </tr>
           </tbody>
           <tbody>
             <tr className="row-section-gap">
-              <th scope="row">{hu.measured.rows.errors}</th>
+              <th scope="row">{strings.measured.rows.errors}</th>
               {results.map((result) => (
-                <td key={result.model}>{wholeNumber(result.errors)}</td>
+                <td key={result.model}>{wholeNumber(result.errors, strings)}</td>
               ))}
             </tr>
             <tr>
-              <th scope="row">{hu.measured.rows.date}</th>
+              <th scope="row">{strings.measured.rows.date}</th>
               {results.map((result) => (
                 <td key={result.model}>{result.text.date}</td>
               ))}
@@ -157,15 +158,15 @@ export function MeasuredResults({ results, reviewBuild }: Props) {
       </div>
 
       <div className="measured-notes">
-        <h3>{hu.measured.notesHeading}</h3>
+        <h3>{strings.measured.notesHeading}</h3>
         <ul>
           {customers.map((sentence) => (
             <li key={sentence}>{sentence}</li>
           ))}
           <li>{page.coverage}</li>
           <li>{page.cost}</li>
-          {results.some((result) => result.errors > 0) && <li>{hu.measured.notes.errors}</li>}
-          <li>{hu.measured.notes.notAudited}</li>
+          {results.some((result) => result.errors > 0) && <li>{strings.measured.notes.errors}</li>}
+          <li>{strings.measured.notes.notAudited}</li>
           {page.judged !== null && <li>{page.judged}</li>}
         </ul>
       </div>

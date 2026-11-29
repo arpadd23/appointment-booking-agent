@@ -110,6 +110,17 @@
   follows the system setting. A query parameter rather than the hash, because the hash already names
   the Scenario. Nothing is stored. The host changes the iframe's address when its own switch flips
   (this reloads the page and starts the replay again).
+- **Language from the host: `?lang=en` in the page's address** (for example
+  `.../booking-agent/?lang=en&theme=dark#hostile-owner`). Without it, or with any other value, the
+  page is Hungarian. Nothing is stored. In English the interface, model names, units, number formats
+  and dates are English (British: "30 Nov", "Monday 30 Nov at 8:00", "$0.00861", "1,320"), the page's
+  `lang` is `en`, and one sentence after the "no AI model runs here" line says the recorded
+  conversations are in Hungarian. The visitor text calls one playing of a Scenario a "run" (the
+  Owner's choice, 2026-11-30; the glossary's Play and Run are unchanged). Recorded data (messages,
+  Tool outputs, Handoff summaries, Personas, Service names) is never translated and carries
+  `lang="hu"` on the English page. The HTML shell, the no-script text, the video and the poster stay
+  Hungarian. Screenshots: `en-*.png` and `review-en-*.png`; the internal-term check runs on the
+  Hungarian page only.
 - **Phone: the conversation on the first screen.** The phone version opens with a shorter title, the
   notices in small type, one select, the Scenario, and the replay; the longer introduction moves to
   the foot of the page. The replay opens on the Customer's first message (position 1, not 0), so the

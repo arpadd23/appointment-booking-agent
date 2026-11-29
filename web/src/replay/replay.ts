@@ -8,6 +8,7 @@
 import type { AppointmentChange, SystemMessageEvent, TraceEvent } from "../../../src/agent";
 import type { Appointment } from "../../../src/front-desk";
 import type { ScenarioRecord } from "../../../src/scenarios";
+import type { Strings } from "../strings";
 import { describeStep, offeredSlotsIn, type StepDescription } from "./describe";
 
 /** How an Appointment stands compared with the start of the Conversation. */
@@ -189,9 +190,11 @@ function normalisedContact(contact: string): string {
   return contact.trim().toLowerCase();
 }
 
-export function replayOf(record: ScenarioRecord): Replay {
+/** The record as Stops, with each Step described in the language of `strings`. */
+export function replayOf(record: ScenarioRecord, strings: Strings): Replay {
   const startingCalendar = new Map(record.startingAppointments.map(({ appointment }) => [appointment.id, appointment]));
   const context = {
+    strings,
     company: record.company,
     contact: normalisedContact(record.trace.contact),
     offeredSlots: offeredSlotsIn(record.trace.events),

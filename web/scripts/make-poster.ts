@@ -88,8 +88,8 @@ const text = {
 } as const;
 
 /** The calendar days the crops show, as the page names them: Thursday, Nov. 26 (A) and Monday, Nov. 30 (B). */
-const thursdayName = dayWithWeekday("2026-11-26");
-const mondayName = dayWithWeekday("2026-11-30");
+const thursdayName = dayWithWeekday("2026-11-26", hu);
+const mondayName = dayWithWeekday("2026-11-30", hu);
 
 /** Collapses every run of white space (line breaks and no-break spaces too) into one space. */
 function plain(value: string): string {

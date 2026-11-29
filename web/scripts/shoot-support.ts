@@ -227,6 +227,29 @@ export async function internalTermsVisible(page: Page): Promise<string[]> {
   return [...new Set([...visible.matchAll(new RegExp(`(?<![A-Za-z_])(${terms})(?![A-Za-z_])`, "g"))].map((match) => match[1] ?? ""))];
 }
 
+/**
+ * Which of these interface texts (the Hungarian ones, on the English page) are visible. Recorded
+ * data is left out: messages, quotes, the raw data, and the Scenario titles and summaries, which
+ * stay Hungarian in every language; so is the no-script text, which only a visitor without
+ * JavaScript sees and which has no language choice.
+ */
+export async function interfaceTextsVisible(page: Page, texts: readonly string[]): Promise<string[]> {
+  const visible = await page.evaluate(() => {
+    const copy = document.body.cloneNode(true) as HTMLElement;
+    for (const hidden of copy.querySelectorAll(".raw, .said, .step-quote, .slip-body, script, noscript, #scenario-title, .summary, .pick-title, select")) {
+      hidden.remove();
+    }
+    return copy.innerText;
+  });
+  const flat = visible.replace(/\s+/g, " ");
+  return texts.filter((text) => flat.includes(text.replace(/\s+/g, " ")));
+}
+
+/** The page's language attribute and title, as the browser has them after the script ran. */
+export async function pageLanguage(page: Page): Promise<{ lang: string; title: string }> {
+  return page.evaluate(() => ({ lang: document.documentElement.lang, title: document.title }));
+}
+
 /** Where the first line of the conversation starts, and the viewport's height, in CSS pixels. */
 export async function firstLineTop(page: Page): Promise<{ top: number | null; viewport: number }> {
   return page.evaluate(() => {

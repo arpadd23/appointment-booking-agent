@@ -171,6 +171,7 @@ export function buildCatalogue(entries: readonly RecordEntry[]): Catalogue {
     .sort(
       (a, b) =>
         groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group) ||
+        // The titles are Hungarian demo data whatever the interface language.
         a.title.localeCompare(b.title, hu.lang) ||
         (a.scenarioId < b.scenarioId ? -1 : 1),
     );

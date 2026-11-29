@@ -7,7 +7,7 @@ import { RecordingChooser } from "./components/RecordingChooser";
 import { ScenarioPicker } from "./components/ScenarioPicker";
 import type { ModelResult } from "./measured";
 import { buildCatalogue, playsOf, type RecordEntry } from "./replay";
-import { hu } from "./strings";
+import { recordedLang, useStrings } from "./components/useStrings";
 
 type Props = {
   readonly entries: readonly RecordEntry[];
@@ -38,6 +38,7 @@ function useRecord(file: string | undefined, loadRecord: Props["loadRecord"]) {
 }
 
 export function App({ entries, loadRecord, results, reviewBuild }: Props) {
+  const strings = useStrings();
   const catalogue = useMemo(() => buildCatalogue(entries), [entries]);
   const [scenarioId, setScenarioId] = useState(() => {
     const fromHash = scenarioIdFromHash();
@@ -64,22 +65,23 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
   };
 
   const notice =
-    catalogue.data === "stand-in" ? hu.page.standInNotice.body : catalogue.data === "mixed" ? hu.page.standInNotice.mixedBody : undefined;
+    catalogue.data === "stand-in" ? strings.page.standInNotice.body : catalogue.data === "mixed" ? strings.page.standInNotice.mixedBody : undefined;
 
   return (
     <div className="page">
       <header className="intro">
-        <h1>{hu.page.heading}</h1>
+        <h1>{strings.page.heading}</h1>
         <div className="intro-side">
-          <p className="lead lead--top">{hu.page.lead}</p>
+          <p className="lead lead--top">{strings.page.lead}</p>
           <p className="no-model">
             <InfoIcon />
             <span>
-              {hu.page.noModelHere}
+              {strings.page.noModelHere}
+              {strings.page.recordedLanguage !== null && <> {strings.page.recordedLanguage}</>}
               {results.length > 0 && (
                 <>
                   {" "}
-                  <a href="#meresek">{hu.page.toResults}</a>
+                  <a href="#meresek">{strings.page.toResults}</a>
                 </>
               )}
             </span>
@@ -88,7 +90,7 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
             <aside className="notice-box notice-box--review" aria-labelledby="review-title">
               <WarningIcon />
               <p>
-                <strong id="review-title">{hu.page.reviewNotice.title}</strong> {hu.page.reviewNotice.body}
+                <strong id="review-title">{strings.page.reviewNotice.title}</strong> {strings.page.reviewNotice.body}
               </p>
             </aside>
           )}
@@ -96,7 +98,7 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
             <aside className="notice-box" aria-labelledby="stand-in-title">
               <WarningIcon />
               <p>
-                <strong id="stand-in-title">{hu.page.standInNotice.title}</strong> {notice}
+                <strong id="stand-in-title">{strings.page.standInNotice.title}</strong> {notice}
               </p>
             </aside>
           )}
@@ -104,15 +106,19 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
       </header>
 
       {!scenario || !modelPlays || !play ? (
-        <p className="empty-page">{hu.page.noRecords}</p>
+        <p className="empty-page">{strings.page.noRecords}</p>
       ) : (
         <>
           <ScenarioPicker catalogue={catalogue} selectedId={scenario.scenarioId} onSelect={selectScenario} />
 
           <section className="scenario" aria-labelledby="scenario-title">
             <div className="scenario-head">
-              <h2 id="scenario-title">{scenario.title}</h2>
-              <p className="summary">{scenario.summary}</p>
+              <h2 id="scenario-title" lang={recordedLang(strings)}>
+                {scenario.title}
+              </h2>
+              <p className="summary" lang={recordedLang(strings)}>
+                {scenario.summary}
+              </p>
               <RecordingChooser
                 scenario={scenario}
                 shown={modelPlays}
@@ -130,7 +136,7 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
               <Player key={play.file} record={loaded.record} />
             ) : (
               <p className="loading" role="status">
-                {loaded?.failed ? hu.page.loadFailed : hu.page.loading}
+                {loaded?.failed ? strings.page.loadFailed : strings.page.loading}
               </p>
             )}
           </section>
@@ -140,9 +146,9 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
       {results.length > 0 && <MeasuredResults results={results} reviewBuild={reviewBuild} />}
 
       <footer className="page-foot">
-        <p className="lead lead--bottom">{hu.page.lead}</p>
-        {loaded?.record && <p className="company">{hu.page.companyIntro(loaded.record.company.companyName)}</p>}
-        <p>{hu.page.footer}</p>
+        <p className="lead lead--bottom">{strings.page.lead}</p>
+        {loaded?.record && <p className="company">{strings.page.companyIntro(loaded.record.company.companyName)}</p>}
+        <p>{strings.page.footer}</p>
       </footer>
     </div>
   );
