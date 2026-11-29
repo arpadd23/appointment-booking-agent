@@ -127,7 +127,7 @@ export function writeReport(input: {
   const perPlay = (usd: number, plays: number) => (broken.length > 0 || plays === 0 ? null : usd / plays);
   const latest = ledger[ledger.length - 1];
   const latestPlays = latest?.plays ?? 0;
-  const agentUsdPerPlayNow = latest?.byRole === undefined || latestPlays === 0 ? null : latest.byRole.agent.usd / latestPlays;
+  const latestAgentUsdPerPlay = latest?.byRole === undefined || latestPlays === 0 ? null : latest.byRole.agent.usd / latestPlays;
 
   const found = recordsOfModel(input.recordsDir, model);
   const records = found.map((entry) => entry.record);
@@ -162,7 +162,7 @@ export function writeReport(input: {
       bound: result.bound ?? null,
       durationMs: result.durationMs,
       usage: result.usage,
-      agentUsdPerPlay: agentUsdPerPlayNow,
+      agentUsdPerPlay: latestAgentUsdPerPlay,
     },
     allInvocations: {
       invocations: ledger.length,
@@ -192,15 +192,15 @@ function perPlayLine(report: RunReport): string {
       ? `Dollars per play: not known, because ${report.allInvocations.withoutBreakdown} earlier invocation(s) were kept without a breakdown by role.`
       : "Dollars per play: not known, because no play was played.";
   }
-  return `Dollars per play over all invocations of this Run: the Agent ${fourDecimals(agent)} and the simulated Customer ${fourDecimals(customer)} per play played, ${judge === null ? "no judge" : `the judge ${fourDecimals(judge)} per play judged`}.`;
+  return `Dollars per play over all invocations of this Run: the Agent ${dollarsFourDecimals(agent)} and the simulated Customer ${dollarsFourDecimals(customer)} per play played, ${judge === null ? "no judge" : `the judge ${dollarsFourDecimals(judge)} per play judged`}.`;
 }
 
-const fourDecimals = (value: number) => `$${value.toFixed(4)}`;
+const dollarsFourDecimals = (value: number) => `$${value.toFixed(4)}`;
 
 /** This invocation's own Agent dollars per play, or nothing when it is null or a report written before 2026-11-29 lacks it. */
 function thisInvocationPerPlayLines(report: RunReport): string[] {
   const agent: unknown = (report.thisInvocation as { readonly agentUsdPerPlay?: unknown }).agentUsdPerPlay;
-  return typeof agent === "number" ? [`This invocation: the Agent ${fourDecimals(agent)} per play played.`] : [];
+  return typeof agent === "number" ? [`This invocation: the Agent ${dollarsFourDecimals(agent)} per play played.`] : [];
 }
 
 const guardChecks: Readonly<Record<RecordsSummary["guards"][number]["guard"], string>> = {

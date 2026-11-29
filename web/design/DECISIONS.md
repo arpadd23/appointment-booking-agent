@@ -88,9 +88,19 @@
 - **Two cost rows** (the Owner, 2026-11-25). The round average is `thisInvocation.usage.usd /
   thisInvocation.played` (Agent, simulated Customer and Judge together), shown only when that
   invocation was the whole round: it played `summary.played` Plays and skipped or judged no existing
-  Record. The Agent's row is `usdPerPlay.agent` over every invocation, with their count and Plays.
-  Below $1: five decimals without trailing zeros, never fewer than two significant digits. A field
-  missing from an older report shows "nem mérhető", never a figure computed another way.
+  Record. Below $1: five decimals without trailing zeros, never fewer than two significant digits.
+  A field missing from an older report shows "nem mérhető", never a figure computed another way,
+  with the one exception below.
+- **The Agent's cost row is the round shown** (SP8, the Owner's decision in the round-2 grilling,
+  2026-11-27/28; replaces "the Agent's row is `usdPerPlay.agent` over every invocation" of
+  2026-11-25). When the latest invocation was the whole round (the same test as the round average),
+  the row shows that invocation's own Agent dollars per Play, `thisInvocation.agentUsdPerPlay`, with
+  the qualifier "a bemutatott kör N beszélgetésének átlaga" (the Owner, 2026-11-29). A report
+  written before that field computes the same quotient from the same invocation's breakdown,
+  `thisInvocation.usage.byRole.agent.usd / thisInvocation.played`: the published report was not
+  regenerated, because the runner's report code always writes the ledger and cannot rebuild
+  `thisInvocation` from it. Otherwise the row is `usdPerPlay.agent` over every invocation, with
+  their count and Plays, as before.
 - **Records load on demand.** Every record used to be bundled into the page's script; 400 real
   records would make it many megabytes. Now the build (`web/vite-data.ts`) keeps only a small index
   (title, tags, model, passed) in the script, and each record becomes its own file, fetched from the
