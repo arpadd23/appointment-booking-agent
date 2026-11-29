@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ConversationLine, Persona } from "../src/scenarios";
-import { createSpendingCap, SpendingCapReached } from "./budget";
+import { createSpendingCap, SpendingCapReached } from "./spending-cap";
 import { ClaudeCallError } from "./claude-call";
 import { claudeCustomer, customerInstructions } from "./customer-player";
 import { createMeter } from "./meter";

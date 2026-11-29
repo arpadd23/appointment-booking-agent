@@ -98,7 +98,7 @@ async function withEnvKey(value: string | undefined, body: () => Promise<void>):
   }
 }
 
-const run = ["--budget-usd", "15", "--only", "simple-booking"];
+const run = ["--spending-cap-usd", "15", "--only", "simple-booking"];
 
 describe("The command: --key-file", () => {
   it.each([
@@ -308,26 +308,26 @@ const records = (folder: string) => (existsSync(folder) ? readdirSync(folder).so
 const readRecord = (folder: string, file: string) => JSON.parse(readFileSync(join(folder, file), "utf8")) as ScenarioRecord;
 
 describe("The command: what it refuses", () => {
-  it("refuses to run without --budget-usd, and creates no client", async () => {
+  it("refuses to run without --spending-cap-usd, and creates no client", async () => {
     const { deps, err, apiCreated } = setup();
 
     const code = await main(["--model", "claude-opus-5-5"], deps);
 
     expect(code).toBe(2);
-    expect(err.join("\n")).toMatch(/--budget-usd is required/);
+    expect(err.join("\n")).toMatch(/--spending-cap-usd is required/);
     expect(apiCreated()).toBe(0);
   });
 
   it.each([
-    [["--budget-usd", "0"], /--budget-usd/],
-    [["--budget-usd", "5", "--model", "claude-opus-4-8"], /--model/],
-    [["--budget-usd", "5", "--only", "no-such-scenario"], /no-such-scenario/],
-    [["--budget-usd", "5", "--effort", "extreme"], /--effort/],
-    [["--budget-usd", "5", "--plays", "0"], /--plays/],
-    [["--budget-usd", "5", "--wat"], /--wat/],
-    [["--budget-usd", "5", "--max-tokens", "500"], /--max-tokens must be a whole number from 1024 to 21333/],
-    [["--budget-usd", "5", "--max-tokens", "64000"], /--max-tokens/],
-    [["--budget-usd", "5", "--max-input-tokens", "abc"], /--max-input-tokens/],
+    [["--spending-cap-usd", "0"], /--spending-cap-usd must be a positive number/],
+    [["--spending-cap-usd", "5", "--model", "claude-opus-4-8"], /--model/],
+    [["--spending-cap-usd", "5", "--only", "no-such-scenario"], /no-such-scenario/],
+    [["--spending-cap-usd", "5", "--effort", "extreme"], /--effort/],
+    [["--spending-cap-usd", "5", "--plays", "0"], /--plays/],
+    [["--spending-cap-usd", "5", "--wat"], /--wat/],
+    [["--spending-cap-usd", "5", "--max-tokens", "500"], /--max-tokens must be a whole number from 1024 to 21333/],
+    [["--spending-cap-usd", "5", "--max-tokens", "64000"], /--max-tokens/],
+    [["--spending-cap-usd", "5", "--max-input-tokens", "abc"], /--max-input-tokens/],
   ])("refuses %j", async (argv, message) => {
     const { deps, err, apiCreated } = setup();
 
@@ -341,7 +341,7 @@ describe("The command: a dry run", () => {
   it("calls nothing and writes nothing; it says what would be played, with which models, and a cost estimate with its assumptions", async () => {
     const { deps, out, recordsDir, reportsDir, apiCreated } = setup();
 
-    const code = await main(["--budget-usd", "15", "--plays", "2", "--only", two.join(","), "--dry-run"], deps);
+    const code = await main(["--spending-cap-usd", "15", "--plays", "2", "--only", two.join(","), "--dry-run"], deps);
 
     const printed = out.join("\n");
     expect(code).toBe(0);
@@ -362,7 +362,7 @@ describe("The command: a dry run", () => {
     const { deps, out } = setup();
     const sonnet = ["--model", "claude-sonnet-5-5", "--customer-model", "claude-sonnet-5-5", "--judge-model", "claude-sonnet-5-5"];
 
-    await main(["--budget-usd", "0.5", "--only", "simple-booking", "--concurrency", "1", "--max-tokens", "8000", ...sonnet, "--dry-run"], deps);
+    await main(["--spending-cap-usd", "0.5", "--only", "simple-booking", "--concurrency", "1", "--max-tokens", "8000", ...sonnet, "--dry-run"], deps);
 
     const printed = out.join(" | ");
     expect(printed).toContain("Spending cap: $0.50, checked before every model call of the Agent, the Customer and the Judge.");
@@ -375,6 +375,35 @@ describe("The command: a dry run", () => {
   });
 });
 
+describe("The command: --spending-cap-usd and its old name --budget-usd", () => {
+  const notice = "Note: --budget-usd is the old name of --spending-cap-usd; it still works, but use --spending-cap-usd.";
+
+  it.each([
+    ["--spending-cap-usd", []],
+    ["--budget-usd", [notice]],
+  ])("sets the cap with %s and prints %j as warnings", async (flag, warnings) => {
+    const { deps, out, err } = setup();
+
+    expect(await main([flag, "0.5", "--only", "simple-booking", "--dry-run"], deps)).toBe(0);
+
+    expect(out.join(" | ")).toContain("Spending cap: $0.50, checked before every model call");
+    expect(err).toEqual(warnings);
+  });
+
+  it("refuses both flags together as a usage error that names both, before any client exists", async () => {
+    const { api, deps, out, err, apiCreated } = setup();
+
+    const code = await main(["--spending-cap-usd", "5", "--budget-usd", "5", "--only", "simple-booking"], deps);
+
+    expect(code).toBe(2);
+    expect(apiCreated()).toBe(0);
+    expect(api.requests).toEqual([]);
+    expect(out).toEqual([]);
+    expect(err[0]).toContain("--spending-cap-usd");
+    expect(err[0]).toContain("--budget-usd");
+  });
+});
+
 describe("The command: help and exit codes", () => {
   it("prints its usage with the cap as it behaves and the exit codes, and calls nothing", async () => {
     const { deps, out, apiCreated } = setup();
@@ -382,7 +411,11 @@ describe("The command: help and exit codes", () => {
     expect(await main(["--help"], deps)).toBe(0);
 
     const printed = out.join(" | ");
+    const prose = out.join(" ").replace(/\s+/g, " ");
+    expect(printed).toContain("npm run scenarios:play -- --spending-cap-usd <dollars> [options]");
     expect(printed).toContain("checked before every model");
+    expect(prose).toContain("The cap applies to this one invocation: each invocation starts from zero, and the cap does not add up across the invocations of a Run.");
+    expect(printed).toContain("  --budget-usd <dollars>   Old name of --spending-cap-usd; still accepted, prints a notice.");
     expect(printed).toContain("--max-tokens <n>");
     expect(printed).toContain("Exit codes: 0 completed, 1 completed with errors, 2 usage error (nothing called), 3 stopped at the spending cap.");
     expect(apiCreated()).toBe(0);
@@ -393,7 +426,7 @@ describe("The command: a run", () => {
   it("plays each Scenario, writes each record at once under a name with the Scenario, the model and the play, and labels it with the real model", async () => {
     const { deps, recordsDir } = setup();
 
-    const code = await main(["--budget-usd", "15", "--only", two.join(","), "--concurrency", "2"], deps);
+    const code = await main(["--spending-cap-usd", "15", "--only", two.join(","), "--concurrency", "2"], deps);
 
     expect(code).toBe(0);
     expect(records(recordsDir)).toEqual(["emergency.claude-opus-5-5.play-01.json", "simple-booking.claude-opus-5-5.play-01.json"]);
@@ -407,25 +440,25 @@ describe("The command: a run", () => {
 
   it("skips plays whose record exists when run again, and plays them again when told to replay", async () => {
     const { api, deps, out } = setup();
-    await main(["--budget-usd", "15", "--only", "simple-booking"], deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking"], deps);
     const requestsAfterFirst = api.requests.length;
 
-    await main(["--budget-usd", "15", "--only", "simple-booking"], deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking"], deps);
     expect(api.requests.length).toBe(requestsAfterFirst);
     expect(out.join("\n")).toMatch(/skipped simple-booking play 1: its record exists/);
 
-    await main(["--budget-usd", "15", "--only", "simple-booking", "--replay"], deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking", "--replay"], deps);
     expect(api.requests.length).toBeGreaterThan(requestsAfterFirst);
   });
 
   it("judges an existing record that has no judgements yet, without playing it again", async () => {
     const { api, deps, recordsDir } = setup();
-    await main(["--budget-usd", "15", "--only", "simple-booking", "--no-judge"], deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking", "--no-judge"], deps);
     const file = "simple-booking.claude-opus-5-5.play-01.json";
     expect(readRecord(recordsDir, file).judgements).toBeUndefined();
     const before = api.requests.length;
 
-    await main(["--budget-usd", "15", "--only", "simple-booking"], deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking"], deps);
 
     expect(api.requests.slice(before).every((request) => request.tools === undefined)).toBe(true);
     expect(readRecord(recordsDir, file).judgements?.answers.length).toBe(6);
@@ -433,7 +466,7 @@ describe("The command: a run", () => {
 
   it("sends --max-tokens as the max_tokens of every request the Agent, the Customer and the Judge build, and 16 000 without it", async () => {
     const given = setup();
-    await main(["--budget-usd", "15", "--only", "simple-booking", "--max-tokens", "4000"], given.deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking", "--max-tokens", "4000"], given.deps);
     const roles = (requests: readonly MessageCreateParamsNonStreaming[]) =>
       requests.map((request) => (request.tools !== undefined ? "agent" : (request.output_config?.format?.schema as { required: string[] }).required.includes("finished") ? "customer" : "judge"));
 
@@ -441,7 +474,7 @@ describe("The command: a run", () => {
     expect(given.api.requests.map((request) => request.max_tokens)).toEqual([4000, 4000, 4000]);
 
     const without = setup();
-    await main(["--budget-usd", "15", "--only", "simple-booking"], without.deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking"], without.deps);
     expect(without.api.requests.map((request) => request.max_tokens)).toEqual([16000, 16000, 16000]);
   });
 
@@ -451,7 +484,7 @@ describe("The command: a run", () => {
     const api = fakeClaude({ agentOutputTokens: 50_000 });
     const { deps, out, recordsDir, reportsDir } = setup(api);
 
-    const code = await main(["--budget-usd", "1.5", "--plays", "3", "--only", "simple-booking", "--concurrency", "1"], deps);
+    const code = await main(["--spending-cap-usd", "1.5", "--plays", "3", "--only", "simple-booking", "--concurrency", "1"], deps);
 
     const printed = out.join(" | ");
     expect(code).toBe(3);
@@ -476,7 +509,7 @@ describe("The command: a run", () => {
     const api = fakeClaude({ agentOutputTokens: 50_000, agentListsServicesFirst: true });
     const { deps, out, recordsDir, reportsDir } = setup(api);
 
-    const code = await main(["--budget-usd", "1", "--only", "simple-booking", "--concurrency", "1"], deps);
+    const code = await main(["--spending-cap-usd", "1", "--only", "simple-booking", "--concurrency", "1"], deps);
 
     expect(code).toBe(3);
     expect(api.requests).toHaveLength(1);
@@ -495,7 +528,7 @@ describe("The command: a run", () => {
     const api = fakeClaude({ agentOutputTokens: 50_000 });
     const { deps, out, recordsDir, reportsDir } = setup(api);
 
-    const code = await main(["--budget-usd", "2.5", "--plays", "6", "--only", "simple-booking", "--concurrency", "2"], deps);
+    const code = await main(["--spending-cap-usd", "2.5", "--plays", "6", "--only", "simple-booking", "--concurrency", "2"], deps);
 
     expect(code).toBe(3);
     expect(records(recordsDir)).toEqual(["simple-booking.claude-opus-5-5.play-01.json", "simple-booking.claude-opus-5-5.play-02.json"]);
@@ -523,7 +556,7 @@ describe("The command: a run", () => {
     const sonnet = ["--model", "claude-sonnet-5-5", "--customer-model", "claude-sonnet-5-5", "--judge-model", "claude-sonnet-5-5", "--agent-fallback"];
 
     const code = await main(
-      ["--budget-usd", "0.1", "--plays", "2", "--only", "simple-booking", "--concurrency", "2", "--max-tokens", "4000", "--max-input-tokens", "60000", ...sonnet],
+      ["--spending-cap-usd", "0.1", "--plays", "2", "--only", "simple-booking", "--concurrency", "2", "--max-tokens", "4000", "--max-input-tokens", "60000", ...sonnet],
       deps,
     );
 
@@ -541,7 +574,7 @@ describe("The command: a run", () => {
     // The Agent's instructions and Tools alone are several thousand bytes, so its first request is never sent.
     const { api, deps, out, recordsDir, reportsDir } = setup();
 
-    const code = await main(["--budget-usd", "15", "--only", "simple-booking", "--max-input-tokens", "2000"], deps);
+    const code = await main(["--spending-cap-usd", "15", "--only", "simple-booking", "--max-input-tokens", "2000"], deps);
 
     expect(code).toBe(1);
     expect(api.requests).toEqual([]);
@@ -555,7 +588,7 @@ describe("The command: a run", () => {
   it("reports a play that failed because of the harness as an error, writes no record for it, and does not count it as a failed Scenario", async () => {
     const { deps, out, recordsDir, reportsDir } = setup(fakeClaude({ failingScenarios: ["emergency"] }));
 
-    const code = await main(["--budget-usd", "15", "--only", two.join(",")], deps);
+    const code = await main(["--spending-cap-usd", "15", "--only", two.join(",")], deps);
 
     expect(code).toBe(1);
     expect(records(recordsDir)).toEqual(["simple-booking.claude-opus-5-5.play-01.json"]);
@@ -570,7 +603,7 @@ describe("The command: the report", () => {
   it("writes JSON and Markdown for the model, with plays and passes per Scenario, Never-events, judge findings, endings, tokens and dollars by role, duration, models and date", async () => {
     const { deps, reportsDir } = setup();
 
-    await main(["--budget-usd", "15", "--only", two.join(",")], deps);
+    await main(["--spending-cap-usd", "15", "--only", two.join(",")], deps);
 
     expect(records(reportsDir)).toEqual(["claude-opus-5-5.ledger.json", "claude-opus-5-5.report.json", "claude-opus-5-5.report.md"]);
     const report = JSON.parse(readFileSync(join(reportsDir, "claude-opus-5-5.report.json"), "utf8"));
@@ -606,7 +639,7 @@ describe("The command: the report", () => {
     });
     const { deps, reportsDir } = setup(api);
 
-    await main(["--budget-usd", "15", "--only", "simple-booking"], deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking"], deps);
 
     const report = JSON.parse(readFileSync(join(reportsDir, "claude-opus-5-5.report.json"), "utf8"));
     expect(report.judgeFindings).toEqual([
@@ -621,7 +654,7 @@ describe("The command: the report", () => {
     process.env["ANTHROPIC_API_KEY"] = "placeholder-key-for-this-test-only";
     try {
       const { deps, out, err, recordsDir, reportsDir } = setup();
-      await main(["--budget-usd", "15", "--only", "simple-booking"], deps);
+      await main(["--spending-cap-usd", "15", "--only", "simple-booking"], deps);
       const written = [...records(recordsDir).map((file) => readFileSync(join(recordsDir, file), "utf8")), ...records(reportsDir).map((file) => readFileSync(join(reportsDir, file), "utf8"))];
       expect([...out, ...err, ...written].join("\n")).not.toContain("placeholder-key-for-this-test-only");
     } finally {

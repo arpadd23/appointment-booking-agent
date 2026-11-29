@@ -7,7 +7,7 @@ import type { ToolResultEvent } from "../src/agent";
 import type { Appointment } from "../src/front-desk";
 import type { JudgeQuestion, Judgement, Judgements, ScenarioRecord } from "../src/scenarios";
 import { ClaudeCallError, callClaude, parsedJson, servedByOtherModel } from "./claude-call";
-import type { CallGate } from "./budget";
+import type { CallGate } from "./spending-cap";
 import type { MessagesApi } from "./claude-api";
 import type { UsageSink } from "./meter";
 import { DEFAULT_MAX_TOKENS, requestSettings, type Effort, type SupportedModel } from "./model-rules";

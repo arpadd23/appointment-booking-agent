@@ -7,7 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { summariseRecords, type Ending, type JudgeQuestion, type RecordsSummary } from "../src/scenarios";
-import { boundAssumptions, boundLines, type SpendingBound } from "./budget";
+import { boundAssumptions, boundLines, type SpendingBound } from "./spending-cap";
 import { judgeQuestions, summaryQuestions } from "./judge";
 import { roles, type MeterTotals, type Role, type UsageTotals } from "./meter";
 import type { PlayError, RunResult, RunSettings } from "./run";
@@ -171,7 +171,7 @@ export function writeReport(input: {
       skippedExisting: result.skippedExisting,
       judgedExisting: result.judgedExisting,
       stoppedByCap: result.stoppedByCap,
-      capUsd: settings.budgetUsd,
+      capUsd: settings.spendingCapUsd,
       notStarted: result.notStarted,
       abandoned: result.abandoned ?? 0,
       bound: result.bound ?? null,

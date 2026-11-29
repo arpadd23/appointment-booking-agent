@@ -132,7 +132,7 @@ try {
         customerEffort: "medium",
         judge: { model: "claude-opus-5-5", effort: "high" },
         plays,
-        budgetUsd: 30,
+        spendingCapUsd: 30,
         concurrency: 4,
         replay: false,
       },

@@ -9,7 +9,7 @@ import { join } from "node:path";
 import type { Model } from "../src/agent";
 import type { CompanySetup } from "../src/front-desk";
 import { playScenario, type Scenario, type ScenarioRecord } from "../src/scenarios";
-import { createSpendingCap, DEFAULT_INPUT_ALLOWANCE_TOKENS, InputAllowanceExceeded, SpendingCapReached, spendingBound, type SpendingBound } from "./budget";
+import { createSpendingCap, DEFAULT_INPUT_ALLOWANCE_TOKENS, InputAllowanceExceeded, SpendingCapReached, spendingBound, type SpendingBound } from "./spending-cap";
 import { ClaudeCallError } from "./claude-call";
 import type { MessagesApi } from "./claude-api";
 import { claudeModel } from "./claude-model";
@@ -28,7 +28,7 @@ export type RunSettings = {
   /** null: no judge. */
   readonly judge: { readonly model: SupportedModel; readonly effort: Effort } | null;
   readonly plays: number;
-  readonly budgetUsd: number;
+  readonly spendingCapUsd: number;
   readonly concurrency: number;
   /** Play again even where a record exists. */
   readonly replay: boolean;
@@ -45,7 +45,7 @@ const JUDGE_FALLBACK = true;
 /** The stated worst case of a Run with these settings: its total cannot exceed bound.cannotExceedUsd. */
 export function runBound(settings: RunSettings): SpendingBound {
   return spendingBound({
-    capUsd: settings.budgetUsd,
+    capUsd: settings.spendingCapUsd,
     concurrency: Math.max(1, settings.concurrency),
     maxTokens: settings.maxTokens ?? DEFAULT_MAX_TOKENS,
     inputAllowanceTokens: settings.inputAllowanceTokens ?? DEFAULT_INPUT_ALLOWANCE_TOKENS,
@@ -145,7 +145,7 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
   const started = options.clock();
   const meter = createMeter();
   const bound = runBound(options);
-  const cap = createSpendingCap({ capUsd: options.budgetUsd, meter, inputAllowanceTokens: bound.inputAllowanceTokens });
+  const cap = createSpendingCap({ capUsd: options.spendingCapUsd, meter, inputAllowanceTokens: bound.inputAllowanceTokens });
   const maxTokens = bound.maxTokens;
   mkdirSync(options.recordsDir, { recursive: true });
   const jobs = options.scenarios.flatMap((scenario) => Array.from({ length: options.plays }, (_, index) => ({ scenario, play: index + 1 })));
@@ -292,7 +292,7 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
   const spent = meter.totalUsd();
   if (stoppedByCap) {
     out(
-      `Stopped at the spending cap of $${options.budgetUsd.toFixed(2)}: $${spent.toFixed(4)} spent. ${plural(played, "play")} finished, ${plural(abandoned, "play")} abandoned (no record), ${plural(notStarted, "play")} not started.`,
+      `Stopped at the spending cap of $${options.spendingCapUsd.toFixed(2)}: $${spent.toFixed(4)} spent. ${plural(played, "play")} finished, ${plural(abandoned, "play")} abandoned (no record), ${plural(notStarted, "play")} not started.`,
     );
     out(
       `The cap is checked before every model call, so the total passes it only by the calls already sent when it was reached; the total cannot exceed $${bound.cannotExceedUsd.toFixed(2)}.`,

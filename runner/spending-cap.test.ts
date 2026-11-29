@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HarnessStop } from "../src/agent";
-import { createSpendingCap, InputAllowanceExceeded, SpendingCapReached, spendingBound } from "./budget";
+import { createSpendingCap, InputAllowanceExceeded, SpendingCapReached, spendingBound } from "./spending-cap";
 import { createMeter } from "./meter";
 
 const spend = (outputTokens: number) => ({

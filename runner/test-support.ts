@@ -11,7 +11,7 @@ import type {
   BetaUsage,
   MessageCreateParamsNonStreaming,
 } from "@anthropic-ai/sdk/resources/beta/messages/messages";
-import type { CallGate } from "./budget";
+import type { CallGate } from "./spending-cap";
 import type { MessagesApi } from "./claude-api";
 
 /** One canned answer: a response, an error to throw, or a function of the request. */

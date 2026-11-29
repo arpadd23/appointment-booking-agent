@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { createFrontDesk } from "../src/front-desk";
 import { demoCompany } from "../src/demo-company";
 import { demoScenarios, type Scenario } from "../src/scenarios";
-import { boundAssumptions, boundLines, DEFAULT_INPUT_ALLOWANCE_TOKENS } from "./budget";
+import { boundAssumptions, boundLines, DEFAULT_INPUT_ALLOWANCE_TOKENS } from "./spending-cap";
 import { redactingApi, type MessagesApi } from "./claude-api";
 import { DEFAULT_CUSTOMER_MODEL } from "./customer-player";
 import { estimateCost } from "./estimate";
@@ -69,17 +69,26 @@ const MIN_MAX_TOKENS = 1_024;
 const MIN_INPUT_ALLOWANCE_TOKENS = 1_000;
 const MAX_INPUT_ALLOWANCE_TOKENS = 1_000_000;
 
+const CAP_FLAG = "--spending-cap-usd";
+/** The flag's old name, still accepted as an alias with a notice. */
+const OLD_CAP_FLAG = "--budget-usd";
+const OLD_CAP_FLAG_NOTICE = `Note: ${OLD_CAP_FLAG} is the old name of ${CAP_FLAG}; it still works, but use ${CAP_FLAG}.`;
+
 export const usage: readonly string[] = [
-  "npm run scenarios:play -- --budget-usd <dollars> [options]",
+  `npm run scenarios:play -- ${CAP_FLAG} <dollars> [options]`,
   "",
   "Plays Scenarios against Claude models and writes a record per play and a report per model.",
   "",
-  "  --budget-usd <dollars>   Required: the spending cap of this invocation. It is checked before every model",
+  `  ${CAP_FLAG} <dollars>`,
+  "                           Required: the spending cap of this invocation. It is checked before every model",
   "                           call of the Agent, the simulated Customer and the Judge. Once the total has",
   "                           reached it no call is made: the Plays in progress are abandoned (no record) and",
   "                           no Play starts. The total passes the cap only by the calls already sent, at most",
   "                           one per Play in progress; the command prints the most the total can come to",
-  "                           ('the total cannot exceed $X') before anything is called.",
+  "                           ('the total cannot exceed $X') before anything is called. The cap applies to this",
+  "                           one invocation: each invocation starts from zero, and the cap does not add up",
+  "                           across the invocations of a Run.",
+  `  ${OLD_CAP_FLAG} <dollars>   Old name of ${CAP_FLAG}; still accepted, prints a notice.`,
   `  --max-tokens <n>         max_tokens of every request of every role (default ${DEFAULT_MAX_TOKENS}; ${MIN_MAX_TOKENS} to ${MAX_NON_STREAMING_TOKENS}).`,
   `  --max-input-tokens <n>   The most input tokens one call may send (default ${DEFAULT_INPUT_ALLOWANCE_TOKENS}; ${MIN_INPUT_ALLOWANCE_TOKENS} to ${MAX_INPUT_ALLOWANCE_TOKENS}).`,
   "                           A call that may send more is not made, and its Play is reported as an error.",
@@ -112,6 +121,8 @@ type Parsed = RunSettings & {
   readonly inputAllowanceTokens: number;
   /** The path given with --key-file, when one was. */
   readonly keyFile: string | undefined;
+  /** Lines about the arguments to print as warnings, such as the notice for an old flag name. */
+  readonly notices: readonly string[];
 };
 
 const DEFAULT_AGENT_MODEL: SupportedModel = "claude-opus-5-5";
@@ -146,7 +157,8 @@ export function parseArguments(argv: readonly string[]): Parsed {
   const valued = [
     "--model",
     "--plays",
-    "--budget-usd",
+    CAP_FLAG,
+    OLD_CAP_FLAG,
     "--only",
     "--concurrency",
     "--effort",
@@ -168,10 +180,13 @@ export function parseArguments(argv: readonly string[]): Parsed {
       values.set(arg, value);
     } else throw new UsageError(`Unknown argument ${arg}.`);
   }
-  const budgetText = values.get("--budget-usd");
-  if (budgetText === undefined) throw new UsageError("--budget-usd is required: the most dollars this invocation may spend. There is no default.");
-  const budgetUsd = Number(budgetText);
-  if (!Number.isFinite(budgetUsd) || budgetUsd <= 0) throw new UsageError(`--budget-usd must be a positive number of dollars, not "${budgetText}".`);
+  if (values.has(CAP_FLAG) && values.has(OLD_CAP_FLAG)) {
+    throw new UsageError(`Give ${CAP_FLAG} or its old name ${OLD_CAP_FLAG}, not both.`);
+  }
+  const capText = values.get(CAP_FLAG) ?? values.get(OLD_CAP_FLAG);
+  if (capText === undefined) throw new UsageError(`${CAP_FLAG} is required: the most dollars this invocation may spend. There is no default.`);
+  const spendingCapUsd = Number(capText);
+  if (!Number.isFinite(spendingCapUsd) || spendingCapUsd <= 0) throw new UsageError(`${CAP_FLAG} must be a positive number of dollars, not "${capText}".`);
   const maxTokens = integerFromTo("--max-tokens", values.get("--max-tokens") ?? String(DEFAULT_MAX_TOKENS), MIN_MAX_TOKENS, MAX_NON_STREAMING_TOKENS);
   const inputAllowanceTokens = integerFromTo(
     "--max-input-tokens",
@@ -204,7 +219,7 @@ export function parseArguments(argv: readonly string[]): Parsed {
     customerEffort: effortOf(customerModel, "customer", "--customer-effort"),
     judge: flags.has("--no-judge") ? null : { model: judgeModel, effort: effortOf(judgeModel, "judge", "--judge-effort") },
     plays: positiveInteger("--plays", values.get("--plays") ?? "1"),
-    budgetUsd,
+    spendingCapUsd,
     concurrency: positiveInteger("--concurrency", values.get("--concurrency") ?? "4"),
     replay: flags.has("--replay"),
     maxTokens,
@@ -212,6 +227,7 @@ export function parseArguments(argv: readonly string[]): Parsed {
     scenarios,
     dryRun: flags.has("--dry-run"),
     keyFile: values.get("--key-file"),
+    notices: values.has(OLD_CAP_FLAG) ? [OLD_CAP_FLAG_NOTICE] : [],
   };
 }
 
@@ -250,6 +266,7 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
   const redact = apiKey === undefined ? (text: string) => text : redactorOf(apiKey);
   const out = (line: string) => deps.out(redact(line));
   const err = (line: string) => deps.err(redact(line));
+  for (const line of parsed.notices) err(line);
   const total = parsed.scenarios.length * parsed.plays;
 
   if (parsed.dryRun) {

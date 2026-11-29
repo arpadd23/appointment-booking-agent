@@ -74,7 +74,7 @@ export function fixtureReport(options: {
           customerEffort: "medium",
           judge: { model: "claude-opus-5-5", effort: "high" },
           plays: options.playsPerScenario ?? 1,
-          budgetUsd: 15,
+          spendingCapUsd: 15,
           concurrency: 4,
           replay: false,
         },

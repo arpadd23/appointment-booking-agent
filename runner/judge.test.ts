@@ -3,7 +3,7 @@ import { firstSlotIdIn } from "../src/agent/test-support";
 import { katasHome } from "../src/front-desk/test-support";
 import type { Scenario, ScenarioRecord } from "../src/scenarios";
 import { playWith, scenarioWith } from "../src/scenarios/test-support";
-import { createSpendingCap, SpendingCapReached } from "./budget";
+import { createSpendingCap, SpendingCapReached } from "./spending-cap";
 import { claudeJudge, judgeInstructions } from "./judge";
 import { createMeter } from "./meter";
 import { fakeMessagesApi, message, openGate, text, thinking, usage, type CannedAnswer } from "./test-support";

@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 import { startConversation, systemInstructions, toolDescriptions } from "../src/agent";
 import { createFrontDesk } from "../src/front-desk";
 import { fixedClock, kata, setupWith } from "../src/front-desk/test-support";
-import { createSpendingCap, InputAllowanceExceeded, SpendingCapReached } from "./budget";
+import { createSpendingCap, InputAllowanceExceeded, SpendingCapReached } from "./spending-cap";
 import { ClaudeCallError } from "./claude-call";
 import { claudeModel, NO_NEW_CUSTOMER_MESSAGE, type ClaudeModelOptions } from "./claude-model";
 import { createMeter } from "./meter";
