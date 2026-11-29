@@ -43,6 +43,11 @@ export function time(timeOfDay: string): string {
   return /^0\d:/.test(timeOfDay) ? timeOfDay.slice(1) : timeOfDay;
 }
 
+/** "08:00", "10:00" -> "8:00–10:00" */
+export function timeRange(from: string, to: string): string {
+  return hu.dates.timeRange(time(from), time(to));
+}
+
 /** "hétfő, nov. 30. 8:00" */
 export function dayAndTime(dateTime: LocalDateTime): string {
   return hu.dates.withTime(dayWithWeekday(dateTime.slice(0, 10)), time(dateTime.slice(11, 16)));

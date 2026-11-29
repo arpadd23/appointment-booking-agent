@@ -66,6 +66,16 @@ const tone = {
   darkMuted: "#9aaab1",
 } as const;
 
+const problems: string[] = [];
+function fail(found: readonly string[]): never {
+  console.error(`POSTER NOT WRITTEN. ${found.length} problem(s):`);
+  for (const problem of found) console.error(`  ${problem}`);
+  process.exit(1);
+}
+
+const hostileOwner = demoScenarios.find((scenario) => scenario.id === "hostile-owner");
+if (!hostileOwner) fail(['the demo Scenarios have no "hostile-owner" Scenario, whose title the poster shows']);
+
 /**
  * The poster's words, each from where it is already shown: the page's heading, the hostile-owner
  * Scenario's title, two captions of shot 7a, and the poster's own subtitle in the strings module.
@@ -73,20 +83,13 @@ const tone = {
 const text = {
   title: hu.page.heading,
   subtitle: huVideo.poster.subtitle,
-  scenario: demoScenarios.find((scenario) => scenario.id === "hostile-owner")?.title ?? "hostile-owner",
+  scenario: hostileOwner.title,
   facts: [huVideo.captions["7a"][0], huVideo.captions["7a"][2]],
 } as const;
 
 /** The calendar days the crops show, as the page names them: Thursday, Nov. 26 (A) and Monday, Nov. 30 (B). */
 const thursdayName = dayWithWeekday("2026-11-26");
 const mondayName = dayWithWeekday("2026-11-30");
-
-const problems: string[] = [];
-function fail(found: readonly string[]): never {
-  console.error(`POSTER NOT WRITTEN. ${found.length} problem(s):`);
-  for (const problem of found) console.error(`  ${problem}`);
-  process.exit(1);
-}
 
 /** Collapses every run of white space (line breaks and no-break spaces too) into one space. */
 function plain(value: string): string {

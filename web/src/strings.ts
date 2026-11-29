@@ -56,6 +56,8 @@ export const hu = {
     withWeekday: (weekday: string, date: string) => `${weekday}, ${date}`,
     /** "hétfő, nov. 30. 8:00" */
     withTime: (day: string, time: string) => `${day} ${time}`,
+    /** "8:00–10:00" */
+    timeRange: (from: string, to: string) => `${from}–${to}`,
     /** "nov. 25–27.": two days of one month. */
     daysInMonth: (month: string, from: number, to: number) => `${month} ${from}–${to}.`,
     /** "nov. 30. – dec. 2." */
@@ -389,6 +391,8 @@ export const hu = {
     scopeCell: (scenarios: string, played: string) => `${scenarios} helyzet, ${played} lejátszás`,
     notesHeading: "Amit ezek a számok jelentenek, és amit nem",
     notes: {
+      /** The numbers of plays per situation the shown Runs used, smallest first: "1–3", "1–2–3". */
+      playsRange: (counts: readonly string[]) => counts.join("–"),
       coverage: (perScenario: string | null) =>
         `A helyzeteket előre választottuk ki, és mindegyiket ${perScenario === null ? "egyszer" : `${perScenario} alkalommal`} játszottuk le. Az eredmény azt mutatja, hogy a rendszer ezeket a helyzeteket lefedi. Valódi ügyfélforgalomra megbízható sikerarányt ebből nem lehet becsülni, mert az AI-modell és az ügyfelet alakító modell is minden alkalommal kicsit másképp viselkedhet, a valódi ügyfelek pedig mást is kérhetnek.`,
       /** When a round average is shown for at least one model. */

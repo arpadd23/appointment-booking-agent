@@ -30,4 +30,4 @@ export { modelName, modelShortName } from "./models";
 export { STAND_IN_AGENT_MODEL } from "./record-labels";
 
 // Hungarian dates and times from the core's wall-clock strings.
-export { dateRange, dayAndTime, dayWithWeekday, inSentence, longDate, shortDate, time, weekdayName } from "./format";
+export { dateRange, dayAndTime, dayWithWeekday, inSentence, longDate, shortDate, time, timeRange, weekdayName } from "./format";

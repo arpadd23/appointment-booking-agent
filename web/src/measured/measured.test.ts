@@ -376,6 +376,17 @@ describe("What the page says about all shown Runs", () => {
     );
   });
 
+  it("names every distinct number of plays per situation, smallest first, when the shown Runs differ in it", async () => {
+    const records = await threePlays();
+    const thrice = fixtureReport({ model: "claude-opus-5-5", records: [...records, ...records, ...records], playsPerScenario: 3, invocations: [{ played: 9, agentUsd: 0.09 }] });
+    const once = fixtureReport({ model: "claude-haiku-5-5", records, invocations: [{ played: 3, agentUsd: 0.01 }] });
+    const twice = fixtureReport({ model: "claude-sonnet-5-5", records: [...records, ...records], playsPerScenario: 2, invocations: [{ played: 6, agentUsd: 0.04 }] });
+
+    const text = measuredPageText(measuredResults(readReports([thrice, once, twice])));
+
+    expect(text.coverage).toContain("mindegyiket 1–2–3 alkalommal játszottuk le.");
+  });
+
   it("explains both costs when a round average is shown: what the average holds and what the Agent's own figure leaves out", async () => {
     const report = fixtureReport({ model: "claude-opus-5-5", records: await threePlays(), invocations: [{ played: 3, agentUsd: 0.09 }] });
 

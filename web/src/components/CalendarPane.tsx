@@ -5,7 +5,7 @@ import {
   dayAndTime,
   dayWithWeekday,
   daysWithAppointments,
-  time,
+  timeRange,
   type CalendarEntry,
   type Frame,
   type Replay,
@@ -156,7 +156,7 @@ export function CalendarPane({ replay, frame, active }: { replay: Replay; frame:
                       data-current={entry.changedNow ? "true" : "false"}
                     >
                       <span className="agenda-time">
-                        {time(entry.appointment.start.slice(11))}–{time(entry.appointment.end.slice(11))}
+                        {timeRange(entry.appointment.start.slice(11), entry.appointment.end.slice(11))}
                       </span>
                       <span className="agenda-what">
                         {serviceName(replay, entry.appointment.serviceId)}
@@ -185,7 +185,7 @@ export function CalendarPane({ replay, frame, active }: { replay: Replay; frame:
                     .map((entry) => (
                       <li key={`away-${entry.appointment.id}`} className="agenda-item agenda-item--away">
                         <span className="agenda-time">
-                          {time(entry.movedFrom?.start.slice(11) ?? "")}–{time(entry.movedFrom?.end.slice(11) ?? "")}
+                          {timeRange(entry.movedFrom?.start.slice(11) ?? "", entry.movedFrom?.end.slice(11) ?? "")}
                         </span>
                         <span className="agenda-what">
                           {serviceName(replay, entry.appointment.serviceId)}

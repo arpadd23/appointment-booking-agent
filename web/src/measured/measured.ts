@@ -283,7 +283,7 @@ export function measuredPageText(results: readonly ModelResult[]): {
   const judged = results.filter((result) => result.judged);
   return {
     lead: hu.measured.lead(results.length, once),
-    coverage: hu.measured.notes.coverage(once ? null : perScenario.map(wholeNumber).join("–")),
+    coverage: hu.measured.notes.coverage(once ? null : hu.measured.notes.playsRange(perScenario.map(wholeNumber))),
     showRoundCost,
     cost: showRoundCost ? hu.measured.notes.cost : hu.measured.notes.costAgentOnly,
     judged:

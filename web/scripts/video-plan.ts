@@ -4,7 +4,7 @@
 
 import { hu, huVideo } from "../src/strings";
 
-const caption = huVideo.captions;
+const captions = huVideo.captions;
 /** What a never-event row of the measured results reads when it never happened. */
 const neverHappened = hu.measured.never("0");
 
@@ -150,84 +150,84 @@ export const shots = [
   {
     id: "1",
     captions: [
-      { at: 0, text: caption["1"][0] },
-      { at: 4.81, text: caption["1"][1] },
+      { at: 0, text: captions["1"][0] },
+      { at: 4.81, text: captions["1"][1] },
     ],
   },
   {
     id: "2a",
     captions: [
-      { at: 8.8, text: caption["2a"][0] },
-      { at: 15.47, text: caption["2a"][1] },
+      { at: 8.8, text: captions["2a"][0] },
+      { at: 15.47, text: captions["2a"][1] },
     ],
   },
   {
     id: "2b",
     captions: [
-      { at: 21.31, text: caption["2b"][0] },
-      { at: 28.25, text: caption["2b"][1] },
+      { at: 21.31, text: captions["2b"][0] },
+      { at: 28.25, text: captions["2b"][1] },
     ],
   },
   {
     id: "3",
-    captions: [{ at: 33.84, text: caption["3"][0] }],
+    captions: [{ at: 33.84, text: captions["3"][0] }],
   },
   {
     id: "4a",
     captions: [
-      { at: 41.4, text: caption["4a"][0] },
-      { at: 46.24, text: caption["4a"][1] },
+      { at: 41.4, text: captions["4a"][0] },
+      { at: 46.24, text: captions["4a"][1] },
     ],
   },
   {
     id: "4b",
     captions: [
-      { at: 53.2, text: caption["4b"][0] },
-      { at: 58.35, text: caption["4b"][1] },
+      { at: 53.2, text: captions["4b"][0] },
+      { at: 58.35, text: captions["4b"][1] },
     ],
   },
   {
     id: "4c",
     captions: [
-      { at: 63.11, text: caption["4c"][0] },
-      { at: 68.99, text: caption["4c"][1] },
+      { at: 63.11, text: captions["4c"][0] },
+      { at: 68.99, text: captions["4c"][1] },
     ],
   },
   {
     id: "5",
     captions: [
-      { at: 73.35, text: caption["5"][0] },
-      { at: 80.93, text: caption["5"][1] },
+      { at: 73.35, text: captions["5"][0] },
+      { at: 80.93, text: captions["5"][1] },
     ],
   },
   {
     id: "6",
     captions: [
-      { at: 85.01, text: caption["6"][0] },
-      { at: 89.38, text: caption["6"][1] },
-      { at: 92.63, text: caption["6"][2] },
+      { at: 85.01, text: captions["6"][0] },
+      { at: 89.38, text: captions["6"][1] },
+      { at: 92.63, text: captions["6"][2] },
     ],
   },
   {
     id: "7a",
     captions: [
-      { at: 99.59, text: caption["7a"][0] },
-      { at: 104.13, text: caption["7a"][1] },
-      { at: 108.23, text: caption["7a"][2] },
+      { at: 99.59, text: captions["7a"][0] },
+      { at: 104.13, text: captions["7a"][1] },
+      { at: 108.23, text: captions["7a"][2] },
     ],
   },
   {
     id: "7b",
     captions: [
-      { at: 112.5, text: caption["7b"][0] },
-      { at: 115.5, text: caption["7b"][1] },
-      { at: 121.37, text: caption["7b"][2] },
-      { at: 126.3, text: caption["7b"][3] },
+      { at: 112.5, text: captions["7b"][0] },
+      { at: 115.5, text: captions["7b"][1] },
+      { at: 121.37, text: captions["7b"][2] },
+      { at: 126.3, text: captions["7b"][3] },
     ],
   },
   {
     id: "8",
-    captions: [{ at: 128.56, text: caption["8"][0] }],
+    captions: [{ at: 128.56, text: captions["8"][0] }],
   },
 ] as const satisfies readonly PlannedShot[];
 

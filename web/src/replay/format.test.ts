@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateRange, dayAndTime, dayWithWeekday, longDate, shortDate } from "./index";
+import { dateRange, dayAndTime, dayWithWeekday, longDate, shortDate, timeRange } from "./index";
 
 describe("Hungarian dates from the core's wall-clock strings", () => {
   it.each([
@@ -33,6 +33,14 @@ describe("Hungarian dates from the core's wall-clock strings", () => {
     ["2026-11-31T10:00", "2026-11-31 10:00"],
   ])("writes %s as the day and time %s", (dateTime, expected) => {
     expect(dayAndTime(dateTime)).toBe(expected);
+  });
+
+  it.each([
+    ["08:00", "10:00", "8:00–10:00"],
+    ["13:30", "15:00", "13:30–15:00"],
+    ["", "", "–"],
+  ])("writes the time range from %s to %s as %s", (from, to, expected) => {
+    expect(timeRange(from, to)).toBe(expected);
   });
 
   it.each([
