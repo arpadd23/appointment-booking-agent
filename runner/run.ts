@@ -15,7 +15,7 @@ import type { MessagesApi } from "./claude-api";
 import { claudeModel } from "./claude-model";
 import { claudeCustomer } from "./customer-player";
 import { claudeJudge } from "./judge";
-import { createMeter, type Meter, type MeterTotals, type Role, type UsageSink } from "./meter";
+import { createMeter, roles, type Meter, type MeterTotals, type Role, type UsageSink } from "./meter";
 import { DEFAULT_MAX_TOKENS, type Effort, type SupportedModel } from "./model-rules";
 
 export type RunSettings = {
@@ -64,9 +64,9 @@ export type RunOptions = RunSettings & {
   /** Wall-clock milliseconds, for the duration. */
   readonly clock: () => number;
   /**
-   * Called after every Play or judging that made model calls, whether it was recorded, ended in an
-   * error or was abandoned at the cap, with what this Invocation has done so far. Not called for a
-   * skipped Play or one the cap kept from starting.
+   * Called after a Play or judging ends, when a model call was made since the last call of it,
+   * with what this Invocation has done so far. With several Plays at a time, the calls of Plays
+   * still in progress count too.
    */
   readonly onSpent?: (soFar: InvocationSoFar) => void;
 };
@@ -170,8 +170,7 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
   const judgeFor = (sink: UsageSink) =>
     options.judge && claudeJudge({ api, meter: sink, gate: cap, model: options.judge.model, effort: options.judge.effort, fallback: JUDGE_FALLBACK, maxTokens });
 
-  /** False when the job made no model call: its record existed and was skipped, or the cap kept it from starting. */
-  async function runJob(job: { scenario: Scenario; play: number }): Promise<boolean> {
+  async function runJob(job: { scenario: Scenario; play: number }): Promise<void> {
     const { scenario, play } = job;
     const name = `${scenario.id} play ${play}`;
     const path = join(options.recordsDir, recordFileName(scenario.id, options.agentModel, play));
@@ -196,11 +195,11 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
       if (!options.judge || record.judgements) {
         skippedExisting++;
         out(`skipped ${name}: its record exists`);
-        return false;
+        return;
       }
       if (!cap.allowsNewPlay()) {
         notStarted++;
-        return false;
+        return;
       }
       const playMeter = createMeter();
       try {
@@ -210,15 +209,15 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
         out(`judged ${name}: its record existed without judgements ($${playMeter.totalUsd().toFixed(4)})`);
       } catch (error) {
         // The judge makes one call; when the cap stops it, nothing was done, as if it had not started.
-        if (stoppedByGate(error, () => notStarted++)) return !(error instanceof SpendingCapReached);
+        if (stoppedByGate(error, () => notStarted++)) return;
         errors.push({ scenarioId: scenario.id, play, role: "judge", ...describeError(error) });
         out(`error ${name}: the judge failed (${describeError(error).kind}); the record is kept without judgements`);
       }
-      return true;
+      return;
     }
     if (!cap.allowsNewPlay()) {
       notStarted++;
-      return false;
+      return;
     }
     const playMeter = createMeter();
     const sink = both(playMeter, meter);
@@ -254,12 +253,12 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
       });
     } catch (error) {
       // The Agent loop lets a stop by the gate through (a HarnessStop) instead of handing off.
-      if (stoppedByGate(error, abandon(error instanceof SpendingCapReached ? error.role : "agent"))) return true;
+      if (stoppedByGate(error, abandon(error instanceof SpendingCapReached ? error.role : "agent"))) return;
       // The Agent loop never throws for a model failure, so this is the Customer player or the harness.
       const described = describeError(error);
       errors.push({ scenarioId: scenario.id, play, role: error instanceof ClaudeCallError ? "customer" : "harness", ...described });
       out(`error ${name}: the simulated Customer or the harness failed (${described.kind}); no record written`);
-      return true;
+      return;
     }
     // A refusal is the Agent's own answer and is graded; any other model failure says nothing about the Agent.
     const failed = record.trace.events.find((event) => event.type === "model_failed" && event.reason !== "refused");
@@ -267,7 +266,7 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
       const described = describeError(agentFailures.at(-1));
       errors.push({ scenarioId: scenario.id, play, role: "agent", ...described });
       out(`error ${name}: the Agent's model call failed (${described.kind}); no record written`);
-      return true;
+      return;
     }
     const judge = judgeFor(sink);
     if (judge) {
@@ -277,7 +276,7 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
         // The Judge is part of the Play: a Play the cap stops before its Judge call is abandoned too.
         if (error instanceof SpendingCapReached) {
           abandon("judge")();
-          return true;
+          return;
         }
         const described = error instanceof InputAllowanceExceeded ? { kind: "input_allowance", message: error.message } : describeError(error);
         errors.push({ scenarioId: scenario.id, play, role: "judge", ...described });
@@ -287,14 +286,22 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
     writeRecord(path, record);
     played++;
     out(`played ${name}: ${record.passed ? "passed" : "did not pass"}, ended ${record.ending} ($${playMeter.totalUsd().toFixed(4)})`);
-    return true;
   }
+
+  const soFar = (): InvocationSoFar => ({ played, judgedExisting, usage: meter.totals(), durationMs: options.clock() - started });
+  const callsOf = (usage: MeterTotals) => roles.reduce((sum, role) => sum + usage.byRole[role].calls, 0);
+  let callsAtLastSpent = 0;
 
   async function worker(): Promise<void> {
     for (;;) {
       const job = jobs[next++];
       if (!job) return;
-      if (await runJob(job)) options.onSpent?.({ played, judgedExisting, usage: meter.totals(), durationMs: options.clock() - started });
+      await runJob(job);
+      const calls = callsOf(meter.totals());
+      if (options.onSpent && calls > callsAtLastSpent) {
+        callsAtLastSpent = calls;
+        options.onSpent(soFar());
+      }
     }
   }
   await Promise.all(Array.from({ length: bound.concurrency }, worker));
@@ -309,16 +316,5 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
       `The cap is checked before every model call, so the total passes it only by the calls already sent when it was reached; the total cannot exceed $${bound.cannotExceedUsd.toFixed(2)}.`,
     );
   }
-  return {
-    played,
-    skippedExisting,
-    judgedExisting,
-    errors,
-    stoppedByCap,
-    notStarted,
-    abandoned,
-    bound,
-    usage: meter.totals(),
-    durationMs: options.clock() - started,
-  };
+  return { ...soFar(), skippedExisting, errors, stoppedByCap, notStarted, abandoned, bound };
 }

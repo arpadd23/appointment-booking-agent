@@ -1,8 +1,9 @@
 // The ledger beside a model's report: one entry per Invocation with its spend, so the report can
-// add up every Invocation of a Run. The running Invocation's entry is written after every Play
-// that spent money and once more at its end, so a killed Invocation loses at most the Play in
-// progress. The earlier entries are read once, when the Invocation's ledger is opened, and every
-// write puts them back unchanged with this Invocation's one entry after them.
+// add up every Invocation of a Run. The running Invocation's entry is written after a Play or
+// judging ends, when a model call was made since the last write, and once more at its end, so a
+// killed Invocation loses at most the Plays in progress. The earlier entries are read once, when
+// the Invocation's ledger is opened, and every write puts them back unchanged with this
+// Invocation's one entry after them.
 
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -42,15 +43,16 @@ export function openInvocationLedger(input: { readonly reportsDir: string; reado
   const judging = input.settings.judge !== null;
   return {
     write(soFar) {
+      const playedOrJudged = soFar.played + soFar.judgedExisting;
       const ledger: readonly LedgerEntry[] = [
         ...earlier,
         {
           date: input.date,
           durationMs: soFar.durationMs,
           usd: soFar.usage.usd,
-          played: soFar.played + soFar.judgedExisting,
+          played: playedOrJudged,
           plays: soFar.played,
-          judged: judging ? soFar.played + soFar.judgedExisting : 0,
+          judged: judging ? playedOrJudged : 0,
           byRole: soFar.usage.byRole,
           byModel: soFar.usage.byModel,
         },

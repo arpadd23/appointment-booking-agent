@@ -1,8 +1,8 @@
 // The report of a Run for one model, as JSON and as Markdown for a business owner. It covers
 // every record of that model in the records folder (so a resumed Run reports all its plays),
-// and the spend of this invocation plus the earlier ones kept in a ledger beside it. The ledger
-// keeps each invocation's dollars and tokens by role and by model, so the report can give the
-// dollars per play over the whole Run, for the Agent, the simulated Customer and the judge apart.
+// and the spend of every Invocation, read from the ledger kept by ledger.ts (one entry per
+// Invocation), so the report can give the dollars per play over the whole Run, for the Agent,
+// the simulated Customer and the judge apart.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
