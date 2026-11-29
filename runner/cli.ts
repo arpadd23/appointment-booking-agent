@@ -27,6 +27,7 @@ import {
   type Effort,
   type SupportedModel,
 } from "./model-rules";
+import { openInvocationLedger } from "./ledger";
 import { writeReport } from "./report";
 import { recordFileName, runBound, runScenarios, type RunSettings } from "./run";
 
@@ -315,6 +316,11 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
     err(`Could not create the Claude client: ${error instanceof Error ? error.message : String(error)}`);
     return exitCodes.usageError;
   }
+  // One date for the ledger entry and the report. The earlier ledger entries are read here, so an
+  // unreadable ledger stops the command before any model call; this Invocation's entry is then
+  // written after every Play that spent, and a last time by the report.
+  const date = deps.today?.() ?? new Date().toISOString().slice(0, 10);
+  const ledger = openInvocationLedger({ reportsDir, settings: parsed, date });
   const result = await runScenarios({
     ...parsed,
     api,
@@ -322,14 +328,9 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
     recordsDir,
     out,
     clock,
+    onSpent: (soFar) => ledger.write(soFar),
   });
-  const report = writeReport({
-    reportsDir,
-    recordsDir,
-    settings: parsed,
-    result,
-    date: deps.today?.() ?? new Date().toISOString().slice(0, 10),
-  });
+  const report = writeReport({ reportsDir, recordsDir, settings: parsed, result, date, ledger });
   out(
     `Done: ${result.played} played, ${result.skippedExisting} skipped, ${result.abandoned ?? 0} abandoned at the spending cap, ${result.errors.length} errors; ${report.summary.passed} of ${report.summary.played} recorded plays passed; this invocation spent $${result.usage.usd.toFixed(4)}.`,
   );

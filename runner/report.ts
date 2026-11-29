@@ -4,11 +4,12 @@
 // keeps each invocation's dollars and tokens by role and by model, so the report can give the
 // dollars per play over the whole Run, for the Agent, the simulated Customer and the judge apart.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { summariseRecords, type Ending, type JudgeQuestion, type RecordsSummary } from "../src/scenarios";
 import { boundAssumptions, boundLines, type SpendingBound } from "./spending-cap";
 import { judgeQuestions, summaryQuestions } from "./judge";
+import { openInvocationLedger, type InvocationLedger } from "./ledger";
 import { roles, type MeterTotals, type Role, type UsageTotals } from "./meter";
 import type { PlayError, RunResult, RunSettings } from "./run";
 import { recordsOfModel } from "./run";
@@ -20,23 +21,6 @@ export type JudgeFinding = {
   readonly question: JudgeQuestion;
   readonly evidence: string;
   readonly quoteFound: boolean;
-};
-
-/**
- * One invocation. `played` is plays played plus existing records judged (kept for older ledgers).
- * Entries written before 2026-11-24 have no breakdown: no `byRole`, `byModel`, `plays` or `judged`.
- */
-type LedgerEntry = {
-  readonly date: string;
-  readonly durationMs: number;
-  readonly usd: number;
-  readonly played: number;
-  /** Plays played in this invocation (records written). */
-  readonly plays?: number;
-  /** Plays the judge was asked to judge in this invocation: new plays when a judge was on, plus existing records judged. */
-  readonly judged?: number;
-  readonly byRole?: Readonly<Record<Role, UsageTotals>>;
-  readonly byModel?: Readonly<Record<string, UsageTotals>>;
 };
 
 const zeroTotals: UsageTotals = { calls: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, usd: 0 };
@@ -113,23 +97,16 @@ export function writeReport(input: {
   readonly settings: RunSettings;
   readonly result: RunResult;
   readonly date: string;
+  /**
+   * The ledger the running Invocation has been writing its entry to; its last write is made here,
+   * from the result. Without it, the ledger is opened now and this Invocation's entry appended.
+   */
+  readonly ledger?: InvocationLedger;
 }): RunReport {
   const { settings, result } = input;
   const model = settings.agentModel;
   mkdirSync(input.reportsDir, { recursive: true });
-  const ledgerPath = join(input.reportsDir, `${model}.ledger.json`);
-  const ledger: LedgerEntry[] = existsSync(ledgerPath) ? (JSON.parse(readFileSync(ledgerPath, "utf8")) as LedgerEntry[]) : [];
-  ledger.push({
-    date: input.date,
-    durationMs: result.durationMs,
-    usd: result.usage.usd,
-    played: result.played + result.judgedExisting,
-    plays: result.played,
-    judged: settings.judge ? result.played + result.judgedExisting : 0,
-    byRole: result.usage.byRole,
-    byModel: result.usage.byModel,
-  });
-  writeFileSync(ledgerPath, `${JSON.stringify(ledger, null, 2)}\n`, "utf8");
+  const ledger = (input.ledger ?? openInvocationLedger(input)).write(result);
 
   const broken = ledger.filter((entry) => entry.byRole === undefined || entry.plays === undefined || entry.judged === undefined);
   const kept = ledger.filter((entry) => !broken.includes(entry));

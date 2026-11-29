@@ -1,13 +1,16 @@
 import { APIConnectionError, RateLimitError } from "@anthropic-ai/sdk";
 import type { BetaUsage, MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { demoCompany } from "../src/demo-company";
 import { demoScenarios, type ScenarioRecord } from "../src/scenarios";
 import { STAND_IN_AGENT_MODEL } from "../web/src/replay/record-labels";
-import { main, type CliDeps } from "./cli";
+import { main, parseArguments, type CliDeps } from "./cli";
+import { writeReport } from "./report";
+import { runScenarios } from "./run";
 import { message, respondingApi, text, thinking, toolUse, usage, type FakeMessagesApi } from "./test-support";
 
 const two = ["simple-booking", "emergency"];
@@ -22,6 +25,8 @@ type FakeOptions = {
   readonly usage?: BetaUsage;
   /** The Agent's first call of a Conversation asks for the price list, so the Play needs a second Agent call. */
   readonly agentListsServicesFirst?: boolean;
+  /** The usage of every response by role, overriding the options above. */
+  readonly usageByRole?: { readonly agent: BetaUsage; readonly customer: BetaUsage; readonly judge: BetaUsage };
 };
 
 /** Answers Agent, Customer and judge requests: the Agent says goodbye, the Customer is then finished, the judge finds nothing. */
@@ -34,12 +39,21 @@ function fakeClaude(options: FakeOptions = {}): FakeMessagesApi {
       if (options.agentListsServicesFirst && params.messages.length === 1) {
         return message([thinking("sig"), toolUse("toolu_1", "list_services", {})], { model, usage: usage({ output_tokens: options.agentOutputTokens ?? 5 }) });
       }
-      return message([thinking("sig"), text("Köszönöm, viszontlátásra.")], { model, usage: options.usage ?? usage({ output_tokens: options.agentOutputTokens ?? 5 }) });
+      return message([thinking("sig"), text("Köszönöm, viszontlátásra.")], {
+        model,
+        usage: options.usageByRole?.agent ?? options.usage ?? usage({ output_tokens: options.agentOutputTokens ?? 5 }),
+      });
     }
     const schema = params.output_config?.format?.schema as { required: string[] };
-    const given = options.usage === undefined ? {} : { usage: options.usage };
-    if (schema.required.includes("finished")) return message([text(JSON.stringify({ finished: true, message: "" }))], { model, ...given });
-    return message([text(JSON.stringify(Object.fromEntries(schema.required.map((question) => [question, { answer: "no", evidence: "" }]))))], { model, ...given });
+    const given = (role: "customer" | "judge") => {
+      const chosen = options.usageByRole?.[role] ?? options.usage;
+      return chosen === undefined ? {} : { usage: chosen };
+    };
+    if (schema.required.includes("finished")) return message([text(JSON.stringify({ finished: true, message: "" }))], { model, ...given("customer") });
+    return message([text(JSON.stringify(Object.fromEntries(schema.required.map((question) => [question, { answer: "no", evidence: "" }]))))], {
+      model,
+      ...given("judge"),
+    });
   });
 }
 
@@ -662,6 +676,141 @@ describe("The command: the report", () => {
       if (previous === undefined) delete process.env["ANTHROPIC_API_KEY"];
       else process.env["ANTHROPIC_API_KEY"] = previous;
     }
+  });
+});
+
+describe("The command: the ledger", () => {
+  // Every Play costs $1.25: the Agent's call $1 (50 000 output tokens on Claude Opus 5.5 at $20 a
+  // million), the simulated Customer's call nothing, the Judge's call $0.25 (12 500 output tokens).
+  const pricedUsage = {
+    agent: usage({ input_tokens: 0, output_tokens: 50_000 }),
+    customer: usage({ input_tokens: 0, output_tokens: 0 }),
+    judge: usage({ input_tokens: 0, output_tokens: 12_500 }),
+  };
+  const priced = () => fakeClaude({ usageByRole: pricedUsage });
+  const ledgerRun = ["--spending-cap-usd", "15", "--only", "simple-booking", "--concurrency", "1"];
+  const spent = (calls: number, outputTokens: number, usd: number) => ({ calls, inputTokens: 0, outputTokens, cacheReadTokens: 0, cacheWriteTokens: 0, usd });
+  /** The ledger entry of an Invocation that has played `plays` priced Plays, all judged, in `durationMs`. */
+  const entry = (plays: number, durationMs = 0) => ({
+    date: "2026-11-24",
+    durationMs,
+    usd: 1.25 * plays,
+    played: plays,
+    plays,
+    judged: plays,
+    byRole: { agent: spent(plays, 50_000 * plays, plays), customer: spent(plays, 0, 0), judge: spent(plays, 12_500 * plays, 0.25 * plays) },
+    byModel: { "claude-opus-5-5": spent(2 * plays, 62_500 * plays, 1.25 * plays), "claude-haiku-5-5": spent(plays, 0, 0) },
+  });
+  const ledgerFile = (reportsDir: string) => join(reportsDir, "claude-opus-5-5.ledger.json");
+  /** The ledger as the file holds it now; undefined when there is no file yet. */
+  const ledgerNow = (reportsDir: string): unknown => (existsSync(ledgerFile(reportsDir)) ? JSON.parse(readFileSync(ledgerFile(reportsDir), "utf8")) : undefined);
+
+  it("leaves the same finished ledger and report as playing every Scenario first and writing the report after", async () => {
+    // Two Invocations: the first plays 2 Plays; the second, asked for 3, skips those two and plays the third.
+    const cli = setup(priced());
+    const reference = setup(priced());
+    for (const plays of ["2", "3"]) {
+      expect(await main([...ledgerRun, "--plays", plays], cli.deps)).toBe(0);
+      const settings = parseArguments([...ledgerRun, "--plays", plays]);
+      const result = await runScenarios({ ...settings, api: reference.api, setup: demoCompany, recordsDir: reference.recordsDir, out: () => {}, clock: () => 1_000 });
+      writeReport({ reportsDir: reference.reportsDir, recordsDir: reference.recordsDir, settings, result, date: "2026-11-24" });
+    }
+
+    expect(ledgerNow(cli.reportsDir)).toEqual([entry(2), entry(1)]);
+    const read = (folder: string, file: string) => readFileSync(join(folder, file), "utf8");
+    expect(ledgerNow(cli.reportsDir)).toEqual(ledgerNow(reference.reportsDir));
+    expect(JSON.parse(read(cli.reportsDir, "claude-opus-5-5.report.json"))).toEqual(JSON.parse(read(reference.reportsDir, "claude-opus-5-5.report.json")));
+    expect(read(cli.reportsDir, "claude-opus-5-5.report.md")).toBe(read(reference.reportsDir, "claude-opus-5-5.report.md"));
+  });
+
+  /**
+   * Wraps a fake. Before each request it calls `before` with the request's number (from 0); from
+   * request `stallFrom` on, a request never answers, as when the process is killed during that call.
+   * `stalled` resolves when the first such request is made.
+   */
+  function stalling(inner: FakeMessagesApi, stallFrom: number, before: (index: number, params: MessageCreateParamsNonStreaming) => void = () => {}) {
+    let reached = () => {};
+    const stalled = new Promise<void>((resolve) => {
+      reached = resolve;
+    });
+    let made = 0;
+    const api: FakeMessagesApi = {
+      requests: inner.requests,
+      create(params) {
+        const index = made++;
+        before(index, params);
+        if (index < stallFrom) return inner.create(params);
+        reached();
+        return new Promise(() => {});
+      },
+    };
+    return { api, stalled };
+  }
+
+  it("updates this Invocation's entry after every finished Play, so an Invocation stopped in its third Play leaves an entry for exactly the first two", async () => {
+    // One Play at a time, three requests a Play (the Agent, the Customer, the Judge), a minute per request.
+    let now = 0;
+    const seenAtAgentCalls: unknown[] = [];
+    const given = setup();
+    const { api, stalled } = stalling(priced(), 6, (_, params) => {
+      if (params.tools !== undefined) seenAtAgentCalls.push(ledgerNow(given.reportsDir));
+      now += 60_000;
+    });
+
+    void main([...ledgerRun, "--plays", "3"], { ...given.deps, createApi: () => api, clock: () => now });
+    await stalled;
+
+    // At the first Play's Agent call there is no ledger yet; at the second, the first Play is in it;
+    // at the third, which never answers, the first two: what the stopped Invocation leaves behind.
+    expect(seenAtAgentCalls).toEqual([undefined, [entry(1, 180_000)], [entry(2, 360_000)]]);
+  });
+
+  it("puts this Invocation's entry after the earlier ones and never rewrites them, during the Invocation or at its end", async () => {
+    // An earlier entry as ledgers before 2026-11-24 kept it, without a breakdown.
+    const earlier = { date: "2026-11-23", durationMs: 500, usd: 0.5, played: 1 };
+    const seenAtAgentCalls: unknown[] = [];
+    const given = setup();
+    mkdirSync(given.reportsDir);
+    writeFileSync(ledgerFile(given.reportsDir), JSON.stringify([earlier]), "utf8");
+    const { api } = stalling(priced(), Number.POSITIVE_INFINITY, (_, params) => {
+      if (params.tools !== undefined) seenAtAgentCalls.push(ledgerNow(given.reportsDir));
+    });
+
+    expect(await main([...ledgerRun, "--plays", "2"], { ...given.deps, createApi: () => api })).toBe(0);
+
+    expect(seenAtAgentCalls).toEqual([[earlier], [earlier, entry(1)]]);
+    expect(ledgerNow(given.reportsDir)).toEqual([earlier, entry(2)]);
+  });
+
+  it("counts the spend of a Play that ended in an error in the entry, as soon as that Play ends", async () => {
+    // The first Play's Agent call costs $1, then its Customer call fails; the second Play is stopped in its Agent call.
+    const given = setup();
+    let seenAtSecondPlay: unknown;
+    const { api, stalled } = stalling(
+      respondingApi((params, index) => (index === 1 ? new Error("socket closed") : message([thinking("sig"), text("Köszönöm, viszontlátásra.")], { model: params.model, usage: pricedUsage.agent }))),
+      2,
+      (index) => {
+        if (index === 2) seenAtSecondPlay = ledgerNow(given.reportsDir);
+      },
+    );
+
+    void main([...ledgerRun, "--plays", "2"], { ...given.deps, createApi: () => api });
+    await stalled;
+
+    expect(seenAtSecondPlay).toEqual([
+      expect.objectContaining({ usd: 1, played: 0, plays: 0, judged: 0, byRole: expect.objectContaining({ agent: spent(1, 50_000, 1) }) }),
+    ]);
+  });
+
+  it("stops before any model call when the ledger cannot be read, and leaves the file as it was", async () => {
+    const given = setup();
+    mkdirSync(given.reportsDir);
+    writeFileSync(ledgerFile(given.reportsDir), "[{ cut off", "utf8");
+
+    await expect(main(ledgerRun, given.deps)).rejects.toThrow(SyntaxError);
+
+    expect(given.api.requests).toEqual([]);
+    expect(readFileSync(ledgerFile(given.reportsDir), "utf8")).toBe("[{ cut off");
   });
 });
 
