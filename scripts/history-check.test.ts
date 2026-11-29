@@ -39,6 +39,16 @@ function git(repo: string, args: string[]): string {
   return run.stdout.trim();
 }
 
+/** Writes the given files and commits everything; `gitOptions` go before `commit` (e.g. `-c` settings). */
+function commitFiles(repo: string, files: Record<string, string>, message: string, gitOptions: string[] = []): void {
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(repo, path)), { recursive: true });
+    writeFileSync(join(repo, path), text);
+  }
+  git(repo, ["add", "--all"]);
+  git(repo, [...gitOptions, "commit", "--quiet", "--message", message]);
+}
+
 /** A new git repository with one commit per entry; each commit writes the given files. */
 function makeRepository(commits: Record<string, string>[]): string {
   const folder = mkdtempSync(join(tmpdir(), "history-check-"));
@@ -47,14 +57,7 @@ function makeRepository(commits: Record<string, string>[]): string {
   const repo = join(folder, "repo");
   mkdirSync(repo);
   git(repo, ["init", "--quiet", "--initial-branch=main"]);
-  commits.forEach((files, index) => {
-    for (const [path, text] of Object.entries(files)) {
-      mkdirSync(dirname(join(repo, path)), { recursive: true });
-      writeFileSync(join(repo, path), text);
-    }
-    git(repo, ["add", "--all"]);
-    git(repo, ["commit", "--quiet", "--message", `Commit ${index + 1}`]);
-  });
+  commits.forEach((files, index) => commitFiles(repo, files, `Commit ${index + 1}`));
   return repo;
 }
 
@@ -172,21 +175,13 @@ describe("checkHistory on a temporary git repository", () => {
   it("sees content that only a merge commit adds, and the commits of every branch", () => {
     const repo = makeRepository([{ "README.md": "# Merge\n" }]);
     git(repo, ["checkout", "--quiet", "-b", "side"]);
-    writeFileSync(join(repo, "side.md"), `Side branch: ${["side.person", "fakemail.hu"].join(AT)}\n`);
-    git(repo, ["add", "--all"]);
-    git(repo, ["commit", "--quiet", "--message", "Side"]);
+    commitFiles(repo, { "side.md": `Side branch: ${["side.person", "fakemail.hu"].join(AT)}\n` }, "Side");
     git(repo, ["checkout", "--quiet", "main"]);
-    writeFileSync(join(repo, "main.md"), "Main branch\n");
-    git(repo, ["add", "--all"]);
-    git(repo, ["commit", "--quiet", "--message", "Main"]);
+    commitFiles(repo, { "main.md": "Main branch\n" }, "Main");
     git(repo, ["merge", "--quiet", "--no-ff", "--no-commit", "side"]);
-    writeFileSync(join(repo, "merge-only.md"), `${plantedEmail}\n`);
-    git(repo, ["add", "--all"]);
-    git(repo, ["commit", "--quiet", "--message", "Merge side"]);
+    commitFiles(repo, { "merge-only.md": `${plantedEmail}\n` }, "Merge side");
     git(repo, ["checkout", "--quiet", "-b", "unmerged", "HEAD~2"]);
-    writeFileSync(join(repo, "unmerged.md"), `${["other.person", "fakemail.hu"].join(AT)}\n`);
-    git(repo, ["add", "--all"]);
-    git(repo, ["commit", "--quiet", "--message", "Unmerged"]);
+    commitFiles(repo, { "unmerged.md": `${["other.person", "fakemail.hu"].join(AT)}\n` }, "Unmerged");
     git(repo, ["checkout", "--quiet", "main"]);
 
     const report = formatHistoryReport(checkHistory(repo));
@@ -199,10 +194,8 @@ describe("checkHistory on a temporary git repository", () => {
 
   it("reads the author and committer addresses and the commit message, not only the files", () => {
     const repo = makeRepository([{ "README.md": "# Metadata\n" }]);
-    writeFileSync(join(repo, "CHANGELOG.md"), "Changes\n");
-    git(repo, ["add", "--all"]);
     const message = `Fix the booking\n\nReported-by: ${["reporter", "fakemail.hu"].join(AT)}`;
-    git(repo, ["-c", `user.email=${plantedEmail}`, "commit", "--quiet", "--message", message]);
+    commitFiles(repo, { "CHANGELOG.md": "Changes\n" }, message, ["-c", `user.email=${plantedEmail}`]);
 
     const report = formatHistoryReport(checkHistory(repo));
 

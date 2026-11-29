@@ -178,9 +178,9 @@ export function checkHistory(repo: string): HistoryCheck {
 
   const scan = (text: string): void => {
     for (const match of scanText(text)) {
-      const key = [commit, file, match.kind, match.value].join(" ");
-      if (seen.has(key)) continue;
-      seen.add(key);
+      const findingId = [commit, file, match.kind, match.value].join(" ");
+      if (seen.has(findingId)) continue;
+      seen.add(findingId);
       findings.push({ commit: commit.slice(0, 12), file, kind: match.kind, shown: match.shown });
     }
   };
