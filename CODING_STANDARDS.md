@@ -21,8 +21,8 @@ Rules already decided for this repository, for builders and reviewers. Each rule
 6. **Every published number comes from a run report.** The README, the page and the video state counts ("44/44"), never a success rate for real customer traffic or a confidence interval; the one approved approximation is the video's "körülbelül 4 forint".
    Why: the Scenarios were chosen in advance, so results show coverage, not a rate. Source: `web/design/DECISIONS.md` (Measured results), `docs/VIDEO_SCRIPT.md` (captions), `README.md` (Limits). **[to automate]** for the README's test count.
 
-7. **Languages are fixed.** Code, comments and docs are English; interface text, Conversations and demo data are Hungarian.
-   Why: the Owner's decision of 2026-11-24. Source: `CLAUDE.md` (Boundaries), `docs/BRIEF.md` (The demo).
+7. **Languages are fixed.** Code, comments and docs are English; interface text, Conversations and demo data are Hungarian. The demo page has an English interface when its address says `?lang=en` (every visitor text in both the `hu` and the `en` object of `web/src/strings.ts`); recorded data is never translated.
+   Why: the Owner's decisions of 2026-11-24 and 2026-11-27 (the English version). Source: `CLAUDE.md` (Boundaries), `docs/BRIEF.md` (The demo), `web/design/DECISIONS.md` (Language from the host).
 
 8. **Paths in scripts and docs use forward slashes,** and tests sit next to the code as `*.test.ts`.
    Why: backslashes break in shell-written strings on this setup; co-located tests keep a slice in one folder. Source: `CLAUDE.md` (Boundaries, Layout).

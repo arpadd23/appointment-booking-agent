@@ -23,7 +23,7 @@ The Owner set this method on 2026-11-24.
 - Work only inside `C:/Mr_Rick/A`. `C:/Mr_Rick/B` belongs to another tab that is running at the same time; reading or writing there causes collisions.
 - Commit each slice locally as soon as the brain has verified it (tests run and diff read), before the next builder starts. Never run `git push` directly: a push goes only through the Owner's push gate (`safe-push.ps1`, read-only preflight first), from a `feat/*`-style branch, and only after the Owner's separate approval for that push. The remote is `origin` (`arpadd23/appointment-booking-agent`).
 - No real customer data and no secrets in the repo. The API key lives in a file outside the repository that only the Owner provides; the runner loads it with `--key-file <path>`. It is deliberately not in the environment. Never read, list or copy that file, and never put the key into the chat, the repo or the environment.
-- Talk to the Owner in Hungarian. Code, comments and docs are English. Interface text, Conversations and demo data are Hungarian (the Owner's decision, 2026-11-24).
+- Talk to the Owner in Hungarian. Code, comments and docs are English. Interface text, Conversations and demo data are Hungarian (the Owner's decision, 2026-11-24); the demo page also has an English interface with `?lang=en`, and recorded data is never translated (the English version, 2026-11-27).
 - Write paths with forward slashes in scripts and docs.
 
 ## Commands

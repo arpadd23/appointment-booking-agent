@@ -15,14 +15,11 @@
 
 import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { Lang } from "../src/embed";
-import { hu, stringsFor, textsOf } from "../src/strings";
 import {
   background,
   firstLineTop,
   goTo,
-  interfaceTextsVisible,
-  internalTermsVisible,
+  languageRuns,
   openScenario,
   pageLanguage,
   scrollToTop,
@@ -35,17 +32,11 @@ const reportsDir = fileURLToPath(new URL("../../reports/", import.meta.url));
 const session = await startSession(dist, out);
 const { open, shoot, close, problems } = session;
 
-/** The Hungarian interface texts long enough to be telling, that English does not share (model names). */
-const englishTexts = new Set(textsOf(stringsFor("en")).map(([, text]) => text));
-const hungarianOnly = textsOf(hu)
-  .map(([, text]) => text)
-  .filter((text) => text.length >= 8 && !englishTexts.has(text));
-
-for (const lang of ["hu", "en"] as const satisfies readonly Lang[]) {
-  const strings = stringsFor(lang);
-  const query = lang === "en" ? "?lang=en" : "";
-  const name = (shot: string) => (lang === "en" ? `en-${shot}` : shot);
-  const withTheme = (theme: string) => (query === "" ? `?theme=${theme}` : `${query}&theme=${theme}`);
+for (const run of languageRuns) {
+  const { lang, strings } = run;
+  const query = run.query();
+  const name = (shot: string) => `${run.filePrefix}${shot}`;
+  const withTheme = (theme: string) => run.query(`theme=${theme}`);
   const tab = (label: string) => new RegExp(`^${label}`);
 
   for (const scheme of ["light", "dark"] as const) {
@@ -136,13 +127,8 @@ for (const lang of ["hu", "en"] as const satisfies readonly Lang[]) {
       await openScenario(page, id);
       await goTo(page, "end");
       if ((await page.locator(".results h3").count()) !== 1) problems.push(`${lang}: no result panel for "${id}"`);
-      if (lang === "hu") {
-        const terms = await internalTermsVisible(page);
-        if (terms.length > 0) problems.push(`internal terms visible in "${id}": ${terms.join(", ")}`);
-      } else {
-        const left = await interfaceTextsVisible(page, hungarianOnly);
-        if (left.length > 0) problems.push(`Hungarian interface text on the English page in "${id}": ${left.join(" | ")}`);
-      }
+      const wording = await run.wordingProblem(page);
+      if (wording !== null) problems.push(`${lang} "${id}": ${wording}`);
     }
     // This is the real build: a review notice must never appear, and without a report no measured section.
     if ((await page.locator(".notice-box--review").count()) !== 0) problems.push(`${lang}: the real build shows the review notice`);

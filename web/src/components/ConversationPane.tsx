@@ -67,8 +67,8 @@ function Line({ line, current }: { line: ConversationLine; current: boolean }) {
               {strings.conversation.notice[line.purpose]}
             </p>
             <p className="said" lang={recordedLang(strings)}>
-            {line.text}
-          </p>
+              {line.text}
+            </p>
           </div>
         </li>
       );

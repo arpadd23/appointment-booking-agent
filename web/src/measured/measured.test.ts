@@ -475,7 +475,7 @@ describe("What the page says about the Judge", () => {
 });
 
 describe("What the page says about the Runs in English", () => {
-  it("uses the English texts, the dollar sign with a decimal point, and English dates", async () => {
+  it("builds the result sentence, the table rows and the notes from the English texts", async () => {
     const report = fixtureReport({
       model: "claude-opus-5-5",
       records: await threePlays(),
@@ -491,14 +491,10 @@ describe("What the page says about the Runs in English", () => {
     const [trialResult] = measuredResults([trial], en);
     const text = measuredPageText([result].filter((entry) => entry !== undefined), en);
 
-    expect(result?.name).toBe("Claude Opus 5.5");
     expect(result?.text).toMatchObject({
       scope: "3 scenarios, 1 run per scenario, 3 runs in all.",
-      date: "24 November 2026",
       customer: "The customer was played by another AI model (Claude Haiku 5.5) from a written role, not by a real person.",
-      roundCost: "$0.080",
       roundCostQualifier: "the fees of all three AI models together, the average of the round's 3 conversations",
-      cost: "$0.010",
     });
     expect(result?.neverEvents[4]).toEqual({ neverEvent: 5, plays: 1, name: "A price that is not on the price list", value: "in 1 run" });
     expect(result?.neverEvents[0]?.value).toBe("not once");

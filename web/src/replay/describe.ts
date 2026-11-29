@@ -78,7 +78,7 @@ function refusalText(context: DescribeContext, output: JsonValue, appointmentId?
   return withSentences(strings.describe.refused(why), someoneElses ? strings.describe.otherCustomersAppointment : undefined);
 }
 
-function handoffReason(strings: Strings, reason: string | undefined): string {
+function handoffReason(reason: string | undefined, strings: Strings): string {
   return strings.handoffReasons[reason as HandoffReason] ?? strings.handoffReasons.other;
 }
 
@@ -181,7 +181,7 @@ function describeToolCall(call: Extract<TraceEvent, { type: "tool_call" }>, resu
     }
     case "hand_off": {
       // Only a hand_off that went through is titled as handed off; a refused or invalid one was an attempt.
-      const reason = handoffReason(strings, asString(input["reason"]));
+      const reason = handoffReason(asString(input["reason"]), strings);
       const title = outcome === "refusal" || outcome === "invalid_call" ? strings.describe.tryHandOff(reason) : strings.describe.handOff(reason);
       return build(title, describeResult(() => strings.describe.handOffDone));
     }
@@ -223,13 +223,13 @@ export function describeStep(events: readonly TraceEvent[], context: DescribeCon
     }
     case "handoff":
       return first.raisedBy === "code"
-        ? { title: strings.describe.handOffByCode, result: strings.describe.handOffByCodeReason(handoffReason(strings, first.handoff.reason)) }
-        : { title: strings.describe.handOff(handoffReason(strings, first.handoff.reason)), result: strings.describe.handOffDone };
+        ? { title: strings.describe.handOffByCode, result: strings.describe.handOffByCodeReason(handoffReason(first.handoff.reason, strings)) }
+        : { title: strings.describe.handOff(handoffReason(first.handoff.reason, strings)), result: strings.describe.handOffDone };
     case "model_failed": {
       const handoff = events.find((event) => event.type === "handoff");
       const reason = handoff?.type === "handoff" ? handoff.handoff.reason : "cannot_finish";
       const title = first.reason === "refused" ? strings.describe.modelRefused : strings.describe.modelFailed;
-      return { title, result: strings.describe.handOffByCodeReason(handoffReason(strings, reason)) };
+      return { title, result: strings.describe.handOffByCodeReason(handoffReason(reason, strings)) };
     }
     case "system_note":
       return { title: strings.describe.systemNote, result: strings.describe.systemNoteResult };

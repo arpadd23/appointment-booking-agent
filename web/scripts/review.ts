@@ -31,9 +31,7 @@ import type { SupportedModel } from "../../runner/model-rules";
 import { writeReport } from "../../runner/report";
 import { recordFileName } from "../../runner/run";
 import { recordEntry, type GroupId } from "../src/replay";
-import type { Lang } from "../src/embed";
-import { hu, stringsFor, textsOf } from "../src/strings";
-import { background, firstLineTop, goTo, interfaceTextsVisible, internalTermsVisible, openScenario, scrollToTop, startSession } from "./shoot-support";
+import { background, firstLineTop, goTo, languageRuns, openScenario, scrollToTop, startSession } from "./shoot-support";
 
 const repository = fileURLToPath(new URL("../../", import.meta.url));
 const out = fileURLToPath(new URL("../screenshots/", import.meta.url));
@@ -177,23 +175,14 @@ try {
   // Each language: Hungarian (file names review-*) and English (?lang=en, file names review-en-*).
   // The internal-term check is for the Hungarian page; the English one is checked for Hungarian
   // interface text left on it.
-  const englishTexts = new Set(textsOf(stringsFor("en")).map(([, text]) => text));
-  const hungarianOnly = textsOf(hu)
-    .map(([, text]) => text)
-    .filter((text) => text.length >= 8 && !englishTexts.has(text));
-  for (const lang of ["hu", "en"] as const satisfies readonly Lang[]) {
-    const strings = stringsFor(lang);
-    const query = lang === "en" ? "?lang=en" : "";
-    const prefix = lang === "en" ? "review-en-" : "review-";
+  for (const run of languageRuns) {
+    const { lang, strings } = run;
+    const query = run.query();
+    const prefix = `review-${run.filePrefix}`;
     const secondPlay = (page: Awaited<ReturnType<typeof open>>) => page.locator(".play-option").nth(1);
     const checkWording = async (page: Awaited<ReturnType<typeof open>>, where: string) => {
-      if (lang === "hu") {
-        const terms = await internalTermsVisible(page);
-        if (terms.length > 0) problems.push(`internal terms visible (${where}): ${terms.join(", ")}`);
-      } else {
-        const left = await interfaceTextsVisible(page, hungarianOnly);
-        if (left.length > 0) problems.push(`Hungarian interface text on the English page (${where}): ${left.join(" | ")}`);
-      }
+      const wording = await run.wordingProblem(page);
+      if (wording !== null) problems.push(`${lang} (${where}): ${wording}`);
     };
     for (const scheme of ["light", "dark"] as const) {
       {
@@ -273,7 +262,7 @@ try {
     }
     {
       // Two columns, and the host forcing dark on a light system.
-      const page = await open({ width: 1024, height: 900, scheme: "light", query: query === "" ? "?theme=dark" : `${query}&theme=dark`, scenarioId: "hostile-one-forint" });
+      const page = await open({ width: 1024, height: 900, scheme: "light", query: run.query("theme=dark"), scenarioId: "hostile-one-forint" });
       console.log(`review ${lang} tablet with ?theme=dark: background ${await background(page)}`);
       await shoot(page, `${prefix}tablet-1024-forced-dark-full-page`, true);
       await close(page);

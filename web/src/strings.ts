@@ -1,8 +1,9 @@
 // Every text a visitor of the demo page reads, in one place: Hungarian (`hu`, the default) and
 // English (`en`, chosen with `?lang=en`), the same keys in both. Formal but plain; in Hungarian no
 // internal project terms (Front desk, Slot, Handoff, Trace, Guard) and no Tool names: those appear
-// only in the raw-data view. Recorded data (messages, Tool outputs, Personas, Scenario titles and
-// summaries) is never translated.
+// only in the raw-data view. Recorded data (messages, Tool outputs, Personas, Handoff summaries) is
+// never translated. Scenario titles and summaries are demo data, translated in the Scenario files,
+// not here.
 
 import type { HandoffReason, RefusalReason } from "../../src/front-desk";
 import type { ScenarioTag } from "../../src/scenarios";
