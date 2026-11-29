@@ -320,6 +320,7 @@ describe("The command: what it refuses", () => {
 
   it.each([
     [["--spending-cap-usd", "0"], /--spending-cap-usd must be a positive number/],
+    [["--budget-usd", "0"], /--budget-usd must be a positive number/],
     [["--spending-cap-usd", "5", "--model", "claude-opus-4-8"], /--model/],
     [["--spending-cap-usd", "5", "--only", "no-such-scenario"], /no-such-scenario/],
     [["--spending-cap-usd", "5", "--effort", "extreme"], /--effort/],

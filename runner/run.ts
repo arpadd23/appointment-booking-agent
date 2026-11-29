@@ -42,7 +42,7 @@ export type RunSettings = {
 const CUSTOMER_FALLBACK = true;
 const JUDGE_FALLBACK = true;
 
-/** The stated worst case of a Run with these settings: its total cannot exceed bound.cannotExceedUsd. */
+/** The stated worst case of one Invocation with these settings: its total cannot exceed bound.cannotExceedUsd. */
 export function runBound(settings: RunSettings): SpendingBound {
   return spendingBound({
     capUsd: settings.spendingCapUsd,

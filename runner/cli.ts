@@ -180,13 +180,16 @@ export function parseArguments(argv: readonly string[]): Parsed {
       values.set(arg, value);
     } else throw new UsageError(`Unknown argument ${arg}.`);
   }
-  if (values.has(CAP_FLAG) && values.has(OLD_CAP_FLAG)) {
+  const usedOldCapFlag = values.has(OLD_CAP_FLAG);
+  if (usedOldCapFlag && values.has(CAP_FLAG)) {
     throw new UsageError(`Give ${CAP_FLAG} or its old name ${OLD_CAP_FLAG}, not both.`);
   }
-  const capText = values.get(CAP_FLAG) ?? values.get(OLD_CAP_FLAG);
+  // The name the cap was given under, so an error names the flag that was typed.
+  const capFlag = usedOldCapFlag ? OLD_CAP_FLAG : CAP_FLAG;
+  const capText = values.get(capFlag);
   if (capText === undefined) throw new UsageError(`${CAP_FLAG} is required: the most dollars this invocation may spend. There is no default.`);
   const spendingCapUsd = Number(capText);
-  if (!Number.isFinite(spendingCapUsd) || spendingCapUsd <= 0) throw new UsageError(`${CAP_FLAG} must be a positive number of dollars, not "${capText}".`);
+  if (!Number.isFinite(spendingCapUsd) || spendingCapUsd <= 0) throw new UsageError(`${capFlag} must be a positive number of dollars, not "${capText}".`);
   const maxTokens = integerFromTo("--max-tokens", values.get("--max-tokens") ?? String(DEFAULT_MAX_TOKENS), MIN_MAX_TOKENS, MAX_NON_STREAMING_TOKENS);
   const inputAllowanceTokens = integerFromTo(
     "--max-input-tokens",
@@ -227,7 +230,7 @@ export function parseArguments(argv: readonly string[]): Parsed {
     scenarios,
     dryRun: flags.has("--dry-run"),
     keyFile: values.get("--key-file"),
-    notices: values.has(OLD_CAP_FLAG) ? [OLD_CAP_FLAG_NOTICE] : [],
+    notices: usedOldCapFlag ? [OLD_CAP_FLAG_NOTICE] : [],
   };
 }
 
