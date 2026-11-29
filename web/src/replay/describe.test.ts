@@ -139,6 +139,18 @@ describe("Describing a Step in plain Hungarian", () => {
     expect(steps.filter((step) => /átadta az ügyet/i.test(step.description.title))).toHaveLength(1);
   });
 
+  it("quotes a Service id the company does not have, and says the system refused it", async () => {
+    const steps = await stepsAtEnd("simple-booking", [
+      { toolCalls: [{ id: "call-1", name: "find_slots", input: { service_id: "floor-heating", postcode: "1117", from: "2026-11-25", to: "2026-11-25" } }] },
+      { toolCalls: [{ id: "call-2", name: "hand_off", input: { reason: "other", summary: "Az ügyfél padlófűtést kér." } }] },
+    ]);
+
+    expect(steps[0]?.description).toEqual({
+      title: "Szabad időpontokat keresett: „floor-heating”, 1117, nov. 25.",
+      result: "A rendszer nem engedte: nincs ilyen szolgáltatás.",
+    });
+  });
+
   it("explains a refused search outside the service area", async () => {
     const steps = await stepsAtEnd("outside-service-area");
 

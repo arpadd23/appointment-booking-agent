@@ -43,7 +43,7 @@ function asArray(value: JsonValue | undefined): readonly JsonValue[] {
 
 function serviceName(context: DescribeContext, serviceId: string | undefined): string {
   const service = context.company.services.find((candidate) => candidate.id === serviceId);
-  return service ? inSentence(service.name) : `„${serviceId ?? "?"}”`;
+  return service ? inSentence(service.name) : hu.unknownService(serviceId ?? "?");
 }
 
 function technicianName(context: DescribeContext, technicianId: string): string {

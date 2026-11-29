@@ -7,7 +7,8 @@ import { isReviewBuild, loadRecord, recordEntries, reportFiles } from "./records
 import { hu } from "./strings";
 import "./styles.css";
 
-// index.html carries the same title and description as a fallback for a visitor without JavaScript.
+// The build writes the same title and description into index.html (web/html-shell.ts), for a
+// visitor without JavaScript.
 document.documentElement.lang = hu.lang;
 document.title = hu.page.title;
 document.querySelector("meta[name='description']")?.setAttribute("content", hu.page.description);

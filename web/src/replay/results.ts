@@ -12,7 +12,7 @@ export type Results = { readonly checks: readonly CheckResult[]; readonly neverE
 
 function serviceName(record: ScenarioRecord, serviceId: string): string {
   const service = record.company.services.find((candidate) => candidate.id === serviceId);
-  return service ? inSentence(service.name) : `„${serviceId}”`;
+  return service ? inSentence(service.name) : hu.unknownService(serviceId);
 }
 
 /** "lámpatest cseréje, csütörtök, nov. 26. 14:00 (Nagy Péter)" */

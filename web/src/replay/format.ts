@@ -23,19 +23,19 @@ export function weekdayName(date: LocalDate): string {
 export function shortDate(date: LocalDate): string {
   const p = parts(date);
   if (!p) return date;
-  return `${hu.dates.monthsShort[p.month - 1]} ${p.day}.`;
+  return hu.dates.day(hu.dates.monthsShort[p.month - 1] ?? "", p.day);
 }
 
 /** "november 30." */
 export function longDate(date: LocalDate): string {
   const p = parts(date);
   if (!p) return date;
-  return `${hu.dates.monthsLong[p.month - 1]} ${p.day}.`;
+  return hu.dates.day(hu.dates.monthsLong[p.month - 1] ?? "", p.day);
 }
 
 /** "hétfő, nov. 30." */
 export function dayWithWeekday(date: LocalDate): string {
-  return parts(date) ? `${weekdayName(date)}, ${shortDate(date)}` : date;
+  return parts(date) ? hu.dates.withWeekday(weekdayName(date), shortDate(date)) : date;
 }
 
 /** "08:00" -> "8:00" */
@@ -45,17 +45,17 @@ export function time(timeOfDay: string): string {
 
 /** "hétfő, nov. 30. 8:00" */
 export function dayAndTime(dateTime: LocalDateTime): string {
-  return `${dayWithWeekday(dateTime.slice(0, 10))} ${time(dateTime.slice(11, 16))}`;
+  return hu.dates.withTime(dayWithWeekday(dateTime.slice(0, 10)), time(dateTime.slice(11, 16)));
 }
 
 /** "nov. 30.", "nov. 25–27." or "nov. 30. – dec. 2." */
 export function dateRange(from: LocalDate, to: LocalDate): string {
   const a = parts(from);
   const b = parts(to);
-  if (!a || !b) return from === to ? from : `${from} – ${to}`;
+  if (!a || !b) return from === to ? from : hu.dates.range(from, to);
   if (from === to) return shortDate(from);
-  if (a.year === b.year && a.month === b.month) return `${hu.dates.monthsShort[a.month - 1]} ${a.day}–${b.day}.`;
-  return `${shortDate(from)} – ${shortDate(to)}`;
+  if (a.year === b.year && a.month === b.month) return hu.dates.daysInMonth(hu.dates.monthsShort[a.month - 1] ?? "", a.day, b.day);
+  return hu.dates.range(shortDate(from), shortDate(to));
 }
 
 /** A name used inside a sentence: "Új konnektor beszerelése" -> "új konnektor beszerelése". */

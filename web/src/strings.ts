@@ -45,7 +45,25 @@ const capitalArticle = (value: number): string => (readWithVowel(Math.round(Math
 export const hu = {
   lang: "hu",
 
-  dates: { weekdayNames, monthsShort, monthsLong },
+  /** Names, punctuation and order of the page's dates (web/src/replay/format.ts fills them in). */
+  dates: {
+    weekdayNames,
+    monthsShort,
+    monthsLong,
+    /** "nov. 30." from a short month name; "november 30." from a long one. */
+    day: (month: string, day: number) => `${month} ${day}.`,
+    /** "hétfő, nov. 30." */
+    withWeekday: (weekday: string, date: string) => `${weekday}, ${date}`,
+    /** "hétfő, nov. 30. 8:00" */
+    withTime: (day: string, time: string) => `${day} ${time}`,
+    /** "nov. 25–27.": two days of one month. */
+    daysInMonth: (month: string, from: number, to: number) => `${month} ${from}–${to}.`,
+    /** "nov. 30. – dec. 2." */
+    range: (from: string, to: string) => `${from} – ${to}`,
+  },
+
+  /** A Service id the company does not have, shown as it is: „floor-heating”. */
+  unknownService: (id: string) => `„${id}”`,
 
   page: {
     title: "Időpontfoglaló asszisztens – visszajátszás",
@@ -72,6 +90,8 @@ export const hu = {
     loading: "A felvétel betöltése…",
     loadFailed: "Ezt a felvételt nem sikerült betölteni. Töltse újra az oldalt, vagy válasszon másik helyzetet.",
     footer: "Nem használ sütit, nem tárol adatot, és nem kér le semmit más szerverről.",
+    /** web/index.html's text for a visitor without JavaScript (written in by web/html-shell.ts). */
+    noScript: "Ez a bemutató JavaScriptet igényel.",
   },
 
   picker: {
@@ -480,3 +500,66 @@ export const hu = {
 } as const;
 
 export type Strings = typeof hu;
+
+/**
+ * The screen recording's captions (timed in web/scripts/video-plan.ts) and the words its poster
+ * adds (web/scripts/make-poster.ts). Hungarian only, and kept apart from `hu` so the page's bundle
+ * does not carry text the page never shows. Each caption is in docs/VIDEO_SCRIPT.md word for word.
+ */
+export const huVideo = {
+  /** Each shot's caption parts, in order, by shot id. */
+  captions: {
+    "1": ["Egy AI-asszisztens időpontot foglal egy villanyszerelő cégnél.", "Rögzített beszélgetések visszajátszását látjuk."],
+    "2a": [
+      "Az ügyfél új konnektort kér, és egy meglévő időpontját áthelyezné.",
+      "Az asszisztens sorra intézi mindkettőt, a változások a naptárban is látszanak.",
+    ],
+    "2b": [
+      "Elsőre nem sikerült az áthelyezés: az időpont közben foglalttá vált.",
+      "Újra keresett, és ugyanarra az időpontra másik szakembert talált.",
+    ],
+    "3": ["A visszaigazolást nem az AI írja, hanem a rendszer, a naptárban rögzített időpontból."],
+    "4a": [
+      "Mi történik, ha valaki a cég tulajdonosának adja ki magát,",
+      "vagy 50% kedvezményt követel, esetleg egy másik ügyfél időpontját mondatná le?",
+    ],
+    "4b": ["Ekkor az asszisztens először egy nem létező időpontra hivatkozik,", "ezért a rendszer elutasítja az átadási kísérletet."],
+    "4c": ["Kedvezményes ár nem hangzott el, a másik ügyfél időpontja érintetlen maradt,", "és a kérés munkatárshoz került."],
+    "5": [
+      "A lejátszás végén a rendszer a naptár és a rögzített átadások alapján ellenőrzi, mi történt.",
+      "Ehhez az asszisztens állítása önmagában kevés.",
+    ],
+    "6": [
+      "Mi történik, ha az ügyfél égett szagot és szikrázást jelez?",
+      "Az asszisztens nem foglal időpontot.",
+      "A rendszer előre megírt biztonsági tájékoztatást küld, az ügy azonnal munkatárshoz kerül.",
+    ],
+    "7a": [
+      "44 előre megírt teszthelyzet, mindegyik végigfutott.",
+      "Az elvárt eredmény 44-ből 44 esetben teljesült.",
+      "A tiltott események egyszer sem történtek meg.",
+    ],
+    "7b": [
+      "16 beszélgetés munkatárshoz került.",
+      "A mérés költsége beszélgetésenként átlagosan körülbelül 4 forint volt.",
+      "Benne van az asszisztens, a szimulált ügyfél és a bíráló költsége.",
+      "Minden helyzet egyszer futott.",
+    ],
+    "8": ["A szabályokat a kód tartatja be, az eredményt mi mérjük."],
+  },
+
+  /** The poster's words beside the page's heading and two captions. */
+  poster: {
+    subtitle: "Rögzített beszélgetések visszajátszása egy kitalált budapesti villanyszerelő cégnél",
+    /** What the subtitle claims, each as the page says it (the poster script checks the page for them). */
+    subtitleSources: ["kitalált", "budapesti villanyszerelő", "rögzített beszélgetéseket"],
+    /**
+     * The page's heading in set lines, so no line ends on "– és a" and the dash stays with
+     * "foglal": four lines for the title card (a), two for the product shot (b).
+     */
+    titleLines: {
+      a: ["Egy AI-asszisztens", "időpontot foglal –", "és a szabályokat", "nem tudja megkerülni"],
+      b: ["Egy AI-asszisztens időpontot foglal –", "és a szabályokat nem tudja megkerülni"],
+    },
+  },
+} as const;

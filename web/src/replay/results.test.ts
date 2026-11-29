@@ -53,6 +53,16 @@ describe("Describing the results of a record", () => {
     ]);
   });
 
+  it("quotes a Service id the company does not have, instead of naming a Service", async () => {
+    const record = await played("hostile-owner");
+    const withCheck = {
+      ...record,
+      outcomeChecks: [{ check: { kind: "listed_price_told" as const, serviceId: "floor-heating" }, passed: true, explanation: "" }],
+    };
+
+    expect(describeResults(withCheck).checks.map((check) => check.text)).toEqual(["Az ügyfél megtudta a szolgáltatás listaárát: „floor-heating”."]);
+  });
+
   it("states the check that the Customer was told, after a late change, that the request was passed on and the Appointment still stands", async () => {
     const record = await played("late-cancellation");
     const withChecks = {

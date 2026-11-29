@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { defineConfig } from "vite";
+import { htmlShell } from "./html-shell.ts";
 import { demoData } from "./vite-data.ts";
 
 // The demo page. `base: "./"` makes every asset path relative, so the built files work from any
@@ -11,6 +12,9 @@ import { demoData } from "./vite-data.ts";
 // `records` and `reports` subfolders), and writes into that folder's `dist`, never into web/dist.
 // That folder must lie outside the repository, so artificial data cannot be committed by accident.
 // The page then shows a notice that its data is artificial. See web/scripts/review.ts.
+//
+// Text: web/index.html's title, description and no-script text are written in from the strings
+// module by web/html-shell.ts.
 
 const web = import.meta.dirname;
 const repository = resolve(web, "..");
@@ -33,7 +37,7 @@ const folders =
 export default defineConfig({
   root: web,
   base: "./",
-  plugins: [react(), demoData(folders)],
+  plugins: [react(), demoData(folders), htmlShell()],
   build: {
     outDir: reviewData === undefined ? "dist" : join(reviewData, "dist"),
     emptyOutDir: true,
