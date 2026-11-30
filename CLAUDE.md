@@ -42,7 +42,7 @@ Gotcha (measured 2026-11-24): in Git Bash, enter the folder as `cd C:/Mr_Rick/A`
 
 The demo page (`web/`, Vite + React; replays `ScenarioRecord` JSON, ADR 0002):
 
-- `npm run records:standin`: play every demo Scenario that has a script with the scripted stand-in and write `web/records/<id>.standin.json`. The page shows a "development data" notice for these. Real records go into `web/records/` under the runner's names (`<scenario>.<model>.play-NN.json`). At build time `web/vite-data.ts` puts only a small index of them (title, tags, model, passed) into the page's script; each record becomes its own chunk, loaded when a visitor opens it. Run reports are read from `reports/*.report.json`; without one the results section is absent.
+- `npm run records:standin`: play every demo Scenario that has a script with the scripted stand-in and write `web/records/<id>.standin.json`. The page shows a "development data" notice for these. Real records go into `web/records/` under the runner's names (`<scenario>.<model>.play-NN.json`). At build time `web/vite-data.ts` puts only a small index of them (title and summary in Hungarian and English, tags, model, passed) into the page's script; each record becomes its own chunk, loaded when a visitor opens it. Run reports are read from `reports/*.report.json`; without one the results section is absent.
 - `npm run dev`: dev server at http://localhost:5173/.
 - `npm run build`: static build into `web/dist/`, relative asset paths, so it works from any subfolder.
 - `npm run preview`: serve the build at http://localhost:4173/.

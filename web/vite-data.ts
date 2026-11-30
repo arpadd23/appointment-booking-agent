@@ -4,9 +4,9 @@
 //   summary in both languages, tags, model, passed), so the page can list hundreds of records
 //   without loading their Traces. The Hungarian title and summary come from the record; the English
 //   ones from the Scenario library by the Scenario id, since a record keeps the Scenario as it was
-//   played (records are never rewritten). A record whose Scenario is no longer in the library shows
-//   its Hungarian texts in English too. The page groups them itself (web/src/records.ts); this file
-//   imports nothing from the page.
+//   played (records are never rewritten). A record whose Scenario is no longer in the library has
+//   no English texts (`en: null`); the page then shows the Hungarian ones. The page groups them
+//   itself (web/src/records.ts); this file imports nothing from the page.
 // - `loaders`: one dynamic import per record file. Each record becomes its own small file in the
 //   build and is fetched (same origin, relative path) only when a visitor opens it.
 // - `reports`: every `*.report.json` in the reports folder, parsed. Only that pattern: the runner's
@@ -65,7 +65,7 @@ export function demoData(folders: DemoDataFolders): Plugin {
     load(id) {
       if (id !== RESOLVED_ID) return undefined;
       const english = new Map(demoScenarios.map((scenario) => [scenario.id, scenario.en]));
-      const scenarios: Record<string, { hu: ScenarioTexts; en: ScenarioTexts; tags: readonly string[]; checks: readonly { kind: string }[] }> = {};
+      const scenarios: Record<string, { hu: ScenarioTexts; en: ScenarioTexts | null; tags: readonly string[]; checks: readonly { kind: string }[] }> = {};
       const records: [file: string, scenarioId: string, agentModel: string, passed: boolean][] = [];
       const loaders: string[] = [];
       for (const file of jsonFiles(folders.recordsDir, ".json")) {
@@ -80,7 +80,7 @@ export function demoData(folders: DemoDataFolders): Plugin {
         const hungarian = { title: scenario.title, summary: scenario.summary };
         scenarios[scenario.id] ??= {
           hu: hungarian,
-          en: english.get(scenario.id) ?? hungarian,
+          en: english.get(scenario.id) ?? null,
           tags: scenario.tags,
           checks: scenario.outcomeChecks.map((check) => ({ kind: check.kind })),
         };

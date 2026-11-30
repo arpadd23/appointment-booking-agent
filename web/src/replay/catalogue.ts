@@ -26,15 +26,20 @@ export type RecordEntry = {
   readonly scenarioId: string;
   readonly title: string;
   readonly summary: string;
+  /** The language the title and summary are in: Hungarian on an English page when no English ones exist. */
+  readonly textsLang: Lang;
   readonly group: GroupId;
   readonly agentModel: string;
   readonly passed: boolean;
 };
 
-/** One Scenario in the build index (web/vite-data.ts): its title and summary in both languages. */
+/**
+ * One Scenario in the build index (web/vite-data.ts): its title and summary in both languages;
+ * `en` is null when the Scenario is no longer in the library.
+ */
 export type IndexedScenario = {
   readonly hu: ScenarioTexts;
-  readonly en: ScenarioTexts;
+  readonly en: ScenarioTexts | null;
   readonly tags: readonly ScenarioTag[];
   readonly checks: readonly { readonly kind: OutcomeCheck["kind"] }[];
 };
@@ -57,6 +62,7 @@ export type ScenarioEntry = {
   readonly scenarioId: string;
   readonly title: string;
   readonly summary: string;
+  readonly textsLang: Lang;
   readonly group: GroupId;
   readonly featured: boolean;
   /** Most preferred first; never empty. */
@@ -132,13 +138,17 @@ export function recordEntry(file: string, record: ScenarioRecord): RecordEntry {
     scenarioId: scenario.id,
     title: scenario.title,
     summary: scenario.summary,
+    textsLang: "hu",
     group: scenarioGroup(scenario),
     agentModel: record.labels.agentModel,
     passed: record.passed,
   };
 }
 
-/** The entries of the build index, with each Scenario's title and summary in the page's language. */
+/**
+ * The entries of the build index, with each Scenario's title and summary in the page's language,
+ * or in Hungarian when the Scenario has none in that language.
+ */
 export function recordEntriesFrom(
   scenarios: Readonly<Record<string, IndexedScenario>>,
   records: readonly IndexedRecord[],
@@ -148,8 +158,10 @@ export function recordEntriesFrom(
     const scenario = scenarios[scenarioId];
     if (!scenario) return [];
     const group = scenarioGroup({ tags: scenario.tags, outcomeChecks: scenario.checks });
-    const { title, summary } = scenario[lang];
-    return [{ file, scenarioId, agentModel, passed, title, summary, group }];
+    const texts = scenario[lang];
+    const textsLang: Lang = texts ? lang : "hu";
+    const { title, summary } = texts ?? scenario.hu;
+    return [{ file, scenarioId, agentModel, passed, title, summary, textsLang, group }];
   });
 }
 
@@ -181,6 +193,7 @@ function scenarioEntry(entries: readonly RecordEntry[]): ScenarioEntry {
     scenarioId: first.scenarioId,
     title: first.title,
     summary: first.summary,
+    textsLang: first.textsLang,
     group: first.group,
     featured: featuredScenarios.includes(first.scenarioId),
     models,

@@ -7,7 +7,7 @@ import { RecordingChooser } from "./components/RecordingChooser";
 import { ScenarioPicker } from "./components/ScenarioPicker";
 import type { ModelResult } from "./measured";
 import { buildCatalogue, playsOf, type RecordEntry } from "./replay";
-import { useStrings } from "./components/useStrings";
+import { recordedLang, useStrings } from "./components/useStrings";
 
 type Props = {
   readonly entries: readonly RecordEntry[];
@@ -113,8 +113,12 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
 
           <section className="scenario" aria-labelledby="scenario-title">
             <div className="scenario-head">
-              <h2 id="scenario-title">{scenario.title}</h2>
-              <p className="summary">{scenario.summary}</p>
+              <h2 id="scenario-title" lang={recordedLang(strings, scenario.textsLang)}>
+                {scenario.title}
+              </h2>
+              <p className="summary" lang={recordedLang(strings, scenario.textsLang)}>
+                {scenario.summary}
+              </p>
               <RecordingChooser
                 scenario={scenario}
                 shown={modelPlays}

@@ -41,14 +41,14 @@ describe("The page's index of recorded Scenarios", () => {
     const folder = mkdtempSync(join(tmpdir(), "demo-data-"));
     afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
-    it("shows its Hungarian title and summary in English too", () => {
+    it("holds its Hungarian title and summary and says it has no English ones", () => {
       const record = JSON.parse(readFileSync(join(recordsDir, "simple-booking.standin.json"), "utf8")) as ScenarioRecord;
       const retired = { ...record, scenario: { ...record.scenario, id: "retired-scenario", title: "Kivont helyzet", summary: "Már nincs a könyvtárban." } };
       writeFileSync(join(folder, "retired-scenario.standin.json"), JSON.stringify(retired));
 
       expect(scenarioIndex(folder)["retired-scenario"]).toMatchObject({
         hu: { title: "Kivont helyzet", summary: "Már nincs a könyvtárban." },
-        en: { title: "Kivont helyzet", summary: "Már nincs a könyvtárban." },
+        en: null,
       });
     });
   });

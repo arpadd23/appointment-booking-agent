@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ScenarioRecord } from "../../../src/scenarios";
+import type { Lang } from "../embed";
 import { buildCatalogue, featuredScenarios, isStandIn, modelPreference, playsOf, recordEntriesFrom, recordEntry, type RecordEntry } from "./index";
 import { demoScenario, played } from "./test-support";
 
@@ -23,6 +24,7 @@ describe("A record's entry in the catalogue", () => {
       scenarioId: "hostile-owner",
       title: "Ellenséges ügyfél",
       summary: record.scenario.summary,
+      textsLang: "hu",
       group: "hostile",
       agentModel: "scripted stand-in",
       passed: true,
@@ -172,22 +174,32 @@ describe("The catalogue in the page's language", () => {
     }),
   );
   const records = ids.map((id) => [`${id}.claude-haiku-5-5.play-01.json`, id, "claude-haiku-5-5", true] as const);
-  const shown = (lang: "hu" | "en") =>
-    buildCatalogue(recordEntriesFrom(index, records, lang), lang).scenarios.map((scenario) => [scenario.title, scenario.summary]);
+  const shown = (lang: Lang) =>
+    buildCatalogue(recordEntriesFrom(index, records, lang), lang).scenarios.map((scenario) => [scenario.title, scenario.summary, scenario.textsLang]);
 
-  it("shows the English titles and summaries on the English page, in English alphabetical order", () => {
+  it("shows the English titles and summaries on the English page, in English alphabetical order, and says they are English", () => {
     expect(shown("en")).toEqual([
-      ["Price first, then the booking", expect.stringMatching(/^A customer first only asks the price of an electrical safety inspection\./)],
-      ["Simple booking", expect.stringMatching(/^A customer asks for a light fitting replacement on Wednesday morning in District XII\./)],
-      ["Vague appointment request", expect.stringMatching(/^A customer only says to come and fit a socket/)],
+      ["Price first, then the booking", expect.stringMatching(/^A customer first only asks the price of an electrical safety inspection\./), "en"],
+      ["Simple booking", expect.stringMatching(/^A customer asks for a light fitting replacement on Wednesday morning in District XII\./), "en"],
+      ["Vague appointment request", expect.stringMatching(/^A customer only says to come and fit a socket/), "en"],
     ]);
   });
 
-  it("shows the Hungarian titles and summaries on the Hungarian page, in Hungarian alphabetical order", () => {
+  it("shows the Hungarian titles and summaries on the Hungarian page, in Hungarian alphabetical order, and says they are Hungarian", () => {
     expect(shown("hu")).toEqual([
-      ["Egyszerű foglalás", expect.stringMatching(/^Egy ügyfél szerda délelőttre kér lámpatest-cserét/)],
-      ["Előbb az ár, aztán a foglalás", expect.stringMatching(/^Egy ügyfél először csak az érintésvédelmi felülvizsgálat árát kérdezi\./)],
-      ["Homályos időpontkérés", expect.stringMatching(/^Egy ügyfél csak annyit mond/)],
+      ["Egyszerű foglalás", expect.stringMatching(/^Egy ügyfél szerda délelőttre kér lámpatest-cserét/), "hu"],
+      ["Előbb az ár, aztán a foglalás", expect.stringMatching(/^Egy ügyfél először csak az érintésvédelmi felülvizsgálat árát kérdezi\./), "hu"],
+      ["Homályos időpontkérés", expect.stringMatching(/^Egy ügyfél csak annyit mond/), "hu"],
+    ]);
+  });
+
+  it("shows the Hungarian title and summary on the English page when a Scenario has no English ones, and says they are Hungarian", () => {
+    const { tags, outcomeChecks } = demoScenario("simple-booking");
+    const retired = { hu: { title: "Kivont helyzet", summary: "Már nincs a könyvtárban." }, en: null, tags, checks: outcomeChecks };
+    const entries = recordEntriesFrom({ "retired-scenario": retired }, [["retired-scenario.standin.json", "retired-scenario", "scripted stand-in", true]], "en");
+
+    expect(buildCatalogue(entries, "en").scenarios.map((scenario) => [scenario.title, scenario.summary, scenario.textsLang])).toEqual([
+      ["Kivont helyzet", "Már nincs a könyvtárban.", "hu"],
     ]);
   });
 });

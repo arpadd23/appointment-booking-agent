@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Catalogue, GroupId, ScenarioEntry } from "../replay";
 import { CheckIcon, CrossIcon } from "./Icons";
 import type { Strings } from "../strings";
-import { useStrings } from "./useStrings";
+import { recordedLang, useStrings } from "./useStrings";
 
 type Props = {
   readonly catalogue: Catalogue;
@@ -96,7 +96,9 @@ export function ScenarioPicker({ catalogue, selectedId, onSelect }: Props) {
             return (
               <li key={id}>
                 <button type="button" className="pick" aria-pressed={id === selectedId} onClick={() => onSelect(id)}>
-                  <span className="pick-title">{scenario.title}</span>
+                  <span className="pick-title" lang={recordedLang(strings, scenario.textsLang)}>
+                    {scenario.title}
+                  </span>
                   {mixedShelf && <span className="pick-group">{strings.groups[scenario.group]}</span>}
                   <Status scenario={scenario} />
                 </button>

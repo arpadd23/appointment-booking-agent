@@ -103,8 +103,8 @@
   their count and Plays, as before.
 - **Records load on demand.** Every record used to be bundled into the page's script; 400 real
   records would make it many megabytes. Now the build (`web/vite-data.ts`) keeps only a small index
-  (title, tags, model, passed) in the script, and each record becomes its own file, fetched from the
-  same folder when a visitor opens it.
+  (title and summary in both languages, tags, model, passed) in the script, and each record becomes
+  its own file, fetched from the same folder when a visitor opens it.
 - **Theme from the host: `?theme=light` or `?theme=dark` in the page's address** (for example
   `.../booking-agent/?theme=dark#hostile-owner`). Without it, or with any other value, the page
   follows the system setting. A query parameter rather than the hash, because the hash already names
@@ -116,8 +116,11 @@
   and dates are English (British: "30 Nov", "Monday 30 Nov at 8:00", "$0.00861", "1,320"), the page's
   `lang` is `en`, and one sentence after the "no AI model runs here" line says the recorded
   conversations are in Hungarian. The visitor text calls one playing of a Scenario a "run" (the
-  Owner's choice, 2026-11-30; the glossary's Play and Run are unchanged). Recorded data (messages,
-  Tool outputs, Handoff summaries, Personas, Service names) is never translated and carries
+  Owner's choice, 2026-11-30; the glossary's Play and Run are unchanged), and a whole measurement a
+  "round". Scenario titles and summaries are English too: each library Scenario carries them beside
+  the Hungarian ones, and the build index takes them from the library by Scenario id (a record
+  whose Scenario has left the library keeps its Hungarian texts, marked `lang="hu"`). Recorded data
+  (messages, Tool outputs, Handoff summaries, Personas, Service names) is never translated and carries
   `lang="hu"` on the English page. The HTML shell, the no-script text, the video and the poster stay
   Hungarian. Screenshots: `en-*.png` and `review-en-*.png`; the internal-term check runs on the
   Hungarian page only.
