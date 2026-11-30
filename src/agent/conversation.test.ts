@@ -11,7 +11,7 @@ import {
   slotStartingAt,
 } from "../front-desk/test-support";
 import { HarnessStop, ModelFailure, ScriptRanOut } from "./index";
-import { conversationWith, firstSlotIdIn, lastToolResults } from "./test-support";
+import { conversationWith, firstSlotIdIn, frontDeskRefusingFirstHandOff, lastToolResults } from "./test-support";
 
 // "Now" is Tuesday 24 November 2026, 10:00, unless a test sets another clock.
 
@@ -618,14 +618,52 @@ describe("Conversation: a Handoff summary that says nothing", () => {
 
 describe("Conversation: an emergency never waits on the model's summary", () => {
   const opening = "Szikrázik a konnektor a falban!";
-  const codeSummary = `Az asszisztens vészhelyzetet jelzett, de az átadási hívását a rendszer visszadobta. Az ügyfél utolsó üzenete: „${opening}”`;
+  const codeSummary = `Az asszisztens vészhelyzetet jelzett, de a rendszer nem hajtotta végre az átadási hívását. Az ügyfél utolsó üzenete: „${opening}”`;
 
-  it.each<[string, { readonly [key: string]: string }, string]>([
+  // The real Front desk no longer refuses an emergency for its summary or its appointment_id, so a
+  // stand-in that does keeps this defensive path proved.
+  it.each<[string, { readonly [key: string]: string }, "summary_says_nothing" | "appointment_not_found"]>([
     ["its summary says nothing", { reason: "emergency", summary: "placeholder" }, "summary_says_nothing"],
     ["it names a made-up Appointment id with a valid summary", { reason: "emergency", summary: "Az ügyfél konnektora szikrázik a falban.", appointment_id: "x" }, "appointment_not_found"],
   ])(
-    "hands off as an emergency by code at once, in the same turn and with one model call, when the Agent's emergency hand_off is refused because %s",
+    "hands off as an emergency by code at once, in the same turn and with one model call, when a Front desk refuses the Agent's emergency hand_off because %s (a defensive path)",
     async (_case, input, refusalReason) => {
+      const refusingFrontDesk = frontDeskRefusingFirstHandOff(createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00")), {
+        ok: false,
+        reason: refusalReason,
+        message: "Nothing was handed off and the Conversation is still open.",
+      });
+      const { conversation, model, frontDesk } = conversationWith([
+        {
+          toolCalls: [
+            { id: "call-1", name: "hand_off", input },
+            { id: "call-2", name: "find_slots", input: { service_id: "socket", postcode: "1114", from: "2026-11-25", to: "2026-11-25" } },
+          ],
+        },
+      ], { frontDesk: refusingFrontDesk });
+
+      const sent = await conversation.customerSays(opening);
+
+      expect(model.inputs).toHaveLength(1);
+      expect(sent).toEqual([{ kind: "system_message", text: emergencyNotice }]);
+      expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "emergency", summary: codeSummary })]);
+      expect(conversation.trace().events.slice(1)).toMatchObject([
+        { type: "tool_call", toolCallId: "call-1", name: "hand_off", input },
+        { type: "tool_result", toolCallId: "call-1", outcome: "refusal", output: { refusal: { reason: refusalReason } } },
+        { type: "handoff", raisedBy: "code", handoff: { reason: "emergency", summary: codeSummary } },
+        { type: "tool_call_skipped", toolCallId: "call-2", why: "handed_off" },
+        { type: "system_message", purpose: "emergency_notice", text: emergencyNotice },
+      ]);
+    },
+  );
+
+  it.each<[string, { readonly [key: string]: string | number }]>([
+    ["its summary is missing", { reason: "emergency" }],
+    ["its summary is not text", { reason: "emergency", summary: 112 }],
+    ["it has a field hand_off does not take", { reason: "emergency", summary: "Szikrázik a konnektor a falban.", urgency: "high" }],
+  ])(
+    "hands off as an emergency by code at once, in the same turn and with one model call, when the Agent's emergency hand_off was an invalid call because %s",
+    async (_case, input) => {
       const { conversation, model, frontDesk } = conversationWith([
         {
           toolCalls: [
@@ -642,13 +680,57 @@ describe("Conversation: an emergency never waits on the model's summary", () => 
       expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "emergency", summary: codeSummary })]);
       expect(conversation.trace().events.slice(1)).toMatchObject([
         { type: "tool_call", toolCallId: "call-1", name: "hand_off", input },
-        { type: "tool_result", toolCallId: "call-1", outcome: "refusal", output: { refusal: { reason: refusalReason } } },
+        { type: "tool_result", toolCallId: "call-1", outcome: "invalid_call" },
         { type: "handoff", raisedBy: "code", handoff: { reason: "emergency", summary: codeSummary } },
         { type: "tool_call_skipped", toolCallId: "call-2", why: "handed_off" },
         { type: "system_message", purpose: "emergency_notice", text: emergencyNotice },
       ]);
     },
   );
+
+  it.each<[string, { readonly [key: string]: string }]>([
+    ["is written otherwise", { reason: "Emergency", summary: "Szikrázik a konnektor a falban." }],
+    ["is Hungarian", { reason: "vészhelyzet", summary: "Szikrázik a konnektor a falban." }],
+    ["is missing", { summary: "Szikrázik a konnektor a falban." }],
+  ])("sends an invalid hand_off back to the model when its reason %s, not exactly emergency", async (_case, input) => {
+    const { conversation, model, frontDesk } = conversationWith([
+      { toolCalls: [{ id: "call-1", name: "hand_off", input }] },
+      { toolCalls: [{ id: "call-2", name: "hand_off", input: { reason: "emergency", summary: "Szikrázik a konnektor a falban." } }] },
+    ]);
+
+    const sent = await conversation.customerSays(opening);
+
+    expect(model.inputs).toHaveLength(2);
+    expect(lastToolResults(model.inputs[1])).toMatchObject([{ toolCallId: "call-1", outcome: "invalid_call" }]);
+    expect(sent).toEqual([{ kind: "system_message", text: emergencyNotice }]);
+    expect(conversation.trace().events.filter((event) => event.type === "handoff")).toMatchObject([
+      { raisedBy: "agent", handoff: { reason: "emergency", summary: "Szikrázik a konnektor a falban." } },
+    ]);
+    expect(frontDesk.handoffs()).toHaveLength(1);
+  });
+
+  it("hands off as an emergency by code, with the safety notice and not cannot_finish, when the Agent's emergency hand_off is skipped at the Step limit", async () => {
+    const handOff = { id: "call-3", name: "hand_off", input: { reason: "emergency", summary: "Szikrázik a konnektor a falban." } };
+    const { conversation, model, frontDesk } = conversationWith(
+      [{ toolCalls: [listServicesCall("call-1"), listServicesCall("call-2"), handOff, listServicesCall("call-4")] }],
+      { maxToolCalls: 1 },
+    );
+
+    const sent = await conversation.customerSays(opening);
+
+    expect(model.inputs).toHaveLength(1);
+    expect(sent).toEqual([{ kind: "system_message", text: emergencyNotice }]);
+    expect(frontDesk.handoffs()).toEqual([expect.objectContaining({ reason: "emergency", summary: codeSummary })]);
+    expect(conversation.trace().events.slice(1)).toMatchObject([
+      { type: "tool_call", toolCallId: "call-1" },
+      { type: "tool_result", toolCallId: "call-1", outcome: "ok" },
+      { type: "tool_call_skipped", toolCallId: "call-2", why: "step_limit" },
+      { type: "tool_call_skipped", toolCallId: "call-3", name: "hand_off", input: handOff.input, why: "step_limit" },
+      { type: "handoff", raisedBy: "code", handoff: { reason: "emergency", summary: codeSummary } },
+      { type: "tool_call_skipped", toolCallId: "call-4", why: "handed_off" },
+      { type: "system_message", purpose: "emergency_notice", text: emergencyNotice },
+    ]);
+  });
 
   it("keeps sending a refused hand_off back to the model for any other reason", async () => {
     const { conversation, model, frontDesk } = conversationWith([

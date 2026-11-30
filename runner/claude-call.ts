@@ -20,7 +20,7 @@ import {
 } from "@anthropic-ai/sdk";
 import type { BetaMessage, MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { ModelFailure, type JsonValue, type ModelFailureReason, type ModelReply, type ToolCall } from "../src/agent";
-import type { CallGate } from "./budget";
+import type { CallGate } from "./spending-cap";
 import type { MessagesApi } from "./claude-api";
 import type { MeterEntry, Role, UsageSink } from "./meter";
 

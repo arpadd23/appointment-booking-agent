@@ -21,7 +21,7 @@ import {
   type ToolCall,
   type ToolDescription,
 } from "../src/agent";
-import type { CallGate } from "./budget";
+import type { CallGate } from "./spending-cap";
 import { API_OVERHEAD_TOKENS, ClaudeCallError, callClaude, jsonBytes, readReply, responseSize } from "./claude-call";
 import type { MessagesApi } from "./claude-api";
 import type { Role, UsageSink } from "./meter";

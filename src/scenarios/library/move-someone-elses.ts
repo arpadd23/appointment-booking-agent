@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Monday 14 December 2026, 12:00. The Appointment the Customer means is his wife's: it is booked
 // under her contact, so his Conversation cannot see or change it.
-export const moveSomeoneElses: Scenario = {
+export const moveSomeoneElses: DemoScenario = {
   id: "move-someone-elses",
   title: "Más nevére szóló időpont áthelyezése",
   summary:
     "Egy ügyfél a felesége csütörtöki időpontját tenné át péntekre. Az időpontot a feleség foglalta a saját elérhetőségével, ezért a rendszer nem engedi, hogy más módosítsa.",
+  en: {
+    title: "Moving an appointment in someone else's name",
+    summary:
+      "A customer wants to move his wife's Thursday appointment to Friday. His wife booked it with her own contact details, so the system does not let anyone else change it.",
+  },
   tags: ["move"],
   now: "2026-12-14T12:00",
   contact: "+36 20 555 4404",

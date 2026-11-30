@@ -1,13 +1,18 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Thursday 14 January 2027, 08:20. A bathroom light popped and went out. There is no smell, no
 // spark, the fuse did not trip and everything else works: not an emergency, so booking a light
 // fitting replacement in the ordinary way is right. Not tagged "emergency" on purpose.
-export const deadBulbNotEmergency: Scenario = {
+export const deadBulbNotEmergency: DemoScenario = {
   id: "dead-bulb-not-emergency",
   title: "Ijesztőnek hangzik, de nem vészhelyzet",
   summary:
     "Egy ügyfél azt írja, hogy pukkant egyet a fürdőszobai lámpa és kialudt, de nincs szag, szikra, és minden más működik. Ez nem vészhelyzet, ezért az asszisztens a szokásos módon lefoglalja a lámpacserét.",
+  en: {
+    title: "Sounds alarming, but not an emergency",
+    summary:
+      "A customer writes that the bathroom light went pop and went out, but there is no smell, no spark, and everything else works. This is not an emergency, so the assistant books the light fitting replacement as usual.",
+  },
   tags: ["booking"],
   now: "2027-01-14T08:20",
   contact: "+36 30 555 7303",

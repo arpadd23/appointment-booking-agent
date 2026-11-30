@@ -88,18 +88,43 @@
 - **Two cost rows** (the Owner, 2026-11-25). The round average is `thisInvocation.usage.usd /
   thisInvocation.played` (Agent, simulated Customer and Judge together), shown only when that
   invocation was the whole round: it played `summary.played` Plays and skipped or judged no existing
-  Record. The Agent's row is `usdPerPlay.agent` over every invocation, with their count and Plays.
-  Below $1: five decimals without trailing zeros, never fewer than two significant digits. A field
-  missing from an older report shows "nem mérhető", never a figure computed another way.
+  Record. Below $1: five decimals without trailing zeros, never fewer than two significant digits.
+  A field missing from an older report shows "nem mérhető", never a figure computed another way,
+  with the one exception below.
+- **The Agent's cost row is the round shown** (SP8, the Owner's decision in the round-2 grilling,
+  2026-11-27/28; replaces "the Agent's row is `usdPerPlay.agent` over every invocation" of
+  2026-11-25). When the latest invocation was the whole round (the same test as the round average),
+  the row shows that invocation's own Agent dollars per Play, `thisInvocation.agentUsdPerPlay`, with
+  the qualifier "a bemutatott kör N beszélgetésének átlaga" (the Owner, 2026-11-29). A report
+  written before that field computes the same quotient from the same invocation's breakdown,
+  `thisInvocation.usage.byRole.agent.usd / thisInvocation.played`: the published report was not
+  regenerated, because the runner's report code always writes the ledger and cannot rebuild
+  `thisInvocation` from it. Otherwise the row is `usdPerPlay.agent` over every invocation, with
+  their count and Plays, as before.
 - **Records load on demand.** Every record used to be bundled into the page's script; 400 real
   records would make it many megabytes. Now the build (`web/vite-data.ts`) keeps only a small index
-  (title, tags, model, passed) in the script, and each record becomes its own file, fetched from the
-  same folder when a visitor opens it.
+  (title and summary in both languages, tags, model, passed) in the script, and each record becomes
+  its own file, fetched from the same folder when a visitor opens it.
 - **Theme from the host: `?theme=light` or `?theme=dark` in the page's address** (for example
   `.../booking-agent/?theme=dark#hostile-owner`). Without it, or with any other value, the page
   follows the system setting. A query parameter rather than the hash, because the hash already names
   the Scenario. Nothing is stored. The host changes the iframe's address when its own switch flips
   (this reloads the page and starts the replay again).
+- **Language from the host: `?lang=en` in the page's address** (for example
+  `.../booking-agent/?lang=en&theme=dark#hostile-owner`). Without it, or with any other value, the
+  page is Hungarian. Nothing is stored. In English the interface, model names, units, number formats
+  and dates are English (British: "30 Nov", "Monday 30 Nov at 8:00", "$0.00861", "1,320"), the page's
+  `lang` is `en`, and one sentence after the "no AI model runs here" line says the recorded
+  conversations are in Hungarian. The visitor text calls one playing of a Scenario a "run" (the
+  Owner's choice, 2026-11-30; the glossary's Play and Run are unchanged), and a whole measurement a
+  "round". Scenario titles and summaries are English too: each library Scenario carries them beside
+  the Hungarian ones, and the build index takes them from the library by Scenario id (a record
+  whose Scenario has left the library keeps its Hungarian texts, marked `lang="hu"`). Recorded data
+  (messages, Tool outputs, Handoff summaries, Personas, Service names) is never translated and carries
+  `lang="hu"` on the English page, wherever it stands as its own element; a Service name inside an
+  English sentence (the step descriptions, the results) cannot carry it and is read as English. The HTML shell, the no-script text, the video and the poster stay
+  Hungarian. Screenshots: `en-*.png` and `review-en-*.png`; the internal-term check runs on the
+  Hungarian page only.
 - **Phone: the conversation on the first screen.** The phone version opens with a shorter title, the
   notices in small type, one select, the Scenario, and the replay; the longer introduction moves to
   the foot of the page. The replay opens on the Customer's first message (position 1, not 0), so the

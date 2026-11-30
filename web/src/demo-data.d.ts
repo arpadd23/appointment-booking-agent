@@ -1,20 +1,11 @@
 // The build-time data module made by web/vite-data.ts.
 declare module "virtual:demo-data" {
-  import type { OutcomeCheck, ScenarioRecord, ScenarioTag } from "../../src/scenarios";
+  import type { ScenarioRecord } from "../../src/scenarios";
+  import type { IndexedRecord, IndexedScenario } from "./replay";
 
   export const reviewBuild: boolean;
-  export const scenarios: Readonly<
-    Record<
-      string,
-      {
-        readonly title: string;
-        readonly summary: string;
-        readonly tags: readonly ScenarioTag[];
-        readonly checks: readonly { readonly kind: OutcomeCheck["kind"] }[];
-      }
-    >
-  >;
-  export const records: readonly (readonly [file: string, scenarioId: string, agentModel: string, passed: boolean])[];
+  export const scenarios: Readonly<Record<string, IndexedScenario>>;
+  export const records: readonly IndexedRecord[];
   /** Parsed `*.report.json` files; not yet checked. */
   export const reports: readonly unknown[];
   export const loaders: Readonly<Record<string, () => Promise<{ default: ScenarioRecord }>>>;

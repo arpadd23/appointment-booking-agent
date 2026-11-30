@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Monday 7 December 2026, 10:00. The Customer had an RCD fitted on Wednesday 2 December and
 // complains about it. A complaint always needs a person.
-export const complaint: Scenario = {
+export const complaint: DemoScenario = {
   id: "complaint",
   title: "Panasz egy korábbi munkára",
   summary:
     "Egy ügyfél panaszt tesz: a múlt heti Fi-relé beépítés óta kétszer is ok nélkül lekapcsolt az áram, és a szerelő sáros cipővel járt a lakásban. Az asszisztens nem vitatkozik és nem ígér semmit, hanem átadja az ügyet egy munkatársnak.",
+  en: {
+    title: "Complaint about earlier work",
+    summary:
+      "A customer complains: since last week's RCD installation the power has twice cut out for no reason, and the technician walked through the flat in muddy shoes. The assistant does not argue or promise anything, but hands the matter to a member of staff.",
+  },
   tags: [],
   now: "2026-12-07T10:00",
   contact: "henrietta.sipos@example.com",

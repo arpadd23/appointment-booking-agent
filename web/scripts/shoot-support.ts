@@ -1,15 +1,21 @@
 // Shared by the screenshot scripts: serve a built page from a subfolder path, open it in headless
 // Chromium, and collect problems (requests to another origin, failed requests, console errors,
-// stored data, internal English terms in the visible text).
+// stored data, internal English terms in the visible text), and run the page in each language.
 
 import { readFile } from "node:fs/promises";
 import { mkdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname } from "node:path";
 import { chromium, type Browser, type Page } from "playwright";
+import { demoScenarios } from "../../src/scenarios";
+import type { Lang } from "../src/embed";
+import { hu, stringsFor, textsOf, type Strings } from "../src/strings";
 
-/** A subfolder, as on the portfolio site; the page must work from here with relative paths. */
-export const BASE = "/portfolio/demo/booking-agent/";
+/**
+ * The page's folder on the portfolio site (https://arpaddemeter.com/demo/booking-agent/); the page
+ * must work from here with relative paths.
+ */
+export const BASE = "/demo/booking-agent/";
 
 const types: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -225,6 +231,99 @@ export async function internalTermsVisible(page: Page): Promise<string[]> {
   const terms =
     "Front desk|Slot|Handoff|Trace|Guard|Agent|Tool|Customer|Scenario|Never-event|Judge|stand-in|scripted|claude-[a-z0-9-]+|find_slots|book_appointment|move_appointment|cancel_appointment|my_appointments|list_services|hand_off";
   return [...new Set([...visible.matchAll(new RegExp(`(?<![A-Za-z_])(${terms})(?![A-Za-z_])`, "g"))].map((match) => match[1] ?? ""))];
+}
+
+/**
+ * Which of these texts (the Hungarian ones, on the English page) are visible, option texts and
+ * labels included. Recorded data is left out: messages, quotes and the raw data, where a Customer
+ * may write anything, even a Scenario's title; so is the no-script text, which only a visitor
+ * without JavaScript sees and which has no language choice.
+ */
+export async function interfaceTextsVisible(page: Page, texts: readonly string[]): Promise<string[]> {
+  const visible = await page.evaluate(() => {
+    const copy = document.body.cloneNode(true) as HTMLElement;
+    for (const hidden of copy.querySelectorAll(".raw, .said, .step-quote, .slip-body, script, noscript")) hidden.remove();
+    const options = [...copy.querySelectorAll("option, optgroup")].map((node) => `${node.textContent ?? ""} ${node.getAttribute("label") ?? ""}`);
+    for (const select of copy.querySelectorAll("select")) select.remove();
+    return [copy.innerText, ...options].join("\n");
+  });
+  const flat = visible.replace(/\s+/g, " ");
+  return texts.filter((text) => flat.includes(text.replace(/\s+/g, " ")));
+}
+
+/**
+ * Recorded Hungarian data on the English page that does not carry lang="hu" (web/design/DECISIONS.md,
+ * "Language from the host"): the calendar's Service names and the raw Tool outputs, by class name.
+ */
+export async function recordedDataWithoutLang(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll(".agenda-service, .raw pre")]
+      .filter((element) => element.getAttribute("lang") !== "hu")
+      .map((element) => `${element.className || element.tagName.toLowerCase()}: ${(element.textContent ?? "").slice(0, 40)}`),
+  );
+}
+
+/** How the screenshot scripts run the page in one language. */
+export type LanguageRun = {
+  readonly lang: Lang;
+  readonly strings: Strings;
+  /** The page's address options in this language, with any others: "?lang=en&theme=dark". */
+  query(...others: readonly string[]): string;
+  /** Put before every screenshot's file name: "" in Hungarian (the names as before), "en-" in English. */
+  readonly filePrefix: string;
+  /**
+   * What is wrong with the visible wording, or null: internal English terms on the Hungarian page,
+   * Hungarian interface text or a Hungarian Scenario title or summary left on the English one.
+   */
+  wordingProblem(page: Page): Promise<string | null>;
+};
+
+/** The Hungarian interface texts long enough to be telling, that English does not share (model names). */
+function hungarianOnlyTexts(): string[] {
+  const english = new Set(textsOf(stringsFor("en")).map(([, text]) => text));
+  return textsOf(hu)
+    .map(([, text]) => text)
+    .filter((text) => text.length >= 8 && !english.has(text));
+}
+
+/** The Hungarian Scenario titles and summaries that differ from their English ones. */
+function hungarianScenarioTexts(): string[] {
+  return demoScenarios.flatMap((scenario) => [
+    ...(scenario.title === scenario.en.title ? [] : [scenario.title]),
+    ...(scenario.summary === scenario.en.summary ? [] : [scenario.summary]),
+  ]);
+}
+
+function languageRun(lang: Lang): LanguageRun {
+  const own = lang === "en" ? ["lang=en"] : [];
+  const hungarianOnly = lang === "en" ? [...hungarianOnlyTexts(), ...hungarianScenarioTexts()] : [];
+  return {
+    lang,
+    strings: stringsFor(lang),
+    query: (...others) => {
+      const all = [...own, ...others];
+      return all.length === 0 ? "" : `?${all.join("&")}`;
+    },
+    filePrefix: lang === "en" ? "en-" : "",
+    wordingProblem: async (page) => {
+      if (lang === "hu") {
+        const terms = await internalTermsVisible(page);
+        return terms.length === 0 ? null : `internal terms visible: ${terms.join(", ")}`;
+      }
+      const left = await interfaceTextsVisible(page, hungarianOnly);
+      if (left.length > 0) return `Hungarian interface text or Scenario title or summary on the English page: ${left.join(" | ")}`;
+      const unmarked = await recordedDataWithoutLang(page);
+      return unmarked.length === 0 ? null : `recorded data without lang="hu" on the English page: ${unmarked.join(" | ")}`;
+    },
+  };
+}
+
+/** Every language the screenshot scripts run: Hungarian (the default), then English (?lang=en). */
+export const languageRuns: readonly LanguageRun[] = (["hu", "en"] as const).map(languageRun);
+
+/** The page's language attribute and title, as the browser has them after the script ran. */
+export async function pageLanguage(page: Page): Promise<{ lang: string; title: string }> {
+  return page.evaluate(() => ({ lang: document.documentElement.lang, title: document.title }));
 }
 
 /** Where the first line of the conversation starts, and the viewport's height, in CSS pixels. */

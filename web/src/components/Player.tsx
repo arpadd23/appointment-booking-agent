@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ScenarioRecord } from "../../../src/scenarios";
 import { frameAt, replayOf, type Replay } from "../replay";
-import { hu } from "../strings";
 import { CalendarPane } from "./CalendarPane";
 import { ControlBar, TimelineLegend } from "./ControlBar";
 import { ConversationPane } from "./ConversationPane";
 import { ResultPanel } from "./ResultPanel";
 import { StepsPane } from "./StepsPane";
+import { useStrings } from "./useStrings";
 
 export type PaneId = "conversation" | "steps" | "calendar";
 const PANES: readonly PaneId[] = ["conversation", "steps", "calendar"];
@@ -36,7 +36,8 @@ function keyBelongsToControl(target: EventTarget | null): boolean {
  * screen reader meets the controls is the order they appear in on every screen.
  */
 export function Player({ record }: { readonly record: ScenarioRecord }) {
-  const replay = useMemo(() => replayOf(record), [record]);
+  const strings = useStrings();
+  const replay = useMemo(() => replayOf(record, strings), [record, strings]);
   const length = replay.length;
   const [position, setPosition] = useState(() => Math.min(1, length));
   const [playing, setPlaying] = useState(false);
@@ -105,13 +106,13 @@ export function Player({ record }: { readonly record: ScenarioRecord }) {
       <TimelineLegend replay={replay} />
       {controls("top")}
 
-      <div className="tabs" role="group" aria-label={hu.panes.switcher}>
+      <div className="tabs" role="group" aria-label={strings.panes.switcher}>
         {PANES.map((id) => (
           <button key={id} type="button" aria-pressed={pane === id} aria-controls={`pane-${id}`} className="tab" onClick={() => setPane(id)}>
-            {hu.panes.short[id]}
+            {strings.panes.short[id]}
             {frame.changed[id] && pane !== id && (
               <span className="tab-dot">
-                <span className="visually-hidden">, {hu.panes.changed}</span>
+                <span className="visually-hidden">, {strings.panes.changed}</span>
               </span>
             )}
           </button>

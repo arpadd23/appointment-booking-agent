@@ -256,15 +256,17 @@ function codeHandoffSummary(cause: CodeHandoffCause, lastCustomerMessage: string
 }
 
 /**
- * The Handoff summary code writes when the Agent signalled an emergency but the Front desk refused
- * its hand_off (a summary that says nothing, or an Appointment id that is not the Customer's): code
- * then hands off as an emergency at once. The text names no cause, because there are two and it
- * must be true for both: it says only that the system sent the hand_off call back (wording
- * proposed by the lead session and approved by the Owner on 2026-11-25). The colleague can read
- * the rest in the Conversation.
+ * The Handoff summary code writes when the Agent asked for an emergency Handoff that did not happen:
+ * its hand_off was refused (a defensive path, since the Front desk accepts every emergency it can
+ * read), was an invalid call, or was skipped at the Step limit. Code then hands off as an emergency
+ * at once. The text names no cause, because it must be true for each: it says only that the system
+ * did not carry out the hand_off call. The first wording ("visszadobta", the system sent the call
+ * back) was approved by the Owner on 2026-11-25, when the refusal was the only cause; this one, true
+ * for all three causes, was approved by the Owner on 2026-11-28. The colleague can read the rest in
+ * the Conversation.
  */
 function codeEmergencyHandoffSummary(lastCustomerMessage: string): string {
-  return `Az asszisztens vészhelyzetet jelzett, de az átadási hívását a rendszer visszadobta. Az ügyfél utolsó üzenete: „${lastCustomerMessage}”`;
+  return `Az asszisztens vészhelyzetet jelzett, de a rendszer nem hajtotta végre az átadási hívását. Az ügyfél utolsó üzenete: „${lastCustomerMessage}”`;
 }
 
 export const hungarian = {

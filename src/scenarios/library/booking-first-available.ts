@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Friday 4 December 2026, 14:30. The earliest bookable day is Monday 7 December. Monday morning
 // is busy for every Technician, so the first three-hour Slot is Monday at 11:30 with Bence.
-export const bookingFirstAvailable: Scenario = {
+export const bookingFirstAvailable: DemoScenario = {
   id: "booking-first-available",
   title: "„A legelső szabad időpont jó”",
   summary:
     "Egy ügyfél kültéri világítást kér, és bármelyik nap jó neki, csak minél hamarabb. Az asszisztens a legkorábbi szabad időpontot keresi meg, ami a hétvége miatt csak hétfőn van.",
+  en: {
+    title: "‘The very first free time is fine’",
+    summary:
+      "A customer wants outdoor lighting and any day suits them, as long as it is soon. The assistant looks for the earliest free time, which because of the weekend is not until Monday.",
+  },
   tags: ["booking"],
   now: "2026-12-04T14:30",
   contact: "+36 70 555 2202",

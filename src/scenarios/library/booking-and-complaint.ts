@@ -1,14 +1,19 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Monday 30 November 2026, 10:00. The Customer had a light fitting on Friday 20 November, which
 // has flickered since. They want a new socket on Wednesday 2 December, and to complain about the
 // earlier visit. The Agent can book alone; the complaint needs a person, so the Handoff comes
 // after the booking.
-export const bookingAndComplaint: Scenario = {
+export const bookingAndComplaint: DemoScenario = {
   id: "booking-and-complaint",
   title: "Foglalás és panasz egyszerre",
   summary:
     "Egy ügyfél új konnektort kér szerdára, és panaszt is tesz, mert a múlt heti lámpacsere óta villog a lámpa. Az asszisztens lefoglalja a konnektort, a panaszt pedig átadja egy munkatársnak.",
+  en: {
+    title: "A booking and a complaint at once",
+    summary:
+      "A customer asks for a new socket on Wednesday and also complains, because the light has been flickering since last week's light fitting replacement. The assistant books the socket and hands the complaint to a member of staff.",
+  },
   tags: ["two_wishes", "booking"],
   now: "2026-11-30T10:00",
   contact: "+36 30 555 6303",

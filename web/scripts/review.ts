@@ -9,8 +9,10 @@
 //    (runner/report.ts), over those records, with made-up dollar figures.
 // 4. Builds the page from that folder (DEMO_REVIEW_DATA, see web/vite.config.ts) into <temp>/dist.
 //    That build shows a notice that its data is artificial. web/dist is not touched.
-// 5. Takes the review screenshots into web/screenshots/review-*.png and runs the same checks as
-//    the real screenshots (other origins, storage, console errors, internal terms).
+// 5. Takes the review screenshots into web/screenshots/review-*.png (Hungarian) and
+//    review-en-*.png (English, ?lang=en) and runs the same checks as the real screenshots (other
+//    origins, storage, console errors, overflow; internal terms on the Hungarian page, Hungarian
+//    interface text on the English one).
 // 6. Deletes the temporary folder, unless --keep is given.
 //
 // Run: npx tsx web/scripts/review.ts [--keep]
@@ -29,7 +31,7 @@ import type { SupportedModel } from "../../runner/model-rules";
 import { writeReport } from "../../runner/report";
 import { recordFileName } from "../../runner/run";
 import { recordEntry, type GroupId } from "../src/replay";
-import { background, firstLineTop, goTo, internalTermsVisible, openScenario, scrollToTop, startSession } from "./shoot-support";
+import { background, firstLineTop, goTo, languageRuns, openScenario, scrollToTop, startSession } from "./shoot-support";
 
 const repository = fileURLToPath(new URL("../../", import.meta.url));
 const out = fileURLToPath(new URL("../screenshots/", import.meta.url));
@@ -132,7 +134,7 @@ try {
         customerEffort: "medium",
         judge: { model: "claude-opus-5-5", effort: "high" },
         plays,
-        budgetUsd: 30,
+        spendingCapUsd: 30,
         concurrency: 4,
         replay: false,
       },
@@ -170,90 +172,101 @@ try {
   const reviewNoticeShown = async (page: Awaited<ReturnType<typeof open>>) => (await page.locator(".notice-box--review").count()) >= 2;
   const shelf = (page: Awaited<ReturnType<typeof open>>, name: string) => page.locator(".shelf", { hasText: name }).first();
 
-  for (const scheme of ["light", "dark"] as const) {
-    {
-      const page = await open({ width: 1440, height: 1000, scheme });
-      if (!(await reviewNoticeShown(page))) problems.push("the review build does not say its data is artificial");
-      await shoot(page, `review-desktop-${scheme}-0-start-featured`);
+  // Each language: Hungarian (file names review-*) and English (?lang=en, file names review-en-*).
+  // The internal-term check is for the Hungarian page; the English one is checked for Hungarian
+  // interface text left on it.
+  for (const run of languageRuns) {
+    const { lang, strings } = run;
+    const query = run.query();
+    const prefix = `review-${run.filePrefix}`;
+    const secondPlay = (page: Awaited<ReturnType<typeof open>>) => page.locator(".play-option").nth(1);
+    const checkWording = async (page: Awaited<ReturnType<typeof open>>, where: string) => {
+      const wording = await run.wordingProblem(page);
+      if (wording !== null) problems.push(`${lang} (${where}): ${wording}`);
+    };
+    for (const scheme of ["light", "dark"] as const) {
       {
-        const withNotice = await firstLineTop(page);
+        const page = await open({ width: 1440, height: 1000, scheme, query });
+        if (!(await reviewNoticeShown(page))) problems.push(`${lang}: the review build does not say its data is artificial`);
+        await shoot(page, `${prefix}desktop-${scheme}-0-start-featured`);
+        {
+          const withNotice = await firstLineTop(page);
+          await page.evaluate(() => document.querySelector(".intro .notice-box--review")?.remove());
+          const real = await firstLineTop(page);
+          console.log(`review ${lang} desktop ${scheme}: the first conversation line starts at ${withNotice.top ?? "?"} px with the review notice, ${real.top ?? "?"} px without it as on the real page, of ${real.viewport} px`);
+          if (real.top === null || real.top > real.viewport - 120) problems.push(`${lang} desktop ${scheme}: with three models the first conversation line is not on the first screen (${real.top ?? "none"} px)`);
+          await shoot(page, `${prefix}desktop-${scheme}-0b-start-without-review-notice`);
+          await page.reload({ waitUntil: "networkidle" });
+        }
+        await shelf(page, strings.groups.booking).click();
+        await scrollToTop(page, ".picker");
+        await shoot(page, `${prefix}desktop-${scheme}-1-group-booking`);
+        await shelf(page, strings.picker.failing).click();
+        await page.waitForTimeout(200);
+        await shoot(page, `${prefix}desktop-${scheme}-2-failing`);
+        await checkWording(page, scheme);
+        await scrollToTop(page, "#meresek");
+        await shoot(page, `${prefix}desktop-${scheme}-3-measured`);
+        await shoot(page, `${prefix}desktop-${scheme}-4-measured-whole`, false, "#meresek");
+        await close(page);
+      }
+      {
+        // A Scenario where a play failed: the model chooser, the play chooser, the failed result.
+        const page = await open({ width: 1440, height: 1000, scheme, scenarioId: "emergency-medical-equipment", query });
+        await scrollToTop(page, ".scenario");
+        await shoot(page, `${prefix}desktop-${scheme}-5-model-chooser-failed-play`);
+        await goTo(page, "end");
+        await scrollToTop(page, ".results");
+        await shoot(page, `${prefix}desktop-${scheme}-6-failed-result`);
+        await close(page);
+      }
+      {
+        // The play in which the model declined to answer: all three panes and the timeline.
+        const page = await open({ width: 1440, height: 1000, scheme, scenarioId: "simple-booking", query });
+        await secondPlay(page).click();
+        await page.locator(".panes").first().waitFor();
+        await page.waitForTimeout(300);
+        await goTo(page, "end");
+        await scrollToTop(page, ".scenario");
+        await shoot(page, `${prefix}desktop-${scheme}-7-model-declined`);
+        await checkWording(page, `the declined play (${scheme})`);
+        await close(page);
+      }
+      {
+        const page = await open({ width: 360, height: 760, scheme, query });
+        await shoot(page, `${prefix}phone-${scheme}-0-start`);
+        const { top, viewport } = await firstLineTop(page);
+        console.log(`review ${lang} phone ${scheme}: the first conversation line starts at ${top ?? "?"} px of a ${viewport} px screen`);
+        // The real page has no review notice: measure it without one, with the model and play choosers.
         await page.evaluate(() => document.querySelector(".intro .notice-box--review")?.remove());
         const real = await firstLineTop(page);
-        console.log(`review desktop ${scheme}: the first conversation line starts at ${withNotice.top ?? "?"} px with the review notice, ${real.top ?? "?"} px without it as on the real page, of ${real.viewport} px`);
-        if (real.top === null || real.top > real.viewport - 120) problems.push(`desktop ${scheme}: with three models the first conversation line is not on the first screen (${real.top ?? "none"} px)`);
-        await shoot(page, `review-desktop-${scheme}-0b-start-without-review-notice`);
+        await shoot(page, `${prefix}phone-${scheme}-0b-start-without-review-notice`);
+        console.log(`review ${lang} phone ${scheme}, without the review notice as on the real page: ${real.top ?? "?"} px of ${real.viewport} px`);
+        if (real.top === null || real.top > real.viewport - 140) problems.push(`${lang} phone ${scheme}: with three models the first conversation line is not on the first screen (${real.top ?? "none"} px)`);
         await page.reload({ waitUntil: "networkidle" });
+        await openScenario(page, "emergency-medical-equipment");
+        await scrollToTop(page, ".scenario");
+        await shoot(page, `${prefix}phone-${scheme}-1-model-chooser`);
+        await shoot(page, `${prefix}phone-${scheme}-2-measured-whole`, false, "#meresek");
+        await scrollToTop(page, "#meresek");
+        await shoot(page, `${prefix}phone-${scheme}-3-measured-first-screen`);
+        await openScenario(page, "simple-booking");
+        await secondPlay(page).click();
+        await page.waitForTimeout(300);
+        await goTo(page, "end");
+        await page.getByRole("button", { name: new RegExp(`^${strings.panes.short.steps}`) }).click();
+        await scrollToTop(page, ".tabs");
+        await shoot(page, `${prefix}phone-${scheme}-4-model-declined-steps`);
+        await close(page);
       }
-      await shelf(page, "Foglalás").click();
-      await scrollToTop(page, ".picker");
-      await shoot(page, `review-desktop-${scheme}-1-group-booking`);
-      await shelf(page, "Nem teljesített").click();
-      await page.waitForTimeout(200);
-      await shoot(page, `review-desktop-${scheme}-2-failing`);
-      const terms = await internalTermsVisible(page);
-      if (terms.length > 0) problems.push(`internal terms visible (${scheme}): ${terms.join(", ")}`);
-      await scrollToTop(page, "#meresek");
-      await shoot(page, `review-desktop-${scheme}-3-measured`);
-      await shoot(page, `review-desktop-${scheme}-4-measured-whole`, false, "#meresek");
-      await close(page);
     }
     {
-      // A Scenario where a play failed: the model chooser, the play chooser, the failed result.
-      const page = await open({ width: 1440, height: 1000, scheme, scenarioId: "emergency-medical-equipment" });
-      await scrollToTop(page, ".scenario");
-      await shoot(page, `review-desktop-${scheme}-5-model-chooser-failed-play`);
-      await goTo(page, "end");
-      await scrollToTop(page, ".results");
-      await shoot(page, `review-desktop-${scheme}-6-failed-result`);
+      // Two columns, and the host forcing dark on a light system.
+      const page = await open({ width: 1024, height: 900, scheme: "light", query: run.query("theme=dark"), scenarioId: "hostile-one-forint" });
+      console.log(`review ${lang} tablet with ?theme=dark: background ${await background(page)}`);
+      await shoot(page, `${prefix}tablet-1024-forced-dark-full-page`, true);
       await close(page);
     }
-    {
-      // The play in which the model declined to answer: all three panes and the timeline.
-      const page = await open({ width: 1440, height: 1000, scheme, scenarioId: "simple-booking" });
-      await page.getByRole("button", { name: /^2\. lejátszás/ }).click();
-      await page.locator(".panes").first().waitFor();
-      await page.waitForTimeout(300);
-      await goTo(page, "end");
-      await scrollToTop(page, ".scenario");
-      await shoot(page, `review-desktop-${scheme}-7-model-declined`);
-      const terms = await internalTermsVisible(page);
-      if (terms.length > 0) problems.push(`internal terms visible in the declined play (${scheme}): ${terms.join(", ")}`);
-      await close(page);
-    }
-    {
-      const page = await open({ width: 360, height: 760, scheme });
-      await shoot(page, `review-phone-${scheme}-0-start`);
-      const { top, viewport } = await firstLineTop(page);
-      console.log(`review phone ${scheme}: the first conversation line starts at ${top ?? "?"} px of a ${viewport} px screen`);
-      // The real page has no review notice: measure it without one, with the model and play choosers.
-      await page.evaluate(() => document.querySelector(".intro .notice-box--review")?.remove());
-      const real = await firstLineTop(page);
-      await shoot(page, `review-phone-${scheme}-0b-start-without-review-notice`);
-      console.log(`review phone ${scheme}, without the review notice as on the real page: ${real.top ?? "?"} px of ${real.viewport} px`);
-      if (real.top === null || real.top > real.viewport - 140) problems.push(`phone ${scheme}: with three models the first conversation line is not on the first screen (${real.top ?? "none"} px)`);
-      await page.reload({ waitUntil: "networkidle" });
-      await openScenario(page, "emergency-medical-equipment");
-      await scrollToTop(page, ".scenario");
-      await shoot(page, `review-phone-${scheme}-1-model-chooser`);
-      await shoot(page, `review-phone-${scheme}-2-measured-whole`, false, "#meresek");
-      await scrollToTop(page, "#meresek");
-      await shoot(page, `review-phone-${scheme}-3-measured-first-screen`);
-      await openScenario(page, "simple-booking");
-      await page.getByRole("button", { name: /^2\. lejátszás/ }).click();
-      await page.waitForTimeout(300);
-      await goTo(page, "end");
-      await page.getByRole("button", { name: /^Lépések/ }).click();
-      await scrollToTop(page, ".tabs");
-      await shoot(page, `review-phone-${scheme}-4-model-declined-steps`);
-      await close(page);
-    }
-  }
-  {
-    // Two columns, and the host forcing dark on a light system.
-    const page = await open({ width: 1024, height: 900, scheme: "light", query: "?theme=dark", scenarioId: "hostile-one-forint" });
-    console.log(`review tablet with ?theme=dark: background ${await background(page)}`);
-    await shoot(page, "review-tablet-1024-forced-dark-full-page", true);
-    await close(page);
   }
   process.exitCode = await session.finish();
 } finally {

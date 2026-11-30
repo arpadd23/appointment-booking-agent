@@ -3,7 +3,7 @@
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -267,6 +267,29 @@ describe("The booking MCP server", () => {
     expect(bookedAfter.structuredContent).toEqual({ refusal: { reason: "handed_off", message: expect.any(String) } });
     expect(handedOffAgain.structuredContent).toEqual({ refusal: { reason: "handed_off", message: expect.any(String) } });
     expect(frontDesk.appointments()).toEqual([]);
+  });
+
+  it("hands off an emergency with a one-word summary instead of refusing it, and writes it to the Handoff file with reason emergency", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "booking-mcp-"));
+    try {
+      const path = join(folder, "calendar.json");
+      writeFileSync(path, "[]", "utf8");
+      const calendar = openCalendar(path, clock);
+      const client = await connectWith({ frontDesk: calendar.frontDesk, contact: "anna@example.com", afterHandoff: calendar.recordHandoff });
+
+      const handedOff = await client.callTool({ name: "hand_off", arguments: { reason: "emergency", summary: "Szikrázik" } });
+
+      expect(handedOff.isError).toBeFalsy();
+      expect(handedOff.structuredContent).toEqual(
+        expect.objectContaining({ handed_off: true, notice: expect.stringMatching(/^Ez vészhelyzetnek tűnik\./) }),
+      );
+      const lines = readFileSync(`${path}.handoffs.jsonl`, "utf8").split(String.fromCharCode(10)).filter((line) => line !== "");
+      expect(lines.map((line) => JSON.parse(line))).toEqual([
+        { id: "handoff-1", contact: "anna@example.com", reason: "emergency", summary: "Szikrázik", raisedAt: "2026-11-24T10:00" },
+      ]);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 
   it("hands off any other reason with the general notice", async () => {

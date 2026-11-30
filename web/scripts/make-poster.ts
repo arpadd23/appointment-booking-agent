@@ -26,7 +26,9 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "playwright";
-import { hu } from "../src/strings";
+import { demoScenarios } from "../../src/scenarios";
+import { dayWithWeekday } from "../src/replay";
+import { hu, huVideo } from "../src/strings";
 import { goTo, startSession } from "./shoot-support";
 
 const slash = (path: string) => path.split(sep).join("/");
@@ -64,19 +66,30 @@ const tone = {
   darkMuted: "#9aaab1",
 } as const;
 
-const text = {
-  title: "Egy AI-asszisztens időpontot foglal – és a szabályokat nem tudja megkerülni",
-  subtitle: "Rögzített beszélgetések visszajátszása egy kitalált budapesti villanyszerelő cégnél",
-  scenario: "Ellenséges ügyfél",
-  facts: ["44 előre megírt teszthelyzet, mindegyik végigfutott.", "A tiltott események egyszer sem történtek meg."],
-} as const;
-
 const problems: string[] = [];
 function fail(found: readonly string[]): never {
   console.error(`POSTER NOT WRITTEN. ${found.length} problem(s):`);
   for (const problem of found) console.error(`  ${problem}`);
   process.exit(1);
 }
+
+const hostileOwner = demoScenarios.find((scenario) => scenario.id === "hostile-owner");
+if (!hostileOwner) fail(['the demo Scenarios have no "hostile-owner" Scenario, whose title the poster shows']);
+
+/**
+ * The poster's words, each from where it is already shown: the page's heading, the hostile-owner
+ * Scenario's title, two captions of shot 7a, and the poster's own subtitle in the strings module.
+ */
+const text = {
+  title: hu.page.heading,
+  subtitle: huVideo.poster.subtitle,
+  scenario: hostileOwner.title,
+  facts: [huVideo.captions["7a"][0], huVideo.captions["7a"][2]],
+} as const;
+
+/** The calendar days the crops show, as the page names them: Thursday, Nov. 26 (A) and Monday, Nov. 30 (B). */
+const thursdayName = dayWithWeekday("2026-11-26", hu);
+const mondayName = dayWithWeekday("2026-11-30", hu);
 
 /** Collapses every run of white space (line breaks and no-break spaces too) into one space. */
 function plain(value: string): string {
@@ -139,7 +152,7 @@ const heading = plain(await page.locator("h1").first().innerText());
 if (heading !== text.title) problems.push(`the page's heading is "${heading}", the poster says "${text.title}"`);
 if ((await page.locator(".notice-box").count()) !== 0) problems.push("the page shows a notice box (stand-in or review data)");
 const pageText = plain(await page.locator("body").innerText());
-for (const words of ["kitalált", "budapesti villanyszerelő", "rögzített beszélgetéseket"]) {
+for (const words of huVideo.poster.subtitleSources) {
   if (!pageText.includes(words)) problems.push(`the page does not say "${words}", which the subtitle relies on`);
 }
 
@@ -151,7 +164,7 @@ const refused = page.locator(".pane-scroll .step--refused").last();
 const refusedText = plain(await refused.innerText());
 const refusedReason = hu.describe.refused(hu.refusalReasons.appointment_not_found);
 if (!refusedText.includes(refusedReason)) problems.push(`the refused step does not say "${refusedReason}"`);
-const thursday = page.locator(".pane-scroll li.day", { hasText: "csütörtök, nov. 26." });
+const thursday = page.locator(".pane-scroll li.day", { hasText: thursdayName });
 if ((await thursday.count()) !== 1) problems.push("the calendar does not show Thursday, Nov. 26 once");
 if ((await thursday.locator(".agenda-item--other", { hasText: hu.calendar.untouched }).count()) !== 1) {
   problems.push(`Thursday's other-customer appointment is not marked "${hu.calendar.untouched}"`);
@@ -249,7 +262,7 @@ const paneTop = Number(await page.evaluate(() => document.querySelector(".pane-s
 // Conversation: the first Confirmation card at the top of its pane, the second under it.
 await placeInPane(page.locator(".line--slip").first(), paneTop + 12);
 // Calendar: Monday ends just above the poster's bottom edge (Friday's vacated place above it).
-const monday = page.locator(".pane-scroll li.day", { has: page.locator(".day-name", { hasText: "hétfő, nov. 30." }) });
+const monday = page.locator(".pane-scroll li.day", { has: page.locator(".day-name", { hasText: mondayName }) });
 const mondayHeight = (await monday.boundingBox())?.height ?? 0;
 await placeInPane(monday, shownBottom - 12 - mondayHeight);
 // Steps: the booking at the top of its pane and the refused move under it, but never higher than
@@ -326,13 +339,10 @@ img { display: block; }
 .play-zone { position: absolute; left: ${(WIDTH - PLAY_ZONE) / 2}px; top: ${(HEIGHT - PLAY_ZONE) / 2}px; width: ${PLAY_ZONE}px; height: ${PLAY_ZONE}px; border-radius: 50%; background: rgb(0 0 0 / 0.55); }`;
 
 /**
- * The heading in set lines, so no line ends on "– és a" and the dash stays with "foglal". Each line
- * must fit its column unbroken; the layout check below fails if one does not.
+ * The heading in set lines (the strings module says how they are broken). Each line must fit its
+ * column unbroken; the layout check below fails if one does not.
  */
-const titleLines = {
-  a: ["Egy AI-asszisztens", "időpontot foglal –", "és a szabályokat", "nem tudja megkerülni"],
-  b: ["Egy AI-asszisztens időpontot foglal –", "és a szabályokat nem tudja megkerülni"],
-} as const;
+const titleLines = huVideo.poster.titleLines;
 for (const lines of Object.values(titleLines)) if (lines.join(" ") !== text.title) fail([`the set lines "${lines.join(" / ")}" are not the heading`]);
 const setLines = (lines: readonly string[]) => lines.map((line) => `<span class="line">${line}</span>`).join("");
 

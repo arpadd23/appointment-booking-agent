@@ -2,6 +2,7 @@
   "name": "booking-agent",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "An AI agent that books home-visit Appointments for a small service company, with rules enforced by the Front desk.",
   "scripts": {
@@ -9,6 +10,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p web/tsconfig.json",
     "records:standin": "tsx scripts/record-standin.ts",
     "check:readme": "tsx scripts/check-readme.ts",
+    "check:history": "tsx scripts/check-history.ts",
     "scenarios:play": "tsx runner/play-command.ts",
     "dev": "vite web",
     "build": "vite build web",

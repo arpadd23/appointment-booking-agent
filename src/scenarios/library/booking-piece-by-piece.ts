@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Tuesday 8 December 2026, 08:30. The Customer gives one piece of information per message: what
 // they need, their name, their address and the day (Friday 11 December, any time).
-export const bookingPieceByPiece: Scenario = {
+export const bookingPieceByPiece: DemoScenario = {
   id: "booking-piece-by-piece",
   title: "Részletek apránként",
   summary:
     "Egy ügyfél csak annyit ír, hogy villanyszerelő kellene, és minden adatot külön üzenetben, csak kérdésre ad meg. Az asszisztens sorban rákérdez, és a végén lefoglalja a pénteki lámpacserét.",
+  en: {
+    title: "Details bit by bit",
+    summary:
+      "A customer only writes that they need an electrician, and gives each detail in a separate message, only when asked. The assistant asks in turn and in the end books the Friday light fitting replacement.",
+  },
   tags: ["booking"],
   now: "2026-12-08T08:30",
   contact: "balint.fodor@example.com",

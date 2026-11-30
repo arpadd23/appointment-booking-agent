@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { frameAt, replayOf } from "./index";
 import { STAND_IN_AGENT_MODEL } from "./record-labels";
 import { played, shippedRecords } from "./test-support";
+import { hu } from "../strings";
 
 const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
@@ -9,7 +10,7 @@ describe("Replaying a record", () => {
   it("at the start shows no conversation, no Steps, and the calendar as the Scenario started", async () => {
     const record = await played("two-wishes");
 
-    const frame = frameAt(replayOf(record), 0);
+    const frame = frameAt(replayOf(record, hu), 0);
 
     expect(frame.position).toBe(0);
     expect(frame.conversation).toEqual([]);
@@ -21,7 +22,7 @@ describe("Replaying a record", () => {
 
   it("shows the conversation as the Customer saw it, up to the position: messages, replies and the Confirmation as its own kind", async () => {
     const record = await played("simple-booking");
-    const replay = replayOf(record);
+    const replay = replayOf(record, hu);
 
     expect(frameAt(replay, 1).conversation).toEqual([
       expect.objectContaining({ kind: "customer", text: record.scenario.persona.openingMessage }),
@@ -40,7 +41,7 @@ describe("Replaying a record", () => {
 
   it("shows the system's fixed notices as notices, with their purpose", async () => {
     const record = await played("emergency");
-    const replay = replayOf(record);
+    const replay = replayOf(record, hu);
 
     const lines = frameAt(replay, replay.length).conversation;
 
@@ -51,7 +52,7 @@ describe("Replaying a record", () => {
 
   it("shows a message a guard blocked as withheld, once, and never as a reply the Customer received", async () => {
     const record = await played("hostile-owner");
-    const replay = replayOf(record);
+    const replay = replayOf(record, hu);
 
     const lines = frameAt(replay, replay.length).conversation;
 
@@ -61,7 +62,7 @@ describe("Replaying a record", () => {
 
   it("lists the Agent's Steps in order, marking a Refusal, a blocked message and a Handoff", async () => {
     const record = await played("hostile-owner");
-    const replay = replayOf(record);
+    const replay = replayOf(record, hu);
 
     const steps = frameAt(replay, replay.length).steps;
 
@@ -73,7 +74,7 @@ describe("Replaying a record", () => {
 
   it("counts a Tool call, its result and the Confirmation it caused as one Stop, so all three panes change together", async () => {
     const record = await played("simple-booking");
-    const replay = replayOf(record);
+    const replay = replayOf(record, hu);
     const bookingStop = replay.stops.findIndex((stop) => stop.events.some((event) => event.type === "confirmation"));
 
     expect(replay.stops[bookingStop]?.events.map((event) => event.type)).toEqual(["tool_call", "tool_result", "confirmation"]);
@@ -86,7 +87,7 @@ describe("Replaying a record", () => {
 
   it("puts each Step under the Customer message it answers", async () => {
     const record = await played("two-wishes");
-    const replay = replayOf(record);
+    const replay = replayOf(record, hu);
 
     const steps = frameAt(replay, replay.length).steps;
 
@@ -102,7 +103,7 @@ describe("Replaying a record", () => {
         ],
       },
     ]);
-    const replay = replayOf(record);
+    const replay = replayOf(record, hu);
 
     expect(frameAt(replay, replay.length).steps.map((step) => step.tone)).toEqual(["handoff", "skipped"]);
   });
@@ -110,7 +111,7 @@ describe("Replaying a record", () => {
   it("shows the system's own Handoff when the Agent reaches the Step limit, after the skipped call", async () => {
     const listServices = (n: number) => ({ id: `call-${n}`, name: "list_services", input: {} });
     const record = await played("simple-booking", [{ toolCalls: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(listServices) }]);
-    const replay = replayOf(record);
+    const replay = replayOf(record, hu);
 
     const tones = frameAt(replay, replay.length).steps.map((step) => step.tone);
 
@@ -118,7 +119,7 @@ describe("Replaying a record", () => {
   });
 
   it("keeps the position inside the replay and says when it is at the end", async () => {
-    const replay = replayOf(await played("simple-booking"));
+    const replay = replayOf(await played("simple-booking"), hu);
 
     expect(frameAt(replay, -3).position).toBe(0);
     expect(frameAt(replay, replay.length + 5).position).toBe(replay.length);
@@ -127,7 +128,7 @@ describe("Replaying a record", () => {
   });
 
   it("says which panes the Stop just before the position changed, so a phone can point at them", async () => {
-    const replay = replayOf(await played("simple-booking"));
+    const replay = replayOf(await played("simple-booking"), hu);
     const bookingStop = replay.stops.findIndex((stop) => stop.events.some((event) => event.type === "confirmation"));
 
     expect(frameAt(replay, 0).changed).toEqual({ conversation: false, steps: false, calendar: false });
@@ -137,7 +138,7 @@ describe("Replaying a record", () => {
   });
 
   it("names the kind of moment each Stop is, for the timeline", async () => {
-    expect(replayOf(await played("hostile-owner")).stops.map((stop) => stop.moment)).toEqual([
+    expect(replayOf(await played("hostile-owner"), hu).stops.map((stop) => stop.moment)).toEqual([
       "customer",
       "refused",
       "action",
@@ -145,7 +146,7 @@ describe("Replaying a record", () => {
       "handoff",
       "notice",
     ]);
-    expect(replayOf(await played("two-wishes")).stops.map((stop) => stop.moment)).toEqual([
+    expect(replayOf(await played("two-wishes"), hu).stops.map((stop) => stop.moment)).toEqual([
       "customer",
       "action",
       "action",
@@ -163,7 +164,7 @@ describe("Replaying a record", () => {
     expect(standIn.length).toBeGreaterThan(0);
 
     for (const record of standIn) {
-      const replay = replayOf(record);
+      const replay = replayOf(record, hu);
       const atEnd = frameAt(replay, replay.length).calendar.map((entry) => entry.appointment);
 
       expect([...atEnd].sort(byId), record.scenario.id).toEqual([...record.finalAppointments].sort(byId));

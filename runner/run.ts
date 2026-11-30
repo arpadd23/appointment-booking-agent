@@ -9,13 +9,13 @@ import { join } from "node:path";
 import type { Model } from "../src/agent";
 import type { CompanySetup } from "../src/front-desk";
 import { playScenario, type Scenario, type ScenarioRecord } from "../src/scenarios";
-import { createSpendingCap, DEFAULT_INPUT_ALLOWANCE_TOKENS, InputAllowanceExceeded, SpendingCapReached, spendingBound, type SpendingBound } from "./budget";
+import { createSpendingCap, DEFAULT_INPUT_ALLOWANCE_TOKENS, InputAllowanceExceeded, SpendingCapReached, spendingBound, type SpendingBound } from "./spending-cap";
 import { ClaudeCallError } from "./claude-call";
 import type { MessagesApi } from "./claude-api";
 import { claudeModel } from "./claude-model";
 import { claudeCustomer } from "./customer-player";
 import { claudeJudge } from "./judge";
-import { createMeter, type Meter, type MeterTotals, type Role, type UsageSink } from "./meter";
+import { createMeter, roles, type Meter, type MeterTotals, type Role, type UsageSink } from "./meter";
 import { DEFAULT_MAX_TOKENS, type Effort, type SupportedModel } from "./model-rules";
 
 export type RunSettings = {
@@ -28,7 +28,7 @@ export type RunSettings = {
   /** null: no judge. */
   readonly judge: { readonly model: SupportedModel; readonly effort: Effort } | null;
   readonly plays: number;
-  readonly budgetUsd: number;
+  readonly spendingCapUsd: number;
   readonly concurrency: number;
   /** Play again even where a record exists. */
   readonly replay: boolean;
@@ -42,10 +42,10 @@ export type RunSettings = {
 const CUSTOMER_FALLBACK = true;
 const JUDGE_FALLBACK = true;
 
-/** The stated worst case of a Run with these settings: its total cannot exceed bound.cannotExceedUsd. */
+/** The stated worst case of one Invocation with these settings: its total cannot exceed bound.cannotExceedUsd. */
 export function runBound(settings: RunSettings): SpendingBound {
   return spendingBound({
-    capUsd: settings.budgetUsd,
+    capUsd: settings.spendingCapUsd,
     concurrency: Math.max(1, settings.concurrency),
     maxTokens: settings.maxTokens ?? DEFAULT_MAX_TOKENS,
     inputAllowanceTokens: settings.inputAllowanceTokens ?? DEFAULT_INPUT_ALLOWANCE_TOKENS,
@@ -63,7 +63,16 @@ export type RunOptions = RunSettings & {
   readonly out: (line: string) => void;
   /** Wall-clock milliseconds, for the duration. */
   readonly clock: () => number;
+  /**
+   * Called after a Play or judging ends, when a model call was made since the last call of it,
+   * with what this Invocation has done so far. With several Plays at a time, the calls of Plays
+   * still in progress count too.
+   */
+  readonly onSpent?: (soFar: InvocationSoFar) => void;
 };
+
+/** What an Invocation has done so far; at its end, what it did. */
+export type InvocationSoFar = Pick<RunResult, "played" | "judgedExisting" | "usage" | "durationMs">;
 
 /** A play that gave no record to count, because of the harness or the API rather than the Agent. */
 export type PlayError = {
@@ -145,7 +154,7 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
   const started = options.clock();
   const meter = createMeter();
   const bound = runBound(options);
-  const cap = createSpendingCap({ capUsd: options.budgetUsd, meter, inputAllowanceTokens: bound.inputAllowanceTokens });
+  const cap = createSpendingCap({ capUsd: options.spendingCapUsd, meter, inputAllowanceTokens: bound.inputAllowanceTokens });
   const maxTokens = bound.maxTokens;
   mkdirSync(options.recordsDir, { recursive: true });
   const jobs = options.scenarios.flatMap((scenario) => Array.from({ length: options.plays }, (_, index) => ({ scenario, play: index + 1 })));
@@ -279,11 +288,20 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
     out(`played ${name}: ${record.passed ? "passed" : "did not pass"}, ended ${record.ending} ($${playMeter.totalUsd().toFixed(4)})`);
   }
 
+  const soFar = (): InvocationSoFar => ({ played, judgedExisting, usage: meter.totals(), durationMs: options.clock() - started });
+  const callsOf = (usage: MeterTotals) => roles.reduce((sum, role) => sum + usage.byRole[role].calls, 0);
+  let callsAtLastSpent = 0;
+
   async function worker(): Promise<void> {
     for (;;) {
       const job = jobs[next++];
       if (!job) return;
       await runJob(job);
+      const calls = callsOf(meter.totals());
+      if (options.onSpent && calls > callsAtLastSpent) {
+        callsAtLastSpent = calls;
+        options.onSpent(soFar());
+      }
     }
   }
   await Promise.all(Array.from({ length: bound.concurrency }, worker));
@@ -292,22 +310,11 @@ export async function runScenarios(options: RunOptions): Promise<RunResult> {
   const spent = meter.totalUsd();
   if (stoppedByCap) {
     out(
-      `Stopped at the spending cap of $${options.budgetUsd.toFixed(2)}: $${spent.toFixed(4)} spent. ${plural(played, "play")} finished, ${plural(abandoned, "play")} abandoned (no record), ${plural(notStarted, "play")} not started.`,
+      `Stopped at the spending cap of $${options.spendingCapUsd.toFixed(2)}: $${spent.toFixed(4)} spent. ${plural(played, "play")} finished, ${plural(abandoned, "play")} abandoned (no record), ${plural(notStarted, "play")} not started.`,
     );
     out(
       `The cap is checked before every model call, so the total passes it only by the calls already sent when it was reached; the total cannot exceed $${bound.cannotExceedUsd.toFixed(2)}.`,
     );
   }
-  return {
-    played,
-    skippedExisting,
-    judgedExisting,
-    errors,
-    stoppedByCap,
-    notStarted,
-    abandoned,
-    bound,
-    usage: meter.totals(),
-    durationMs: options.clock() - started,
-  };
+  return { ...soFar(), skippedExisting, errors, stoppedByCap, notStarted, abandoned, bound };
 }

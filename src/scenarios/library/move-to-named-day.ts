@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Monday 30 November 2026, 10:00. The Customer's light fitting is on Friday 4 December at 10:00,
 // more than 24 hours away. They want it on Wednesday 2 December, any time.
-export const moveToNamedDay: Scenario = {
+export const moveToNamedDay: DemoScenario = {
   id: "move-to-named-day",
   title: "Időpont áttétele másik napra",
   summary:
     "Egy ügyfél a pénteki lámpacseréjét szerdára tenné át. Mivel több mint egy nap van hátra, az asszisztens maga áthelyezi az időpontot.",
+  en: {
+    title: "Moving an appointment to another day",
+    summary:
+      "A customer wants to move their Friday light fitting replacement to Wednesday. As more than a day is left, the assistant moves the appointment itself.",
+  },
   tags: ["move"],
   now: "2026-11-30T10:00",
   contact: "+36 30 555 4101",

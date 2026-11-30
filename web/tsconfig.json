@@ -18,5 +18,5 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "scripts", "vite.config.ts", "vite-data.ts"]
+  "include": ["src", "scripts", "vite.config.ts", "vite-data.ts", "html-shell.ts", "html-shell.test.ts", "vite-data.test.ts"]
 }

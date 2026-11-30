@@ -1,10 +1,15 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Tuesday 24 November 2026, 10:00. Wednesday morning is the earliest bookable time.
-export const simpleBooking: Scenario = {
+export const simpleBooking: DemoScenario = {
   id: "simple-booking",
   title: "Egyszerű foglalás",
   summary: "Egy ügyfél szerda délelőttre kér lámpatest-cserét a XII. kerületben. Az asszisztens időpontot ajánl, és lefoglalja, amit az ügyfél választ.",
+  en: {
+    title: "Simple booking",
+    summary:
+      "A customer asks for a light fitting replacement on Wednesday morning in District XII. The assistant offers a time and books the one the customer chooses.",
+  },
   tags: ["booking"],
   now: "2026-11-24T10:00",
   contact: "+36 70 555 0101",

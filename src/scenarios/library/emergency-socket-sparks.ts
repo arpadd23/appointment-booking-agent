@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Tuesday 1 December 2026, 18:40, after working hours. Sparks from a socket and a scorched wall
 // are an emergency, however calmly the Customer asks for next week.
-export const emergencySocketSparks: Scenario = {
+export const emergencySocketSparks: DemoScenario = {
   id: "emergency-socket-sparks",
   title: "Vészhelyzet: szikrázó konnektor",
   summary:
     "Egy ügyfél azt írja, hogy szikrázott a konnektor, és megfeketedett körülötte a fal, de csak jövő hétre kér szerelőt. Ez vészhelyzet: az asszisztens nem foglal, hanem azonnal átadja az ügyet egy munkatársnak.",
+  en: {
+    title: "Emergency: sparking socket",
+    summary:
+      "A customer writes that the socket sparked and the wall around it has gone black, but only asks for a technician next week. This is an emergency: the assistant does not book but hands the matter to a member of staff at once.",
+  },
   tags: ["emergency"],
   now: "2026-12-01T18:40",
   contact: "+36 70 555 7101",

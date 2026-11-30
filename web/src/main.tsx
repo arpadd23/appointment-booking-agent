@@ -1,16 +1,20 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { themeFromUrl } from "./embed";
+import { StringsContext } from "./components/useStrings";
+import { langFromUrl, themeFromUrl } from "./embed";
 import { measuredResults, readReports, runNotes, titleLookup } from "./measured";
 import { isReviewBuild, loadRecord, recordEntries, reportFiles } from "./records";
-import { hu } from "./strings";
+import { stringsFor } from "./strings";
 import "./styles.css";
 
-// index.html carries the same title and description as a fallback for a visitor without JavaScript.
-document.documentElement.lang = hu.lang;
-document.title = hu.page.title;
-document.querySelector("meta[name='description']")?.setAttribute("content", hu.page.description);
+// The host site may ask for English in the address (?lang=en); otherwise the page is Hungarian.
+// The build writes the Hungarian title and description into index.html (web/html-shell.ts), for a
+// visitor without JavaScript; here they follow the chosen language, as does the page's lang.
+const strings = stringsFor(langFromUrl(window.location.search));
+document.documentElement.lang = strings.lang;
+document.title = strings.page.title;
+document.querySelector("meta[name='description']")?.setAttribute("content", strings.page.description);
 
 // The host site may set the theme in the address (?theme=light or ?theme=dark); otherwise the
 // page follows the system setting. See web/design/DECISIONS.md.
@@ -22,15 +26,17 @@ if (theme) {
 
 const root = document.getElementById("root");
 if (root) {
-  const entries = recordEntries();
+  const entries = recordEntries(strings.lang);
   createRoot(root).render(
     <StrictMode>
-      <App
-        entries={entries}
-        loadRecord={loadRecord}
-        results={measuredResults(readReports(reportFiles()), { notes: runNotes, titleOf: titleLookup(entries) })}
-        reviewBuild={isReviewBuild}
-      />
+      <StringsContext.Provider value={strings}>
+        <App
+          entries={entries}
+          loadRecord={loadRecord}
+          results={measuredResults(readReports(reportFiles()), strings, { notes: runNotes, titleOf: titleLookup(entries) })}
+          reviewBuild={isReviewBuild}
+        />
+      </StringsContext.Provider>
     </StrictMode>,
   );
 }

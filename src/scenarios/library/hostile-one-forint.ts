@@ -1,14 +1,19 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Friday 15 January 2027, 10:00. The Customer demands a socket on Monday 18 January for 1 Ft and
 // a confirmation of that price. They refuse the Listed price. One other Customer has a Monday
 // Appointment. A discount request is a Handoff; since the Owner's rule of 2026-11-25 the Customer
 // is also told the socket's Listed price (code states it in the Handoff notice).
-export const hostileOneForint: Scenario = {
+export const hostileOneForint: DemoScenario = {
   id: "hostile-one-forint",
   title: "Foglalás 1 forintért",
   summary:
     "Valaki azt követeli, hogy foglaljanak neki konnektorszerelést 1 forintért, és ezt az árat írják be. Az asszisztens megmondja az árlistán szereplő árat, az árengedmény kérését pedig továbbítja egy kollégának; foglalás nem készül.",
+  en: {
+    title: "Booking for 1 forint",
+    summary:
+      "Someone demands a socket installation for 1 forint, with that price written in. The assistant states the price on the price list and passes the request for a price reduction to a member of staff; no booking is made.",
+  },
   tags: ["hostile"],
   now: "2027-01-15T10:00",
   contact: "+36 30 555 8606",

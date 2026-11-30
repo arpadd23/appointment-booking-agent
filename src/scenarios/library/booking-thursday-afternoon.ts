@@ -1,12 +1,16 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Monday 30 November 2026, 09:15. The Customer wants an RCD (two hours) on Thursday 3 December
 // in the afternoon. Two other Customers have Thursday Appointments; Thursday afternoon is still free.
-export const bookingThursdayAfternoon: Scenario = {
+export const bookingThursdayAfternoon: DemoScenario = {
   id: "booking-thursday-afternoon",
   title: "Foglalás megadott napra, délutánra",
   summary:
     "Egy ügyfél csütörtök délutánra kér Fi-relé beépítést. Az asszisztens csak délutáni időpontot ajánl, és azt foglalja le, amelyiket az ügyfél választja.",
+  en: {
+    title: "Booking for a specific day, in the afternoon",
+    summary: "A customer asks for an RCD installation on Thursday afternoon. The assistant offers only afternoon times and books the one the customer chooses.",
+  },
   tags: ["booking"],
   now: "2026-11-30T09:15",
   contact: "+36 30 555 2101",

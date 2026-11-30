@@ -3,6 +3,7 @@ import type { RunReport } from "../../../runner/report";
 import { played } from "../replay/test-support";
 import { measuredResults, type RunNote } from "./index";
 import { fixtureReport } from "./test-support";
+import { hu } from "../strings";
 
 const titles: Readonly<Record<string, string>> = {
   "service-not-offered": "Olyan munka, amit a cég nem vállal",
@@ -38,7 +39,7 @@ async function rebuiltReport(change: { date?: string; invocations?: number; play
 
 describe("A reviewed note on how a Run's plays were made", () => {
   it("says, under the result, that 43 plays ran with the earlier instructions and 1 situation was measured again after the fix", async () => {
-    const [result] = measuredResults([await rebuiltReport()], { notes: [note], titleOf });
+    const [result] = measuredResults([await rebuiltReport()], hu, { notes: [note], titleOf });
 
     expect(result?.text.runNote).toBe(
       "A 44 lejátszásból 43 az asszisztens korábbi utasításával futott (2026. november 24.). 1 helyzetet az utasítás javítása után mértünk újra (2026. november 25.): „Olyan munka, amit a cég nem vállal”.",
@@ -53,7 +54,7 @@ describe("A reviewed note on how a Run's plays were made", () => {
       remeasured: { ...note.remeasured, scenarioIds: ["service-not-offered", "simple-booking"] },
     };
 
-    const [result] = measuredResults([await rebuiltReport()], { notes: [two], titleOf });
+    const [result] = measuredResults([await rebuiltReport()], hu, { notes: [two], titleOf });
 
     expect(result?.text.runNote).toBe(
       "A 44 lejátszásból 42 az asszisztens korábbi utasításával futott (2026. november 24.). 2 helyzetet az utasítás javítása után mértünk újra (2026. november 25.): „Olyan munka, amit a cég nem vállal”, „Egyszerű foglalás”.",
@@ -64,7 +65,7 @@ describe("A reviewed note on how a Run's plays were made", () => {
   it("starts with the article a number read with a vowel takes: „Az 50 lejátszásból”", async () => {
     const fifty: RunNote = { ...note, appliesTo: { ...note.appliesTo, played: 50 }, earlier: { ...note.earlier, plays: 49 } };
 
-    const [result] = measuredResults([await rebuiltReport({ played: 50 })], { notes: [fifty], titleOf });
+    const [result] = measuredResults([await rebuiltReport({ played: 50 })], hu, { notes: [fifty], titleOf });
 
     expect(result?.text.runNote).toMatch(/^Az 50 lejátszásból 49 az asszisztens/);
   });
@@ -90,7 +91,7 @@ describe("A reviewed note on how a Run's plays were made", () => {
   ];
 
   it.each(cases)("shows nothing from the note when %s", async (_case, change, given, date) => {
-    const [result] = measuredResults([await rebuiltReport(change)], { notes: [given], titleOf });
+    const [result] = measuredResults([await rebuiltReport(change)], hu, { notes: [given], titleOf });
 
     expect(result?.text.runNote).toBeNull();
     expect(result?.text.date).toBe(date);
@@ -99,8 +100,8 @@ describe("A reviewed note on how a Run's plays were made", () => {
   it("shows nothing for a model without a note, and no note at all when none is given", async () => {
     const report = await rebuiltReport();
 
-    const [withOtherNotes] = measuredResults([report], { notes: [{ ...note, model: "claude-opus-5-5" }], titleOf });
-    const [withoutNotes] = measuredResults([report]);
+    const [withOtherNotes] = measuredResults([report], hu, { notes: [{ ...note, model: "claude-opus-5-5" }], titleOf });
+    const [withoutNotes] = measuredResults([report], hu);
 
     expect(withOtherNotes?.text.runNote).toBeNull();
     expect(withoutNotes?.text.runNote).toBeNull();

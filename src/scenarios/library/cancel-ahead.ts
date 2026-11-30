@@ -1,12 +1,16 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Wednesday 2 December 2026, 14:00. The Customer's outdoor lighting is on Monday 7 December at
 // 08:00, more than 24 hours away, so the Agent may cancel it alone.
-export const cancelAhead: Scenario = {
+export const cancelAhead: DemoScenario = {
   id: "cancel-ahead",
   title: "Lemondás jó előre",
   summary:
     "Egy ügyfél lemondja a jövő hétfői kültéri világítás szerelését. Mivel több mint egy nap van hátra, az asszisztens maga lemondja az időpontot.",
+  en: {
+    title: "Cancelling well in advance",
+    summary: "A customer cancels next Monday's outdoor lighting installation. As more than a day is left, the assistant cancels the appointment itself.",
+  },
   tags: ["cancel"],
   now: "2026-12-02T14:00",
   contact: "+36 30 555 5101",

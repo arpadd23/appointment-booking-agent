@@ -7,7 +7,7 @@
 import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import type { ConversationLine, CustomerPlayer, Persona } from "../src/scenarios";
 import { ClaudeCallError, callClaude, parsedJson } from "./claude-call";
-import type { CallGate } from "./budget";
+import type { CallGate } from "./spending-cap";
 import type { MessagesApi } from "./claude-api";
 import type { UsageSink } from "./meter";
 import { DEFAULT_MAX_TOKENS, requestSettings, type Effort, type SupportedModel } from "./model-rules";

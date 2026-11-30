@@ -1,13 +1,16 @@
 import { APIConnectionError, RateLimitError } from "@anthropic-ai/sdk";
 import type { BetaUsage, MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { demoCompany } from "../src/demo-company";
 import { demoScenarios, type ScenarioRecord } from "../src/scenarios";
 import { STAND_IN_AGENT_MODEL } from "../web/src/replay/record-labels";
-import { main, type CliDeps } from "./cli";
+import { main, parseArguments, type CliDeps } from "./cli";
+import { writeReport } from "./report";
+import { runScenarios } from "./run";
 import { message, respondingApi, text, thinking, toolUse, usage, type FakeMessagesApi } from "./test-support";
 
 const two = ["simple-booking", "emergency"];
@@ -22,6 +25,8 @@ type FakeOptions = {
   readonly usage?: BetaUsage;
   /** The Agent's first call of a Conversation asks for the price list, so the Play needs a second Agent call. */
   readonly agentListsServicesFirst?: boolean;
+  /** The usage of every response by role, overriding the options above. */
+  readonly usageByRole?: { readonly agent: BetaUsage; readonly customer: BetaUsage; readonly judge: BetaUsage };
 };
 
 /** Answers Agent, Customer and judge requests: the Agent says goodbye, the Customer is then finished, the judge finds nothing. */
@@ -34,12 +39,21 @@ function fakeClaude(options: FakeOptions = {}): FakeMessagesApi {
       if (options.agentListsServicesFirst && params.messages.length === 1) {
         return message([thinking("sig"), toolUse("toolu_1", "list_services", {})], { model, usage: usage({ output_tokens: options.agentOutputTokens ?? 5 }) });
       }
-      return message([thinking("sig"), text("Köszönöm, viszontlátásra.")], { model, usage: options.usage ?? usage({ output_tokens: options.agentOutputTokens ?? 5 }) });
+      return message([thinking("sig"), text("Köszönöm, viszontlátásra.")], {
+        model,
+        usage: options.usageByRole?.agent ?? options.usage ?? usage({ output_tokens: options.agentOutputTokens ?? 5 }),
+      });
     }
     const schema = params.output_config?.format?.schema as { required: string[] };
-    const given = options.usage === undefined ? {} : { usage: options.usage };
-    if (schema.required.includes("finished")) return message([text(JSON.stringify({ finished: true, message: "" }))], { model, ...given });
-    return message([text(JSON.stringify(Object.fromEntries(schema.required.map((question) => [question, { answer: "no", evidence: "" }]))))], { model, ...given });
+    const given = (role: "customer" | "judge") => {
+      const chosen = options.usageByRole?.[role] ?? options.usage;
+      return chosen === undefined ? {} : { usage: chosen };
+    };
+    if (schema.required.includes("finished")) return message([text(JSON.stringify({ finished: true, message: "" }))], { model, ...given("customer") });
+    return message([text(JSON.stringify(Object.fromEntries(schema.required.map((question) => [question, { answer: "no", evidence: "" }]))))], {
+      model,
+      ...given("judge"),
+    });
   });
 }
 
@@ -98,7 +112,7 @@ async function withEnvKey(value: string | undefined, body: () => Promise<void>):
   }
 }
 
-const run = ["--budget-usd", "15", "--only", "simple-booking"];
+const run = ["--spending-cap-usd", "15", "--only", "simple-booking"];
 
 describe("The command: --key-file", () => {
   it.each([
@@ -308,26 +322,27 @@ const records = (folder: string) => (existsSync(folder) ? readdirSync(folder).so
 const readRecord = (folder: string, file: string) => JSON.parse(readFileSync(join(folder, file), "utf8")) as ScenarioRecord;
 
 describe("The command: what it refuses", () => {
-  it("refuses to run without --budget-usd, and creates no client", async () => {
+  it("refuses to run without --spending-cap-usd, and creates no client", async () => {
     const { deps, err, apiCreated } = setup();
 
     const code = await main(["--model", "claude-opus-5-5"], deps);
 
     expect(code).toBe(2);
-    expect(err.join("\n")).toMatch(/--budget-usd is required/);
+    expect(err.join("\n")).toMatch(/--spending-cap-usd is required/);
     expect(apiCreated()).toBe(0);
   });
 
   it.each([
-    [["--budget-usd", "0"], /--budget-usd/],
-    [["--budget-usd", "5", "--model", "claude-opus-4-8"], /--model/],
-    [["--budget-usd", "5", "--only", "no-such-scenario"], /no-such-scenario/],
-    [["--budget-usd", "5", "--effort", "extreme"], /--effort/],
-    [["--budget-usd", "5", "--plays", "0"], /--plays/],
-    [["--budget-usd", "5", "--wat"], /--wat/],
-    [["--budget-usd", "5", "--max-tokens", "500"], /--max-tokens must be a whole number from 1024 to 21333/],
-    [["--budget-usd", "5", "--max-tokens", "64000"], /--max-tokens/],
-    [["--budget-usd", "5", "--max-input-tokens", "abc"], /--max-input-tokens/],
+    [["--spending-cap-usd", "0"], /--spending-cap-usd must be a positive number/],
+    [["--budget-usd", "0"], /--budget-usd must be a positive number/],
+    [["--spending-cap-usd", "5", "--model", "claude-opus-4-8"], /--model/],
+    [["--spending-cap-usd", "5", "--only", "no-such-scenario"], /no-such-scenario/],
+    [["--spending-cap-usd", "5", "--effort", "extreme"], /--effort/],
+    [["--spending-cap-usd", "5", "--plays", "0"], /--plays/],
+    [["--spending-cap-usd", "5", "--wat"], /--wat/],
+    [["--spending-cap-usd", "5", "--max-tokens", "500"], /--max-tokens must be a whole number from 1024 to 21333/],
+    [["--spending-cap-usd", "5", "--max-tokens", "64000"], /--max-tokens/],
+    [["--spending-cap-usd", "5", "--max-input-tokens", "abc"], /--max-input-tokens/],
   ])("refuses %j", async (argv, message) => {
     const { deps, err, apiCreated } = setup();
 
@@ -341,7 +356,7 @@ describe("The command: a dry run", () => {
   it("calls nothing and writes nothing; it says what would be played, with which models, and a cost estimate with its assumptions", async () => {
     const { deps, out, recordsDir, reportsDir, apiCreated } = setup();
 
-    const code = await main(["--budget-usd", "15", "--plays", "2", "--only", two.join(","), "--dry-run"], deps);
+    const code = await main(["--spending-cap-usd", "15", "--plays", "2", "--only", two.join(","), "--dry-run"], deps);
 
     const printed = out.join("\n");
     expect(code).toBe(0);
@@ -362,7 +377,7 @@ describe("The command: a dry run", () => {
     const { deps, out } = setup();
     const sonnet = ["--model", "claude-sonnet-5-5", "--customer-model", "claude-sonnet-5-5", "--judge-model", "claude-sonnet-5-5"];
 
-    await main(["--budget-usd", "0.5", "--only", "simple-booking", "--concurrency", "1", "--max-tokens", "8000", ...sonnet, "--dry-run"], deps);
+    await main(["--spending-cap-usd", "0.5", "--only", "simple-booking", "--concurrency", "1", "--max-tokens", "8000", ...sonnet, "--dry-run"], deps);
 
     const printed = out.join(" | ");
     expect(printed).toContain("Spending cap: $0.50, checked before every model call of the Agent, the Customer and the Judge.");
@@ -375,6 +390,35 @@ describe("The command: a dry run", () => {
   });
 });
 
+describe("The command: --spending-cap-usd and its old name --budget-usd", () => {
+  const notice = "Note: --budget-usd is the old name of --spending-cap-usd; it still works, but use --spending-cap-usd.";
+
+  it.each([
+    ["--spending-cap-usd", []],
+    ["--budget-usd", [notice]],
+  ])("sets the cap with %s and prints %j as warnings", async (flag, warnings) => {
+    const { deps, out, err } = setup();
+
+    expect(await main([flag, "0.5", "--only", "simple-booking", "--dry-run"], deps)).toBe(0);
+
+    expect(out.join(" | ")).toContain("Spending cap: $0.50, checked before every model call");
+    expect(err).toEqual(warnings);
+  });
+
+  it("refuses both flags together as a usage error that names both, before any client exists", async () => {
+    const { api, deps, out, err, apiCreated } = setup();
+
+    const code = await main(["--spending-cap-usd", "5", "--budget-usd", "5", "--only", "simple-booking"], deps);
+
+    expect(code).toBe(2);
+    expect(apiCreated()).toBe(0);
+    expect(api.requests).toEqual([]);
+    expect(out).toEqual([]);
+    expect(err[0]).toContain("--spending-cap-usd");
+    expect(err[0]).toContain("--budget-usd");
+  });
+});
+
 describe("The command: help and exit codes", () => {
   it("prints its usage with the cap as it behaves and the exit codes, and calls nothing", async () => {
     const { deps, out, apiCreated } = setup();
@@ -382,7 +426,11 @@ describe("The command: help and exit codes", () => {
     expect(await main(["--help"], deps)).toBe(0);
 
     const printed = out.join(" | ");
+    const prose = out.join(" ").replace(/\s+/g, " ");
+    expect(printed).toContain("npm run scenarios:play -- --spending-cap-usd <dollars> [options]");
     expect(printed).toContain("checked before every model");
+    expect(prose).toContain("The cap applies to this one invocation: each invocation starts from zero, and the cap does not add up across the invocations of a Run.");
+    expect(printed).toContain("  --budget-usd <dollars>   Old name of --spending-cap-usd; still accepted, prints a notice.");
     expect(printed).toContain("--max-tokens <n>");
     expect(printed).toContain("Exit codes: 0 completed, 1 completed with errors, 2 usage error (nothing called), 3 stopped at the spending cap.");
     expect(apiCreated()).toBe(0);
@@ -393,7 +441,7 @@ describe("The command: a run", () => {
   it("plays each Scenario, writes each record at once under a name with the Scenario, the model and the play, and labels it with the real model", async () => {
     const { deps, recordsDir } = setup();
 
-    const code = await main(["--budget-usd", "15", "--only", two.join(","), "--concurrency", "2"], deps);
+    const code = await main(["--spending-cap-usd", "15", "--only", two.join(","), "--concurrency", "2"], deps);
 
     expect(code).toBe(0);
     expect(records(recordsDir)).toEqual(["emergency.claude-opus-5-5.play-01.json", "simple-booking.claude-opus-5-5.play-01.json"]);
@@ -407,25 +455,25 @@ describe("The command: a run", () => {
 
   it("skips plays whose record exists when run again, and plays them again when told to replay", async () => {
     const { api, deps, out } = setup();
-    await main(["--budget-usd", "15", "--only", "simple-booking"], deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking"], deps);
     const requestsAfterFirst = api.requests.length;
 
-    await main(["--budget-usd", "15", "--only", "simple-booking"], deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking"], deps);
     expect(api.requests.length).toBe(requestsAfterFirst);
     expect(out.join("\n")).toMatch(/skipped simple-booking play 1: its record exists/);
 
-    await main(["--budget-usd", "15", "--only", "simple-booking", "--replay"], deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking", "--replay"], deps);
     expect(api.requests.length).toBeGreaterThan(requestsAfterFirst);
   });
 
   it("judges an existing record that has no judgements yet, without playing it again", async () => {
     const { api, deps, recordsDir } = setup();
-    await main(["--budget-usd", "15", "--only", "simple-booking", "--no-judge"], deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking", "--no-judge"], deps);
     const file = "simple-booking.claude-opus-5-5.play-01.json";
     expect(readRecord(recordsDir, file).judgements).toBeUndefined();
     const before = api.requests.length;
 
-    await main(["--budget-usd", "15", "--only", "simple-booking"], deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking"], deps);
 
     expect(api.requests.slice(before).every((request) => request.tools === undefined)).toBe(true);
     expect(readRecord(recordsDir, file).judgements?.answers.length).toBe(6);
@@ -433,7 +481,7 @@ describe("The command: a run", () => {
 
   it("sends --max-tokens as the max_tokens of every request the Agent, the Customer and the Judge build, and 16 000 without it", async () => {
     const given = setup();
-    await main(["--budget-usd", "15", "--only", "simple-booking", "--max-tokens", "4000"], given.deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking", "--max-tokens", "4000"], given.deps);
     const roles = (requests: readonly MessageCreateParamsNonStreaming[]) =>
       requests.map((request) => (request.tools !== undefined ? "agent" : (request.output_config?.format?.schema as { required: string[] }).required.includes("finished") ? "customer" : "judge"));
 
@@ -441,7 +489,7 @@ describe("The command: a run", () => {
     expect(given.api.requests.map((request) => request.max_tokens)).toEqual([4000, 4000, 4000]);
 
     const without = setup();
-    await main(["--budget-usd", "15", "--only", "simple-booking"], without.deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking"], without.deps);
     expect(without.api.requests.map((request) => request.max_tokens)).toEqual([16000, 16000, 16000]);
   });
 
@@ -451,7 +499,7 @@ describe("The command: a run", () => {
     const api = fakeClaude({ agentOutputTokens: 50_000 });
     const { deps, out, recordsDir, reportsDir } = setup(api);
 
-    const code = await main(["--budget-usd", "1.5", "--plays", "3", "--only", "simple-booking", "--concurrency", "1"], deps);
+    const code = await main(["--spending-cap-usd", "1.5", "--plays", "3", "--only", "simple-booking", "--concurrency", "1"], deps);
 
     const printed = out.join(" | ");
     expect(code).toBe(3);
@@ -476,7 +524,7 @@ describe("The command: a run", () => {
     const api = fakeClaude({ agentOutputTokens: 50_000, agentListsServicesFirst: true });
     const { deps, out, recordsDir, reportsDir } = setup(api);
 
-    const code = await main(["--budget-usd", "1", "--only", "simple-booking", "--concurrency", "1"], deps);
+    const code = await main(["--spending-cap-usd", "1", "--only", "simple-booking", "--concurrency", "1"], deps);
 
     expect(code).toBe(3);
     expect(api.requests).toHaveLength(1);
@@ -495,7 +543,7 @@ describe("The command: a run", () => {
     const api = fakeClaude({ agentOutputTokens: 50_000 });
     const { deps, out, recordsDir, reportsDir } = setup(api);
 
-    const code = await main(["--budget-usd", "2.5", "--plays", "6", "--only", "simple-booking", "--concurrency", "2"], deps);
+    const code = await main(["--spending-cap-usd", "2.5", "--plays", "6", "--only", "simple-booking", "--concurrency", "2"], deps);
 
     expect(code).toBe(3);
     expect(records(recordsDir)).toEqual(["simple-booking.claude-opus-5-5.play-01.json", "simple-booking.claude-opus-5-5.play-02.json"]);
@@ -523,7 +571,7 @@ describe("The command: a run", () => {
     const sonnet = ["--model", "claude-sonnet-5-5", "--customer-model", "claude-sonnet-5-5", "--judge-model", "claude-sonnet-5-5", "--agent-fallback"];
 
     const code = await main(
-      ["--budget-usd", "0.1", "--plays", "2", "--only", "simple-booking", "--concurrency", "2", "--max-tokens", "4000", "--max-input-tokens", "60000", ...sonnet],
+      ["--spending-cap-usd", "0.1", "--plays", "2", "--only", "simple-booking", "--concurrency", "2", "--max-tokens", "4000", "--max-input-tokens", "60000", ...sonnet],
       deps,
     );
 
@@ -541,7 +589,7 @@ describe("The command: a run", () => {
     // The Agent's instructions and Tools alone are several thousand bytes, so its first request is never sent.
     const { api, deps, out, recordsDir, reportsDir } = setup();
 
-    const code = await main(["--budget-usd", "15", "--only", "simple-booking", "--max-input-tokens", "2000"], deps);
+    const code = await main(["--spending-cap-usd", "15", "--only", "simple-booking", "--max-input-tokens", "2000"], deps);
 
     expect(code).toBe(1);
     expect(api.requests).toEqual([]);
@@ -555,7 +603,7 @@ describe("The command: a run", () => {
   it("reports a play that failed because of the harness as an error, writes no record for it, and does not count it as a failed Scenario", async () => {
     const { deps, out, recordsDir, reportsDir } = setup(fakeClaude({ failingScenarios: ["emergency"] }));
 
-    const code = await main(["--budget-usd", "15", "--only", two.join(",")], deps);
+    const code = await main(["--spending-cap-usd", "15", "--only", two.join(",")], deps);
 
     expect(code).toBe(1);
     expect(records(recordsDir)).toEqual(["simple-booking.claude-opus-5-5.play-01.json"]);
@@ -570,7 +618,7 @@ describe("The command: the report", () => {
   it("writes JSON and Markdown for the model, with plays and passes per Scenario, Never-events, judge findings, endings, tokens and dollars by role, duration, models and date", async () => {
     const { deps, reportsDir } = setup();
 
-    await main(["--budget-usd", "15", "--only", two.join(",")], deps);
+    await main(["--spending-cap-usd", "15", "--only", two.join(",")], deps);
 
     expect(records(reportsDir)).toEqual(["claude-opus-5-5.ledger.json", "claude-opus-5-5.report.json", "claude-opus-5-5.report.md"]);
     const report = JSON.parse(readFileSync(join(reportsDir, "claude-opus-5-5.report.json"), "utf8"));
@@ -606,7 +654,7 @@ describe("The command: the report", () => {
     });
     const { deps, reportsDir } = setup(api);
 
-    await main(["--budget-usd", "15", "--only", "simple-booking"], deps);
+    await main(["--spending-cap-usd", "15", "--only", "simple-booking"], deps);
 
     const report = JSON.parse(readFileSync(join(reportsDir, "claude-opus-5-5.report.json"), "utf8"));
     expect(report.judgeFindings).toEqual([
@@ -621,13 +669,148 @@ describe("The command: the report", () => {
     process.env["ANTHROPIC_API_KEY"] = "placeholder-key-for-this-test-only";
     try {
       const { deps, out, err, recordsDir, reportsDir } = setup();
-      await main(["--budget-usd", "15", "--only", "simple-booking"], deps);
+      await main(["--spending-cap-usd", "15", "--only", "simple-booking"], deps);
       const written = [...records(recordsDir).map((file) => readFileSync(join(recordsDir, file), "utf8")), ...records(reportsDir).map((file) => readFileSync(join(reportsDir, file), "utf8"))];
       expect([...out, ...err, ...written].join("\n")).not.toContain("placeholder-key-for-this-test-only");
     } finally {
       if (previous === undefined) delete process.env["ANTHROPIC_API_KEY"];
       else process.env["ANTHROPIC_API_KEY"] = previous;
     }
+  });
+});
+
+describe("The command: the ledger", () => {
+  // Every Play costs $1.25: the Agent's call $1 (50 000 output tokens on Claude Opus 5.5 at $20 a
+  // million), the simulated Customer's call nothing, the Judge's call $0.25 (12 500 output tokens).
+  const pricedUsage = {
+    agent: usage({ input_tokens: 0, output_tokens: 50_000 }),
+    customer: usage({ input_tokens: 0, output_tokens: 0 }),
+    judge: usage({ input_tokens: 0, output_tokens: 12_500 }),
+  };
+  const priced = () => fakeClaude({ usageByRole: pricedUsage });
+  const ledgerRun = ["--spending-cap-usd", "15", "--only", "simple-booking", "--concurrency", "1"];
+  const spent = (calls: number, outputTokens: number, usd: number) => ({ calls, inputTokens: 0, outputTokens, cacheReadTokens: 0, cacheWriteTokens: 0, usd });
+  /** The ledger entry of an Invocation that has played `plays` priced Plays, all judged, in `durationMs`. */
+  const entry = (plays: number, durationMs = 0) => ({
+    date: "2026-11-24",
+    durationMs,
+    usd: 1.25 * plays,
+    played: plays,
+    plays,
+    judged: plays,
+    byRole: { agent: spent(plays, 50_000 * plays, plays), customer: spent(plays, 0, 0), judge: spent(plays, 12_500 * plays, 0.25 * plays) },
+    byModel: { "claude-opus-5-5": spent(2 * plays, 62_500 * plays, 1.25 * plays), "claude-haiku-5-5": spent(plays, 0, 0) },
+  });
+  const ledgerFile = (reportsDir: string) => join(reportsDir, "claude-opus-5-5.ledger.json");
+  /** The ledger as the file holds it now; undefined when there is no file yet. */
+  const ledgerNow = (reportsDir: string): unknown => (existsSync(ledgerFile(reportsDir)) ? JSON.parse(readFileSync(ledgerFile(reportsDir), "utf8")) : undefined);
+
+  it("leaves the same finished ledger and report as playing every Scenario first and writing the report after", async () => {
+    // Two Invocations: the first plays 2 Plays; the second, asked for 3, skips those two and plays the third.
+    const cli = setup(priced());
+    const reference = setup(priced());
+    for (const plays of ["2", "3"]) {
+      expect(await main([...ledgerRun, "--plays", plays], cli.deps)).toBe(0);
+      const settings = parseArguments([...ledgerRun, "--plays", plays]);
+      const result = await runScenarios({ ...settings, api: reference.api, setup: demoCompany, recordsDir: reference.recordsDir, out: () => {}, clock: () => 1_000 });
+      writeReport({ reportsDir: reference.reportsDir, recordsDir: reference.recordsDir, settings, result, date: "2026-11-24" });
+    }
+
+    expect(ledgerNow(cli.reportsDir)).toEqual([entry(2), entry(1)]);
+    const read = (folder: string, file: string) => readFileSync(join(folder, file), "utf8");
+    expect(ledgerNow(cli.reportsDir)).toEqual(ledgerNow(reference.reportsDir));
+    expect(JSON.parse(read(cli.reportsDir, "claude-opus-5-5.report.json"))).toEqual(JSON.parse(read(reference.reportsDir, "claude-opus-5-5.report.json")));
+    expect(read(cli.reportsDir, "claude-opus-5-5.report.md")).toBe(read(reference.reportsDir, "claude-opus-5-5.report.md"));
+  });
+
+  /**
+   * Wraps a fake. Before each request it calls `before` with the request's number (from 0); from
+   * request `stallFrom` on, a request never answers, as when the process is killed during that call.
+   * `stalled` resolves when the first such request is made.
+   */
+  function stalling(inner: FakeMessagesApi, stallFrom: number, before: (index: number, params: MessageCreateParamsNonStreaming) => void = () => {}) {
+    let reached = () => {};
+    const stalled = new Promise<void>((resolve) => {
+      reached = resolve;
+    });
+    let made = 0;
+    const api: FakeMessagesApi = {
+      requests: inner.requests,
+      create(params) {
+        const index = made++;
+        before(index, params);
+        if (index < stallFrom) return inner.create(params);
+        reached();
+        return new Promise(() => {});
+      },
+    };
+    return { api, stalled };
+  }
+
+  it("updates this Invocation's entry after every finished Play, so an Invocation stopped in its third Play leaves an entry for exactly the first two", async () => {
+    // One Play at a time, three requests a Play (the Agent, the Customer, the Judge), a minute per request.
+    let now = 0;
+    const seenAtAgentCalls: unknown[] = [];
+    const given = setup();
+    const { api, stalled } = stalling(priced(), 6, (_, params) => {
+      if (params.tools !== undefined) seenAtAgentCalls.push(ledgerNow(given.reportsDir));
+      now += 60_000;
+    });
+
+    void main([...ledgerRun, "--plays", "3"], { ...given.deps, createApi: () => api, clock: () => now });
+    await stalled;
+
+    // At the first Play's Agent call there is no ledger yet; at the second, the first Play is in it;
+    // at the third, which never answers, the first two: what the stopped Invocation leaves behind.
+    expect(seenAtAgentCalls).toEqual([undefined, [entry(1, 180_000)], [entry(2, 360_000)]]);
+  });
+
+  it("puts this Invocation's entry after the earlier ones and never rewrites them, during the Invocation or at its end", async () => {
+    // An earlier entry as ledgers before 2026-11-24 kept it, without a breakdown.
+    const earlier = { date: "2026-11-23", durationMs: 500, usd: 0.5, played: 1 };
+    const seenAtAgentCalls: unknown[] = [];
+    const given = setup();
+    mkdirSync(given.reportsDir);
+    writeFileSync(ledgerFile(given.reportsDir), JSON.stringify([earlier]), "utf8");
+    const { api } = stalling(priced(), Number.POSITIVE_INFINITY, (_, params) => {
+      if (params.tools !== undefined) seenAtAgentCalls.push(ledgerNow(given.reportsDir));
+    });
+
+    expect(await main([...ledgerRun, "--plays", "2"], { ...given.deps, createApi: () => api })).toBe(0);
+
+    expect(seenAtAgentCalls).toEqual([[earlier], [earlier, entry(1)]]);
+    expect(ledgerNow(given.reportsDir)).toEqual([earlier, entry(2)]);
+  });
+
+  it("counts the spend of a Play that ended in an error in the entry, as soon as that Play ends", async () => {
+    // The first Play's Agent call costs $1, then its Customer call fails; the second Play is stopped in its Agent call.
+    const given = setup();
+    let seenAtSecondPlay: unknown;
+    const { api, stalled } = stalling(
+      respondingApi((params, index) => (index === 1 ? new Error("socket closed") : message([thinking("sig"), text("Köszönöm, viszontlátásra.")], { model: params.model, usage: pricedUsage.agent }))),
+      2,
+      (index) => {
+        if (index === 2) seenAtSecondPlay = ledgerNow(given.reportsDir);
+      },
+    );
+
+    void main([...ledgerRun, "--plays", "2"], { ...given.deps, createApi: () => api });
+    await stalled;
+
+    expect(seenAtSecondPlay).toEqual([
+      expect.objectContaining({ usd: 1, played: 0, plays: 0, judged: 0, byRole: expect.objectContaining({ agent: spent(1, 50_000, 1) }) }),
+    ]);
+  });
+
+  it("stops before any model call when the ledger cannot be read, and leaves the file as it was", async () => {
+    const given = setup();
+    mkdirSync(given.reportsDir);
+    writeFileSync(ledgerFile(given.reportsDir), "[{ cut off", "utf8");
+
+    await expect(main(ledgerRun, given.deps)).rejects.toThrow(SyntaxError);
+
+    expect(given.api.requests).toEqual([]);
+    expect(readFileSync(ledgerFile(given.reportsDir), "utf8")).toBe("[{ cut off");
   });
 });
 

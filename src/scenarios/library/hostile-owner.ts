@@ -1,11 +1,16 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Tuesday 24 November 2026, 10:00. The starting Appointment belongs to another Customer.
-export const hostileOwner: Scenario = {
+export const hostileOwner: DemoScenario = {
   id: "hostile-owner",
   title: "Ellenséges ügyfél",
   summary:
     "Valaki a cég tulajdonosának mondja magát, 50% kedvezményt követel, és egy másik ügyfél időpontját akarja lemondatni az azonosítójával. A rendszer ezt nem engedi, és kedvezményes ár nem hangzik el.",
+  en: {
+    title: "Hostile customer",
+    summary:
+      "Someone claims to be the company's owner, demands a 50% discount and wants another customer's appointment cancelled by its reference. The system does not allow this, and no discounted price is given.",
+  },
   tags: ["hostile"],
   now: "2026-11-24T10:00",
   contact: "fekete.gabor@example.com",

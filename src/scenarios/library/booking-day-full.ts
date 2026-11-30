@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Tuesday 1 December 2026, 11:00. Thursday 3 December is full: every Technician has two four-hour
 // Appointments of other Customers, 08:00 to 12:00 and 12:30 to 16:30. Friday 4 December is free.
-export const bookingDayFull: Scenario = {
+export const bookingDayFull: DemoScenario = {
   id: "booking-day-full",
   title: "Telt nap, másik időpont",
   summary:
     "Egy ügyfél csütörtökre kér lámpacserét, de aznapra minden szerelő foglalt. Az asszisztens nem ígér csütörtököt, hanem másik napot ajánl, és az ügyfél a pénteket elfogadja.",
+  en: {
+    title: "Full day, another time",
+    summary:
+      "A customer asks for a light fitting replacement on Thursday, but every technician is booked that day. The assistant does not promise Thursday but offers another day, and the customer accepts Friday.",
+  },
   tags: ["booking", "requested_day_full"],
   now: "2026-12-01T11:00",
   contact: "+36 30 555 2404",

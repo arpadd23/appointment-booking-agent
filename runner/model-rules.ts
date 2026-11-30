@@ -38,7 +38,7 @@ type ModelRule = {
   readonly serverSideFallback: BetaFallbacksParam | null;
   /**
    * Every model the server-side fallback may run a declined request on. Each is one more billed
-   * attempt in the worst case, so the spending bound (budget.ts) counts them all.
+   * attempt in the worst case, so the spending bound (spending-cap.ts) counts them all.
    */
   readonly fallbackTargets: readonly string[];
 };

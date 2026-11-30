@@ -9,8 +9,8 @@
 //    the first, passed or not.
 // 3. A Scenario with any failed play, by any listed model, is listed among the failing ones.
 
-import type { OutcomeCheck, ScenarioRecord, ScenarioTag } from "../../../src/scenarios";
-import { hu } from "../strings";
+import type { OutcomeCheck, ScenarioRecord, ScenarioTag, ScenarioTexts } from "../../../src/scenarios";
+import type { Lang } from "../embed";
 import { featuredScenarios } from "./featured";
 import { STAND_IN_AGENT_MODEL } from "./record-labels";
 
@@ -26,10 +26,26 @@ export type RecordEntry = {
   readonly scenarioId: string;
   readonly title: string;
   readonly summary: string;
+  /** The language the title and summary are in: Hungarian on an English page when no English ones exist. */
+  readonly textsLang: Lang;
   readonly group: GroupId;
   readonly agentModel: string;
   readonly passed: boolean;
 };
+
+/**
+ * One Scenario in the build index (web/vite-data.ts): its title and summary in both languages;
+ * `en` is null when the Scenario is no longer in the library.
+ */
+export type IndexedScenario = {
+  readonly hu: ScenarioTexts;
+  readonly en: ScenarioTexts | null;
+  readonly tags: readonly ScenarioTag[];
+  readonly checks: readonly { readonly kind: OutcomeCheck["kind"] }[];
+};
+
+/** One record in the build index. */
+export type IndexedRecord = readonly [file: string, scenarioId: string, agentModel: string, passed: boolean];
 
 export type PlayEntry = { readonly file: string; readonly passed: boolean };
 
@@ -46,6 +62,7 @@ export type ScenarioEntry = {
   readonly scenarioId: string;
   readonly title: string;
   readonly summary: string;
+  readonly textsLang: Lang;
   readonly group: GroupId;
   readonly featured: boolean;
   /** Most preferred first; never empty. */
@@ -121,10 +138,31 @@ export function recordEntry(file: string, record: ScenarioRecord): RecordEntry {
     scenarioId: scenario.id,
     title: scenario.title,
     summary: scenario.summary,
+    textsLang: "hu",
     group: scenarioGroup(scenario),
     agentModel: record.labels.agentModel,
     passed: record.passed,
   };
+}
+
+/**
+ * The entries of the build index, with each Scenario's title and summary in the page's language,
+ * or in Hungarian when the Scenario has none in that language.
+ */
+export function recordEntriesFrom(
+  scenarios: Readonly<Record<string, IndexedScenario>>,
+  records: readonly IndexedRecord[],
+  lang: Lang,
+): RecordEntry[] {
+  return records.flatMap(([file, scenarioId, agentModel, passed]) => {
+    const scenario = scenarios[scenarioId];
+    if (!scenario) return [];
+    const group = scenarioGroup({ tags: scenario.tags, outcomeChecks: scenario.checks });
+    const texts = scenario[lang];
+    const textsLang: Lang = texts ? lang : "hu";
+    const { title, summary } = texts ?? scenario.hu;
+    return [{ file, scenarioId, agentModel, passed, title, summary, textsLang, group }];
+  });
 }
 
 /** Lower is preferred: the listed models in order, then any other real model, then the stand-in. */
@@ -155,6 +193,7 @@ function scenarioEntry(entries: readonly RecordEntry[]): ScenarioEntry {
     scenarioId: first.scenarioId,
     title: first.title,
     summary: first.summary,
+    textsLang: first.textsLang,
     group: first.group,
     featured: featuredScenarios.includes(first.scenarioId),
     models,
@@ -163,7 +202,8 @@ function scenarioEntry(entries: readonly RecordEntry[]): ScenarioEntry {
   };
 }
 
-export function buildCatalogue(entries: readonly RecordEntry[]): Catalogue {
+/** The catalogue of the entries, whose titles are in this language (it sets their alphabetical order). */
+export function buildCatalogue(entries: readonly RecordEntry[], lang: Lang): Catalogue {
   const byScenario = new Map<string, RecordEntry[]>();
   for (const entry of entries) byScenario.set(entry.scenarioId, [...(byScenario.get(entry.scenarioId) ?? []), entry]);
   const scenarios = [...byScenario.values()]
@@ -171,7 +211,7 @@ export function buildCatalogue(entries: readonly RecordEntry[]): Catalogue {
     .sort(
       (a, b) =>
         groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group) ||
-        a.title.localeCompare(b.title, hu.lang) ||
+        a.title.localeCompare(b.title, lang) ||
         (a.scenarioId < b.scenarioId ? -1 : 1),
     );
   const failing = scenarios.filter((scenario) => scenario.passed < scenario.plays);

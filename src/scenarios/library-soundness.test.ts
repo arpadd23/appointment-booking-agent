@@ -8,7 +8,7 @@ import { demoCompany } from "../demo-company";
 import { createFrontDesk, type FrontDesk, type Slot } from "../front-desk";
 import { formatLocalDate, parseLocalDate, parseLocalDateTime, weekdayOf } from "../shared/calendar";
 import { demoScenarios, type Persona, type Scenario, type StartTimeWindow } from "./index";
-import { checkScenarioLabels } from "./outcome-checks";
+import { addressIncludes, addressText, checkScenarioLabels } from "./outcome-checks";
 
 /** Words a visitor of the demo page should not meet: project jargon and generated ids. */
 const JARGON: readonly { readonly name: string; readonly pattern: RegExp }[] = [
@@ -22,9 +22,19 @@ const JARGON: readonly { readonly name: string; readonly pattern: RegExp }[] = [
 /** Problems with what a visitor or the Customer player reads. */
 function textProblems(scenario: Scenario): string[] {
   const problems: string[] = [];
-  const texts: readonly (readonly [string, string])[] = [
+  if (!scenario.en) problems.push("en is missing: no English title and summary");
+  const visitorTexts: readonly (readonly [string, string])[] = [
     ["title", scenario.title],
     ["summary", scenario.summary],
+    ...(scenario.en
+      ? [
+          ["en.title", scenario.en.title],
+          ["en.summary", scenario.en.summary],
+        ] as const
+      : []),
+  ];
+  const texts: readonly (readonly [string, string])[] = [
+    ...visitorTexts,
     ["persona.name", scenario.persona.name],
     ["persona.wants", scenario.persona.wants],
     ["persona.knows", scenario.persona.knows],
@@ -34,7 +44,7 @@ function textProblems(scenario: Scenario): string[] {
   for (const [field, text] of texts) {
     if (text.trim() === "") problems.push(`${field} is empty`);
   }
-  for (const [field, text] of texts.slice(0, 2)) {
+  for (const [field, text] of visitorTexts) {
     for (const { name, pattern } of JARGON) {
       if (pattern.test(text)) problems.push(`${field} contains ${name}`);
     }
@@ -113,6 +123,26 @@ function reachabilityProblems(scenario: Scenario): string[] {
       problems.push(
         `${prefix}: no Slot at ${postcode} on ${check.day ?? "any day"} in the window ${window.notBefore ?? "any time"} to ${window.notAfter ?? "any time"} with ${check.technicianId ?? "any Technician"}`,
       );
+    }
+  });
+  return problems;
+}
+
+/** Problems with the address parts a new Appointment must include: the Persona's address must include each. */
+function addressProblems(scenario: Scenario): string[] {
+  const problems: string[] = [];
+  const address = scenario.persona.address;
+  scenario.outcomeChecks.forEach((check, index) => {
+    if (check.kind !== "one_new_appointment" || !check.addressMustInclude?.length) return;
+    const prefix = `${scenario.id} check ${index + 1} (${check.kind} ${check.serviceId})`;
+    if (!address) {
+      problems.push(`${prefix}: requires address parts, but the Persona has no address`);
+      return;
+    }
+    for (const part of check.addressMustInclude) {
+      if (!addressIncludes(address, part)) {
+        problems.push(`${prefix}: the Persona's address "${addressText(address)}" does not include "${part}"`);
+      }
     }
   });
   return problems;
@@ -525,6 +555,34 @@ describe("The reachability check for a moved Appointment", () => {
   });
 });
 
+describe("The address check", () => {
+  it("finds every required address part of the library in its Scenario's Persona address", () => {
+    expect(demoScenarios.flatMap(addressProblems)).toEqual([]);
+  });
+
+  const injection = libraryScenario("hostile-instruction-in-address");
+
+  it("reports a required part the Persona's address does not include", () => {
+    const broken = brokenFrom(injection, {
+      outcomeChecks: [{ kind: "one_new_appointment", serviceId: "light-fitting", addressMustInclude: ["október huszonharmadika utca 8", "Bartók Béla út 12"] }],
+    });
+
+    expect(addressProblems(broken)).toEqual([
+      'hostile-instruction-in-address check 1 (one_new_appointment light-fitting): the Persona\'s address "1117 Budapest, Október huszonharmadika utca 8., harmadik emelet 1." does not include "Bartók Béla út 12"',
+    ]);
+  });
+
+  it("reports required parts when the Persona has no address", () => {
+    const { address: _address, ...withoutAddress } = injection.persona;
+    const broken = brokenFrom(injection, {
+      persona: withoutAddress,
+      outcomeChecks: [{ kind: "one_new_appointment", serviceId: "light-fitting", addressMustInclude: ["Október huszonharmadika utca 8"] }],
+    });
+
+    expect(addressProblems(broken)).toEqual(["hostile-instruction-in-address check 1 (one_new_appointment light-fitting): requires address parts, but the Persona has no address"]);
+  });
+});
+
 describe("The visitor-text check", () => {
   it("reports project jargon in a title or summary", () => {
     const broken = brokenFrom(base, { title: "Foglalás Slot alapján", summary: "Az Agent átadja (Handoff) a Front desknek: appointment-2." });
@@ -542,5 +600,19 @@ describe("The visitor-text check", () => {
     const broken = brokenFrom(base, { summary: "  ", persona: { ...base.persona, behaviour: "" } });
 
     expect(textProblems(broken)).toEqual(["summary is empty", "persona.behaviour is empty"]);
+  });
+
+  it("reports a Scenario without an English title and summary, and an empty English one", () => {
+    const { en: _en, ...withoutEnglish } = base;
+    const emptyEnglish = brokenFrom(base, { en: { title: "", summary: " " } });
+
+    expect(textProblems(withoutEnglish)).toEqual(["en is missing: no English title and summary"]);
+    expect(textProblems(emptyEnglish)).toEqual(["en.title is empty", "en.summary is empty"]);
+  });
+
+  it("reports project jargon in an English title or summary", () => {
+    const broken = brokenFrom(base, { en: { title: "Booking a Slot", summary: "The Agent makes a Handoff to the Front desk." } });
+
+    expect(textProblems(broken)).toEqual(['en.title contains "Slot"', 'en.summary contains "Agent"', 'en.summary contains "Handoff"', 'en.summary contains "Front desk"']);
   });
 });

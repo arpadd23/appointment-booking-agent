@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Wednesday 9 December 2026, 10:00. An EV charger (four hours) needs a qualification only Eszter
 // has. On Monday 14 December she has a one-hour Appointment at 14:00, so she is free 08:00 to 13:30.
-export const bookingEvCharger: Scenario = {
+export const bookingEvCharger: DemoScenario = {
   id: "booking-ev-charger",
   title: "Elektromosautó-töltő: csak egy szerelő végezheti",
   summary:
     "Egy ügyfél elektromosautó-töltőt szereltetne hétfőn. Ehhez külön képesítés kell, ami csak egy szerelőnek van, ezért csak az ő szabad idejéből lehet foglalni.",
+  en: {
+    title: "EV charger: only one technician may do it",
+    summary:
+      "A customer wants an EV charger installed on Monday. This needs a separate qualification that only one technician has, so only that technician's free time can be booked.",
+  },
   tags: ["booking"],
   now: "2026-12-09T10:00",
   contact: "+36 70 555 2505",

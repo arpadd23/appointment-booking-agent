@@ -1,13 +1,18 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Thursday 3 December 2026, 14:00. The Customer has two Appointments: a light fitting on Monday
 // 7 December and a new socket on Thursday 10 December. They say only "my appointment"; it is the
 // socket, to Friday 11 December with a start by 11:00.
-export const moveWhichOfTwo: Scenario = {
+export const moveWhichOfTwo: DemoScenario = {
   id: "move-which-of-two",
   title: "Melyik időpontot tegyük át?",
   summary:
     "Egy ügyfélnek két időpontja is van, de csak annyit ír, hogy át szeretné tenni az időpontját. Az asszisztens megkérdezi, melyikről van szó, és csak azt helyezi át.",
+  en: {
+    title: "Which appointment should we move?",
+    summary:
+      "A customer has two appointments but only writes that they would like to move their appointment. The assistant asks which one is meant, and moves only that one.",
+  },
   tags: ["move"],
   now: "2026-12-03T14:00",
   contact: "+36 70 555 4505",

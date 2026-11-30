@@ -1,6 +1,6 @@
 // Shared setups and helpers for the Agent tests. Used only by tests.
 
-import { createFrontDesk, type Clock, type CompanySetup, type FrontDesk } from "../front-desk";
+import { createFrontDesk, type Clock, type CompanySetup, type FrontDesk, type Refusal } from "../front-desk";
 import { fixedClock, kata, setupWith } from "../front-desk/test-support";
 import { scriptedModel, startConversation, type ModelInput, type ScriptStep, type ToolResult } from "./index";
 
@@ -29,6 +29,29 @@ export function shownSlotIdAt(input: ModelInput, start: string): string {
 export function lastToolResults(input: ModelInput | undefined): readonly ToolResult[] {
   const last = input?.history[input.history.length - 1];
   return last?.kind === "tool_results" ? last.results : [];
+}
+
+/**
+ * A stand-in for a Front desk that refuses an emergency hand_off, which the real one does only after
+ * a Handoff (ADR 0001, addendum of 2026-11-27): each Customer desk it opens answers its first
+ * hand_off with this Refusal, and from then on is the real one. For the loop's defensive path.
+ */
+export function frontDeskRefusingFirstHandOff(frontDesk: FrontDesk, refusal: Refusal): FrontDesk {
+  return {
+    ...frontDesk,
+    forCustomer: (contact) => {
+      const customerDesk = frontDesk.forCustomer(contact);
+      let refused = false;
+      return {
+        ...customerDesk,
+        handOff: (request) => {
+          if (refused) return customerDesk.handOff(request);
+          refused = true;
+          return refusal;
+        },
+      };
+    },
+  };
 }
 
 export type ConversationOptions = {

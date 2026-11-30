@@ -28,11 +28,11 @@ describe("Start-up options of the MCP server", () => {
   });
 
   it("takes the calendar file from --calendar or BOOKING_CALENDAR_FILE, and has none by default", () => {
-    expect(readStartUpOptions(["--contact", "a@b.hu", "--calendar", "C:/data/calendar.json"], {}).calendarFile).toBe(
+    expect(readStartUpOptions(["--contact", "anna@example.com", "--calendar", "C:/data/calendar.json"], {}).calendarFile).toBe(
       "C:/data/calendar.json",
     );
-    expect(readStartUpOptions(["--contact", "a@b.hu"], { BOOKING_CALENDAR_FILE: "calendar.json" }).calendarFile).toBe("calendar.json");
-    expect(readStartUpOptions(["--contact", "a@b.hu"], {}).calendarFile).toBeUndefined();
+    expect(readStartUpOptions(["--contact", "anna@example.com"], { BOOKING_CALENDAR_FILE: "calendar.json" }).calendarFile).toBe("calendar.json");
+    expect(readStartUpOptions(["--contact", "anna@example.com"], {}).calendarFile).toBeUndefined();
   });
 
   it("refuses an argument it does not know, so a typo cannot start a server for the wrong setup", () => {

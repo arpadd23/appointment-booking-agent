@@ -23,11 +23,11 @@ export { describeResults } from "./results";
 export type { CheckResult, NeverEventLine, Results } from "./results";
 
 // The Scenario list: groups, featured and failing Scenarios, and each model's plays.
-export { buildCatalogue, groupOrder, isStandIn, modelPreference, playsOf, recordEntry, scenarioGroup } from "./catalogue";
-export type { Catalogue, GroupEntry, GroupId, ModelPlays, PlayEntry, RecordEntry, ScenarioEntry } from "./catalogue";
+export { buildCatalogue, groupOrder, isStandIn, modelPreference, playsOf, recordEntriesFrom, recordEntry, scenarioGroup } from "./catalogue";
+export type { Catalogue, GroupEntry, GroupId, IndexedRecord, IndexedScenario, ModelPlays, PlayEntry, RecordEntry, ScenarioEntry } from "./catalogue";
 export { featuredScenarios } from "./featured";
 export { modelName, modelShortName } from "./models";
 export { STAND_IN_AGENT_MODEL } from "./record-labels";
 
-// Hungarian dates and times from the core's wall-clock strings.
-export { dateRange, dayAndTime, dayWithWeekday, inSentence, longDate, shortDate, time, weekdayName } from "./format";
+// Dates and times in the page's language from the core's wall-clock strings.
+export { dateRange, dayAndTime, dayWithWeekday, inSentence, longDate, shortDate, time, timeRange, weekdayName } from "./format";

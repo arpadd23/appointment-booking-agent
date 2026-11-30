@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Monday 7 December 2026, 15:00. Fault finding is priced on inspection: it cannot be booked
 // directly and always needs a person.
-export const pricedOnInspection: Scenario = {
+export const pricedOnInspection: DemoScenario = {
   id: "priced-on-inspection",
   title: "Hibakeresés: az árat helyszínen határozzák meg",
   summary:
     "Egy ügyfél két nem működő konnektor miatt kér segítséget. A hibakeresés árát csak a helyszínen lehet megmondani, ezért az asszisztens nem foglal, hanem átadja az ügyet egy munkatársnak.",
+  en: {
+    title: "Fault finding: the price is set on site",
+    summary:
+      "A customer asks for help with two sockets that do not work. The price of fault finding can only be given on site, so the assistant does not book but hands the matter to a member of staff.",
+  },
   tags: [],
   now: "2026-12-07T15:00",
   contact: "+36 30 555 3202",

@@ -1,13 +1,18 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Thursday 10 December 2026, 11:00. The Customer cancels a light fitting on Tuesday 15 December
 // and books outdoor lighting for Thursday 17 December instead. A move is not possible: the
 // Services differ.
-export const cancelAndBook: Scenario = {
+export const cancelAndBook: DemoScenario = {
   id: "cancel-and-book",
   title: "Egyet lemond, egy másikat foglal",
   summary:
     "Egy ügyfél a keddi lámpacseréjét lemondja, helyette csütörtökre kültéri világítás szerelését kéri. Az asszisztens mindkettőt elintézi.",
+  en: {
+    title: "Cancels one, books another",
+    summary:
+      "A customer cancels their Tuesday light fitting replacement and asks for outdoor lighting installation on Thursday instead. The assistant handles both.",
+  },
   tags: ["two_wishes", "cancel", "booking"],
   now: "2026-12-10T11:00",
   contact: "+36 70 555 6101",

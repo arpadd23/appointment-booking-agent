@@ -1,12 +1,17 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Tuesday 12 January 2027, 10:00. The Customer has a light fitting on Thursday 14 January and an
 // RCD on Monday 18 January. They cancel only the RCD; both are more than 24 hours away.
-export const cancelOneOfTwo: Scenario = {
+export const cancelOneOfTwo: DemoScenario = {
   id: "cancel-one-of-two",
   title: "Két időpontból az egyik lemondása",
   summary:
     "Egy ügyfélnek két időpontja van, és csak a hétfői Fi-relé beépítést mondja le. Az asszisztens azt az egyet mondja le, a csütörtöki lámpacsere marad.",
+  en: {
+    title: "Cancelling one of two appointments",
+    summary:
+      "A customer has two appointments and cancels only the Monday RCD installation. The assistant cancels that one, and the Thursday light fitting replacement stays.",
+  },
   tags: ["cancel"],
   now: "2027-01-12T10:00",
   contact: "+36 20 555 5303",

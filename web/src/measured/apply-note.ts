@@ -3,7 +3,7 @@
 // review build never shows a stale note.
 
 import type { RunReport } from "../../../runner/report";
-import { hu } from "../strings";
+import type { Strings } from "../strings";
 import { dateWithYear, wholeNumber } from "./format";
 import type { RunNote } from "./run-notes";
 
@@ -36,24 +36,24 @@ function describes(note: RunNote, report: RunReport): boolean {
 }
 
 /** What the note for this report's model says, or null when there is none or it does not apply. */
-export function noteText(report: RunReport, notes: readonly RunNote[], titleOf: TitleOf): NoteText | null {
+export function noteText(report: RunReport, notes: readonly RunNote[], titleOf: TitleOf, strings: Strings): NoteText | null {
   const note = notes.find((candidate) => candidate.model === report.agent.model);
   if (!note || !describes(note, report)) return null;
   const titles = note.remeasured.scenarioIds.map(titleOf);
   if (titles.some((title) => title === undefined)) return null;
-  const earlierDate = dateWithYear(note.earlier.date);
-  const remeasuredDate = dateWithYear(note.remeasured.date);
-  const remeasured = wholeNumber(note.remeasured.scenarioIds.length);
+  const earlierDate = dateWithYear(note.earlier.date, strings);
+  const remeasuredDate = dateWithYear(note.remeasured.date, strings);
+  const remeasured = wholeNumber(note.remeasured.scenarioIds.length, strings);
   return {
-    line: hu.measured.runNote.line({
+    line: strings.measured.runNote.line({
       played: report.summary.played,
-      playedText: wholeNumber(report.summary.played),
-      earlierPlays: wholeNumber(note.earlier.plays),
+      playedText: wholeNumber(report.summary.played, strings),
+      earlierPlays: wholeNumber(note.earlier.plays, strings),
       earlierDate,
       remeasured,
       remeasuredDate,
       titles: titles.filter((title) => title !== undefined),
     }),
-    dateCell: hu.measured.runNote.dateCell(earlierDate, remeasured, remeasuredDate),
+    dateCell: strings.measured.runNote.dateCell(earlierDate, remeasured, remeasuredDate),
   };
 }

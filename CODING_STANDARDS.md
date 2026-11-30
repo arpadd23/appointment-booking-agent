@@ -9,9 +9,10 @@ Rules already decided for this repository, for builders and reviewers. Each rule
    Why: the model reads untrusted Customer messages, so a rule it is asked to keep is not a rule. Source: `docs/adr/0001-rules-live-in-the-front-desk-not-the-prompt.md`, `docs/BRIEF.md` (Shape).
 
 3. **Import the Front desk only through `src/front-desk/index.ts`.** The one exception is `src/front-desk/test-support.ts`, which is test-only.
-   Why: the Front desk is a deep module; its internals must stay free to change. Source: `CLAUDE.md` (Layout). **[to automate]**
+   Why: the Front desk is a deep module; its internals must stay free to change. Source: `CLAUDE.md` (Layout). **[enforced]** by `src/front-desk-imports.test.ts`.
 
 4. **Every visitor-facing string is in `web/src/strings.ts`,** including the model display names; message templates for Customers stay in one module.
+   Exception: a Scenario's `title` and `summary` are demo data, like its Persona, and stay in the Scenario file. They are translated with the English version (the Owner's decision, 2026-11-27).
    Why: the English version is added later by translating one place. Source: `CLAUDE.md` (demo page layout), `docs/BRIEF.md` (The demo).
 
 5. **Recorded data is never edited by hand.** `web/records/`, `reports/` and `comparison/` are written only by the runner and the recorder.
@@ -20,8 +21,11 @@ Rules already decided for this repository, for builders and reviewers. Each rule
 6. **Every published number comes from a run report.** The README, the page and the video state counts ("44/44"), never a success rate for real customer traffic or a confidence interval; the one approved approximation is the video's "körülbelül 4 forint".
    Why: the Scenarios were chosen in advance, so results show coverage, not a rate. Source: `web/design/DECISIONS.md` (Measured results), `docs/VIDEO_SCRIPT.md` (captions), `README.md` (Limits). **[to automate]** for the README's test count.
 
-7. **Languages are fixed.** Code, comments and docs are English; interface text, Conversations and demo data are Hungarian.
-   Why: the Owner's decision of 2026-11-24. Source: `CLAUDE.md` (Boundaries), `docs/BRIEF.md` (The demo).
+7. **Languages are fixed.** Code, comments and docs are English; interface text, Conversations and demo data are Hungarian. The demo page has an English interface when its address says `?lang=en` (every visitor text in both the `hu` and the `en` object of `web/src/strings.ts`); recorded data is never translated.
+   Why: the Owner's decisions of 2026-11-24 and 2026-11-27 (the English version). Source: `CLAUDE.md` (Boundaries), `docs/BRIEF.md` (The demo), `web/design/DECISIONS.md` (Language from the host).
 
 8. **Paths in scripts and docs use forward slashes,** and tests sit next to the code as `*.test.ts`.
    Why: backslashes break in shell-written strings on this setup; co-located tests keep a slice in one folder. Source: `CLAUDE.md` (Boundaries, Layout).
+
+9. **A test states what our own code does, once; nothing is written that nobody reads.** A test asserts observable behaviour of this repo's code, not that a mock was called. Shared, generic code is tested once, not again for each entity that uses it. No file or section is written unless the next session or the reviewer will read it.
+   Why: tests of mocks and repeated tests cost review time and prove nothing. Source: the Owner's decision, 2026-11-28.

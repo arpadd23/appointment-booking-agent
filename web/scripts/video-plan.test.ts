@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { huVideo } from "../src/strings";
 import { captionsMissingFrom, clock, END_SECONDS, framesAtRate, measuredNumbers, measuredProblems, paceReport, planProblems, shots, shotWindows, timedParts } from "./video-plan";
 
 describe("captionsMissingFrom", () => {
@@ -115,6 +117,16 @@ describe("the recording's timeline", () => {
       "7b 112.5-128.56",
       "8 128.56-134",
     ]);
+  });
+
+  it("times every caption part of the strings module, in its shot and order", () => {
+    expect(Object.fromEntries(shots.map((shot) => [shot.id, shot.captions.map((part) => part.text)]))).toEqual(huVideo.captions);
+  });
+
+  it("has every caption part word for word in docs/VIDEO_SCRIPT.md", () => {
+    const script = readFileSync(new URL("../../docs/VIDEO_SCRIPT.md", import.meta.url), "utf8");
+
+    expect(captionsMissingFrom(script, timedParts(shots, END_SECONDS).map((part) => part.text))).toEqual([]);
   });
 
   it("states only the numbers the measured results show; the spoken 4 forint is the Owner's approximation", () => {

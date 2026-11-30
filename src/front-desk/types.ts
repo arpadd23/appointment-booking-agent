@@ -201,12 +201,16 @@ export type HandOffRequest = {
   /**
    * What a person at the company needs to know to pick the Conversation up. Trimmed, it needs at
    * least 20 characters and 3 words, or the Handoff is refused with reason summary_says_nothing.
+   * Not for reason emergency: its summary is kept as written, trimmed, and an empty one is replaced
+   * by a fixed text from the Front desk.
    */
   readonly summary: string;
   /**
    * Optional. The Appointment the Handoff is about. When given, it must be one of this Customer's
    * Appointments, booked or cancelled; otherwise the Handoff is refused with reason
    * appointment_not_found, alike for an id that does not exist and for another Customer's.
+   * Not for reason emergency: there an id that is not this Customer's is dropped and never becomes
+   * part of the Handoff. An emergency is refused only after a Handoff.
    */
   readonly appointmentId?: string;
 };

@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { shippedRecords } from "../replay/test-support";
 import { measuredResults, readReports, runNotes, titleLookup, type RunNote } from "./index";
 import { committedReports } from "./test-support";
+import { hu } from "../strings";
 
 describe("The committed Run notes", () => {
   const reports = readReports(committedReports());
@@ -14,7 +15,7 @@ describe("The committed Run notes", () => {
 
   /** The models whose committed report shows a note under its result, given these notes. */
   const modelsShowingANote = (notes: readonly RunNote[]) =>
-    measuredResults(reports, { notes, titleOf })
+    measuredResults(reports, hu, { notes, titleOf })
       .filter((result) => result.text.runNote !== null)
       .map((result) => result.model);
 

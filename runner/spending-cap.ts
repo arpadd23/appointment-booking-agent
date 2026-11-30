@@ -1,4 +1,4 @@
-// The spending cap of a Run, in dollars, checked before every model call of every role (the
+// The spending cap of one Invocation, in dollars, checked before every model call of every role (the
 // Agent, the simulated Customer, the Judge). Once the Meter's total has reached the cap, no
 // model call is made: the call throws SpendingCapReached instead, a HarnessStop, so the Agent
 // loop lets it through and the runner abandons the Play instead of recording it.
@@ -92,7 +92,7 @@ export function createSpendingCap(options: { readonly capUsd: number; readonly m
   };
 }
 
-/** A role that makes model calls in this Run: its model, and whether it asks for the refusal fallback. */
+/** A role that makes model calls in this Invocation: its model, and whether it asks for the refusal fallback. */
 export type RoleCalls = { readonly model: SupportedModel; readonly fallback: boolean };
 
 export type SpendingBoundInput = {

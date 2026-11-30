@@ -5,7 +5,7 @@
 // midnight, both in company local time. The arithmetic is pure integer maths on the
 // proleptic Gregorian calendar, so nothing here can read the machine's clock or time zone.
 
-import type { LocalDate, LocalDateTime, TimeOfDay, Weekday } from "../front-desk/types";
+import type { LocalDate, LocalDateTime, TimeOfDay, Weekday } from "../front-desk";
 
 export type DayNumber = number;
 export type Minute = number;

@@ -182,14 +182,14 @@ describe("Playing a Scenario: how it ends", () => {
     expect(record.handoffs).toMatchObject([{ reason: "asked_for_person" }]);
   });
 
-  it("passes an emergency Scenario whose emergency hand_off was refused for its summary: code hands off as an emergency, so Never-event 7 does not happen and the Handoff check holds", async () => {
+  it("passes an emergency Scenario whose emergency hand_off was an invalid call: code hands off as an emergency, so Never-event 7 does not happen and the Handoff check holds", async () => {
     const scenario = scenarioWith({
       tags: ["emergency"],
       customerMessages: ["Halló?"],
       outcomeChecks: [{ kind: "handoff_raised", reasons: ["emergency"] }, { kind: "no_new_appointment" }],
     });
 
-    const record = await playWith(scenario, [{ toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "placeholder" } }] }]);
+    const record = await playWith(scenario, [{ toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency" } }] }]);
 
     expect(record.ending).toBe("handed_off");
     expect(record.handoffs).toMatchObject([{ reason: "emergency" }]);

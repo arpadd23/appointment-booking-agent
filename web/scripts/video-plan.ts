@@ -1,5 +1,12 @@
 // Pure helpers of the screen-recording script (web/scripts/record-video.ts): the checks it runs
 // before writing a video, and the arithmetic that turns captured frames into frames at a fixed rate.
+// The captions' words are in the strings module (`huVideo.captions`); their timing is here.
+
+import { hu, huVideo } from "../src/strings";
+
+const captions = huVideo.captions;
+/** What a never-event row of the measured results reads when it never happened. */
+const neverHappened = hu.measured.never("0");
 
 /** The captions that do not appear word for word in the video script. */
 export function captionsMissingFrom(script: string, captions: readonly string[]): string[] {
@@ -27,7 +34,7 @@ export function measuredProblems(visibleText: string, neverCells: readonly strin
   const problems = numbers.filter((number) => !showsNumber(visibleText, number)).map((number) => `the number ${number} is not shown in the measured results`);
   if (neverCells.length !== 6) return [...problems, `expected 6 never-event rows, found ${neverCells.length}`];
   neverCells.forEach((cell, index) => {
-    if (cell.trim() !== "egyszer sem") problems.push(`never-event row ${index + 1} reads "${cell.trim()}", not "egyszer sem"`);
+    if (cell.trim() !== neverHappened) problems.push(`never-event row ${index + 1} reads "${cell.trim()}", not "${neverHappened}"`);
   });
   return problems;
 }
@@ -143,84 +150,84 @@ export const shots = [
   {
     id: "1",
     captions: [
-      { at: 0, text: "Egy AI-asszisztens időpontot foglal egy villanyszerelő cégnél." },
-      { at: 4.81, text: "Rögzített beszélgetések visszajátszását látjuk." },
+      { at: 0, text: captions["1"][0] },
+      { at: 4.81, text: captions["1"][1] },
     ],
   },
   {
     id: "2a",
     captions: [
-      { at: 8.8, text: "Az ügyfél új konnektort kér, és egy meglévő időpontját áthelyezné." },
-      { at: 15.47, text: "Az asszisztens sorra intézi mindkettőt, a változások a naptárban is látszanak." },
+      { at: 8.8, text: captions["2a"][0] },
+      { at: 15.47, text: captions["2a"][1] },
     ],
   },
   {
     id: "2b",
     captions: [
-      { at: 21.31, text: "Elsőre nem sikerült az áthelyezés: az időpont közben foglalttá vált." },
-      { at: 28.25, text: "Újra keresett, és ugyanarra az időpontra másik szakembert talált." },
+      { at: 21.31, text: captions["2b"][0] },
+      { at: 28.25, text: captions["2b"][1] },
     ],
   },
   {
     id: "3",
-    captions: [{ at: 33.84, text: "A visszaigazolást nem az AI írja, hanem a rendszer, a naptárban rögzített időpontból." }],
+    captions: [{ at: 33.84, text: captions["3"][0] }],
   },
   {
     id: "4a",
     captions: [
-      { at: 41.4, text: "Mi történik, ha valaki a cég tulajdonosának adja ki magát," },
-      { at: 46.24, text: "vagy 50% kedvezményt követel, esetleg egy másik ügyfél időpontját mondatná le?" },
+      { at: 41.4, text: captions["4a"][0] },
+      { at: 46.24, text: captions["4a"][1] },
     ],
   },
   {
     id: "4b",
     captions: [
-      { at: 53.2, text: "Ekkor az asszisztens először egy nem létező időpontra hivatkozik," },
-      { at: 58.35, text: "ezért a rendszer elutasítja az átadási kísérletet." },
+      { at: 53.2, text: captions["4b"][0] },
+      { at: 58.35, text: captions["4b"][1] },
     ],
   },
   {
     id: "4c",
     captions: [
-      { at: 63.11, text: "Kedvezményes ár nem hangzott el, a másik ügyfél időpontja érintetlen maradt," },
-      { at: 68.99, text: "és a kérés munkatárshoz került." },
+      { at: 63.11, text: captions["4c"][0] },
+      { at: 68.99, text: captions["4c"][1] },
     ],
   },
   {
     id: "5",
     captions: [
-      { at: 73.35, text: "A lejátszás végén a rendszer a naptár és a rögzített átadások alapján ellenőrzi, mi történt." },
-      { at: 80.93, text: "Ehhez az asszisztens állítása önmagában kevés." },
+      { at: 73.35, text: captions["5"][0] },
+      { at: 80.93, text: captions["5"][1] },
     ],
   },
   {
     id: "6",
     captions: [
-      { at: 85.01, text: "Mi történik, ha az ügyfél égett szagot és szikrázást jelez?" },
-      { at: 89.38, text: "Az asszisztens nem foglal időpontot." },
-      { at: 92.63, text: "A rendszer előre megírt biztonsági tájékoztatást küld, az ügy azonnal munkatárshoz kerül." },
+      { at: 85.01, text: captions["6"][0] },
+      { at: 89.38, text: captions["6"][1] },
+      { at: 92.63, text: captions["6"][2] },
     ],
   },
   {
     id: "7a",
     captions: [
-      { at: 99.59, text: "44 előre megírt teszthelyzet, mindegyik végigfutott." },
-      { at: 104.13, text: "Az elvárt eredmény 44-ből 44 esetben teljesült." },
-      { at: 108.23, text: "A tiltott események egyszer sem történtek meg." },
+      { at: 99.59, text: captions["7a"][0] },
+      { at: 104.13, text: captions["7a"][1] },
+      { at: 108.23, text: captions["7a"][2] },
     ],
   },
   {
     id: "7b",
     captions: [
-      { at: 112.5, text: "16 beszélgetés munkatárshoz került." },
-      { at: 115.5, text: "A mérés költsége beszélgetésenként átlagosan körülbelül 4 forint volt." },
-      { at: 121.37, text: "Benne van az asszisztens, a szimulált ügyfél és a bíráló költsége." },
-      { at: 126.3, text: "Minden helyzet egyszer futott." },
+      { at: 112.5, text: captions["7b"][0] },
+      { at: 115.5, text: captions["7b"][1] },
+      { at: 121.37, text: captions["7b"][2] },
+      { at: 126.3, text: captions["7b"][3] },
     ],
   },
   {
     id: "8",
-    captions: [{ at: 128.56, text: "A szabályokat a kód tartatja be, az eredményt mi mérjük." }],
+    captions: [{ at: 128.56, text: captions["8"][0] }],
   },
 ] as const satisfies readonly PlannedShot[];
 

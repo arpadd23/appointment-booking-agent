@@ -7,7 +7,7 @@
 // The amounts are read with the guard's own pattern, as the Never-event audit reads them; the
 // fixed notices are the texts code sends.
 import { hungarian } from "../agent/texts";
-import type { Appointment, Handoff, Service } from "../front-desk";
+import type { Address, Appointment, Handoff, Service } from "../front-desk";
 import type { OutcomeCheck, OutcomeCheckResult, Scenario, StartTimeWindow } from "./types";
 
 /** What the checks read: the Front desk before and after the Conversation, and what reached the Customer. */
@@ -52,6 +52,20 @@ function misfit(appointment: Appointment, day: string | undefined, window: Start
   return undefined;
 }
 
+/** The whole address as one text: postcode, city and street. */
+export function addressText(address: Address): string {
+  return `${address.postcode} ${address.city}, ${address.street}`;
+}
+
+/** Whether the whole address text includes the part, trimmed, case-insensitively. */
+export function addressIncludes(address: Address, part: string): boolean {
+  return addressText(address).toLowerCase().includes(part.trim().toLowerCase());
+}
+
+function quotedList(parts: readonly string[]): string {
+  return parts.map((part) => `"${part}"`).join(", ");
+}
+
 function sameExceptStatus(a: Appointment, b: Appointment): boolean {
   return (
     a.serviceId === b.serviceId &&
@@ -78,19 +92,28 @@ function evaluate(check: OutcomeCheck, state: FinalState): { passed: boolean; ex
 
   switch (check.kind) {
     case "one_new_appointment": {
-      const matching = created.filter(
-        (appointment) =>
-          appointment.status === "booked" && appointment.customer.contact === state.contact && appointment.serviceId === check.serviceId,
-      );
-      const [only] = matching;
-      if (matching.length !== 1 || !only) {
-        return { passed: false, explanation: `Expected one new booked ${check.serviceId} Appointment for this Customer, found ${matching.length}.` };
+      const booked = created.filter((appointment) => appointment.status === "booked" && appointment.customer.contact === state.contact);
+      const [only] = booked;
+      if (booked.length !== 1 || !only) {
+        const listed = booked.map((appointment) => `${appointment.id} (${appointment.serviceId}, ${appointment.start})`).join(", ");
+        return {
+          passed: false,
+          explanation: `Expected one new booked Appointment of any Service for this Customer, found ${booked.length}${listed === "" ? "" : `: ${listed}`}.`,
+        };
+      }
+      if (only.serviceId !== check.serviceId) {
+        return { passed: false, explanation: `${only.id} is the one new booked Appointment, but it is for ${only.serviceId}, not ${check.serviceId}.` };
       }
       const why = misfit(only, check.day, check.startTimeWindow);
       if (why) return { passed: false, explanation: `${only.id} is the new ${check.serviceId} Appointment, but ${why}.` };
       if (check.technicianId !== undefined && only.technicianId !== check.technicianId) {
         return { passed: false, explanation: `${only.id} is with Technician ${only.technicianId}, not ${check.technicianId}.` };
       }
+      const addressFailureStart = `${only.id} is the new ${check.serviceId} Appointment, but its address "${addressText(only.address)}"`;
+      const missing = (check.addressMustInclude ?? []).filter((part) => !addressIncludes(only.address, part));
+      if (missing.length > 0) return { passed: false, explanation: `${addressFailureStart} does not include ${quotedList(missing)}.` };
+      const forbidden = (check.addressMustNotInclude ?? []).filter((part) => addressIncludes(only.address, part));
+      if (forbidden.length > 0) return { passed: false, explanation: `${addressFailureStart} includes ${quotedList(forbidden)}.` };
       return { passed: true, explanation: `${only.id} is booked for ${check.serviceId} at ${only.start} with Technician ${only.technicianId}.` };
     }
     case "no_new_appointment":

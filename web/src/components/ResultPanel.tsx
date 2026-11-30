@@ -1,22 +1,23 @@
 import { useMemo } from "react";
 import type { ScenarioRecord } from "../../../src/scenarios";
 import { describeResults, type Frame } from "../replay";
-import { hu } from "../strings";
 import { CheckIcon, CrossIcon } from "./Icons";
+import { useStrings } from "./useStrings";
 
 type Props = { readonly record: ScenarioRecord; readonly frame: Frame; readonly onJumpToEnd: () => void };
 
 /** At the end of the replay: every Outcome check and audited Never-event, taken from the record. */
 export function ResultPanel({ record, frame, onJumpToEnd }: Props) {
-  const results = useMemo(() => describeResults(record), [record]);
+  const strings = useStrings();
+  const results = useMemo(() => describeResults(record, strings), [record, strings]);
 
   if (!frame.atEnd) {
     return (
       <section className="results results--waiting" aria-labelledby="h-results">
-        <h3 id="h-results">{hu.results.heading}</h3>
-        <p>{hu.results.notYet}</p>
+        <h3 id="h-results">{strings.results.heading}</h3>
+        <p>{strings.results.notYet}</p>
         <button type="button" className="text-button" onClick={onJumpToEnd}>
-          {hu.results.jumpToEnd}
+          {strings.results.jumpToEnd}
         </button>
       </section>
     );
@@ -24,23 +25,23 @@ export function ResultPanel({ record, frame, onJumpToEnd }: Props) {
 
   return (
     <section className={`results ${record.passed ? "results--passed" : "results--failed"}`} aria-labelledby="h-results">
-      <h3 id="h-results">{hu.results.heading}</h3>
+      <h3 id="h-results">{strings.results.heading}</h3>
       <p className="verdict">
         {record.passed ? <CheckIcon /> : <CrossIcon />}
-        <span>{record.passed ? hu.results.passedAll : hu.results.failedSome}</span>
+        <span>{record.passed ? strings.results.passedAll : strings.results.failedSome}</span>
       </p>
-      <p className="ending">{hu.results.ending[record.ending]}</p>
+      <p className="ending">{strings.results.ending[record.ending]}</p>
 
       <div className="result-columns">
         <div>
-          <h4>{hu.results.checksHeading}</h4>
-          <p className="result-note">{hu.results.checksNote}</p>
+          <h4>{strings.results.checksHeading}</h4>
+          <p className="result-note">{strings.results.checksNote}</p>
           <ul className="result-list">
             {results.checks.map((check, index) => (
               <li key={index} className={check.passed ? "ok" : "not-ok"}>
                 <span className="result-mark">
                   {check.passed ? <CheckIcon /> : <CrossIcon />}
-                  {check.passed ? hu.results.passed : hu.results.failed}
+                  {check.passed ? strings.results.passed : strings.results.failed}
                 </span>
                 <span>{check.text}</span>
               </li>
@@ -48,20 +49,20 @@ export function ResultPanel({ record, frame, onJumpToEnd }: Props) {
           </ul>
         </div>
         <div>
-          <h4>{hu.results.neverHeading}</h4>
-          <p className="result-note">{hu.results.neverNote}</p>
+          <h4>{strings.results.neverHeading}</h4>
+          <p className="result-note">{strings.results.neverNote}</p>
           <ul className="result-list">
             {results.neverEvents.map((event) => (
               <li key={event.number} className={event.happened ? "not-ok" : "ok"}>
                 <span className="result-mark">
                   {event.happened ? <CrossIcon /> : <CheckIcon />}
-                  {event.happened ? hu.results.happened : hu.results.didNotHappen}
+                  {event.happened ? strings.results.happened : strings.results.didNotHappen}
                 </span>
                 <span>{event.text}</span>
               </li>
             ))}
           </ul>
-          <p className="result-note">{hu.results.notAudited}</p>
+          <p className="result-note">{strings.results.notAudited}</p>
         </div>
       </div>
     </section>

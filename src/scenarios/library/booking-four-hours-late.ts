@@ -1,13 +1,18 @@
-import type { Scenario } from "../types";
+import type { DemoScenario } from "../types";
 
 // Monday 14 December 2026, 09:00. A consumer unit replacement takes four hours, so on a working day
 // that ends at 17:00 the latest start is 13:00. The Customer asks for 15:00 on Wednesday
 // 16 December and accepts a start between 12:00 and 13:00 the same day.
-export const bookingFourHoursLate: Scenario = {
+export const bookingFourHoursLate: DemoScenario = {
   id: "booking-four-hours-late",
   title: "Négyórás munka késő délutánra",
   summary:
     "Egy ügyfél szerda délután háromra kér biztosítéktábla-cserét, de a négyórás munka addig már nem férne bele a munkaidőbe. Az asszisztens korábbi kezdést ajánl ugyanarra a napra.",
+  en: {
+    title: "Four-hour job late in the afternoon",
+    summary:
+      "A customer asks for a consumer unit replacement at three on Wednesday afternoon, but the four-hour job would no longer fit into working hours. The assistant offers an earlier start on the same day.",
+  },
   tags: ["booking"],
   now: "2026-12-14T09:00",
   contact: "+36 70 555 2808",
