@@ -115,6 +115,7 @@ _Avoid_: Critical failure, safety violation
 
 **Play**:
 One Scenario carried out once from the Customer's opening message to its ending.
+_Shown to visitors as_: run (English page), lejátszás (Hungarian page): the Owner's choice of 2026-11-30 for the English interface; in code and docs it stays a Play.
 _Avoid_: Episode, trial, attempt, test run
 
 **Record**:
@@ -123,6 +124,7 @@ _Avoid_: Result, log, transcript, output
 
 **Run**:
 Every Scenario played a fixed number of times against a real model, producing a pass rate per Scenario and a count of Never-events.
+_Shown to visitors as_: round (English page), kör (Hungarian page), since "run" there means one Play; the code's `round…` names (`wholeRoundOf`, `roundCostOf`) follow the page.
 _Avoid_: Eval, benchmark, test run
 
 **Judge**:
