@@ -11,8 +11,11 @@ import { demoScenarios } from "../../src/scenarios";
 import type { Lang } from "../src/embed";
 import { hu, stringsFor, textsOf, type Strings } from "../src/strings";
 
-/** A subfolder, as on the portfolio site; the page must work from here with relative paths. */
-export const BASE = "/portfolio/demo/booking-agent/";
+/**
+ * The page's folder on the portfolio site (https://arpaddemeter.com/demo/booking-agent/); the page
+ * must work from here with relative paths.
+ */
+export const BASE = "/demo/booking-agent/";
 
 const types: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
