@@ -431,7 +431,7 @@ describe("Customer desk: Handoff", () => {
     });
 
     it("accepts an empty or blank summary and puts the fixed text from code in its place", () => {
-      const fixedText = "Az AI-asszisztens vészhelyzetet jelzett, de nem írt hozzá összefoglalót. Kérjük, azonnal hívja vissza az ügyfelet.";
+      const fixedText = "Az asszisztens vészhelyzetet jelzett, de nem írt hozzá összefoglalót. Kérjük, azonnal hívja vissza az ügyfelet.";
 
       const lineBreakAndTab = String.fromCharCode(10, 9);
       for (const summary of ["", "   ", ` ${lineBreakAndTab} `]) {

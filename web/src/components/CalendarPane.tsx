@@ -12,7 +12,7 @@ import {
 } from "../replay";
 import { useFollowCurrent } from "./useFollowCurrent";
 import type { Strings } from "../strings";
-import { useStrings } from "./useStrings";
+import { recordedLang, useStrings } from "./useStrings";
 
 const DEFAULT_FIRST_HOUR = 8;
 const DEFAULT_LAST_HOUR = 17;
@@ -161,7 +161,9 @@ export function CalendarPane({ replay, frame, active }: { replay: Replay; frame:
                         {timeRange(entry.appointment.start.slice(11), entry.appointment.end.slice(11), strings)}
                       </span>
                       <span className="agenda-what">
-                        {serviceName(replay, entry.appointment.serviceId)}
+                        <span className="agenda-service" lang={recordedLang(strings)}>
+                          {serviceName(replay, entry.appointment.serviceId)}
+                        </span>
                         <span className="agenda-who">
                           {strings.calendar.who(
                             entry.appointment.customer.name,
@@ -190,7 +192,9 @@ export function CalendarPane({ replay, frame, active }: { replay: Replay; frame:
                           {timeRange(entry.movedFrom?.start.slice(11) ?? "", entry.movedFrom?.end.slice(11) ?? "", strings)}
                         </span>
                         <span className="agenda-what">
-                          {serviceName(replay, entry.appointment.serviceId)}
+                          <span className="agenda-service" lang={recordedLang(strings)}>
+                            {serviceName(replay, entry.appointment.serviceId)}
+                          </span>
                           <span className="agenda-who">
                             {strings.calendar.movedTo(dayAndTime(entry.appointment.start, strings))}
                           </span>

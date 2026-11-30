@@ -251,6 +251,18 @@ export async function interfaceTextsVisible(page: Page, texts: readonly string[]
   return texts.filter((text) => flat.includes(text.replace(/\s+/g, " ")));
 }
 
+/**
+ * Recorded Hungarian data on the English page that does not carry lang="hu" (web/design/DECISIONS.md,
+ * "Language from the host"): the calendar's Service names and the raw Tool outputs, by class name.
+ */
+export async function recordedDataWithoutLang(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll(".agenda-service, .raw pre")]
+      .filter((element) => element.getAttribute("lang") !== "hu")
+      .map((element) => `${element.className || element.tagName.toLowerCase()}: ${(element.textContent ?? "").slice(0, 40)}`),
+  );
+}
+
 /** How the screenshot scripts run the page in one language. */
 export type LanguageRun = {
   readonly lang: Lang;
@@ -299,7 +311,9 @@ function languageRun(lang: Lang): LanguageRun {
         return terms.length === 0 ? null : `internal terms visible: ${terms.join(", ")}`;
       }
       const left = await interfaceTextsVisible(page, hungarianOnly);
-      return left.length === 0 ? null : `Hungarian interface text or Scenario title or summary on the English page: ${left.join(" | ")}`;
+      if (left.length > 0) return `Hungarian interface text or Scenario title or summary on the English page: ${left.join(" | ")}`;
+      const unmarked = await recordedDataWithoutLang(page);
+      return unmarked.length === 0 ? null : `recorded data without lang="hu" on the English page: ${unmarked.join(" | ")}`;
     },
   };
 }

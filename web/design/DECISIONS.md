@@ -121,7 +121,8 @@
   the Hungarian ones, and the build index takes them from the library by Scenario id (a record
   whose Scenario has left the library keeps its Hungarian texts, marked `lang="hu"`). Recorded data
   (messages, Tool outputs, Handoff summaries, Personas, Service names) is never translated and carries
-  `lang="hu"` on the English page. The HTML shell, the no-script text, the video and the poster stay
+  `lang="hu"` on the English page, wherever it stands as its own element; a Service name inside an
+  English sentence (the step descriptions, the results) cannot carry it and is read as English. The HTML shell, the no-script text, the video and the poster stay
   Hungarian. Screenshots: `en-*.png` and `review-en-*.png`; the internal-term check runs on the
   Hungarian page only.
 - **Phone: the conversation on the first screen.** The phone version opens with a shorter title, the

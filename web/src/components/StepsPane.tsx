@@ -34,7 +34,7 @@ function Step({ step, current }: { step: StepEntry; current: boolean }) {
       <details className="raw">
         <summary>{strings.steps.showRaw}</summary>
         <p className="raw-caption">{strings.steps.rawCaption}</p>
-        <pre>{JSON.stringify(step.events, null, 2)}</pre>
+        <pre lang={recordedLang(strings)}>{JSON.stringify(step.events, null, 2)}</pre>
       </details>
     </li>
   );

@@ -11,7 +11,7 @@ import type { Refusal } from "./types";
  * Hungarian, because the colleague is. Approved by the Owner on 2026-11-28.
  */
 export const emptyEmergencySummary =
-  "Az AI-asszisztens vészhelyzetet jelzett, de nem írt hozzá összefoglalót. Kérjük, azonnal hívja vissza az ügyfelet.";
+  "Az asszisztens vészhelyzetet jelzett, de nem írt hozzá összefoglalót. Kérjük, azonnal hívja vissza az ügyfelet.";
 
 export const refusals = {
   invalidRequest: (problem: string): Refusal => ({
