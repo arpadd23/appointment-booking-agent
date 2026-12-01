@@ -2,6 +2,8 @@
 
 An AI assistant that books, moves and cancels home-visit appointments for a small service company by chatting with its customers, built so that it cannot break the company's rules and so that its results are measured rather than asserted.
 
+**Live demo: [arpaddemeter.com/demo/booking-agent/](https://arpaddemeter.com/demo/booking-agent/)** (in English: [?lang=en](https://arpaddemeter.com/demo/booking-agent/?lang=en))
+
 The company is fictional: a Hungarian electrical contractor in Budapest. The conversations and the test data are in Hungarian; the demo page is in Hungarian, or in English with `?lang=en`; the code and docs are in English.
 
 **Status (2026-11-30): built, tested, and measured against a real model in a trial run and four full Runs; this README describes the fourth.** In it every one of the 44 predefined Scenarios was played once with Claude Haiku 5.5 as the Agent, and in 44 of 44 the expected outcome held. A comparison Run with Claude Sonnet 5.5 as the Agent followed on the same Scenarios and settings; it is reported [separately](#comparison-run-claude-sonnet-55-as-the-agent) and is not on the demo page. Between the Runs an AI reviewer read the recorded Conversations and found misleading sentences that neither a Guard nor the Judge had caught; each read-through led to fixes, and each later Run still produced a few new slips of wording. That shows the Scenarios are covered; it is not a success rate for real customer traffic, and this README claims none. See [Results](#results).
