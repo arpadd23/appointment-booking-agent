@@ -93,10 +93,11 @@ describe("checkHistory on a temporary git repository", () => {
     expect(formatHistoryReport(checkHistory(repo))).toEqual(["HISTORY CHECK: commits examined: 2, findings: 0", "PASSED"]);
   });
 
-  it("allows the GitHub noreply forms, the Anthropic noreply address, example domains in any case and the one named exception", () => {
+  it("allows the GitHub noreply forms, the GitHub and Anthropic noreply addresses, example domains in any case and the one named exception", () => {
     const allowed = [
       ["12345678+some-name", "users.noreply.github.com"],
       ["some-name", "users.noreply.github.com"],
+      ["noreply", "github.com"],
       ["noreply", "anthropic.com"],
       ["anna", "example.com"],
       ["Bela", "EXAMPLE.ORG"],
@@ -111,6 +112,7 @@ describe("checkHistory on a temporary git repository", () => {
     const nearMisses = [
       ["someone", "noreply.github.com"],
       ["some.name", "users.noreply.github.com"],
+      ["support", "github.com"],
       ["support", "anthropic.com"],
       ["anna", "example.com.hu"],
       ["anna", "myexample.com"],

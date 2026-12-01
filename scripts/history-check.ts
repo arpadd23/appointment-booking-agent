@@ -113,6 +113,8 @@ function isAllowedEmail(email: string): boolean {
   const domain = email.slice(at + 1).toLowerCase();
   // GitHub's noreply form: <id>+<login> or <login>, where a login is letters, digits and hyphens.
   if (domain === "users.noreply.github.com") return /^(?:\d+\+)?[A-Za-z0-9-]+$/.test(local);
+  // GitHub's own address on commits made on the website, such as a merge (the Owner's decision of 2026-12-01).
+  if (domain === "github.com") return local.toLowerCase() === "noreply";
   if (domain === "anthropic.com") return local.toLowerCase() === "noreply";
   if (EXAMPLE_DOMAINS.some((example) => domain === example || domain.endsWith(`.${example}`))) return true;
   return NAMED_EXCEPTIONS.some((exception) => exception.address === email.toLowerCase());
