@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { checkHistory, formatHistoryReport } from "./history-check";
+import { checkHistory, formatHistoryReport, historyPassed, type FindingException } from "./history-check";
+import { NAMED_FINDING_EXCEPTIONS } from "./history-exceptions";
 
 // This file is tracked, so the history check scans it too. Every planted value is put together at
 // run time, so the source text itself never matches what the check looks for.
@@ -205,7 +206,7 @@ describe("checkHistory on a temporary git repository", () => {
   });
 
   it("passes its own tracked source files, which this repository's history holds", () => {
-    const ownFiles = ["history-check.ts", "history-check.test.ts", "check-history.ts"];
+    const ownFiles = ["history-check.ts", "history-check.test.ts", "check-history.ts", "history-exceptions.ts"];
     const repo = makeRepository([Object.fromEntries(ownFiles.map((name) => [`scripts/${name}`, readFileSync(join(scriptsFolder, name), "utf8")]))]);
     expect(formatHistoryReport(checkHistory(repo))).toEqual(["HISTORY CHECK: commits examined: 1, findings: 0", "PASSED"]);
   });
@@ -227,5 +228,93 @@ describe("checkHistory on a temporary git repository", () => {
     const lines = formatHistoryReport(checkHistory(join(folder, "missing")));
     expect(lines.join("\n")).toMatch(/error: git log failed: .*missing/);
     expect(lines.at(-1)).toBe("FAILED");
+  });
+});
+
+describe("named finding exceptions", () => {
+  const reason = "fictional test address, removed in a later commit";
+  const exceptionFor = (commit: string, file: string, value: string): FindingException => ({ commit, file, kind: "email", value, reason });
+  const fullHash = (repo: string, revision = "HEAD") => git(repo, ["rev-parse", revision]);
+
+  it("allows a finding whose commit, file, kind and value all match, and still lists it; PASSED when only allowed ones remain", () => {
+    const repo = makeRepository([{ "README.md": "# Exception\n" }, { "tests/desk.test.ts": `const email = "${plantedEmail}";\n` }]);
+    const commit = fullHash(repo);
+
+    const check = checkHistory(repo, [exceptionFor(commit, "tests/desk.test.ts", plantedEmail)]);
+
+    expect(check.findings).toEqual([]);
+    expect(historyPassed(check)).toBe(true);
+    expect(formatHistoryReport(check)).toEqual([
+      "HISTORY CHECK: commits examined: 2, findings: 0",
+      "  allowed by named exception: 1",
+      `    ${commit.slice(0, 12)}  tests/desk.test.ts  email: ${plantedEmail}`,
+      `    reason: ${reason}`,
+      "PASSED",
+    ]);
+  });
+
+  it("still reports the same value in another file of that commit and in another commit", () => {
+    const repo = makeRepository([
+      { "tests/desk.test.ts": `${plantedEmail}\n`, "tests/other.test.ts": `${plantedEmail}\n` },
+      { "tests/desk.test.ts": `${plantedEmail}\nagain ${plantedEmail}\n` },
+    ]);
+    const first = fullHash(repo, "HEAD~1");
+    const second = fullHash(repo);
+
+    const check = checkHistory(repo, [exceptionFor(first, "tests/desk.test.ts", plantedEmail)]);
+    const report = formatHistoryReport(check);
+
+    expect(check.findings.map((finding) => `${finding.commit} ${finding.file}`)).toEqual([
+      `${second.slice(0, 12)} tests/desk.test.ts`,
+      `${first.slice(0, 12)} tests/other.test.ts`,
+    ]);
+    expect(report).toContain("  allowed by named exception: 1");
+    expect(report.at(-1)).toBe("FAILED");
+  });
+
+  it("still reports a value that differs only in letter case or by one character", () => {
+    const caseVariant = ["Planted.Person", "fakemail.hu"].join(AT);
+    const oneOff = ["planted.persom", "fakemail.hu"].join(AT);
+    const repo = makeRepository([{ "tests/desk.test.ts": `${plantedEmail}\n${caseVariant}\n${oneOff}\n` }]);
+
+    const check = checkHistory(repo, [exceptionFor(fullHash(repo), "tests/desk.test.ts", plantedEmail)]);
+
+    expect(check.findings.map((finding) => finding.shown)).toEqual([caseVariant, oneOff]);
+    expect(check.allowed.map((finding) => finding.shown)).toEqual([plantedEmail]);
+    expect(formatHistoryReport(check).at(-1)).toBe("FAILED");
+  });
+
+  it("does not match a 12-character commit prefix: an exception names the full commit hash", () => {
+    const repo = makeRepository([{ "tests/desk.test.ts": `${plantedEmail}\n` }]);
+    const check = checkHistory(repo, [exceptionFor(fullHash(repo).slice(0, 12), "tests/desk.test.ts", plantedEmail)]);
+    expect(check.findings).toHaveLength(1);
+    expect(check.staleExceptions).toHaveLength(1);
+  });
+
+  it("warns about an exception that matched nothing, without failing the check", () => {
+    const repo = makeRepository([{ "README.md": "# Stale\n" }]);
+    const commit = fullHash(repo);
+
+    const check = checkHistory(repo, [exceptionFor(commit, "tests/removed.test.ts", plantedEmail)]);
+
+    expect(check.staleExceptions).toHaveLength(1);
+    expect(formatHistoryReport(check)).toEqual([
+      "HISTORY CHECK: commits examined: 1, findings: 0",
+      `  warning: named exception matched nothing (stale): ${commit.slice(0, 12)}  tests/removed.test.ts  email: ${plantedEmail}`,
+      "PASSED",
+    ]);
+  });
+
+  it("this repository's list names each exception exactly: a full commit hash, a file, the email kind, a value and a reason", () => {
+    expect(NAMED_FINDING_EXCEPTIONS).toHaveLength(6);
+    for (const exception of NAMED_FINDING_EXCEPTIONS) {
+      expect(exception.commit).toMatch(/^[0-9a-f]{40}$/);
+      expect(exception.file).toMatch(/^src\/[\w/.-]+\.ts$/);
+      expect(exception.kind).toBe("email");
+      expect(exception.value).toMatch(/^[\w.]+@[\w.]+$/);
+      expect(exception.reason).toContain("2026-12-01");
+    }
+    const keys = NAMED_FINDING_EXCEPTIONS.map((exception) => [exception.commit, exception.file, exception.value].join(" "));
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });

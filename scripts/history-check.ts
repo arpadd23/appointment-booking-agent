@@ -25,9 +25,32 @@ export interface HistoryFinding {
   shown: string;
 }
 
+/**
+ * One finding allowed by name (the list is in history-exceptions.ts). It matches only when the
+ * commit, file, kind and value are all exactly the same; nothing broader can be allowed this way.
+ */
+export interface FindingException {
+  /** The full 40-character commit hash; a 12-character prefix does not match. */
+  commit: string;
+  file: string;
+  kind: FindingKind;
+  /** The value as found, letter case included. */
+  value: string;
+  reason: string;
+}
+
+export interface AllowedFinding extends HistoryFinding {
+  reason: string;
+}
+
 export interface HistoryCheck {
   commitsExamined: number;
+  /** The findings that decide the verdict: those no named exception allows. */
   findings: HistoryFinding[];
+  /** Findings a named exception allows; they are listed in every report but do not fail it. */
+  allowed: AllowedFinding[];
+  /** Named exceptions that matched no finding. */
+  staleExceptions: FindingException[];
   /** Why the history could not be read, when it could not. */
   error?: string;
 }
@@ -158,16 +181,20 @@ const COMMIT_MESSAGE = "(commit message)";
  * finding once per commit, file and value. It scans the author and committer lines, the message,
  * each changed file's path and the lines each commit added: every line that ever existed in a file
  * was added by some commit of the history, so removed and context lines would only repeat them.
+ * A finding that one of `exceptions` names exactly goes to `allowed` instead of `findings`.
  */
-export function checkHistory(repo: string): HistoryCheck {
+export function checkHistory(repo: string, exceptions: readonly FindingException[] = []): HistoryCheck {
   let log: string;
   try {
     log = readLog(repo);
   } catch (error) {
-    return { commitsExamined: 0, findings: [], error: error instanceof Error ? error.message : String(error) };
+    const message = error instanceof Error ? error.message : String(error);
+    return { commitsExamined: 0, findings: [], allowed: [], staleExceptions: [], error: message };
   }
 
   const findings: HistoryFinding[] = [];
+  const allowed: AllowedFinding[] = [];
+  const usedExceptions = new Set<FindingException>();
   const seen = new Set<string>();
   let commitsExamined = 0;
   let commit = "";
@@ -181,7 +208,16 @@ export function checkHistory(repo: string): HistoryCheck {
       const findingId = [commit, file, match.kind, match.value].join(" ");
       if (seen.has(findingId)) continue;
       seen.add(findingId);
-      findings.push({ commit: commit.slice(0, 12), file, kind: match.kind, shown: match.shown });
+      const finding = { commit: commit.slice(0, 12), file, kind: match.kind, shown: match.shown };
+      const exception = exceptions.find(
+        (entry) => entry.commit === commit && entry.file === file && entry.kind === match.kind && entry.value === match.value,
+      );
+      if (exception === undefined) {
+        findings.push(finding);
+      } else {
+        usedExceptions.add(exception);
+        allowed.push({ ...finding, reason: exception.reason });
+      }
     }
   };
 
@@ -222,7 +258,8 @@ export function checkHistory(repo: string): HistoryCheck {
     }
   }
 
-  return { commitsExamined, findings };
+  const staleExceptions = exceptions.filter((exception) => !usedExceptions.has(exception));
+  return { commitsExamined, findings, allowed, staleExceptions };
 }
 
 /** The new path from a "diff --git a/<old> b/<new>" line. */
@@ -242,12 +279,26 @@ export function historyPassed(check: HistoryCheck): boolean {
   return check.error === undefined && check.commitsExamined > 0 && check.findings.length === 0;
 }
 
-/** The lines the CLI prints: a summary, one line per finding, and PASSED or FAILED on its own last line. */
+/**
+ * The lines the CLI prints: a summary, one line per finding, the findings allowed by named
+ * exception with their reasons, a warning per exception that matched nothing, and PASSED or FAILED
+ * on its own last line.
+ */
 export function formatHistoryReport(check: HistoryCheck): string[] {
+  const itemLine = (commit: string, file: string, kind: FindingKind, shown: string) => `${commit.slice(0, 12)}  ${file}  ${kind}: ${shown}`;
   const lines = [`HISTORY CHECK: commits examined: ${check.commitsExamined}, findings: ${check.findings.length}`];
   if (check.error !== undefined) lines.push(`  error: ${check.error}`);
   else if (check.commitsExamined === 0) lines.push("  no commits were examined");
-  for (const finding of check.findings) lines.push(`  ${finding.commit}  ${finding.file}  ${finding.kind}: ${finding.shown}`);
+  for (const finding of check.findings) lines.push(`  ${itemLine(finding.commit, finding.file, finding.kind, finding.shown)}`);
+  if (check.allowed.length > 0) {
+    lines.push(`  allowed by named exception: ${check.allowed.length}`);
+    for (const finding of check.allowed) lines.push(`    ${itemLine(finding.commit, finding.file, finding.kind, finding.shown)}`);
+    for (const reason of new Set(check.allowed.map((finding) => finding.reason))) lines.push(`    reason: ${reason}`);
+  }
+  // A stale exception only warns: it allows nothing, so it cannot hide a finding.
+  for (const exception of check.staleExceptions) {
+    lines.push(`  warning: named exception matched nothing (stale): ${itemLine(exception.commit, exception.file, exception.kind, exception.value)}`);
+  }
   lines.push(historyPassed(check) ? "PASSED" : "FAILED");
   return lines;
 }
