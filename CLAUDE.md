@@ -20,7 +20,7 @@ The Owner set this method on 2026-11-24.
 
 ## Boundaries
 
-- Work only inside `C:/Mr_Rick/A`. `C:/Mr_Rick/B` belongs to another tab that is running at the same time; reading or writing there causes collisions.
+- Work only inside this repository. A sibling project is developed in parallel in its own folder; never read or write outside this repository, to avoid collisions.
 - Commit each slice locally as soon as the brain has verified it (tests run and diff read), before the next builder starts. Never run `git push` directly: a push goes only through the Owner's push gate (`safe-push.ps1`, read-only preflight first), from a `feat/*`-style branch, and only after the Owner's separate approval for that push. The remote is `origin` (`arpadd23/appointment-booking-agent`).
 - No real customer data and no secrets in the repo. The API key lives in a file outside the repository that only the Owner provides; the runner loads it with `--key-file <path>`. It is deliberately not in the environment. Never read, list or copy that file, and never put the key into the chat, the repo or the environment.
 - Talk to the Owner in Hungarian. Code, comments and docs are English. Interface text, Conversations and demo data are Hungarian (the Owner's decision, 2026-11-24); the demo page also has an English interface with `?lang=en`, and recorded data is never translated (the English version, 2026-11-27).
@@ -28,15 +28,15 @@ The Owner set this method on 2026-11-24.
 
 ## Commands
 
-Run from `C:/Mr_Rick/A`. npm only (pnpm is not installed); Node 25.
+Run from the repository root. npm only (pnpm is not installed); Node 26.
 
-Gotcha (measured 2026-11-24): in Git Bash, enter the folder as `cd C:/Mr_Rick/A`, not `cd /c/Mr_Rick/A`. From the `/c/...` form every Vitest suite fails with "Cannot read properties of undefined (reading 'config')" and "no tests"; the same code passes from `C:/...` and from PowerShell. Pinning `root` in `vitest.config.ts` did not help. Cause not confirmed. The lead session could not reproduce it the same day (`npm test` passed 73 of 73 from `/c/Mr_Rick/A` in the Bash tool), so it may depend on which shell started Bash; `C:/...` is the safe form.
+Gotcha (measured 2026-11-24): in Git Bash on Windows, enter the repository with its drive-letter path (`cd C:/<path>`), not the `/c/<path>` form. From the `/c/...` form every Vitest suite fails with "Cannot read properties of undefined (reading 'config')" and "no tests"; the same code passes from `C:/...` and from PowerShell. Pinning `root` in `vitest.config.ts` did not help. Cause not confirmed. The lead session could not reproduce it the same day (`npm test` passed 73 of 73 from the `/c/...` form in the Bash tool), so it may depend on which shell started Bash; `C:/...` is the safe form.
 
 - `npm install`: install the dependencies (`@anthropic-ai/sdk`, `@modelcontextprotocol/sdk`) and the dev dependencies (typescript, vitest, @types/node; for the demo page vite, react, react-dom, @vitejs/plugin-react, their types, tsx and playwright).
 - `npm test`: run every Vitest test once (`vitest run`, not watch mode), the core's, `runner/`, `mcp/`, `scripts/` and the demo page's (`web/src/**/*.test.ts`, `web/scripts/**/*.test.ts` and `web/*.test.ts`).
 - `npm run typecheck`: type-check everything with `tsc --noEmit` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`): first the core, `scripts/`, `runner/` and `mcp/`, then `web/` with its own `web/tsconfig.json`.
 - `npm run check:readme`: run the whole suite and fail if any test count in README.md differs from the measured total (`--readme <file>` and `--results <vitest json>` for a counter-test). Run it after any change that adds or removes tests, and update the README numbers from its output.
-- `npm run check:history`: scan the whole git history (`git log --all -p`) for email addresses (except the GitHub noreply form, the Anthropic noreply address, the example domains and one named exception), user-folder paths and key patterns; prints each finding (keys masked) and PASSED or FAILED on its own last line, exit code 1 on FAILED or when no commit was examined. `--repo <path>` checks another repository.
+- `npm run check:history`: scan the whole git history (`git log --all -p`) for email addresses (except the GitHub noreply forms, the GitHub and Anthropic noreply addresses, the example domains, one named address, and the named findings in `scripts/history-exceptions.ts`), user-folder paths and key patterns; prints each finding (keys masked) and PASSED or FAILED on its own last line, exit code 1 on FAILED or when no commit was examined. `--repo <path>` checks another repository.
 - `npx vitest run src/front-desk`: run the tests of one folder or file.
 - `npx vitest`: watch mode while working.
 

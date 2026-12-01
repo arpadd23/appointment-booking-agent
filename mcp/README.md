@@ -13,8 +13,10 @@ The process is started for one Customer. Their contact is given at start-up, nev
 Run `npm install` in the repository first. The server runs through `tsx`, a dev dependency, because the project has no build step.
 
 ```
-node C:/Mr_Rick/A/mcp/start.mjs --contact anna@example.com --calendar C:/Mr_Rick/A/mcp-calendar.json
+node <repo>/mcp/start.mjs --contact anna@example.com --calendar <repo>/mcp-calendar.json
 ```
+
+Here and below, `<repo>` stands for the absolute path of your copy of the repository.
 
 | Argument | Environment variable instead | |
 |---|---|---|
@@ -37,9 +39,9 @@ This is the usual stdio configuration shape (an `mcpServers` entry with `command
     "booking-front-desk": {
       "command": "node",
       "args": [
-        "C:/Mr_Rick/A/mcp/start.mjs",
+        "<repo>/mcp/start.mjs",
         "--contact", "anna@example.com",
-        "--calendar", "C:/Mr_Rick/A/mcp-calendar.json"
+        "--calendar", "<repo>/mcp-calendar.json"
       ]
     }
   }
@@ -53,7 +55,7 @@ The contact can also come from the environment:
   "mcpServers": {
     "booking-front-desk": {
       "command": "node",
-      "args": ["C:/Mr_Rick/A/mcp/start.mjs"],
+      "args": ["<repo>/mcp/start.mjs"],
       "env": { "BOOKING_CUSTOMER_CONTACT": "anna@example.com" }
     }
   }
