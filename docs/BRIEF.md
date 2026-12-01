@@ -8,7 +8,7 @@ A portfolio piece for the Owner's site (arpaddemeter.com), aimed at owners of sm
 
 The Owner's site already has an email piece (classify and draft, read-only). This piece adds what the site lacks: a real agent with tools. A phone Channel is planned on top of it later, so the Front desk and its Tools must not assume chat.
 
-It is one of two pieces built in parallel. The other (B) lives in `C:/Mr_Rick/B` and is built in a different tab. Do not read from or write to B.
+It is one of two pieces built in parallel. The other (B) is a separate project in its own folder. Do not read from or write to B.
 
 The source material is a set of lesson transcripts by an online instructor who builds a voice "receptionist" with a prompt, a calendar connection and a rule to transfer the call. What those lessons leave out is the point of this piece:
 
