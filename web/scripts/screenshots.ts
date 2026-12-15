@@ -3,7 +3,10 @@
 // origin, stores nothing (no cookies, no localStorage, no sessionStorage, no IndexedDB), logs no
 // error, and shows no internal English term. Also checks the host's theme switch in the address,
 // that the phone shows the first conversation line on the first screen, and, for this real build,
-// that no review notice and no measured-results section appear without a report.
+// that no review notice and no measured-results section appear without a report. On a 1440x900
+// laptop screen and a 360 px phone it also checks that the mouse wheel over each pane scrolls the
+// page once the pane is at its end, and the link back to the portfolio site above the heading and
+// in the footer.
 //
 // Everything runs twice: in Hungarian (the default; file names as before) and in English
 // (`?lang=en`; file names start with "en-"). The internal-term check is for the Hungarian page
@@ -16,6 +19,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
+  backLinkProblems,
   background,
   firstLineTop,
   goTo,
@@ -24,6 +28,7 @@ import {
   pageLanguage,
   scrollToTop,
   startSession,
+  wheelProblems,
 } from "./shoot-support";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
@@ -98,6 +103,27 @@ for (const run of languageRuns) {
       await shoot(page, name(`phone-${scheme}-5-hostile-steps`));
       await close(page);
     }
+  }
+
+  // The mouse wheel over each pane scrolls the page once the pane is at its end, on a laptop screen
+  // and on a phone; the link back to the portfolio is above the heading and in the footer. On a
+  // 900 px high laptop screen the first conversation line only has to start on the screen with room
+  // for its first row (40 px); the 1000 px check above keeps its stricter margin.
+  for (const size of [
+    { width: 1440, height: 900, label: "desktop 1440x900", margin: 40 },
+    { width: 360, height: 760, label: "phone 360x760", margin: 140 },
+  ]) {
+    const page = await open({ width: size.width, height: size.height, scheme: "light", scenarioId: "hostile-owner", query });
+    const { top, viewport } = await firstLineTop(page);
+    console.log(`${lang} ${size.label}: the first conversation line starts at ${top ?? "?"} px of a ${viewport} px screen`);
+    if (top === null || top > viewport - size.margin) problems.push(`${lang} ${size.label}: the first conversation line is not on the first screen (${top ?? "none"} px)`);
+    await shoot(page, name(`${size.width < 500 ? "phone" : "desktop"}-light-6-top-of-page`));
+    for (const problem of await backLinkProblems(page, strings)) problems.push(`${lang} ${size.label}: ${problem}`);
+    await goTo(page, "end");
+    const wheel = await wheelProblems(page);
+    console.log(`${lang} ${size.label} mouse wheel over the panes: ${wheel.length === 0 ? "the page scrolls past each pane" : `${wheel.length} problems`}`);
+    for (const problem of wheel) problems.push(`${lang} ${size.label}: ${problem}`);
+    await close(page);
   }
 
   // The host's theme in the address wins over the system setting, both ways.

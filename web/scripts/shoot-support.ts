@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { mkdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname } from "node:path";
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { demoScenarios } from "../../src/scenarios";
 import type { Lang } from "../src/embed";
 import { hu, stringsFor, textsOf, type Strings } from "../src/strings";
@@ -332,6 +332,104 @@ export async function firstLineTop(page: Page): Promise<{ top: number | null; vi
     const line = [...document.querySelectorAll<HTMLElement>(".transcript .line")].find((candidate) => candidate.offsetParent !== null);
     return { top: line ? Math.round(line.getBoundingClientRect().top + window.scrollY) : null, viewport: window.innerHeight };
   });
+}
+
+/**
+ * The mouse wheel over a pane must scroll the page once that pane has nothing more to scroll that
+ * way, both down and up; a pane with its own overflow scrolls its own content first. Checks every
+ * visible pane with the pointer over its middle and returns what went wrong.
+ */
+export async function wheelProblems(page: Page): Promise<string[]> {
+  const found: string[] = [];
+  const panes = page.locator(".pane-scroll");
+  const count = await panes.count();
+  for (let index = 0; index < count; index++) {
+    const pane = panes.nth(index);
+    if (!(await pane.isVisible())) continue;
+    const name = (await pane.getAttribute("aria-labelledby")) ?? `pane ${index}`;
+    for (const direction of ["down", "up"] as const) {
+      const sign = direction === "down" ? 1 : -1;
+      // The page sits with the pane's top 100 px below the screen's top, so it can move either way.
+      await pane.evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 100));
+      const box = await pane.boundingBox();
+      if (!box) continue;
+      await page.mouse.move(box.x + box.width / 2, Math.min(box.y + box.height / 2, box.y + 200));
+      const overflows = await pane.evaluate((element) => element.scrollHeight > element.clientHeight + 1);
+      if (overflows) {
+        // The pane at the far end from the wheel's direction: the wheel moves the pane, not the page.
+        await pane.evaluate((element, down) => (element.scrollTop = down ? 0 : element.scrollHeight), sign === 1);
+        const before = await scrollPositions(page, pane);
+        await page.mouse.wheel(0, sign * 100);
+        const after = await settledScrollPositions(page, pane);
+        if ((after.pane - before.pane) * sign <= 0) found.push(`${name}: the wheel ${direction} did not scroll the pane's own content`);
+        if (after.page !== before.page) found.push(`${name}: the wheel ${direction} scrolled the page while the pane still had content to scroll`);
+      }
+      // The pane at its end in the wheel's direction: the wheel moves the page. On a 2x screen the
+      // pane's end can be half a pixel further than scrollTop reaches; that half pixel may take one
+      // notch, so a second notch is allowed when the first moved the pane by at most a pixel.
+      await pane.evaluate((element, down) => (element.scrollTop = down ? element.scrollHeight : 0), sign === 1);
+      const before = await scrollPositions(page, pane);
+      await page.mouse.wheel(0, sign * 200);
+      let after = await settledScrollPositions(page, pane);
+      if (after.page === before.page && Math.abs(after.pane - before.pane) <= 1) {
+        await page.mouse.wheel(0, sign * 200);
+        after = await settledScrollPositions(page, pane);
+      }
+      if ((after.page - before.page) * sign <= 0) {
+        found.push(`${name}: the wheel ${direction} over the pane did not scroll the page (page at ${before.page} px, pane at its ${direction === "down" ? "bottom" : "top"})`);
+      }
+    }
+  }
+  return found;
+}
+
+async function scrollPositions(page: Page, pane: Locator): Promise<{ page: number; pane: number }> {
+  return { page: await page.evaluate(() => window.scrollY), pane: await pane.evaluate((element) => element.scrollTop) };
+}
+
+/** The scroll positions once a wheel's (possibly smooth) scroll has stopped moving. */
+async function settledScrollPositions(page: Page, pane: Locator): Promise<{ page: number; pane: number }> {
+  let last = await scrollPositions(page, pane);
+  for (let tries = 0; tries < 20; tries++) {
+    await page.waitForTimeout(100);
+    const now = await scrollPositions(page, pane);
+    if (tries >= 3 && now.page === last.page && now.pane === last.pane) return now;
+    last = now;
+  }
+  return last;
+}
+
+/**
+ * The link back to the portfolio's "More work" block: once above the heading and once in the
+ * footer, a relative address that leads to the site's main page in the page's own language, in the
+ * same tab. Returns what went wrong.
+ */
+export async function backLinkProblems(page: Page, strings: Strings): Promise<string[]> {
+  const links = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLAnchorElement>("a.back-link")].map((link) => ({
+      where: link.closest("footer") ? "footer" : link.compareDocumentPosition(document.querySelector("h1") ?? link) & Node.DOCUMENT_POSITION_FOLLOWING ? "top" : "elsewhere",
+      written: link.getAttribute("href") ?? "",
+      resolved: link.href,
+      target: link.getAttribute("target"),
+      text: (link.textContent ?? "").replace(/\s+/g, " ").trim(),
+      hiddenArrow: link.querySelector("[aria-hidden='true']")?.textContent ?? "",
+    })),
+  );
+  const found: string[] = [];
+  const places = links.map((link) => link.where).join(", ");
+  if (places !== "top, footer") found.push(`back link: expected one above the heading and one in the footer, found: ${places || "none"}`);
+  for (const link of links) {
+    const url = new URL(link.resolved);
+    if (/^[a-z][a-z0-9+.-]*:|^\//i.test(link.written)) found.push(`back link (${link.where}): not a relative address: ${link.written}`);
+    if (url.pathname !== "/" || url.hash !== "#more-work" || url.searchParams.get("lang") !== strings.lang) {
+      found.push(`back link (${link.where}): leads to ${url.pathname}${url.search}${url.hash}, not the main page's More work block in "${strings.lang}"`);
+    }
+    if (link.target !== null) found.push(`back link (${link.where}): has target="${link.target}"`);
+    if (link.text !== `${link.hiddenArrow.trim()} ${strings.page.backToPortfolio}`.trim() || link.hiddenArrow.trim() !== "←") {
+      found.push(`back link (${link.where}): reads "${link.text}"`);
+    }
+  }
+  return found;
 }
 
 /** The page's background colour, to check the theme. */

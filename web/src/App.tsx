@@ -37,6 +37,18 @@ function useRecord(file: string | undefined, loadRecord: Props["loadRecord"]) {
   return state?.file === file ? state : undefined;
 }
 
+/** The link back to the portfolio site's main page, in the same tab. */
+function BackToPortfolio() {
+  const strings = useStrings();
+  return (
+    <p className="back">
+      <a className="back-link" href={strings.page.backToPortfolioHref}>
+        <span aria-hidden="true">←</span> {strings.page.backToPortfolio}
+      </a>
+    </p>
+  );
+}
+
 export function App({ entries, loadRecord, results, reviewBuild }: Props) {
   const strings = useStrings();
   const catalogue = useMemo(() => buildCatalogue(entries, strings.lang), [entries, strings.lang]);
@@ -70,7 +82,10 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
   return (
     <div className="page">
       <header className="intro">
-        <h1>{strings.page.heading}</h1>
+        <div className="intro-main">
+          <BackToPortfolio />
+          <h1>{strings.page.heading}</h1>
+        </div>
         <div className="intro-side">
           <p className="lead lead--top">{strings.page.lead}</p>
           <p className="no-model">
@@ -149,6 +164,7 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
         <p className="lead lead--bottom">{strings.page.lead}</p>
         {loaded?.record && <p className="company">{strings.page.companyIntro(loaded.record.company.companyName)}</p>}
         <p>{strings.page.footer}</p>
+        <BackToPortfolio />
       </footer>
     </div>
   );
