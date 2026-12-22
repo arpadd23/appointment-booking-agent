@@ -207,6 +207,23 @@ input {
   }
 }
 
+.intro-main {
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+}
+
+/* The way back to the portfolio site: a small text link, not a button. */
+.back {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.back-link {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
 .intro h1 {
   font-size: clamp(28px, 3.6vw, 42px);
   line-height: 1.15;
@@ -942,8 +959,9 @@ input {
 
 .pane-scroll {
   height: var(--pane-height);
+  /* No overscroll-behavior: contain here. At a pane's end (or in a pane with nothing to scroll) the
+     wheel must move the page, or the visitor cannot scroll past the panes. */
   overflow-y: auto;
-  overscroll-behavior: contain;
   padding: var(--s4);
   scroll-padding: var(--s4);
 }

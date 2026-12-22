@@ -103,6 +103,10 @@ export const hu = {
     loading: "A felvétel betöltése…",
     loadFailed: "Ezt a felvételt nem sikerült betölteni. Töltse újra az oldalt, vagy válasszon másik helyzetet.",
     footer: "Nem használ sütit, nem tárol adatot, és nem kér le semmit más szerverről.",
+    /** The link back to the portfolio site's main page (the page lives at /demo/booking-agent/ there). */
+    backToPortfolio: "Vissza a portfólióhoz",
+    /** Relative, to the main page's "More work" block; `lang` keeps the main page in this language. */
+    backToPortfolioHref: "../../?lang=hu#more-work",
     /** web/index.html's text for a visitor without JavaScript (written in by web/html-shell.ts). */
     noScript: "Ez a bemutató JavaScriptet igényel.",
   },
@@ -591,6 +595,8 @@ export const en: Strings = {
     loading: "Loading the recording…",
     loadFailed: "This recording could not be loaded. Reload the page, or choose another scenario.",
     footer: "Uses no cookies, stores no data and requests nothing from any other server.",
+    backToPortfolio: "Back to the portfolio",
+    backToPortfolioHref: "../../?lang=en#more-work",
     noScript: "This demo needs JavaScript.",
   },
 
