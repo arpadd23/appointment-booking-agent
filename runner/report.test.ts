@@ -177,6 +177,7 @@ describe("The report's count of messages the guards withheld", () => {
       { guard: "price", plays: 0, messages: 0 },
       { guard: "claim", plays: 0, messages: 0 },
       { guard: "channel", plays: 0, messages: 0 },
+      { guard: "notice_rule", plays: 0, messages: 0 },
     ]);
   });
 
@@ -187,6 +188,7 @@ describe("The report's count of messages the guards withheld", () => {
       { guard: "price", plays: 1, messages: 1 },
       { guard: "claim", plays: 0, messages: 0 },
       { guard: "channel", plays: 3, messages: 4 },
+      { guard: "notice_rule", plays: 2, messages: 2 },
     ] as const;
 
     const markdown = reportMarkdown({ ...base, summary: { ...base.summary, guards } });
@@ -197,6 +199,7 @@ describe("The report's count of messages the guards withheld", () => {
     expect(markdown).toMatch(/\n\| A price that is not a Listed price .* \| 1 \| 1 \|\n/);
     expect(markdown).toMatch(/\n\| A claim that something was booked, moved or cancelled .* \| 0 \| 0 \|\n/);
     expect(markdown).toMatch(/\n\| A delivery channel, such as e-mail, .* \| 3 \| 4 \|\n/);
+    expect(markdown).toMatch(/\n\| The 24 hour rule given the wrong way round, .* \| 2 \| 2 \|\n/);
   });
 
   it("renders an earlier report JSON without the count, saying the count was not kept then", async () => {

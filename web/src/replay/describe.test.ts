@@ -78,6 +78,21 @@ describe("Describing a Step in plain Hungarian", () => {
     });
   });
 
+  it("says when a blocked message gave the 24 hour rule the wrong way round", async () => {
+    const text = "Az időpontja lemondható, mert 24 órán belül van.";
+    const steps = await stepsAtEnd("simple-booking", [
+      { text },
+      { toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "other", summary: "Az ügyfél időpontot kér." } }] },
+    ]);
+
+    expect(steps[0]?.description).toEqual({
+      title: "Az ellenőrző visszatartotta a válaszát, az ügyfél nem kapta meg.",
+      result:
+        "Fordítva magyarázta a 24 órás szabályt: módosítani vagy lemondani legalább 24 órával a kezdés előtt lehet. A rendszer kérte, hogy írja újra.",
+      quote: text,
+    });
+  });
+
   it("names the reason of a Handoff", async () => {
     const steps = await stepsAtEnd("late-cancellation");
 

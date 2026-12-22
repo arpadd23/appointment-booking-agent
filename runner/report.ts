@@ -207,6 +207,7 @@ const guardChecks: Readonly<Record<RecordsSummary["guards"][number]["guard"], st
   price: "A price that is not a Listed price the Agent was shown in the conversation",
   claim: "A claim that something was booked, moved or cancelled before any booking, move or cancellation had succeeded in the conversation",
   channel: "A delivery channel, such as e-mail, named for a message, although the system shows the confirmation only in the conversation",
+  notice_rule: "The 24 hour rule given the wrong way round, such as an appointment that can be cancelled because it is within 24 hours",
 };
 
 /** The section on the messages the guards withheld. Reports written before 2026-11-25 carry no count. */

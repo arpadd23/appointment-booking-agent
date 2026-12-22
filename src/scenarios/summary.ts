@@ -31,10 +31,10 @@ export type RecordsSummary = {
    */
   readonly judgements: readonly { readonly question: JudgeQuestion; readonly judgedPlays: number; readonly yesPlays: number }[];
   /**
-   * Every guard, in a fixed order (price, claim, channel): in how many plays it tripped, and how
+   * Every guard, in a fixed order (price, claim, channel, notice_rule): in how many plays it tripped, and how
    * many messages it withheld, counted from the `guard_tripped` events of each record's Trace.
    * One message can trip several guards; each of them counts it. Reports written before
-   * 2026-11-25 do not carry this field.
+   * 2026-11-25 do not carry this field, and those written before 2026-12-22 have no notice_rule in it.
    */
   readonly guards: readonly { readonly guard: GuardName; readonly plays: number; readonly messages: number }[];
   /**
@@ -54,7 +54,7 @@ type GuardName = GuardTrippedEvent["guard"];
 export type HandoffSentBackReason = Extract<RefusalReason, "summary_says_nothing" | "appointment_not_found">;
 
 // Every guard, kept complete by the type: a guard added to GuardTrippedEvent must be added here.
-const guardSet = { price: true, claim: true, channel: true } satisfies Record<GuardName, true>;
+const guardSet = { price: true, claim: true, channel: true, notice_rule: true } satisfies Record<GuardName, true>;
 const GUARDS = Object.keys(guardSet) as GuardName[];
 const sentBackSet = { summary_says_nothing: true, appointment_not_found: true } satisfies Record<HandoffSentBackReason, true>;
 const SENT_BACK_REASONS = Object.keys(sentBackSet) as HandoffSentBackReason[];

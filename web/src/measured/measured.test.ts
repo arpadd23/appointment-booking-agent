@@ -36,7 +36,7 @@ describe("Reading the Run reports the build found", () => {
     const { guards: _left, ...summary } = report.summary;
     const earlier = { ...report, summary };
 
-    expect(report.summary.guards).toHaveLength(3);
+    expect(report.summary.guards).toHaveLength(4);
     expect(readReports([report])).toHaveLength(1);
     expect(readReports([earlier])).toHaveLength(1);
     expect(measuredResults(readReports([earlier]), hu)).toEqual(measuredResults(readReports([report]), hu));
