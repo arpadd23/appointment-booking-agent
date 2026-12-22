@@ -1,6 +1,7 @@
 // Every text that code (not the model) writes for a person: what it sends to a Customer, and the
 // Handoff summary it writes for the colleague who picks a Conversation up. Also the word lists the
-// guards use. In one place, so another language can be added next to this one.
+// guards use, except those of the 24 hour rule, which are in notice-rule.ts with their recogniser. In
+// one place, so another language can be added next to this one.
 // Hungarian; formal address (magázás) towards the Customer.
 
 import type { Address, LocalDateTime, Weekday } from "../front-desk";

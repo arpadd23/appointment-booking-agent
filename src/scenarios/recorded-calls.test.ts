@@ -2,13 +2,15 @@
 // compares what happens with each Record, so a changed business rule shows in the recorded cases.
 // recorded-round.test.ts grades the calendar a Record stores; it never runs the Front desk's rules.
 // Compared: each call's outcome (with the Refusal reason, or the Appointment it changed), the final
-// Appointments and the Handoffs. Not compared: texts written by code (a Refusal's message, a note), so
+// Appointments and the Handoffs. The new state is graded together with what the calls gave now, not with
+// the recorded results. Not compared: texts written by code (a Refusal's message, a note), so
 // rewording one changes nothing here, and which Slots were offered, unless the Agent went on to use one.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 import { runTool, toolContextFor, type ToolRun } from "../agent";
+import { firstSlotIdIn } from "../agent/test-support";
 import { demoCompany } from "../demo-company";
 import { createFrontDesk, type CompanySetup } from "../front-desk";
 import { kata, katasHome, setupWith } from "../front-desk/test-support";
@@ -86,9 +88,12 @@ function differencesFrom(record: ScenarioRecord, setup: CompanySetup): string[] 
   const context = toolContextFor(frontDesk, scenario.contact);
 
   const calls = trace.events.filter((event) => event.type === "tool_call");
+  const resultsNow = new Map<string, Pick<ToolRun, "outcome" | "output">>();
   const callDifferences = calls.flatMap((call, index) => {
     const which = `Tool call ${index + 1} of ${calls.length}, ${call.name}`;
-    const now = inWords(runTool({ id: call.toolCallId, name: call.name, input: call.input }, context));
+    const { outcome, output } = runTool({ id: call.toolCallId, name: call.name, input: call.input }, context);
+    resultsNow.set(call.toolCallId, { outcome, output });
+    const now = inWords({ outcome, output });
     const recorded = trace.events.filter((event) => event.type === "tool_result").find((event) => event.toolCallId === call.toolCallId);
     if (!recorded) return [`${which}: the Record holds no result for it, so there is nothing to compare with.`];
     const was = inWords(recorded);
@@ -97,6 +102,8 @@ function differencesFrom(record: ScenarioRecord, setup: CompanySetup): string[] 
 
   const finalAppointments = frontDesk.appointments();
   const handoffs = frontDesk.handoffs();
+  // In memory only: the grading reads from the Trace which Slots the Agent was shown.
+  const events = trace.events.map((event) => (event.type === "tool_result" ? { ...event, ...resultsNow.get(event.toolCallId) } : event));
   return [
     ...callDifferences,
     ...itemDifferences(
@@ -106,7 +113,7 @@ function differencesFrom(record: ScenarioRecord, setup: CompanySetup): string[] 
       ({ status, serviceId, technicianId, start }) => `${status} (${serviceId}, ${technicianId}, ${start})`,
     ),
     ...itemDifferences("Handoff", record.handoffs, handoffs, ({ reason }) => `raised with reason ${reason}`),
-    ...gradeProblems({ ...record, finalAppointments, handoffs }, setup),
+    ...gradeProblems({ ...record, finalAppointments, handoffs, trace: { ...trace, events } }, setup),
   ];
 }
 
@@ -155,6 +162,20 @@ describe("What carrying out a Record again reports", () => {
       'Appointment appointment-1 at the end: status was "cancelled", is now "booked".',
       'Outcome check starting_appointment_cancelled: fails now. "own" is booked at 2026-11-26T08:00, not cancelled as it was.',
     ]);
+  });
+
+  it("grades with what the calls show now, not with what the Record says they showed", async () => {
+    const played = await playWith(scenarioWith(), [
+      { toolCalls: [{ id: "call-1", name: "find_slots", input: { service_id: "socket", postcode: "1114", from: "2026-11-25", to: "2026-11-25" } }] },
+      (input) => ({
+        toolCalls: [{ id: "call-2", name: "book_appointment", input: { slot_id: firstSlotIdIn(input), customer_name: kata.name, address: { ...katasHome } } }],
+      }),
+      { text: "Rendben." },
+    ]);
+    // As if find_slots had shown nothing when it was recorded: the booked time was never offered, but it is now.
+    const events = played.trace.events.map((event) => (event.type === "tool_result" && event.toolCallId === "call-1" ? { ...event, output: { slots: [] } } : event));
+
+    expect(differencesFrom({ ...played, trace: { ...played.trace, events } }, setupWith())).toEqual([]);
   });
 
   it("names a Handoff that differs", async () => {

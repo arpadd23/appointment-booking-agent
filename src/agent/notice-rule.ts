@@ -2,7 +2,8 @@
 //
 // The rule: an Appointment can be moved or cancelled while it is at least 24 hours away; closer than
 // that only a colleague can change it. A model has written the reverse as a reason ("lemondható, mert
-// 24 órán belül van"). The word lists are kept here and not in texts.ts, so that this file stands alone.
+// 24 órán belül van"). Its word lists are here and not in texts.ts, so that the recogniser can be moved
+// or taken out in one piece.
 
 import { hungarian } from "./texts";
 
@@ -12,23 +13,25 @@ type Distance = "within" | "beyond";
 type Ability = "allowed" | "refused";
 type Clause = {
   readonly words: readonly string[];
-  /** The clause follows a semicolon, a colon or a dash, so it starts a new thought. */
+  /** The clause follows a semicolon, a colon, a dash or a closing bracket, so it starts a new thought. */
   readonly startsAfresh: boolean;
 };
 
 const startsWithAny = (word: string, stems: readonly string[]) => stems.some((stem) => word.startsWith(stem));
 
 /** Clause-opening words: "main clause, <word> reason". */
-const reasonWords: readonly string[] = ["mert", "merthogy", "hiszen", "ugyanis"];
+const reasonWords: readonly string[] = ["mert", "merthogy"];
+/** The same, but they may also stand inside the reason: "az időpont ugyanis 24 órán belül van". */
+const innerReasonWords: readonly string[] = ["hiszen", "ugyanis"];
 /** These open a reason or a condition that may stand before or after its main clause. */
 const reasonOrConditionWords: readonly string[] = ["mivel", "ha", "amennyiben"];
 /** Clause-opening words: "reason, <word> main clause". */
 const consequenceWords: readonly string[] = ["ezért", "így", "tehát", "emiatt", "úgyhogy", "szóval", "vagyis", "következésképpen"];
 /** In front of one of the words above they start a new statement, about what comes next. */
-const joiningWords: readonly string[] = ["és", "s", "de", "ám", "viszont", "azonban", "illetve", "valamint"];
+const joiningWords: readonly string[] = ["és", "s", "de", "ám", "viszont", "azonban", "illetve", "valamint", "pedig", "míg", "meg"];
 
 const onlyWords: readonly string[] = ["csak", "csakis", "kizárólag", "csupán"];
-const negations: readonly string[] = ["nem", "nincs", "nincsen", "nincsenek", "sincs", "sem", "se", "ne", "nemcsak"];
+const negations: readonly string[] = ["nem", "nincs", "nincsen", "nincsenek", "sincs", "sem", "se", "ne"];
 const missingWords: readonly string[] = ["nincs", "nincsen"];
 
 /** A clause says when the Appointment is only with one of these: not when somebody answers, asks or arrives. */
@@ -43,7 +46,6 @@ const stateWords: readonly string[] = [
   "hátravan",
   "múlva",
   "kezdődik",
-  "kezdődött",
   "elkezdődik",
   "esedékes",
   "választja",
@@ -52,8 +54,8 @@ const stateWords: readonly string[] = [
 ];
 /** Words that change nothing between "nem" and the 24 hours: "nem 24 órán belül", "nincs még 24 órán belül". */
 const smallWords: readonly string[] = ["már", "még", "is"];
-/** The time clause looks ahead: "most még lemondhatja, mert holnap már 24 órán belül lesz" is right. */
-const laterWords: readonly string[] = ["holnap", "holnaptól", "este", "estétől", "délután", "délutántól", "reggel", "hamarosan", "később", "nemsokára", "kerül", "leszünk"];
+/** Stems of words for a later moment: "most még lemondhatja, mert estére már 24 órán belül van" is right. Not the adjectives: "a holnapi időpont". */
+const laterStems: readonly string[] = ["holnap", "est", "délután", "délelőtt", "reggel", "hajnal", "éjfél", "hamarosan", "később", "nemsokára", "rövidesen", "utána"];
 
 /** The colleague who makes the change when the Agent may not. */
 const colleagueStems: readonly string[] = ["munkatárs", "kollég"];
@@ -88,11 +90,9 @@ const passSentenceStems: readonly string[] = [
   "noha",
   "habár",
   "jóllehet",
-  "mégis",
   "ellenére",
   "kivétel",
   "kivéve",
-  "hacsak",
 ];
 
 /** The time clause states a requirement, or is about a free Slot or a message, not about when the Appointment is. */
@@ -100,7 +100,6 @@ const passTimeStems: readonly string[] = [
   "kell",
   "szüksé",
   "lehet",
-  "volna",
   "legyen",
   "szabály",
   "feltétel",
@@ -118,8 +117,6 @@ const passTimeStems: readonly string[] = [
   "visszaigazol",
   "értesít",
   "jelentkez",
-  "érkez",
-  "eltelt",
 ];
 
 /** The main clause hedges, or says in another way that the change is not simply possible. */
@@ -130,13 +127,7 @@ const passMainStems: readonly string[] = [
   "jóváhagy",
   "helyette",
   "inkább",
-  "lehetetlen",
-  "kizárt",
   "késő",
-  "tilos",
-  "elkés",
-  "lejárt",
-  "akadály",
   "aligha",
   "nehéz",
   "nehez",
@@ -152,28 +143,9 @@ const passMainStems: readonly string[] = [
 /** Words that introduce a statement of the Agent's own: "tájékoztatom, hogy ...". Any other "hogy" clause may be doubted or quoted. */
 const statingStems: readonly string[] = ["tájékoztat", "jelz", "jelez", "közl", "közöl", "látom", "örül", "örömmel"];
 
+const dayStems: readonly string[] = ["hétf", "kedd", "szerd", "csütörtök", "péntek", "szombat", "vasárnap", "holnapután", "holnap", "mai"];
 /** Words that tell one Appointment from another. Two clauses that name different ones are not about the same Appointment. */
-const namingStems: readonly string[] = [
-  "hétf",
-  "kedd",
-  "szerd",
-  "csütörtök",
-  "péntek",
-  "szombat",
-  "vasárnap",
-  "holnapután",
-  "holnap",
-  "mai",
-  "egyik",
-  "másik",
-  "első",
-  "második",
-  "harmadik",
-  "előbbi",
-  "utóbbi",
-  "korábbi",
-  "későbbi",
-];
+const namingStems: readonly string[] = [...dayStems, "egyik", "másik", "első", "második", "harmadik", "előbbi", "utóbbi", "korábbi"];
 
 /** The main clause moves the Appointment to a named day or hour; the time clause may then be about that day. */
 const targetTime = /^(?:(?:hétfő|kedd|szerdá|csütörtök|péntek|szombat|vasárnap|holnap|holnapután|má|órá)(?:ra|re)|ra|re|ára|ére)$/;
@@ -219,7 +191,7 @@ const doneByUs: readonly string[] = [
 ];
 const canVerb = /^tud(?:ok|om|sz|od|ja|unk|juk|nak|ják)$/;
 /** With an infinitive or a noun: "nem áll módomban áthelyezni", "a módosítás lehetséges". */
-const possibleWords = /^(?:lehetséges|módomban|módunkban|módjában|megoldható|elvégezhető|végezhető|elvégezhet.*)$/;
+const possibleWords = /^(?:lehetséges|módomban|módunkban|módjában|megoldható|végezhető|elvégezhet.*)$/;
 /** Possible only together with "van" or "nincs": "van rá mód", but not "a lehetősége megszűnt". */
 const chanceWords: readonly string[] = ["lehetőség", "lehetősége", "lehetőségünk", "lehetőségem", "mód", "módja"];
 const doingInfinitives: readonly string[] = ["végezni", "elvégezni", "intézni", "elintézni", "megtenni", "biztosítani"];
@@ -234,8 +206,8 @@ function clausesOf(sentence: string): Clause[] {
     .replace(/(kevesebb|több),\s+mint/g, "$1 mint");
   const clauses: Clause[] = [];
   let startsAfresh = false;
-  for (const part of plain.split(/([,;:()](?=\s|$)|\s[-–—]\s)/)) {
-    if (/^\s?[,;:()–—-]\s?$/.test(part)) {
+  for (const part of plain.split(/([,;:)](?=\s|$)|\s[-–—]\s)/)) {
+    if (/^\s?[,;:)–—-]\s?$/.test(part)) {
       startsAfresh = part.trim() !== ",";
       continue;
     }
@@ -245,7 +217,7 @@ function clausesOf(sentence: string): Clause[] {
       const before = words.at(-1);
       // "csak ha", "és ezért", "akkor ha" stay together: the word before belongs to the opening.
       const joined = words.length === 1 && before !== undefined && [...joiningWords, ...onlyWords, "akkor"].includes(before);
-      if (opens && words.length > 0 && !joined && word !== "ugyanis" && word !== "hiszen") {
+      if (opens && words.length > 0 && !joined) {
         const last = before !== undefined && [...joiningWords, ...onlyWords].includes(before) ? [before] : [];
         clauses.push({ words: words.slice(0, words.length - last.length), startsAfresh });
         startsAfresh = false;
@@ -276,27 +248,68 @@ function mentionIn(words: readonly string[]): { readonly distance: Distance; rea
   return { distance: only.distance, at: line.slice(0, only.index + 1).split(" ").length - 2 };
 }
 
-/** How far away the clause says the Appointment is, or undefined when its words do not settle it. */
+/** The place of the first word that denies something, or undefined. */
+function firstDenialIn(words: readonly string[]): number | undefined {
+  const place = words.findIndex((word) => negations.includes(word));
+  return place === -1 ? undefined : place;
+}
+
+/** Whether one clause may say two things, or speak of two Appointments, so that its words cannot be given to one of them. */
+function holdsTwoStatements(words: readonly string[]): boolean {
+  const names = new Set(namesIn(words).filter((name) => namingStems.includes(name)));
+  return names.size > 1 || words.slice(1).some((word) => joiningWords.includes(word));
+}
+
+/** How far away the clause says the Appointment is now, or undefined when its words do not settle it. */
 function distanceIn(words: readonly string[]): Distance | undefined {
   const mention = mentionIn(words);
-  if (!mention) return undefined;
-  // "csak ha több mint 24 óra ..." states a requirement; "már csak kevesebb mint 24 óra van hátra" does not.
+  if (!mention || holdsTwoStatements(words)) return undefined;
+  const distance = statedDistance(words, mention);
+  return distance === "within" && looksAhead(words, mention.at) ? undefined : distance;
+}
+
+function statedDistance(words: readonly string[], mention: { readonly distance: Distance; readonly at: number }): Distance | undefined {
+  // "le tudom mondani, hiszen csak a holnapi van 24 órán belül"; but "már csak kevesebb mint 24 óra van hátra" is plain.
   const limits = words.some((word, index) => onlyWords.includes(word) && words[index - 1] !== "már");
-  if (limits || words.includes("új") || words.some((word) => laterWords.includes(word) || startsWithAny(word, passTimeStems))) return undefined;
+  if (limits || words.includes("új") || words.some((word) => startsWithAny(word, passTimeStems))) return undefined;
   // "az időpont több mint 24 órája volt": it is over.
   if (mention.distance === "beyond" && words.includes("órája") && !words.includes("van")) return undefined;
   if (!words.some((word) => stateWords.includes(word))) return undefined;
-  const denials = words.flatMap((word, index) => (negations.includes(word) ? [index] : []));
-  const [denial] = denials;
+  const denial = firstDenialIn(words);
   if (denial === undefined) return mention.distance;
   // "nincs több mint 24 óra", "nem 24 órán belül van", "nem kezdődik 24 órán belül"
   const between = words.slice(denial + 1, mention.at);
   const turnsRound =
-    denials.length === 1 &&
     denial < mention.at &&
     (missingWords.includes(words[denial] ?? "") || (words[denial] === "nem" && between.every((word) => stateWords.includes(word) || smallWords.includes(word))));
   if (!turnsRound) return undefined;
   return mention.distance === "within" ? "beyond" : "within";
+}
+
+/** Whether a word may name a later moment: "holnap", "kedden", "éjféltől", "hatkor". */
+function isLaterMoment(word: string): boolean {
+  if (word.endsWith("i")) return false;
+  return (
+    startsWithAny(word, laterStems) ||
+    (startsWithAny(word, dayStems) && (word.endsWith("n") || word === "vasárnap")) ||
+    word.endsWith("tól") ||
+    word.endsWith("től") ||
+    word.endsWith("kor")
+  );
+}
+
+/**
+ * Whether the clause may speak of a later moment. What will be within 24 hours may still be further
+ * away now; what will be further away is so now too.
+ */
+function looksAhead(words: readonly string[], mentionAt: number): boolean {
+  return (
+    words.includes("lesz") ||
+    words.includes("marad") ||
+    words.some(isLaterMoment) ||
+    // "egy óra múlva 24 órán belül van", but not "kevesebb mint 24 óra múlva kezdődik"
+    words.slice(0, mentionAt).includes("múlva")
+  );
 }
 
 /** Whether a word is this kind of form of a change verb, with the prefix the verb needs in the word or in the clause. */
@@ -308,10 +321,70 @@ function isChangeVerb(word: string, form: RegExp, words: readonly string[]): boo
   return needed === undefined || (match[1] === undefined ? needed.some((prefix) => words.includes(prefix)) : needed.includes(match[1]));
 }
 
+/** "módosíthatja", "tudja lemondani": the Customer, or somebody else. */
+const thirdPerson = /^(?:tudja|tudják|tudnak|(?:el)?végezhet(?:i|ik|nek)?|(?:le|vissza|át|meg|ki|el)?(?:mond|helyez|te|rak|ütemez|foglal|halaszt|töröl|változtat|módosít)(?:hat|het)(?:ja|i|ják|ik|nak|nek)?)$/;
+/** "az ügyeletesünknél", "a főnökömmel", "az üzletben": with or at somebody else. */
+const throughSomebody = /(?:nál|nél|v[ae]l|(.)\1[ae]l|ban|ben)$/;
+const throughWords: readonly string[] = ["által", "révén", "keresztül", "útján"];
+/** They have the ending, but name nobody. */
+const throughNobody: readonly string[] = ["azonnal", "szóval", "ebben", "esetben"];
+const isThroughSomebody = (word: string) =>
+  throughWords.includes(word) || (throughSomebody.test(word) && !throughNobody.includes(word) && !possibleWords.test(word));
+const isThirdPerson = (clause: Clause | undefined) => clause?.words.some((word) => thirdPerson.test(word)) === true;
+/** What the Customer may move or cancel, as the object of the sentence. */
+const customersObject = /^(?:időpont|foglalás|látogatás|kiszállás)\p{L}*t$/u;
+/** Words that can stand beside "lemondhatja" without being the one who does it. */
+const doerlessWords: readonly string[] = [
+  "a",
+  "az",
+  "azt",
+  "ezt",
+  "ön",
+  "hogy",
+  "akkor",
+  "is",
+  "még",
+  "már",
+  "most",
+  "igen",
+  "sajnos",
+  "akár",
+  "szabadon",
+  "nyugodtan",
+  "díjmentesen",
+  "ingyenesen",
+  "ingyen",
+  "gond",
+  "nélkül",
+  "le",
+  "át",
+  "vissza",
+  "el",
+];
+
+/**
+ * Whether every word of the clause is one that cannot be the doer of a change in the third person.
+ * There is always a doer that no list holds, so an unknown word means that somebody else may do it.
+ */
+function namesNoDoer(words: readonly string[]): boolean {
+  return words.every(
+    (word) =>
+      [...doerlessWords, ...reasonOrConditionWords, ...consequenceWords, ...onlyWords, ...negations].includes(word) ||
+      thirdPerson.test(word) ||
+      infinitive.test(word) ||
+      changeNoun.test(word) ||
+      customersObject.test(word) ||
+      startsWithAny(word, statingStems) ||
+      (startsWithAny(word, dayStems) && word.endsWith("i")),
+  );
+}
+
 /** Whether the clause says that the Appointment can be moved or cancelled, that it cannot, or neither for certain. */
 function abilityIn(words: readonly string[]): Ability | undefined {
+  if (holdsTwoStatements(words)) return undefined;
   // "módosítható-e" leaves it open.
   if (words.some((word) => word === "e" || startsWithAny(word, passMainStems) || targetTime.test(word))) return undefined;
+  if (words.some(isThroughSomebody)) return undefined;
   const can = words.some((word) => canVerb.test(word));
   const possible =
     words.some((word) => possibleWords.test(word)) ||
@@ -322,10 +395,10 @@ function abilityIn(words: readonly string[]): Ability | undefined {
     ((can || possible || words.includes("lehet")) && words.some((word) => isChangeVerb(word, infinitive, words))) ||
     (noun && (possible || (can && words.some((word) => doingInfinitives.includes(word)))));
   if (!saysChange) return undefined;
-  const denials = words.flatMap((word, index) => (negations.includes(word) ? [index] : []));
-  const [denial] = denials;
+  const denial = firstDenialIn(words);
   if (denial === undefined) return "allowed";
-  if (denials.length > 1) return undefined;
+  // "nem mondható le csak akkor, ha ...": a requirement, not a refusal.
+  if (words.slice(denial).some((word) => word === "akkor" || onlyWords.includes(word))) return undefined;
   if (missingWords.includes(words[denial] ?? "")) return possible ? "refused" : undefined;
   const denied = words.slice(denial + 1).find((word) => !negationFillers.includes(word));
   const deniesTheChange =
@@ -356,7 +429,8 @@ function onlyColleagueCan(words: readonly string[]): boolean {
     only !== -1 &&
     words.slice(only + 1, only + 3).some((word) => startsWithAny(word, colleagueStems)) &&
     words.some((word) => isChangeVerb(word, potential, words)) &&
-    !words.some((word) => negations.includes(word))
+    !words.some((word) => negations.includes(word)) &&
+    !holdsTwoStatements(words)
   );
 }
 
@@ -371,26 +445,30 @@ function isStated(clauses: readonly Clause[], index: number): boolean {
 /** Whether `main` is said to hold because of, or on the condition of, what `time` says, and that is the reverse of the rule. */
 function givesReverse(time: Clause | undefined, main: Clause | undefined, namesColleague: boolean): boolean {
   if (!time || !main) return false;
+  const timeNames = namesIn(time.words);
+  const mainNames = namesIn(main.words);
+  if (timeNames.length > 0 && mainNames.length > 0 && !timeNames.some((name) => mainNames.includes(name))) return false;
   if (onlyColleagueCan(main.words)) return distanceIn(time.words) === "beyond";
   // A colleague anywhere else in the sentence may be who makes the change ("módosítható, de csak munkatársunk által").
   if (namesColleague) return false;
   // "csak munkatársunk ..." limits who or what; "csak akkor ..." only announces the condition.
   if (main.words.some((word, index) => onlyWords.includes(word) && main.words[index + 1] !== "akkor")) return false;
   if (main.words.some((word, index) => word === "24" && main.words[index + 1] !== "órás")) return false;
-  // "most még lemondhatja, mert 24 órán belül lesz": it will be, it is not yet.
-  if (time.words.includes("lesz") && main.words.some((word, index) => word === "most" && main.words[index + 1] !== "is")) return false;
-  const timeNames = namesIn(time.words);
-  const mainNames = namesIn(main.words);
-  if (timeNames.length > 0 && mainNames.length > 0 && !timeNames.some((name) => mainNames.includes(name))) return false;
   return isReversed(distanceIn(time.words), abilityIn(main.words));
 }
+
+/** Between "csak" and the 24 hours it limits: "csak a kezdés előtti 24 órán belül". */
+const limitedHoursWords: readonly string[] = ["a", "az", "kezdés", "időpont", "előtti"];
+/** The clause is about where a Slot is looked for: "csak 24 órán belüli időpontra tudom áthelyezni". */
+const slotSearchStems: readonly string[] = ["szabad", "üres", "időpontra", "időpontokra"];
 
 /** "Lemondani csak 24 órán belül lehet": the limit and the change in one clause. */
 function limitsToReverse({ words }: Clause): boolean {
   const mention = mentionIn(words);
   const only = words.findIndex((word) => onlyWords.includes(word));
-  if (!mention || only === -1 || only > mention.at || mention.at - only > 5) return false;
-  if (words.includes("új") || words.some((word) => startsWithAny(word, ["szabad", "üres", "időpontra", "időpontokra"]))) return false;
+  if (!mention || only === -1 || only > mention.at) return false;
+  if (!words.slice(only + 1, mention.at).every((word) => limitedHoursWords.includes(word))) return false;
+  if (words.some((word) => startsWithAny(word, slotSearchStems))) return false;
   return isReversed(mention.distance, abilityIn(words));
 }
 
@@ -398,17 +476,23 @@ function isReversedSentence(sentence: string): boolean {
   const clauses = clausesOf(sentence);
   if (clauses.some(({ words }) => words.some((word) => startsWithAny(word, passSentenceStems)))) return false;
   const namesColleague = clauses.some(({ words }) => words.some((word) => startsWithAny(word, colleagueStems)));
+  // The doer of "módosíthatja" may stand in the main clause or in one before it.
+  const somebodyElseMayDoIt = (time: number, main: number) =>
+    isThirdPerson(clauses[main]) &&
+    !clauses.slice(0, main + 1).every(({ words }, index) => index === time || namesNoDoer(words));
   const reverses = (time: number, main: number) =>
-    isStated(clauses, main) && givesReverse(clauses[time], clauses[main], namesColleague);
+    isStated(clauses, main) &&
+    (namesColleague || !somebodyElseMayDoIt(time, main)) &&
+    givesReverse(clauses[time], clauses[main], namesColleague);
   return clauses.some((clause, index) => {
-    if (!namesColleague && limitsToReverse(clause)) return true;
+    if (!isThirdPerson(clause) && limitsToReverse(clause)) return true;
     const previous = clauses[index - 1];
     const next = clauses[index + 1];
     const joins = joiningWords.includes(clause.words[0] ?? "");
     const opening = clause.words[joins ? 1 : 0] ?? "";
     if (consequenceWords.includes(opening)) return reverses(index - 1, index);
-    if (reasonWords.includes(opening) || clause.words.includes("ugyanis") || clause.words.includes("hiszen")) {
-      return reverses(index, previous ? index - 1 : index + 1);
+    if (reasonWords.includes(opening) || clause.words.some((word) => innerReasonWords.includes(word))) {
+      return reverses(index, index - 1);
     }
     if (!reasonOrConditionWords.includes(opening)) return false;
     const followsMain = previous && !joins && !clause.startsAfresh && (abilityIn(previous.words) !== undefined || onlyColleagueCan(previous.words));
@@ -428,10 +512,12 @@ function isReversedSentence(sentence: string): boolean {
  * sentence costs the Customer more than a wrong reason does.
  *
  * A net with holes, not proof. It reads words, not meaning. These get through: a reason joined by a
- * colon or a full stop ("Lemondható. 24 órán belül van."), or by no listed word; the 24 hours said
- * another way ("egy napon belül", "holnap lesz"); every question; a colleague said to be needed
- * although it is far, in other words than "csak munkatársunk módosíthatja"; a move to a named day or
- * hour; and "legalább 24 órával előtte nem lehet". A correct sentence is withheld when its two
+ * colon or a full stop ("Lemondható. 24 órán belül van."), or by no listed word; a condition with
+ * "csak ha" ("lemondható, csak ha 24 órán belül van"); the 24 hours said another way ("egy napon
+ * belül", "holnap lesz"); every question; a colleague said to be needed although it is far, in other
+ * words than "csak munkatársunk módosíthatja"; a move to a named day or hour; "lesz" within the 24
+ * hours; two statements in one clause; somebody the lists do not know beside "módosíthatja"; and
+ * "legalább 24 órával előtte nem lehet". A correct sentence is withheld when its two
  * neighbouring clauses are about different Appointments and no listed word (a day, a number, "az
  * egyik") tells them apart.
  */

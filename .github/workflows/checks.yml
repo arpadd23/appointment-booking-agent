@@ -1,6 +1,7 @@
 # Every pull request re-grades the 44 recorded Plays and runs the whole suite. No model is called
-# and no secret is used. The job ids are the names the pull request shows; `main` requires them by
-# name, so renaming a job also means changing that setting.
+# and no secret is used. The job ids are the names the pull request shows. `main` is meant to
+# require them by name (a repository setting, not made yet); once it does, renaming a job also means
+# changing that setting.
 name: Checks
 
 on:
