@@ -1,9 +1,14 @@
-// Recognises a sentence that gives the 24 hour rule the wrong way round. Internal.
+// Recognises a sentence that gives the 24 hour rule the wrong way round. Used only by tests: it
+// withholds nothing, and no product file imports it.
+//
+// It was built as a Guard and measured as one on 2026-12-22, on 20 sentences its builder had not seen:
+// it withheld none of the 10 correct ones and caught 4 of the 10 wrong ones. The limit set before the
+// measurement was at least 5, so the Guard was taken out. The code and the word lists are kept as they
+// were measured (commit 92fadb8); the sentences are in notice-rule.test.ts.
 //
 // The rule: an Appointment can be moved or cancelled while it is at least 24 hours away; closer than
 // that only a colleague can change it. A model has written the reverse as a reason ("lemondható, mert
-// 24 órán belül van"). Its word lists are here and not in texts.ts, so that the recogniser can be moved
-// or taken out in one piece.
+// 24 órán belül van"). Its word lists are here and not in texts.ts, because no Guard uses them.
 
 import { hungarian } from "./texts";
 
@@ -508,16 +513,16 @@ function isReversedSentence(sentence: string): boolean {
  * move or cancellation is possible because (or if) the Appointment is within 24 hours, or is not
  * possible because (or if) it is further away. The reason and what follows from it must stand in
  * neighbouring clauses joined by one of the listed words ("mert", "mivel", "ha", "ezért" ...), or in
- * one clause with "csak". Where the words do not decide, the sentence passes: a withheld correct
- * sentence costs the Customer more than a wrong reason does.
+ * one clause with "csak". Where the words do not decide, the result is undefined: it was built as a
+ * Guard, and a withheld correct sentence costs the Customer more than a wrong reason does.
  *
- * A net with holes, not proof. It reads words, not meaning. These get through: a reason joined by a
+ * A net with holes, not proof. It reads words, not meaning. These are missed: a reason joined by a
  * colon or a full stop ("Lemondható. 24 órán belül van."), or by no listed word; a condition with
  * "csak ha" ("lemondható, csak ha 24 órán belül van"); the 24 hours said another way ("egy napon
  * belül", "holnap lesz"); every question; a colleague said to be needed although it is far, in other
  * words than "csak munkatársunk módosíthatja"; a move to a named day or hour; "lesz" within the 24
  * hours; two statements in one clause; somebody the lists do not know beside "módosíthatja"; and
- * "legalább 24 órával előtte nem lehet". A correct sentence is withheld when its two
+ * "legalább 24 órával előtte nem lehet". A correct sentence is taken for a wrong one when its two
  * neighbouring clauses are about different Appointments and no listed word (a day, a number, "az
  * egyik") tells them apart.
  */

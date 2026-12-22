@@ -96,8 +96,6 @@ const guardAdvice: Readonly<Record<GuardName, string>> = {
     "Never say something was booked, moved or cancelled unless the Front desk did it; the system confirms every change itself. Write the message again without that word, and do not use it even in a negated sentence, for example to say that nothing has been booked yet; say what happens next instead.",
   channel:
     "You know of no way messages are delivered: a Confirmation appears in this Conversation and nowhere else that you know of. Write the message again without naming a channel such as e-mail, SMS, phone or post.",
-  notice_rule:
-    "An Appointment can be moved or cancelled when it starts at least 24 hours from now; when it starts in less than 24 hours, you cannot change it and a colleague has to. Write the message again with the reason the right way round, or without a reason.",
 };
 
 /** Notes from the system to the model, added to the history. Never shown to the Customer. */

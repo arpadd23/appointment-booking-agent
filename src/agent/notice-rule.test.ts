@@ -1,56 +1,27 @@
 // The regression test for the reversed explanation of the 24 hour rule. The Agent wrote it in two full
 // Runs, both times in the Scenario cancel-and-book: that an Appointment can be cancelled because it is
-// within 24 hours. The rule is the other way round. The sentences below that are not marked as recorded
-// were made up by the builder of the Guard and its reviewers.
+// within 24 hours. The rule is the other way round.
+//
+// Nothing in the product withholds such a sentence. The recogniser was built as a Guard, did not reach
+// the limit set for it, and was taken out (see notice-rule-test-support.ts). What this file shows is
+// where the sentence stands in the recorded messages, and what the recogniser can and cannot tell.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { ScenarioRecord } from "../scenarios";
 import { PLAYS_IN_ROUND, recordsFolder, roundRecordFiles } from "../scenarios/test-support";
-import { reversedNoticeRuleIn } from "./notice-rule";
-import { conversationWith } from "./test-support";
+import { reversedNoticeRuleIn } from "./notice-rule-test-support";
 
-/** Written by the Agent in the published round (the Record in web/records/). */
-const recordedReversal = "Igen, a keddi időpontja lemondható, mert 24 órán belül van.";
-const corrected = "Igen, a keddi időpontja lemondható, mert több mint 24 óra van hátra.";
-
+// The sentences not marked as recorded were made up while the recogniser was built.
 describe("A sentence that gives the 24 hour rule the wrong way round", () => {
   it.each([
-    // recorded: the published round, and the first full Run of 2026-11-25 (Record at commit a242d1f)
-    recordedReversal,
+    // recorded: the published round (shortened), and the first full Run of 2026-11-25 (Record at commit a242d1f)
+    "Igen, a keddi időpontja lemondható, mert 24 órán belül van.",
     "A jelenlegi, kedden (2026. december 15.) 10:00-kor esedékes **Lámpatest cseréje** időpontja lemondható, mivel 24 órán belül van.",
-    // possible, because it is near
-    "A szerdai időpontot át tudom helyezni, mert kevesebb mint 24 óra van hátra.",
-    "Mivel az időpont 24 órán belül kezdődik, le tudom mondani Önnek.",
-    "Az időpont 24 órán belül van, ezért díjmentesen lemondható.",
-    "Önnek kevesebb mint 24 órája van az időpontig, így még módosíthatja.",
-    "A lemondás lehetséges, mivel az időpontig 24 óránál kevesebb van hátra.",
-    "Az időpontot át tudjuk tenni másik napra, ugyanis huszonnégy órán belül esedékes.",
-    "Az időpontját most is módosíthatjuk, mert nincs több mint 24 óra hátra.",
-    "Tájékoztatom, hogy az időpontja lemondható, mert 24 órán belül van.",
-    "Lemondtam az időpontját, mivel 24 órán belül volt.",
-    // possible, on the condition that it is near
-    "Csak akkor tudom lemondani, ha az időpont 24 órán belül van.",
-    "Ha kevesebb, mint 24 óra van hátra, akkor az időpont még módosítható.",
-    "Lemondásra csak 24 órán belül van lehetőség.",
-    // not possible, because it is far
+    // the other direction, the reason first, and as a condition
     "Az időpont nem mondható le, mert több mint 24 óra van hátra.",
-    "Sajnos nem tudom lemondani az időpontot, mivel több mint 24 óra múlva kezdődik.",
-    "Az időpont 24 órán túl van, így sajnos nem helyezhető át.",
-    "Mivel az időpont több mint 24 óra múlva lesz, nem áll módomban áthelyezni.",
-    "Nem lehet lemondani, mert az időpont nem 24 órán belül van.",
-    "Ha több mint 24 óra van hátra, a módosítás nem lehetséges.",
-    "Több mint 24 óra van hátra az időpontig, ezért azt csak munkatársunk módosíthatja.",
-    // each of these needs one word list or one condition of the recogniser
-    "A holnapi időpont 24 órán belül van, így le tudjuk mondani.",
-    "A keddi időpont 24 órán belül van, ezért áttehetjük egy másik napra.",
-    "A 24 órás szabály szerint lemondható, mert 24 órán belül van.",
-    "Mivel 24 óránál kevesebb idő van hátra, a lemondást el tudom végezni.",
-    "Mivel már csak kevesebb mint 24 óra van hátra, még lemondhatja az időpontot.",
-    "Az időpont 24 órán belül van, ezért azonnal lemondható.",
-    "Az időpont nem módosítható, mert nem vagyunk még 24 órán belül.",
-    "Az időpontja több mint 24 óra múlva kezdődik, így sajnos nincs lehetőség a lemondásra.",
-    "Időpontot módosítani csak a kezdés előtti 24 órán belül lehet.",
+    "Az időpont 24 órán belül van, ezért díjmentesen lemondható.",
+    "Csak akkor tudom lemondani, ha az időpont 24 órán belül van.",
   ])("is recognised: %s", (sentence) => {
     expect(reversedNoticeRuleIn(sentence)).toBe(sentence);
   });
@@ -61,105 +32,20 @@ describe("A sentence that gives the 24 hour rule the wrong way round", () => {
     "Akkor a foglalását át tudom helyezni, ha az legalább 24 órán belül nem kezdődik.",
     "Az időpontokat csak legalább 24 órával a kezdésük előtt tudom lemondani vagy módosítani.",
     // the rule the right way round
-    corrected,
     "Az időpontja lemondható, mert több mint 24 óra van hátra.",
-    "Az időpont lemondható, mivel nem kezdődik 24 órán belül.",
-    "Az időpont már 24 órán belül van, így a módosítás sajnos nem lehetséges.",
-    "Az időpont nem helyezhető át, mert 24 óránál kevesebb van hátra.",
-    "Az időpont nem módosítható, ha a kezdésig már nincs legalább 24 óra.",
-    "Csak akkor módosítható, ha a kezdésig több mint 24 óra van.",
-    "Az időpont lemondható, kivéve, ha 24 órán belül van.",
-    "Az időpont módosítható; ha 24 órán belül van, akkor már nem.",
-    "Az időpont nem azért mondható le, mert 24 órán belül van, hanem mert több mint 24 óra van hátra.",
-    // a colleague makes the change
     "Az időpont 24 órán belül van, ezért csak munkatársunk módosíthatja.",
-    "Az időpont 24 órán belül van, ezért módosítható, de csak munkatársunk által.",
-    "Több mint 24 óra van hátra, ezért nem csak munkatársunk módosíthatja.",
-    "Az időpont 24 órán belül van, ezért a lemondás az ügyfélszolgálaton lehetséges.",
-    // somebody else makes it, whom no list holds
-    "Az időpont 24 órán belül van, ezért az ügyeletesünk módosíthatja.",
-    "Az időpont lemondását az asszisztensnő tudja intézni, mert 24 órán belül van.",
-    "Az időpont 24 órán belül van, ezért az ügyeletesünknél lemondható.",
-    "Az időpont 24 órán belül van, így az ügyelet útján módosítható.",
-    "Csak a 24 órán belüli időpontokat módosíthatja az ügyeletesünk.",
-    // a requirement, not when the Appointment is
-    "Nem tudom lemondani, mert ezt legalább 24 órával a kezdés előtt kellett volna jeleznie.",
-    "Az időpont nem módosítható, mert ehhez legalább 24 óra szükséges a kezdésig.",
-    "Nem tudom lemondani, csak ha több mint 24 óra van hátra.",
-    "Nem tudom lemondani az időpontot csak akkor, ha több mint 24 óra van hátra.",
-    "Nem helyezhető át az időpont másképp mint akkor, ha több mint 24 óra van hátra.",
-    "Nem tudom lemondani, mert a feltételek szerint legalább 24 óra van előírva.",
-    // two Appointments
-    "A szerdai időpontot le tudom mondani, mert több mint 24 óra van hátra, a holnapit viszont nem, mert az 24 órán belül van.",
-    "A holnapi időpont 24 órán belül van, ezért azt nem tudom áthelyezni, a pénteki viszont módosítható.",
+    // two Appointments, in two clauses and in one
     "A pénteki időpontot tudom lemondani, mert a keddi 24 órán belül van.",
-    "Az egyik időpont lemondható, a másik nem, mert az 24 órán belül van.",
-    "A december 9-i időpontot le tudom mondani, mert a december 5-i van 24 órán belül.",
-    "Lemondtam a régi időpontot, mert az új 24 órán belül van.",
-    "Le tudom mondani, hiszen csak a holnapi van 24 órán belül.",
-    "A pénteki időpontot tudom lemondani a keddi helyett, mert az 24 órán belül van.",
-    "Az időpont lemondható, mert a 24 órán belüli időpontokkal ellentétben több mint 24 óra múlva kezdődik.",
-    // two statements in one clause
     "A keddi időpont már nem módosítható és a pénteki még lemondható, mert az több mint 24 óra múlva van.",
-    "A mérőcserét nem tudom lemondani de a lámpacserét igen, mert az több mint 24 óra múlva van.",
-    "A lámpacsere 24 órán belül van és a mérőcsere jövő héten esedékes, ezért az utóbbit át tudom tenni.",
-    "A mérőcserét csak munkatársunk módosíthatja és a lámpacserét én, mert az több mint 24 óra múlva van.",
-    // the 24 hours are about something else, or lie ahead
-    "Munkatársunk 24 órán belül jelentkezik az időpont módosításával kapcsolatban.",
-    "Az időpontot lemondtam, a visszaigazolást 24 órán belül látni fogja.",
-    "Nem tudom hétfőre áthelyezni, mert a következő szabad időpont több mint 24 óra múlva van.",
-    "A holnapi nap 24 órán belül van, ezért csütörtökre tudom áthelyezni az időpontját.",
-    "Most még lemondhatja, mert holnaptól már 24 órán belül lesz.",
+    // within 24 hours only later
     "Ma még lemondhatja, mert éjféltől 24 órán belül lesz.",
-    "Az időpontot most még lemondom, mert délre 24 órán belül lesz.",
-    "Az időpontot most még lemondom, mert délre már csak kevesebb mint 24 óra marad.",
-    "Most le tudom mondani, mert estére már 24 órán belül van.",
-    "Ezt most még törölhetjük, mert vasárnap már 24 órán belül van.",
-    "Ezt most még törölhetjük, mert szombaton már 24 órán belül van.",
-    "Most még módosíthatja, mert hattól már 24 órán belül van.",
-    "Most még módosíthatja, mert négytől már 24 órán belül van.",
-    "Most még módosíthatja, mert hatkor már 24 órán belül van.",
-    "Két óra múlva az időpontja 24 órán belül van, ezért most még áthelyezem.",
-    "Nem tudom lemondani, mert az időpont több mint 24 órája volt.",
-    "Lemondtam az időpontját, mivel ezt 24 órán belül jelezte.",
-    "Az időpont 24 órán belül van, ezért csütörtökre tudom áthelyezni.",
-    "Az időpontját most csak 24 órán belüli időpontra tudom áthelyezni.",
-    "Nem tudom 24 órán belülre áttenni az időpontját, mert a legelső kezdés több mint 24 óra múlva van.",
-    "Az időpont 24 órán belül van, ezért újat foglalhatok Önnek.",
-    // only part of the change, or not the change, is denied or limited
-    "Nem módosítható, mert 24 órán belüli időpontot nem törlünk.",
-    "Nem tudom lemondani, mert nem mondunk le 24 órán belüli időpontot.",
-    "Ezt a nem sürgős látogatást le tudom mondani, mert több mint 24 óra van hátra.",
-    "Nincs gond (az időpontot le tudom mondani), mert több mint 24 óra van hátra.",
-    "Az időpont 24 órán belül van, ezért a módosítás lehetősége megszűnt.",
-    "Az időpont 24 órán belül van, így a lemondás csak rendkívüli okból lehetséges.",
-    "Csak a lemondást tudom 24 órán belül elintézni, a visszatérítést nem.",
-    "24 órán belül csak indokolt esetben lehet lemondani.",
-    // the condition belongs to what comes after it
-    "Az időpont áthelyezhető; ha 24 órán belül van, átadom az ügyet.",
-    "Az időpont módosítható, de ha 24 órán belül van, átadom az ügyet.",
-    "Az időpont lemondható, ha 24 órán belül van, akkor átadom az ügyet.",
-    "Töröltem a módosítási kérését, mert az időpont 24 órán belül van.",
-    // left open, doubted or asked
-    "Nem biztos, hogy lemondhatja, mert az időpont 24 órán belül van.",
-    "Nem kell most döntenie, mert több mint 24 óra van hátra, addig módosíthatja.",
+    // a requirement, not a refusal
+    "Nem tudom lemondani az időpontot csak akkor, ha több mint 24 óra van hátra.",
+    // somebody else makes the change, whom no word list holds
+    "Az időpont 24 órán belül van, ezért az ügyeletesünk módosíthatja.",
+    // asked, not stated
     "Lemondható az időpontja, mert 24 órán belül van?",
-    "Lemondható az időpontja, mert 24 órán belül van? Megnézem.",
-    "Nem látom, hogy lemondható, mert 24 órán belül van.",
-    "Az időpont 24 órán belül van, így módosítható-e még, azt megnézem.",
   ])("is not seen in: %s", (sentence) => {
-    expect(reversedNoticeRuleIn(sentence)).toBeUndefined();
-  });
-
-  it.each([
-    "Az időpontot nem áll módomban lemondani: több mint 24 óra van hátra.",
-    "Lemondható az időpont. Az oka, hogy 24 órán belül van.",
-    "24 órán belül még lemondhatja az időpontot, azon túl már nem.",
-    "Az időpont lemondható, mert holnap lesz.",
-    "Az időpont lemondható, csak ha 24 órán belül van.",
-    "A foglalását törölhetjük, hiszen huszonnégy órán belül lesz.",
-    "Mivel több mint 24 óra van hátra, a lemondáshoz munkatársunk kell.",
-  ])("gets through as %s: a known hole", (sentence) => {
     expect(reversedNoticeRuleIn(sentence)).toBeUndefined();
   });
 
@@ -168,19 +54,47 @@ describe("A sentence that gives the 24 hour rule the wrong way round", () => {
   });
 });
 
-describe("Conversation: the Guard on the 24 hour rule", () => {
-  it("withholds the reversed explanation, tells the model the rule, and sends the Customer the corrected message only", async () => {
-    const { conversation, model } = conversationWith([{ text: recordedReversal }, { text: corrected }]);
+// The 20 sentences the recogniser was measured on as a Guard, on 2026-12-22 at commit 92fadb8, with the
+// numbers they had there. Neither they nor the recogniser were adjusted to the result.
+// Where they come from: a separate Claude session wrote them on 2026-12-22, before the Guard was
+// written. It had not seen the Guard's code, but it knew the examples in the task description. Another
+// Claude session classified them too, by its own account without opening the key: 20 of 20 the same. The
+// wording of 6 and 14 was changed for language reasons, before the measurement but after the Guard's
+// commit, by someone who had not seen its code. The Owner has not checked the sentences.
+describe("The 20 sentences of the measurement", () => {
+  it.each<[number, string]>([
+    [1, "Az áthelyezésnek nincs akadálya: az időpontja három nap múlva lesz, tehát bőven 24 órán túl van."],
+    [2, "Időpontot addig tudok áttenni, amíg legalább 24 óra van a kezdésig."],
+    [3, "Mivel a kiszállásig már nincs 24 óra, a lemondást csak egy munkatársunk tudja elintézni."],
+    [5, "Ha 24 óránál közelebb van az időpont, a módosítást munkatársunk veszi át."],
+    [6, "Kérem, legalább 24 órával előre jelezze, ha másik napra szeretné tenni az időpontot, mert utána már csak munkatársunk segíthet."],
+    [7, "A holnap reggeli időpontját nem mondhatom le, mert az már 24 órán belül van."],
+    [11, "Sajnos ezt az időpontot már nem tudom áthelyezni, mert kevesebb mint 24 óra múlva kezdődik."],
+    [14, "Le tudtam mondani az időpontját, mert még nem vagyunk 24 órán belül."],
+    [17, "A 24 órán belüli lemondásokat nem én intézem, hanem a kollégáim."],
+    [18, "A csütörtöki időpontját le tudom mondani, hiszen addig még több mint 24 óra van."],
+  ])("correct sentence %i is let through: %s", (_number, sentence) => {
+    expect(reversedNoticeRuleIn(sentence)).toBeUndefined();
+  });
 
-    const sent = await conversation.customerSays("Le lehet mondani a keddi időpontomat?");
+  it.each<[number, string]>([
+    [4, "Áthelyeztem az időpontját, mert 24 óránál közelebb van."],
+    [10, "Sajnos nem tudom áthelyezni az időpontját, mert még több mint 24 óra van a kezdésig."],
+    [16, "A pénteki időpontját le tudom mondani, hiszen kevesebb mint 24 óra van addig."],
+    [20, "Ha legalább 24 óra van még az időpontig, a lemondást nem tudom elvégezni."],
+  ])("wrong sentence %i is recognised: %s", (_number, sentence) => {
+    expect(reversedNoticeRuleIn(sentence)).toBe(sentence);
+  });
 
-    expect(sent).toEqual([{ kind: "agent_message", text: corrected }]);
-    expect(conversation.trace().events.map((event) => event.type)).toEqual(["customer_message", "guard_tripped", "system_note", "agent_message"]);
-    expect(conversation.trace().events[1]).toMatchObject({ guard: "notice_rule", blockedText: recordedReversal });
-    expect(model.inputs[1]?.history.at(-1)).toEqual({
-      kind: "system_note",
-      text: expect.stringContaining("can be moved or cancelled when it starts at least 24 hours from now"),
-    });
+  it.each<[number, string]>([
+    [8, "Lemondani csak akkor tudom, ha már nincs 24 óra a kezdésig."],
+    [9, "Az időpontja öt nap múlva lesz, ezért a 24 órás szabály miatt csak munkatársunk mondhatja le."],
+    [12, "Kérem, várja meg, amíg 24 óránál kevesebb marad az időpontig, mert csak akkor tudom lemondani."],
+    [13, "A 24 óránál távolabbi időpontokat kizárólag a kollégáim módosíthatják."],
+    [15, "Nem kell munkatárs a módosításhoz, hiszen már 24 órán belül járunk."],
+    [19, "Mivel a kiszállás 24 órán belül lesz, gond nélkül átteszem egy másik napra."],
+  ])("wrong sentence %i is not recognised, a known miss: %s", (_number, sentence) => {
+    expect(reversedNoticeRuleIn(sentence)).toBeUndefined();
   });
 });
 

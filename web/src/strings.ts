@@ -297,7 +297,6 @@ export const hu = {
     blockedClaim: "Azt írta, hogy valami megtörtént, pedig a rendszer ezt nem rögzítette.",
     /** Proposed by the lead session and approved by the Owner on 2026-11-25. */
     blockedChannel: "Azt írta, milyen csatornán küldtek el egy üzenetet (például e-mailben), pedig ezt nem tudhatja.",
-    blockedNoticeRule: "Fordítva magyarázta a 24 órás szabályt: módosítani vagy lemondani legalább 24 órával a kezdés előtt lehet.",
     askedToRewrite: "A rendszer kérte, hogy írja újra.",
     systemNote: "A rendszer jelzett az asszisztensnek.",
     systemNoteResult: "Ezt az ügyfél nem látja.",
@@ -777,7 +776,6 @@ export const en: Strings = {
     blockedPrice: "It gave a price that is not on the company's price list.",
     blockedClaim: "It said that something had happened, but the system had not recorded it.",
     blockedChannel: "It said which channel a message had been sent through (for example by email), but it cannot know that.",
-    blockedNoticeRule: "It explained the 24-hour rule the wrong way round: a change or cancellation is possible at least 24 hours before the start.",
     askedToRewrite: "The system asked it to write it again.",
     systemNote: "The system sent the assistant a message.",
     systemNoteResult: "The customer does not see this.",

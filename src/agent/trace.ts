@@ -71,10 +71,8 @@ export type GuardTrippedEvent = At & {
   /**
    * "price": Never-event 5. "claim": Never-event 6. "channel": a delivery channel named for
    * something sent or confirmed (added 2026-11-25; older Traces carry only the first two).
-   * "notice_rule": the 24 hour rule given the wrong way round (added 2026-12-22, after every
-   * recorded Run, so no Trace recorded before then carries it).
    */
-  readonly guard: "price" | "claim" | "channel" | "notice_rule";
+  readonly guard: "price" | "claim" | "channel";
   readonly blockedText: string;
   readonly why: string;
 };

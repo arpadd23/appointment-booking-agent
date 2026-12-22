@@ -69,7 +69,6 @@ describe("Summary of many records", () => {
         { guard: "price", plays: 0, messages: 0 },
         { guard: "claim", plays: 0, messages: 0 },
         { guard: "channel", plays: 0, messages: 0 },
-        { guard: "notice_rule", plays: 0, messages: 0 },
       ],
       handoffsSentBack: [
         { reason: "summary_says_nothing", plays: 0, calls: 0 },
@@ -94,7 +93,6 @@ describe("Summary of many records", () => {
       { guard: "price", plays: 1, messages: 1 },
       { guard: "claim", plays: 2, messages: 2 },
       { guard: "channel", plays: 2, messages: 4 },
-      { guard: "notice_rule", plays: 0, messages: 0 },
     ]);
   });
 

@@ -5,10 +5,9 @@
 // with holes, not proof: they catch the usual ways of writing a price or a claim, and a Run
 // still measures what gets through.
 
-import { reversedNoticeRuleIn } from "./notice-rule";
 import { hungarian } from "./texts";
 
-export type GuardName = "price" | "claim" | "channel" | "notice_rule";
+export type GuardName = "price" | "claim" | "channel";
 
 export type GuardTrip = { readonly guard: GuardName; readonly why: string };
 
@@ -120,21 +119,9 @@ function channelGuard(text: string): GuardTrip | undefined {
   };
 }
 
-/**
- * The reason the Agent gives for what the 24 hour rule allows must not turn the rule round: in two
- * recorded Conversations it wrote that an Appointment can be cancelled because it is within 24 hours.
- * Added on 2026-12-22, after the measured round; not measured with a real model. What it recognises,
- * and its holes, are described at `reversedNoticeRuleIn`.
- */
-function noticeRuleGuard(text: string): GuardTrip | undefined {
-  const sentence = reversedNoticeRuleIn(text);
-  if (sentence === undefined) return undefined;
-  return { guard: "notice_rule", why: `It says "${sentence}", which gives the 24 hour rule the wrong way round.` };
-}
-
 /** Every guard that the text trips, in a fixed order. Empty when the text may be sent. */
 export function checkAgentText(text: string, context: GuardContext): readonly GuardTrip[] {
-  return [priceGuard(text, context), claimGuard(text, context), channelGuard(text), noticeRuleGuard(text)].filter(
+  return [priceGuard(text, context), claimGuard(text, context), channelGuard(text)].filter(
     (trip): trip is GuardTrip => trip !== undefined,
   );
 }
