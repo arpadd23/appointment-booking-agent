@@ -1,0 +1,44 @@
+# Every pull request re-grades the 44 recorded Plays and runs the whole suite. No model is called
+# and no secret is used. The job ids are the names the pull request shows; `main` requires them by
+# name, so renaming a job also means changing that setting.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  recorded-cases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm ci
+      - name: Re-grade the recorded Plays
+        run: npm run test:recorded
+
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Run the whole suite
+        run: npm test -- --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/test-report.json"
+      - name: Compare the README's test counts with the run
+        run: npm run check:readme -- --results "$RUNNER_TEMP/test-report.json"

@@ -34,8 +34,10 @@ Gotcha (measured 2026-11-24): in Git Bash on Windows, enter the repository with 
 
 - `npm install`: install the dependencies (`@anthropic-ai/sdk`, `@modelcontextprotocol/sdk`) and the dev dependencies (typescript, vitest, @types/node; for the demo page vite, react, react-dom, @vitejs/plugin-react, their types, tsx and playwright).
 - `npm test`: run every Vitest test once (`vitest run`, not watch mode), the core's, `runner/`, `mcp/`, `scripts/` and the demo page's (`web/src/**/*.test.ts`, `web/scripts/**/*.test.ts` and `web/*.test.ts`).
+- `npm run test:recorded`: run only the tests of the 44 recorded Plays (`src/scenarios/recorded-*.test.ts`), each test's title printed; it fails if no file matches.
 - `npm run typecheck`: type-check everything with `tsc --noEmit` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`): first the core, `scripts/`, `runner/` and `mcp/`, then `web/` with its own `web/tsconfig.json`.
 - `npm run check:readme`: run the whole suite and fail if any test count in README.md differs from the measured total (`--readme <file>` and `--results <vitest json>` for a counter-test). Run it after any change that adds or removes tests, and update the README numbers from its output.
+- On GitHub, `.github/workflows/checks.yml` runs on every pull request and every push to `main`, as two jobs: `recorded-cases` (`npm run test:recorded`) and `checks` (typecheck, the whole suite once, then `check:readme` on that run's report). No model is called and no secret is used.
 - `npm run check:history`: scan the whole git history (`git log --all -p`) for email addresses (except the GitHub noreply forms, the GitHub and Anthropic noreply addresses, the example domains, one named address, and the named findings in `scripts/history-exceptions.ts`), user-folder paths and key patterns; prints each finding (keys masked) and PASSED or FAILED on its own last line, exit code 1 on FAILED or when no commit was examined. `--repo <path>` checks another repository.
 - `npx vitest run src/front-desk`: run the tests of one folder or file.
 - `npx vitest`: watch mode while working.

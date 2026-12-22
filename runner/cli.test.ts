@@ -185,18 +185,17 @@ describe("The command: --key-file", () => {
     ["a relative path", () => relative(process.cwd(), join(repo, "runner", "anthropic.env"))],
     ["the repository folder itself", () => slashed],
   ];
-  if (process.platform === "win32") {
-    insideRepo.push(
-      ["a path with the other case of the drive letter", () => `${swapCase(slashed.charAt(0))}${slashed.slice(1)}/anthropic.env`],
-      ["a path in back slashes", () => `${slashed.split("/").join(backslash)}${backslash}anthropic.env`],
-      ["a path in mixed slashes and other letter case", () => `${slashed.toUpperCase()}/runner${backslash}anthropic.env`],
-    );
-  }
+  // Skipped elsewhere, not left out: the README's test count must be the same on every platform.
+  const insideRepoOnWindows: [string, () => string][] = [
+    ["a path with the other case of the drive letter", () => `${swapCase(slashed.charAt(0))}${slashed.slice(1)}/anthropic.env`],
+    ["a path in back slashes", () => `${slashed.split("/").join(backslash)}${backslash}anthropic.env`],
+    ["a path in mixed slashes and other letter case", () => `${slashed.toUpperCase()}/runner${backslash}anthropic.env`],
+  ];
   it("knows where the repository is", () => {
     expect(existsSync(join(repo, "package.json"))).toBe(true);
   });
 
-  it.each(insideRepo)("refuses a key file inside the repository, written as %s, before reading it", async (_, file) => {
+  const refusesKeyFile = async (_: string, file: () => string) => {
     const { deps, err, out, apiCreated } = setup();
     const path = file();
 
@@ -207,7 +206,10 @@ describe("The command: --key-file", () => {
     expect(out).toEqual([]);
     expect(err[0]).toContain(path);
     expect(err[0]).toMatch(/inside this project's repository/);
-  });
+  };
+  const keyFileTitle = "refuses a key file inside the repository, written as %s, before reading it";
+  it.each(insideRepo)(keyFileTitle, refusesKeyFile);
+  it.skipIf(process.platform !== "win32").each(insideRepoOnWindows)(keyFileTitle, refusesKeyFile);
 
   /** Everything the command printed and every file under the records and reports folders. */
   const everything = (given: ReturnType<typeof setup>) => {
