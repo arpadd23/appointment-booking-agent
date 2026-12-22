@@ -7,6 +7,7 @@
   "description": "An AI agent that books home-visit Appointments for a small service company, with rules enforced by the Front desk.",
   "scripts": {
     "test": "vitest run",
+    "test:recorded": "vitest run src/scenarios/recorded- --reporter=verbose",
     "typecheck": "tsc --noEmit && tsc --noEmit -p web/tsconfig.json",
     "records:standin": "tsx scripts/record-standin.ts",
     "check:readme": "tsx scripts/check-readme.ts",
