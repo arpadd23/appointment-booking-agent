@@ -18,7 +18,8 @@
     "screenshots": "tsx web/scripts/screenshots.ts",
     "screenshots:review": "tsx web/scripts/review.ts",
     "video": "tsx web/scripts/record-video.ts",
-    "poster": "tsx web/scripts/make-poster.ts"
+    "poster": "tsx web/scripts/make-poster.ts",
+    "share-image": "tsx web/scripts/make-share-image.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
