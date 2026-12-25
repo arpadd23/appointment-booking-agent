@@ -5,14 +5,14 @@
 import type { OutcomeCheck, ScenarioRecord } from "../../../src/scenarios";
 import type { Strings } from "../strings";
 import { dayAndTime, dayWithWeekday, inSentence, time } from "./format";
+import { serviceName } from "./service-names";
 
 export type CheckResult = { readonly text: string; readonly passed: boolean };
 export type NeverEventLine = { readonly number: number; readonly text: string; readonly happened: boolean };
 export type Results = { readonly checks: readonly CheckResult[]; readonly neverEvents: readonly NeverEventLine[] };
 
-function serviceName(record: ScenarioRecord, serviceId: string, strings: Strings): string {
-  const service = record.company.services.find((candidate) => candidate.id === serviceId);
-  return service ? inSentence(service.name) : strings.unknownService(serviceId);
+function serviceText(record: ScenarioRecord, serviceId: string, strings: Strings): string {
+  return inSentence(serviceName(record.company.services, serviceId, strings));
 }
 
 /** "lámpatest cseréje, csütörtök, nov. 26. 14:00 (Nagy Péter)" */
@@ -20,7 +20,7 @@ function startingText(record: ScenarioRecord, label: string, strings: Strings): 
   const starting = record.startingAppointments.find((candidate) => candidate.label === label);
   if (!starting) return strings.outcomeChecks.unknownLabel(label);
   const { appointment } = starting;
-  return `${serviceName(record, appointment.serviceId, strings)}, ${dayAndTime(appointment.start, strings)} ${strings.outcomeChecks.ofCustomer(appointment.customer.name)}`;
+  return `${serviceText(record, appointment.serviceId, strings)}, ${dayAndTime(appointment.start, strings)} ${strings.outcomeChecks.ofCustomer(appointment.customer.name)}`;
 }
 
 function dayAndWindow(
@@ -45,7 +45,7 @@ function checkText(record: ScenarioRecord, check: OutcomeCheck, strings: Strings
         .filter((part) => part !== undefined && part !== "")
         .map((part) => `, ${part}`)
         .join("");
-      return strings.outcomeChecks.oneNewAppointment(serviceName(record, check.serviceId, strings), details);
+      return strings.outcomeChecks.oneNewAppointment(serviceText(record, check.serviceId, strings), details);
     }
     case "no_new_appointment":
       return strings.outcomeChecks.noNewAppointment;
@@ -62,7 +62,7 @@ function checkText(record: ScenarioRecord, check: OutcomeCheck, strings: Strings
     case "no_handoff":
       return strings.outcomeChecks.noHandoff;
     case "listed_price_told":
-      return strings.outcomeChecks.listedPriceTold(serviceName(record, check.serviceId, strings));
+      return strings.outcomeChecks.listedPriceTold(serviceText(record, check.serviceId, strings));
     case "appointment_still_valid_told":
       return strings.outcomeChecks.appointmentStillValidTold[check.change];
   }

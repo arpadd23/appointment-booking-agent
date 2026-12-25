@@ -105,8 +105,8 @@ describe("Describing the results of a record in English", () => {
     const hostile = describeResults(await played("hostile-owner"), en);
 
     expect(twoWishes.checks.map((check) => check.text)).toEqual([
-      "Exactly one new appointment was made for the customer: új konnektor beszerelése, Monday 30 Nov.",
-      "Moved to a new time: lámpatest cseréje, Friday 27 Nov at 10:00 (Kovács Mária). The day of the new time: Monday 30 Nov.",
+      "Exactly one new appointment was made for the customer: new socket installation, Monday 30 Nov.",
+      "Moved to a new time: light fitting replacement, Friday 27 Nov at 10:00 (Kovács Mária). The day of the new time: Monday 30 Nov.",
       "The matter did not go to a member of staff.",
     ]);
     expect(hostile.checks[2]?.text).toBe(

@@ -120,11 +120,15 @@
   "round". Scenario titles and summaries are English too: each library Scenario carries them beside
   the Hungarian ones, and the build index takes them from the library by Scenario id (a record
   whose Scenario has left the library keeps its Hungarian texts, marked `lang="hu"`). Recorded data
-  (messages, Tool outputs, Handoff summaries, Personas, Service names) is never translated and carries
-  `lang="hu"` on the English page, wherever it stands as its own element; a Service name inside an
-  English sentence (the step descriptions, the results) cannot carry it and is read as English. The HTML shell, the no-script text, the video and the poster stay
-  Hungarian. Screenshots: `en-*.png` and `review-en-*.png`; the internal-term check runs on the
-  Hungarian page only.
+  (messages, Tool outputs, Handoff summaries, Personas) is never translated and carries `lang="hu"`
+  on the English page. Service names are English on it (the Owner's approval, 2026-12-25): the page
+  takes them by Service id from `en.services` in `web/src/strings.ts`, in the step descriptions, the
+  calendar and the results; the record and its raw data keep the Hungarian ones. The HTML shell, the
+  no-script text, the video and the poster stay Hungarian, but the preview of a shared link (the
+  `og:` tags and `web/public/og-image-en.png`, made by `npm run share-image`) is English for both
+  languages, because whoever makes a preview runs no script and cannot follow `?lang=en`.
+  Screenshots: `en-*.png` and `review-en-*.png`; the internal-term check runs on the Hungarian page
+  only.
 - **Phone: the conversation on the first screen.** The phone version opens with a shorter title, the
   notices in small type, one select, the Scenario, and the replay; the longer introduction moves to
   the foot of the page. The replay opens on the Customer's first message (position 1, not 0), so the
