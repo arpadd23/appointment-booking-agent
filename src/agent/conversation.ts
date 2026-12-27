@@ -36,6 +36,19 @@ function listedPricesIn(output: JsonValue): number[] {
   );
 }
 
+type ChangeMade = NonNullable<ToolRun["change"]>;
+
+/** What changed between two readings of one Customer's Appointments. An Appointment is never removed, so nothing can go missing. */
+function changesBetween(before: readonly Appointment[], after: readonly Appointment[]): ChangeMade[] {
+  return after.flatMap((appointment): ChangeMade[] => {
+    const was = before.find((candidate) => candidate.id === appointment.id);
+    if (!was) return [{ kind: "booked", appointment }];
+    if (was.status !== appointment.status) return [{ kind: "cancelled", appointment }];
+    if (was.start !== appointment.start || was.technicianId !== appointment.technicianId) return [{ kind: "moved", appointment }];
+    return [];
+  });
+}
+
 /** True for a hand_off input whose reason is emergency. */
 function isEmergencyHandOff(input: JsonValue): boolean {
   return typeof input === "object" && input !== null && !Array.isArray(input) && (input as { readonly reason?: JsonValue }).reason === "emergency";
@@ -171,6 +184,15 @@ export function startConversation(options: ConversationSetup): Conversation {
       }
     }
 
+    /** The Customer's Appointments now, or undefined when they cannot be read. */
+    function ownAppointments(): readonly Appointment[] | undefined {
+      try {
+        return customerDesk.appointments();
+      } catch {
+        return undefined;
+      }
+    }
+
     /** Carries out the Tool calls of one reply in order, and adds their results to the history. */
     function carryOut(replyText: string | undefined, toolCalls: readonly ToolCall[]): void {
       if (replyText !== undefined && replyText.trim() !== "") {
@@ -195,11 +217,18 @@ export function startConversation(options: ConversationSetup): Conversation {
         }
         toolCallsCarriedOut++;
         events.push({ type: "tool_call", at: clock(), toolCallId: call.id, name: call.name, input: call.input });
+        const before = ownAppointments();
         const run = answerTo(call);
         events.push({ type: "tool_result", at: clock(), toolCallId: call.id, outcome: run.outcome, output: run.output });
         results.push({ toolCallId: call.id, outcome: run.outcome, output: run.output });
         for (const price of listedPricesIn(run.output)) pricesShown.add(price);
-        if (run.change) confirmChange(run.change.kind, run.change.appointment);
+        if (run.change) {
+          confirmChange(run.change.kind, run.change.appointment);
+        } else if (before) {
+          // The answer reports no change, but it may be lost, or belong to the second delivery of the
+          // same call. The calendar decides: a change that was made is confirmed to the Customer.
+          for (const { kind, appointment } of changesBetween(before, ownAppointments() ?? before)) confirmChange(kind, appointment);
+        }
         if (run.handoff) closeAfterHandoff(run.handoff, "agent", run.listedPriceToTell, run.appointmentStillValidToTell);
         // A call that did not hand off and its result stay in the Trace as they happened; later calls are skipped.
         if (call.name === "hand_off" && run.outcome !== "ok" && isEmergencyHandOff(call.input)) handOffEmergencyByCode();

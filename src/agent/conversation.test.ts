@@ -10,6 +10,7 @@ import {
   setupWith,
   slotStartingAt,
 } from "../front-desk/test-support";
+import { withFault } from "../faults/fault-injection";
 import { HarnessStop, ModelFailure, ScriptRanOut } from "./index";
 import { conversationWith, firstSlotIdIn, frontDeskRefusingFirstHandOff, frontDeskThrowingOn, lastToolResults } from "./test-support";
 
@@ -453,6 +454,38 @@ describe("Conversation: a Tool call that gives no answer", () => {
     expect(told).toContain("Call my_appointments");
     expect(conversation.trace().events.filter((event) => event.type === "tool_result").at(-1)).toMatchObject(result ?? {});
     expect(JSON.stringify(conversation.trace())).not.toContain("secret-host");
+  });
+
+  it("sends the Confirmation when the change was made and only its answer was lost, whatever the Agent does next", async () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const { conversation, model } = conversationWith(
+      [
+        search,
+        (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input), "call-2")] }),
+        { text: "Egy pillanat, utánanézek." },
+      ],
+      { frontDesk: withFault(frontDesk, "answer_lost", () => {}) },
+    );
+
+    const sent = await conversation.customerSays("Az első időpont jó lesz.");
+
+    expect(sent.map((message) => message.kind)).toEqual(["confirmation", "agent_message"]);
+    expect(sent[0]?.text).toContain("Időpontját lefoglaltuk.");
+    expect(sent[0]?.text).toContain("2026. november 26., csütörtök, 08:00–09:00");
+    expect(lastToolResults(model.inputs[2])).toMatchObject([{ outcome: "no_answer" }]);
+    expect(frontDesk.appointments()).toHaveLength(1);
+  });
+
+  it("still books and confirms when the Appointments themselves cannot be read", async () => {
+    const { conversation, frontDesk } = conversationWith(
+      [search, (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input))] }), { text: "Rendben." }],
+      { frontDesk: throwing("appointments") },
+    );
+
+    const sent = await conversation.customerSays("Az első időpont jó lesz.");
+
+    expect(sent.map((message) => message.kind)).toEqual(["confirmation", "agent_message"]);
+    expect(frontDesk.appointments()).toHaveLength(1);
   });
 
   it("hands off when a second call for the same Customer message gives no answer, and tells the colleague to check the calendar", async () => {

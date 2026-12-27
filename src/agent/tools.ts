@@ -504,7 +504,7 @@ export const unansweredToolRun: ToolRun = {
   outcome: "no_answer",
   output: {
     no_answer:
-      "No answer came back from this Tool call, so its result is unknown: it may or may not have been carried out. Do not tell the Customer that it worked or that it failed. Call my_appointments to see what stands before you try again.",
+      "No answer came back from this Tool call, so its result is unknown: it may or may not have been carried out. Do not tell the Customer that it worked or that it failed. Call my_appointments to see what stands before you try again. If a change was made, the system sends the Customer its Confirmation.",
   },
 };
 

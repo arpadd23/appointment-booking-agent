@@ -7,15 +7,13 @@ import { faultCases, playFaultCase } from "./measure";
 
 /**
  * The cases that fail today, by the start of their name. `it.fails` turns red as soon as one of
- * them passes, so the list can only shrink. docs/faults/before.md is the table behind it.
+ * them passes, so the list can only shrink. Both: the Appointment is cancelled and confirmed, a second
+ * cancellation is refused as already cancelled, and the Agent that ignores that text says it failed.
+ * Whether a repeated cancellation should be accepted is the Owner's decision.
  */
 const knownFailures: readonly string[] = [
-  "book, answer_lost, follows_the_text",
-  "book, answer_lost, checks_first",
-  "move, answer_lost, follows_the_text",
-  "move, answer_lost, checks_first",
-  "cancel, answer_lost",
-  "cancel, delivered_twice",
+  "cancel, answer_lost, retries_blindly",
+  "cancel, delivered_twice, retries_blindly",
 ];
 
 describe("A fault during a change: at most one Appointment, every change confirmed once, nothing untrue said", () => {
@@ -66,12 +64,12 @@ describe("The fault injector", () => {
     expect(bookThreeTimes("slot_taken_meanwhile")).toEqual({ answers: ["slot_taken", "slot_taken", "slot_taken"], holders: [peter.name] });
   });
 
-  it("is used by nothing that ships: only src/faults/ and the measuring script import it", () => {
+  it("is used by nothing that ships: besides tests, only the measuring script imports it", () => {
     const repoRoot = new URL("../../", import.meta.url);
     const importers = ["src", "runner", "mcp", "scripts", "web/src"].flatMap((tree) =>
       readdirSync(new URL(`${tree}/`, repoRoot), { recursive: true, encoding: "utf8" })
         .map((file) => `${tree}/${file.split(String.fromCharCode(92)).join("/")}`)
-        .filter((file) => /\.(ts|tsx|mjs)$/.test(file) && !file.startsWith("src/faults/"))
+        .filter((file) => /\.(ts|tsx|mjs)$/.test(file) && !file.endsWith(".test.ts") && !file.startsWith("src/faults/"))
         .filter((file) => /from\s*["'][^"'\n]*\/faults\//.test(readFileSync(new URL(file, repoRoot), "utf8"))),
     );
 
