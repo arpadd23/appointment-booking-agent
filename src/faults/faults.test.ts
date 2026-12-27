@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createFrontDesk } from "../front-desk";
 import { bookAt, fixedClock, kata, katasHome, peter, setupWith, slotStartingAt } from "../front-desk/test-support";
 import { withFault, type Fault } from "./fault-injection";
-import { faultCases, playFaultCase } from "./measure";
+import { faultCases, faultTable, measureFaults, playFaultCase } from "./measure";
 
 /**
  * The cases that fail today, by the start of their name. `it.fails` turns red as soon as one of
@@ -26,6 +26,19 @@ describe("A fault during a change: at most one Appointment, every change confirm
       expect({ calendarRight, untrue }).toEqual({ calendarRight: true, untrue: [] });
     });
   }
+});
+
+describe("The published fault tables", () => {
+  const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const tableIn = (text: string) => /^\| Fault [^]*?cases pass\.$/m.exec(text)?.[0];
+
+  it("in docs/faults/after.md is what the code gives today", async () => {
+    expect(tableIn(read("docs/faults/after.md"))).toBe(faultTable(await measureFaults()));
+  });
+
+  it.each(["before", "after"])("in the README is the one in docs/faults/%s.md", (when) => {
+    expect(read("README.md")).toContain(tableIn(read(`docs/faults/${when}.md`)) ?? "no table found");
+  });
 });
 
 describe("The fault injector", () => {

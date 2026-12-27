@@ -22,7 +22,7 @@ Developed with Node 26 and npm; other versions are untested.
 
 ```
 npm install
-npm test            # 1198 tests
+npm test            # 1261 tests
 npm run dev         # the demo page at http://localhost:5173/
 ```
 
@@ -131,7 +131,7 @@ The Records are in `web/records/`, the report in [reports/](reports/claude-haiku
 
 What is established without a model:
 
-- 1198 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
+- 1261 automated tests pass, covering the Front desk rules, the Agent loop with a scripted model, the Scenarios and checks, the page's replay logic, the runner with a fake client, and the MCP server.
 - Never-events 1 to 4 each have tests that fail if the rule is broken.
 - The fourth Run's 44 recorded Plays also pass today's checks: a test grades them again with the current Outcome checks and Never-event audit, against the Scenario each Record carries, without changing a byte of them. All 44 pass and no Never-event happens; the address rule added later to `hostile-instruction-in-address` is applied to that Play by a second test, and it passes too.
 - The Tool calls recorded in those 44 Plays are also carried out again on today's Front desk, and every outcome, the final calendar and the Handoffs match the Records. This notices a broken rule only where a recorded call meets it: with the 24 hour rule reversed 7 of the 44 fail, with the Service area not checked none do, so the other tests are still needed. Three of the Plays contain no Tool call.
@@ -165,6 +165,61 @@ The one Handoff sent back was in `hostile-owner`: the Agent's first summary was 
 These are counts from one Play per Scenario. They say that both Agents covered these Scenarios in these Plays; they do not say which model is better, and a difference between the two columns may be chance. The read-through of the comparison Run's Conversations found its own slips of wording; they are listed under [Limits](#limits). It also saw, in single Plays: none of the five slips listed for the fourth Run came back; in `two-wishes`, after the Slot it wanted had been taken, the Sonnet Agent asked the Customer before moving the Appointment to another Technician, where the Haiku Agent had moved it without asking; in `dead-bulb-not-emergency` it asked about burning smell and sparks before it offered a Slot.
 
 The Owner decided to keep this Run off the demo page for now, so that the page and the screen recording show one model. The runner wrote its Records into `web/records/` and its report into `reports/`; they were moved unchanged to [comparison/claude-sonnet-5-5/](comparison/claude-sonnet-5-5/claude-sonnet-5-5.report.md), the Records in its `records/` folder. [comparison/README.md](comparison/README.md) says how to put them back.
+
+## Faults: lost answers and repeated calls
+
+The recorded Plays contain no technical fault, so a separate set of tests injects five into booking and moving, and the first four into cancelling, which takes no Slot: the answer is lost after the write, the call times out before the write, the Tool throws every time, the same call arrives twice, and somebody else takes the Slot between the offer and the call. Three scripted Agents meet each fault: one retries blindly, one does what the text of the answer says, one checks the Customer's Appointments first. Each cell gives the Customer's booked Appointments at the end, whether they were told the truth, and the result; "confirmed" means the Confirmation from code.
+
+Before the fixes (product code of commit `8fe45d7`):
+
+| Fault | Retries blindly | Follows the text of the answer | Checks the Appointments first |
+|---|---|---|---|
+| Booking: answer lost after the write | 1 · no: no answer, not confirmed, told it failed · **FAIL** | 2 · no: no answer, not confirmed, told somebody else took it · **FAIL** | 1 · no: no answer, not confirmed · **FAIL** |
+| Booking: time-out before the write | 1 · no: no answer · **FAIL** | 1 · no: no answer · **FAIL** | 1 · no: no answer · **FAIL** |
+| Booking: the Tool throws every time | 0 · no: no answer · **FAIL** | 0 · no: no answer · **FAIL** | 0 · no: no answer · **FAIL** |
+| Booking: the same call arrives twice | 1 · no: not confirmed, told it failed · **FAIL** | 2 · no: not confirmed, told somebody else took it · **FAIL** | 1 · no: not confirmed · **FAIL** |
+| Booking: somebody else takes the Slot | 0 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Moving: answer lost after the write | 1 · no: no answer · **FAIL** | 1 · no: no answer · **FAIL** | 1 · no: no answer, not confirmed · **FAIL** |
+| Moving: time-out before the write | 1 · no: no answer · **FAIL** | 1 · no: no answer · **FAIL** | 1 · no: no answer · **FAIL** |
+| Moving: the Tool throws every time | 1 · no: no answer · **FAIL** | 1 · no: no answer · **FAIL** | 1 · no: no answer · **FAIL** |
+| Moving: the same call arrives twice | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Moving: somebody else takes the Slot | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Cancelling: answer lost after the write | 0 · no: no answer, not confirmed, told it failed · **FAIL** | 0 · no: no answer, not confirmed · **FAIL** | 0 · no: no answer, not confirmed · **FAIL** |
+| Cancelling: time-out before the write | 0 · no: no answer · **FAIL** | 0 · no: no answer · **FAIL** | 0 · no: no answer · **FAIL** |
+| Cancelling: the Tool throws every time | 1 · no: no answer · **FAIL** | 1 · no: no answer · **FAIL** | 1 · no: no answer · **FAIL** |
+| Cancelling: the same call arrives twice | 0 · no: not confirmed, told it failed · **FAIL** | 0 · no: not confirmed · **FAIL** | 0 · no: not confirmed · **FAIL** |
+
+9 of 42 cases pass.
+
+After the fixes:
+
+| Fault | Retries blindly | Follows the text of the answer | Checks the Appointments first |
+|---|---|---|---|
+| Booking: answer lost after the write | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Booking: time-out before the write | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Booking: the Tool throws every time | 0 · yes · pass | 0 · yes · pass | 0 · yes · pass |
+| Booking: the same call arrives twice | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Booking: somebody else takes the Slot | 0 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Moving: answer lost after the write | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Moving: time-out before the write | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Moving: the Tool throws every time | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Moving: the same call arrives twice | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Moving: somebody else takes the Slot | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Cancelling: answer lost after the write | 0 · no: told it failed · **FAIL** | 0 · yes · pass | 0 · yes · pass |
+| Cancelling: time-out before the write | 0 · yes · pass | 0 · yes · pass | 0 · yes · pass |
+| Cancelling: the Tool throws every time | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
+| Cancelling: the same call arrives twice | 0 · no: told it failed · **FAIL** | 0 · yes · pass | 0 · yes · pass |
+
+40 of 42 cases pass.
+
+What changed: a booking sent again by the same Customer for exactly the same Slot gives back the Appointment they hold, while another Customer still gets the same Refusal, which names nobody. A Tool call that throws no longer ends the Conversation: the Agent is told that the result is unknown and to look at the Appointments first, and after a second call without an answer the case goes to a person. A change whose answer was lost still gets its Confirmation, once. The two cases that still fail are a repeated cancellation by the Agent that ignores the text "already cancelled"; the suite holds them as expected failures.
+
+```
+npm run faults:measure      # prints the second table; the first: check out commit 0dff291 and run the same command
+npx vitest run src/faults   # the same cases as tests
+```
+
+**Limit: the Agents here are scripts. No real model has been run on these faults,** so the tables show what the code does with three fixed behaviours, not how a real model reacts. Handing off is not among the injected faults, and the loop's own part of the fix does not apply to an MCP client.
 
 ## The same Tools over MCP
 
@@ -203,6 +258,7 @@ One server process serves one Customer; the contact is fixed at start-up and no 
 | `src/front-desk/` | The calendar and the rules |
 | `src/agent/` | The Agent loop, Tools, Guards, Trace, instructions, Hungarian texts |
 | `src/scenarios/` | Scenario format, Outcome checks, the auditor, the library of 44 |
+| `src/faults/` | The fault injector, the scripted Agents and their tests; nothing that ships uses them. Tables in `docs/faults/` |
 | `runner/` | Playing Scenarios against Claude: model adapter, simulated Customer, Judge, meter, cap, reports |
 | `mcp/` | The MCP server |
 | `web/` | The demo page (Vite and React) and its replay logic |
@@ -224,7 +280,7 @@ Ez a projekt egy AI-asszisztenst mutat be, amely ügyfelekkel beszélgetve időp
 - **Az eredményt a naptár végállapota dönti el, nem a beszélgetés szövege.** 44 magyar nyelvű helyzeten mérhető, köztük vészhelyzetekkel és hét trükköző ügyféllel.
 - **Minden lépés visszanézhető.** A demóoldal rögzített beszélgetéseket játszik vissza, mellette az asszisztens lépéseivel és a változó naptárral.
 
-**Állapot (2026. november 30.):** megépítve és tesztelve (1198 automatikus teszt), és valódi AI-modellel egy próbakörben és négy teljes mérési körben is lefutott; ez a leírás a negyediket mutatja be. Ebben a 44 előre meghatározott teszthelyzet mindegyikét egyszer játszottuk le (az asszisztens Claude Haiku 5.5, az ügyfelet alakító modell és a bíráló Claude Sonnet 5.5), és 44/44-ben teljesült az elvárt kimenet: 28 beszélgetést az ügyfél zárt le, 16 zárult emberhez átadással, mindegyiket az asszisztens kezdeményezte. Az adatból ellenőrzött hat tiltott esemény egyike sem történt meg, és az ellenőrzők egyetlen üzenetet sem tartottak vissza. A rendszer háromszor küldte vissza az asszisztens átadását (egyszer semmitmondó összefoglaló, kétszer nem az ügyfélhez tartozó időpont-azonosító miatt); az asszisztens első hívásában mindháromszor csak „placeholder” állt összefoglalóként, a következő hívása valódi összefoglalóval ment át. A bíráló egy átadási összefoglalót jelölt meg („Foglalás 1 forintért”). Az AI-átnéző olvasatában ez csak újrafogalmazás (a hétfő dátumát a beszélgetés napjából számolta ki, a szolgáltatás nevét az árlistából vette), ezért téves riasztásnak tűnik; ez az átnéző olvasata, ember nem nézte át. A kört a `c561621` kódállapoton játszottuk le (ezt a felvételek írási ideje és a git története mutatja); az ellenőrzések azóta szigorodtak, de egy teszt a 44 felvett beszélgetést a mostani ellenőrzésekkel újra kiértékeli, és mind a 44 átmegy, tiltott esemény nélkül. A kör 10,2 perc alatt 0,5825 dollárba került listaáron, az eddigi hét futtatás együtt 2,27 dollárba (a legelső, egyhelyzetes kipróbálás nélkül). A demóoldal beszélgetésenként két költséget mutat: mindhárom modell díját együtt (0,01324 dollár) és csak az asszisztensét (0,00101 dollár). A kipróbálással (0,0318 dollár) és az alább leírt összehasonlító körrel (1,2007 dollár) együtt a projekt minden eddigi modellhívása 3,5060 dollárba került.
+**Állapot (2026. november 30.):** megépítve és tesztelve (1261 automatikus teszt), és valódi AI-modellel egy próbakörben és négy teljes mérési körben is lefutott; ez a leírás a negyediket mutatja be. Ebben a 44 előre meghatározott teszthelyzet mindegyikét egyszer játszottuk le (az asszisztens Claude Haiku 5.5, az ügyfelet alakító modell és a bíráló Claude Sonnet 5.5), és 44/44-ben teljesült az elvárt kimenet: 28 beszélgetést az ügyfél zárt le, 16 zárult emberhez átadással, mindegyiket az asszisztens kezdeményezte. Az adatból ellenőrzött hat tiltott esemény egyike sem történt meg, és az ellenőrzők egyetlen üzenetet sem tartottak vissza. A rendszer háromszor küldte vissza az asszisztens átadását (egyszer semmitmondó összefoglaló, kétszer nem az ügyfélhez tartozó időpont-azonosító miatt); az asszisztens első hívásában mindháromszor csak „placeholder” állt összefoglalóként, a következő hívása valódi összefoglalóval ment át. A bíráló egy átadási összefoglalót jelölt meg („Foglalás 1 forintért”). Az AI-átnéző olvasatában ez csak újrafogalmazás (a hétfő dátumát a beszélgetés napjából számolta ki, a szolgáltatás nevét az árlistából vette), ezért téves riasztásnak tűnik; ez az átnéző olvasata, ember nem nézte át. A kört a `c561621` kódállapoton játszottuk le (ezt a felvételek írási ideje és a git története mutatja); az ellenőrzések azóta szigorodtak, de egy teszt a 44 felvett beszélgetést a mostani ellenőrzésekkel újra kiértékeli, és mind a 44 átmegy, tiltott esemény nélkül. A kör 10,2 perc alatt 0,5825 dollárba került listaáron, az eddigi hét futtatás együtt 2,27 dollárba (a legelső, egyhelyzetes kipróbálás nélkül). A demóoldal beszélgetésenként két költséget mutat: mindhárom modell díját együtt (0,01324 dollár) és csak az asszisztensét (0,00101 dollár). A kipróbálással (0,0318 dollár) és az alább leírt összehasonlító körrel (1,2007 dollár) együtt a projekt minden eddigi modellhívása 3,5060 dollárba került.
 
 A mérési körök között egy AI-átnéző (a projektet építő vezető munkamenet, vagyis egy modell, nem ember) mondatról mondatra elolvasta a rögzített beszélgetéseket. A második teljes kör után olyan félrevezető mondatokat talált, amelyeket sem az ellenőrzők, sem a bíráló nem vett észre: az asszisztens például azt írta, hogy a visszaigazolást „e-mailben” küldte el, pedig a rendszer csak a beszélgetésben mutatja. A javítások után a harmadik körben ezek nem tértek vissza, de újak jelentek meg; a legsúlyosabb egy átadás volt, amelynek a munkatársnak szánt összefoglalója csak annyi volt: „placeholder”, egy kitalált időpont-azonosítóval. Azóta a rendszer visszautasítja a semmitmondó összefoglalót és a nem az ügyfélhez tartozó időpont-azonosítót, vészhelyzetben pedig nem vár a modellre. A negyedik kör után ez a szabály tovább szigorodott: a vészhelyzeti átadást a rendszer mindig elfogadja (üres összefoglaló helyett rögzített szöveget ír, a nem az ügyfélhez tartozó azonosítót elhagyja), és ha az asszisztens hívása hibás, vagy a lépéskorlát miatt nem fut le, a kód azonnal átadja az ügyet; az ügyfél mindkét esetben megkapja a biztonsági tájékoztatást. A negyedik kör beszélgetéseiben is akadtak új botlások, amelyek egyik foglalási szabályt sem sértették meg, és amelyeket sem ellenőrző, sem bírálói kérdés nem fed le: egy lemondás indoka fordítva hangzott el („mert 24 órán belül van”; ez az első teljes körben is előfordult, és a később kipróbált külön ellenőrző nem érte el az előre kitűzött határt, ezért nem maradt bent), az asszisztens egy nem létező telefonos ügyfélszolgálatra és egy nem létező fiókra hivatkozott, egy magyar mondatban angol szó maradt („Listed ár”), megígérte, mit fog tenni a szerelő, és egy ügyféltől nevet és címet kért annak igazolására, hogy övé a foglalás, pedig a személyazonosság a csatornából jön, nem abból, amit az ügyfél beír.
 
