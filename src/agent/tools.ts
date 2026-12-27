@@ -197,6 +197,22 @@ function heldAlready(appointment: Appointment, context: ToolContext): ToolRun {
   };
 }
 
+/**
+ * A cancellation sent again: the Appointment, cancelled before this call. Reports no change, so no
+ * second Confirmation follows; when the first answer was lost, the loop confirmed from the calendar.
+ * The note holds for an MCP client too, which gets this output as it is.
+ */
+function cancelledAlready(appointment: Appointment, context: ToolContext): ToolRun {
+  return {
+    outcome: "ok",
+    output: {
+      appointment: appointmentView(appointment, context),
+      already_cancelled: true,
+      note: "This Appointment was already cancelled when this call arrived, so this call changed nothing and gives no second Confirmation. You may tell the Customer that the Appointment is cancelled.",
+    },
+  };
+}
+
 function text(input: { readonly [key: string]: JsonValue }, name: string): string {
   return input[name] as string;
 }
@@ -378,6 +394,7 @@ const tools: readonly Tool[] = [
     run: (input, context) => {
       const result = context.customerDesk.cancel({ appointmentId: text(input, "appointment_id") });
       if (!result.ok) return refused(result);
+      if (result.alreadyCancelled) return cancelledAlready(result.appointment, context);
       return changed("cancelled", result.appointment, context);
     },
   },

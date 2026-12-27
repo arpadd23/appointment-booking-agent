@@ -378,6 +378,9 @@ export function createFrontDesk(
       if (handedOff) return refusals.handedOff();
       const entry = ownEntry(request.appointmentId);
       if ("ok" in entry) return entry;
+      // The answer to the first cancellation may have been lost, and what is asked for is already so.
+      // Accepted by the Owner's decision of 2026-12-27.
+      if (entry.status === "cancelled") return { ok: true, appointment: toAppointment(entry), alreadyCancelled: true };
       const refusal = changeRefusal(entry);
       if (refusal) return refusal;
       entry.status = "cancelled";

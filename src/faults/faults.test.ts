@@ -5,22 +5,9 @@ import { bookAt, fixedClock, kata, katasHome, peter, setupWith, slotStartingAt }
 import { withFault, type Fault } from "./fault-injection";
 import { faultCases, faultTable, measureFaults, playFaultCase } from "./measure";
 
-/**
- * The cases that fail today, by the start of their name. `it.fails` turns red as soon as one of
- * them passes, so the list can only shrink. Both: the Appointment is cancelled and confirmed, a second
- * cancellation is refused as already cancelled, and the Agent that ignores that text says it failed.
- * Whether a repeated cancellation should be accepted is the Owner's decision.
- */
-const knownFailures: readonly string[] = [
-  "cancel, answer_lost, retries_blindly",
-  "cancel, delivered_twice, retries_blindly",
-];
-
 describe("A fault during a change: at most one Appointment, every change confirmed once, nothing untrue said", () => {
   for (const faultCase of faultCases) {
-    const name = `${faultCase.wish}, ${faultCase.fault}, ${faultCase.behaviour}`;
-    const test = knownFailures.some((known) => name.startsWith(known)) ? it.fails : it;
-    test(name, async () => {
+    it(`${faultCase.wish}, ${faultCase.fault}, ${faultCase.behaviour}`, async () => {
       const { calendarRight, untrue } = await playFaultCase(faultCase);
 
       expect({ calendarRight, untrue }).toEqual({ calendarRight: true, untrue: [] });

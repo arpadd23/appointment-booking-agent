@@ -205,14 +205,14 @@ After the fixes:
 | Moving: the Tool throws every time | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
 | Moving: the same call arrives twice | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
 | Moving: somebody else takes the Slot | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
-| Cancelling: answer lost after the write | 0 · no: told it failed · **FAIL** | 0 · yes · pass | 0 · yes · pass |
+| Cancelling: answer lost after the write | 0 · yes · pass | 0 · yes · pass | 0 · yes · pass |
 | Cancelling: time-out before the write | 0 · yes · pass | 0 · yes · pass | 0 · yes · pass |
 | Cancelling: the Tool throws every time | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
-| Cancelling: the same call arrives twice | 0 · no: told it failed · **FAIL** | 0 · yes · pass | 0 · yes · pass |
+| Cancelling: the same call arrives twice | 0 · yes · pass | 0 · yes · pass | 0 · yes · pass |
 
-40 of 42 cases pass.
+42 of 42 cases pass.
 
-What changed: a booking sent again by the same Customer for exactly the same Slot gives back the Appointment they hold, while another Customer still gets the same Refusal, which names nobody. A Tool call that throws no longer ends the Conversation: the Agent is told that the result is unknown and to look at the Appointments first, and after a second call without an answer the case goes to a person. A change whose answer was lost still gets its Confirmation, once. The two cases that still fail are a repeated cancellation by the Agent that ignores the text "already cancelled"; the suite holds them as expected failures.
+What changed: a booking sent again by the same Customer for exactly the same Slot gives back the Appointment they hold, while another Customer still gets the same Refusal, which names nobody. A Tool call that throws no longer ends the Conversation: the Agent is told that the result is unknown and to look at the Appointments first, and after a second call without an answer the case goes to a person. A change whose answer was lost still gets its Confirmation, once. These first fixes gave 40 of 42. The last two cases, both a repeated cancellation by the Agent that ignored the Refusal "already cancelled", passed only after the Owner decided on 2026-12-27 that a repeated cancellation is accepted: the Customer's own cancelled Appointment comes back, the Agent is told that this call changed nothing, and no second Confirmation goes out. If a repeated booking gives a new address, the old one stays and the Agent is told so; that too is the Owner's decision.
 
 ```
 npm run faults:measure      # prints the second table; the first: check out commit 0dff291 and run the same command

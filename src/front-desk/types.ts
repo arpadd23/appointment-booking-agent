@@ -219,9 +219,10 @@ export type HandOffRequest = {
  * Answer to book, move and cancel: the Appointment as it now stands, or a Refusal.
  * `alreadyHeld` is set only by book, when this Customer already had a booked Appointment for exactly
  * that Slot: nothing was added or changed, and its name and address are the ones it was booked with.
+ * `alreadyCancelled` is set only by cancel, when the Appointment was cancelled before: nothing was changed.
  */
 export type AppointmentResult =
-  | { readonly ok: true; readonly appointment: Appointment; readonly alreadyHeld?: true }
+  | { readonly ok: true; readonly appointment: Appointment; readonly alreadyHeld?: true; readonly alreadyCancelled?: true }
   | Refusal;
 
 export type HandOffResult = { readonly ok: true; readonly handoff: Handoff } | Refusal;
@@ -236,6 +237,7 @@ export interface CustomerDesk {
   /** Sent again for a Slot this Customer already holds, gives that Appointment back instead of a second one. */
   book(request: BookRequest): AppointmentResult;
   move(request: MoveRequest): AppointmentResult;
+  /** Sent again for an Appointment of this Customer's that is already cancelled, gives it back as it is. */
   cancel(request: CancelRequest): AppointmentResult;
   /** Ends the Conversation: afterwards this desk refuses book, move, cancel and handOff. */
   handOff(request: HandOffRequest): HandOffResult;

@@ -199,19 +199,57 @@ describe("Customer desk: cancelling", () => {
     expect(startTimesOn(frontDesk, "2026-11-26")).toContain("10:00");
   });
 
-  it("refuses to cancel or move an Appointment that is already cancelled", () => {
+  it("refuses to move an Appointment that is already cancelled", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
     const katasDesk = frontDesk.forCustomer(kata.contact);
     const booked = bookFor(katasDesk, frontDesk, "2026-11-26T10:00");
     katasDesk.cancel({ appointmentId: booked.id });
     const target = slotStartingAt(frontDesk, "2026-11-27T10:00");
 
-    const again = katasDesk.cancel({ appointmentId: booked.id });
     const moved = katasDesk.move({ appointmentId: booked.id, slotId: target.id });
 
-    expect(again).toMatchObject({ ok: false, reason: "appointment_cancelled" });
     expect(moved).toMatchObject({ ok: false, reason: "appointment_cancelled" });
     expect(frontDesk.appointments()).toEqual([{ ...booked, status: "cancelled" }]);
+  });
+});
+
+describe("Customer desk: the same cancellation sent again", () => {
+  it("gives the Customer the cancelled Appointment, says that it was cancelled already, and changes nothing", () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const katasDesk = frontDesk.forCustomer(kata.contact);
+    const booked = bookFor(katasDesk, frontDesk, "2026-11-26T10:00");
+    katasDesk.cancel({ appointmentId: booked.id });
+    bookAt(frontDesk, "2026-11-26T10:00", peter);
+    const calendar = frontDesk.appointments();
+
+    const again = katasDesk.cancel({ appointmentId: booked.id });
+
+    expect(again).toEqual({ ok: true, appointment: { ...booked, status: "cancelled" }, alreadyCancelled: true });
+    expect(frontDesk.appointments()).toEqual(calendar);
+  });
+
+  it("accepts it also less than 24 hours ahead, because there is nothing left to change", () => {
+    const clock = movableClock("2026-11-24T10:00");
+    const frontDesk = createFrontDesk(setupWith(), clock.read);
+    const katasDesk = frontDesk.forCustomer(kata.contact);
+    const booked = bookFor(katasDesk, frontDesk, "2026-11-26T10:00");
+    katasDesk.cancel({ appointmentId: booked.id });
+    clock.now = "2026-11-26T09:00";
+
+    expect(katasDesk.cancel({ appointmentId: booked.id })).toMatchObject({ ok: true, alreadyCancelled: true });
+  });
+
+  it("refuses another Customer's cancelled Appointment with exactly the answer for an id that does not exist", () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const katasDesk = frontDesk.forCustomer(kata.contact);
+    const petersDesk = frontDesk.forCustomer(peter.contact);
+    const peters = bookAt(frontDesk, "2026-11-26T14:00", peter);
+    petersDesk.cancel({ appointmentId: peters.id });
+
+    const someoneElses = katasDesk.cancel({ appointmentId: peters.id });
+
+    expect(someoneElses).toMatchObject({ ok: false, reason: "appointment_not_found" });
+    expect(someoneElses).toEqual(katasDesk.cancel({ appointmentId: "appointment-999" }));
   });
 });
 

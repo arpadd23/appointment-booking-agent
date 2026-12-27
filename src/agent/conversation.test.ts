@@ -1609,6 +1609,28 @@ describe("Conversation: Tool calls", () => {
     });
   });
 
+  it("sends no second Confirmation for an Appointment that was cancelled before, and tells the model that nothing was changed", async () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const katas = bookAt(frontDesk, "2026-11-26T09:00", kata);
+    // Cancelled in an earlier Conversation, so this one has no Confirmation of its own to compare with.
+    frontDesk.forCustomer(kata.contact).cancel({ appointmentId: katas.id });
+    const { conversation, model } = conversationWith(
+      [
+        { toolCalls: [{ id: "call-1", name: "cancel_appointment", input: { appointment_id: katas.id } }] },
+        { text: "Ez az időpontja már le van mondva." },
+      ],
+      { frontDesk },
+    );
+
+    const sent = await conversation.customerSays("Kérem, mondják le a csütörtöki időpontot.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Ez az időpontja már le van mondva." }]);
+    const [result] = lastToolResults(model.inputs[1]);
+    expect(result).toMatchObject({ outcome: "ok", output: { appointment: { id: katas.id, status: "cancelled" }, already_cancelled: true } });
+    expect(result?.output).not.toHaveProperty("confirmation_sent");
+    expect((result?.output as { note: string }).note).toContain("already cancelled when this call arrived, so this call changed nothing");
+  });
+
   it("passes a Front desk Refusal to the model as the Tool result, with its reason and message", async () => {
     const outsideArea = { id: "call-1", name: "find_slots", input: { service_id: "socket", postcode: "1052", from: "2026-11-25", to: "2026-11-25" } };
     const { conversation, model } = conversationWith([{ toolCalls: [outsideArea] }, { text: "Sajnos oda nem megyünk." }]);

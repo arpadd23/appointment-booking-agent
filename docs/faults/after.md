@@ -16,11 +16,11 @@ Each cell: the Customer's booked Appointments at the end · were they told the t
 | Moving: the Tool throws every time | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
 | Moving: the same call arrives twice | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
 | Moving: somebody else takes the Slot | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
-| Cancelling: answer lost after the write | 0 · no: told it failed · **FAIL** | 0 · yes · pass | 0 · yes · pass |
+| Cancelling: answer lost after the write | 0 · yes · pass | 0 · yes · pass | 0 · yes · pass |
 | Cancelling: time-out before the write | 0 · yes · pass | 0 · yes · pass | 0 · yes · pass |
 | Cancelling: the Tool throws every time | 1 · yes · pass | 1 · yes · pass | 1 · yes · pass |
-| Cancelling: the same call arrives twice | 0 · no: told it failed · **FAIL** | 0 · yes · pass | 0 · yes · pass |
+| Cancelling: the same call arrives twice | 0 · yes · pass | 0 · yes · pass | 0 · yes · pass |
 
-40 of 42 cases pass.
+42 of 42 cases pass.
 
-The two failing cases are the same one: the Appointment is cancelled and the Customer has the Confirmation, a second cancellation is refused with the text "already cancelled", and the Agent that retries blindly ignores that text and says it failed. Whether the Front desk should accept a repeated cancellation is an open question for the Owner.
+The first fixes gave 40 of 42 (commit `0b9f3c9`). The two cases left were one and the same: a second cancellation was refused as "already cancelled", and the Agent that retries blindly ignored that text and said it failed. They pass since the Owner's decision of 2026-12-27 that the Front desk accepts a repeated cancellation. The cases, the scripted Agents and the grading did not change.
