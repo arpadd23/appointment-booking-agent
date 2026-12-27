@@ -4,13 +4,13 @@
 // against the Customer desk, and pass the model's final text to the Customer. Everything that
 // happens is recorded in the Trace.
 
-import type { Clock, FrontDesk, Handoff } from "../front-desk";
+import type { Appointment, Clock, FrontDesk, Handoff } from "../front-desk";
 import { checkAgentText } from "./guards";
 import { notesToModel, systemInstructions } from "./instructions";
 import { HarnessStop, modelFailureReason, type HistoryEntry, type JsonValue, type Model, type ModelReply, type ToolCall, type ToolResult } from "./model";
 import { hungarian, type CodeHandoffCause } from "./texts";
 import { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions, type LateChange, type ListedPriceToTell } from "./tools";
-import type { SystemMessageEvent, Trace, TraceEvent } from "./trace";
+import type { AppointmentChange, SystemMessageEvent, Trace, TraceEvent } from "./trace";
 
 export type ConversationSetup = {
   readonly frontDesk: FrontDesk;
@@ -74,6 +74,8 @@ export function startConversation(options: ConversationSetup): Conversation {
   const pricesShown = new Set<number>();
   /** True once the Front desk booked, moved or cancelled an Appointment in this Conversation, for the claim guard. */
   let anyChangeSucceeded = false;
+  /** The last Confirmation sent for each Appointment, so a change that is answered twice is confirmed once. */
+  const lastConfirmations = new Map<string, string>();
 
   async function customerSays(text: string): Promise<readonly MessageToCustomer[]> {
     events.push({ type: "customer_message", at: clock(), text });
@@ -98,6 +100,15 @@ export function startConversation(options: ConversationSetup): Conversation {
     function sendSystemMessage(purpose: SystemMessageEvent["purpose"], message: string): void {
       events.push({ type: "system_message", at: clock(), purpose, text: message });
       sent.push({ kind: "system_message", text: message });
+    }
+
+    function confirmChange(change: AppointmentChange, appointment: Appointment): void {
+      anyChangeSucceeded = true;
+      const confirmation = renderConfirmation(change, appointment, toolContext);
+      if (lastConfirmations.get(appointment.id) === confirmation) return;
+      lastConfirmations.set(appointment.id, confirmation);
+      events.push({ type: "confirmation", at: clock(), change, appointmentId: appointment.id, appointment, text: confirmation });
+      sent.push({ kind: "confirmation", text: confirmation });
     }
 
     function closeAfterHandoff(
@@ -173,19 +184,7 @@ export function startConversation(options: ConversationSetup): Conversation {
         events.push({ type: "tool_result", at: clock(), toolCallId: call.id, outcome: run.outcome, output: run.output });
         results.push({ toolCallId: call.id, outcome: run.outcome, output: run.output });
         for (const price of listedPricesIn(run.output)) pricesShown.add(price);
-        if (run.change) {
-          anyChangeSucceeded = true;
-          const confirmation = renderConfirmation(run.change.kind, run.change.appointment, toolContext);
-          events.push({
-            type: "confirmation",
-            at: clock(),
-            change: run.change.kind,
-            appointmentId: run.change.appointment.id,
-            appointment: run.change.appointment,
-            text: confirmation,
-          });
-          sent.push({ kind: "confirmation", text: confirmation });
-        }
+        if (run.change) confirmChange(run.change.kind, run.change.appointment);
         if (run.handoff) closeAfterHandoff(run.handoff, "agent", run.listedPriceToTell, run.appointmentStillValidToTell);
         // A refused or invalid call and its result stay in the Trace as they happened; later calls are skipped.
         if (call.name === "hand_off" && run.outcome !== "ok" && isEmergencyHandOff(call.input)) handOffEmergencyByCode();

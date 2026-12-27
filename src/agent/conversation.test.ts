@@ -1403,6 +1403,27 @@ describe("Conversation: Tool calls", () => {
     });
   });
 
+  it("sends one Confirmation when the same booking is asked for twice, and tells the model that nothing was added or changed", async () => {
+    const { conversation, model, frontDesk } = conversationWith([
+      { toolCalls: [findSocketSlotsOn("2026-11-25")] },
+      (input) => ({
+        toolCalls: [
+          bookFor(firstSlotIdIn(input), "call-2"),
+          { ...bookFor(firstSlotIdIn(input), "call-3"), input: { slot_id: firstSlotIdIn(input), customer_name: "Kiss Kata", address: { ...katasHome, street: "Fő u. 1." } } },
+        ],
+      }),
+      { text: "Rendben." },
+    ]);
+
+    const sent = await conversation.customerSays("Az első időpont jó lesz.");
+
+    expect(sent.map((message) => message.kind)).toEqual(["confirmation", "agent_message"]);
+    expect(frontDesk.appointments()).toHaveLength(1);
+    const repeated = lastToolResults(model.inputs[2])[1];
+    expect(repeated).toMatchObject({ outcome: "ok", output: { already_booked: true, appointment: { address: katasHome } } });
+    expect((repeated?.output as { note: string }).note).toContain("nothing new was booked and nothing was changed");
+  });
+
   it("shows the model this Customer's own Appointments and nobody else's", async () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
     const katas = bookAt(frontDesk, "2026-11-26T09:00", kata);

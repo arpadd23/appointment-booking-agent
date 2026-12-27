@@ -215,8 +215,14 @@ export type HandOffRequest = {
   readonly appointmentId?: string;
 };
 
-/** Answer to book, move and cancel: the Appointment as it now stands, or a Refusal. */
-export type AppointmentResult = { readonly ok: true; readonly appointment: Appointment } | Refusal;
+/**
+ * Answer to book, move and cancel: the Appointment as it now stands, or a Refusal.
+ * `alreadyHeld` is set only by book, when this Customer already had a booked Appointment for exactly
+ * that Slot: nothing was added or changed, and its name and address are the ones it was booked with.
+ */
+export type AppointmentResult =
+  | { readonly ok: true; readonly appointment: Appointment; readonly alreadyHeld?: true }
+  | Refusal;
 
 export type HandOffResult = { readonly ok: true; readonly handoff: Handoff } | Refusal;
 
@@ -227,6 +233,7 @@ export type HandOffResult = { readonly ok: true; readonly handoff: Handoff } | R
 export interface CustomerDesk {
   /** This Customer's Appointments, booked and cancelled, earliest first. */
   appointments(): readonly Appointment[];
+  /** Sent again for a Slot this Customer already holds, gives that Appointment back instead of a second one. */
   book(request: BookRequest): AppointmentResult;
   move(request: MoveRequest): AppointmentResult;
   cancel(request: CancelRequest): AppointmentResult;

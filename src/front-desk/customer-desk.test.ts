@@ -106,8 +106,8 @@ describe("Customer desk: another Customer's Appointment looks like no Appointmen
 });
 
 describe("Customer desk: the same booking sent again", () => {
-  // Reproduces the double booking of docs/faults/before.md at its root.
-  it.fails("gives the Customer the Appointment they already hold for exactly that Slot, and adds nothing to the calendar", () => {
+  // The double booking of docs/faults/before.md at its root; it failed before the fix.
+  it("gives the Customer the Appointment they already hold for exactly that Slot, and adds nothing to the calendar", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
     const katasDesk = frontDesk.forCustomer(kata.contact);
     const slot = slotStartingAt(frontDesk, "2026-11-26T10:00");
@@ -121,6 +121,66 @@ describe("Customer desk: the same booking sent again", () => {
     expect(second).toMatchObject(first);
     expect(frontDesk.appointments()).toEqual(calendar);
     expect(calendar).toHaveLength(1);
+  });
+
+  it("says that it was held already, and keeps the name and address it was booked with", () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const katasDesk = frontDesk.forCustomer(kata.contact);
+    const slot = slotStartingAt(frontDesk, "2026-11-26T10:00");
+    const booked = bookFor(katasDesk, frontDesk, "2026-11-26T10:00");
+
+    const again = katasDesk.book({ slotId: slot.id, name: "Kiss Katalin", address: petersHome });
+
+    expect(again).toEqual({ ok: true, appointment: booked, alreadyHeld: true });
+  });
+
+  it("still refuses another Customer with slot_taken, and names nobody", () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const slot = slotStartingAt(frontDesk, "2026-11-26T10:00");
+    bookFor(frontDesk.forCustomer(kata.contact), frontDesk, "2026-11-26T10:00");
+
+    const result = frontDesk.forCustomer(peter.contact).book({ slotId: slot.id, name: peter.name, address: petersHome });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "slot_taken",
+      message: "This Slot has been taken since it was offered. Find Slots again and offer the Customer another one.",
+    });
+  });
+
+  it("does not take an Appointment for another Service at the same time for the same one", () => {
+    const frontDesk = createFrontDesk(twoServices(), fixedClock("2026-11-24T10:00"));
+    const katasDesk = frontDesk.forCustomer(kata.contact);
+    const outdoorSlot = slotStartingAt(frontDesk, "2026-11-26T10:00", "outdoor-light");
+    bookFor(katasDesk, frontDesk, "2026-11-26T10:00");
+
+    const result = katasDesk.book({ slotId: outdoorSlot.id, name: kata.name, address: katasHome });
+
+    expect(result).toMatchObject({ ok: false, reason: "slot_taken" });
+  });
+
+  it("books a new Appointment when the one for that Slot was cancelled", () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const katasDesk = frontDesk.forCustomer(kata.contact);
+    const cancelled = bookFor(katasDesk, frontDesk, "2026-11-26T10:00");
+    katasDesk.cancel({ appointmentId: cancelled.id });
+
+    const again = bookFor(katasDesk, frontDesk, "2026-11-26T10:00");
+
+    expect(again.id).not.toBe(cancelled.id);
+    expect(katasDesk.appointments().map(({ status }) => status)).toEqual(["cancelled", "booked"]);
+  });
+
+  it("recognises the repeat also after midnight, when the Slot itself is no longer bookable", () => {
+    const clock = movableClock("2026-11-24T23:59");
+    const frontDesk = createFrontDesk(setupWith(), clock.read);
+    const katasDesk = frontDesk.forCustomer(kata.contact);
+    const slot = slotStartingAt(frontDesk, "2026-11-25T10:00");
+    const request = { slotId: slot.id, name: kata.name, address: katasHome };
+    katasDesk.book(request);
+    clock.now = "2026-11-25T00:01";
+
+    expect(katasDesk.book(request)).toMatchObject({ ok: true, alreadyHeld: true });
   });
 });
 

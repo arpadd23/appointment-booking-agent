@@ -95,7 +95,10 @@ export function handoffNotice(
 export type ToolRun = {
   readonly outcome: ToolCallOutcome;
   readonly output: JsonValue;
-  /** Set when an Appointment was booked, moved or cancelled: the Conversation sends a Confirmation for it. */
+  /**
+   * Set when an Appointment was booked, moved or cancelled, and when a booking sent again found the
+   * Appointment already there: the Conversation sends a Confirmation for it, once.
+   */
   readonly change?: { readonly kind: AppointmentChange; readonly appointment: Appointment };
   /** Set when hand_off succeeded: the Conversation is closed. */
   readonly handoff?: Handoff;
@@ -177,6 +180,20 @@ function changed(kind: AppointmentChange, appointment: Appointment, context: Too
     outcome: "ok",
     output: { appointment: appointmentView(appointment, context), confirmation_sent: true, note: CONFIRMATION_NOTE },
     change: { kind, appointment },
+  };
+}
+
+/** A booking sent again: the Appointment this Customer holds already. The model must not take the call's name or address as saved. */
+function heldAlready(appointment: Appointment, context: ToolContext): ToolRun {
+  return {
+    outcome: "ok",
+    output: {
+      appointment: appointmentView(appointment, context),
+      already_booked: true,
+      confirmation_sent: true,
+      note: `This Customer already held this Appointment, so nothing new was booked and nothing was changed: the name and address that count are the ones shown here, not the ones in this call. ${CONFIRMATION_NOTE}`,
+    },
+    change: { kind: "booked", appointment },
   };
 }
 
@@ -312,6 +329,7 @@ const tools: readonly Tool[] = [
         address: input["address"] as Address,
       });
       if (!result.ok) return refused(result);
+      if (result.alreadyHeld) return heldAlready(result.appointment, context);
       return changed("booked", result.appointment, context);
     },
   },

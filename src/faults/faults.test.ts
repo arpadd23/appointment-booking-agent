@@ -13,7 +13,6 @@ const knownFailures: readonly string[] = [
   "book, answer_lost",
   "book, timeout_before_write",
   "book, tool_throws",
-  "book, delivered_twice",
   "move, answer_lost",
   "move, timeout_before_write",
   "move, tool_throws",
