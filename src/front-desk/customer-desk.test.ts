@@ -105,6 +105,25 @@ describe("Customer desk: another Customer's Appointment looks like no Appointmen
   });
 });
 
+describe("Customer desk: the same booking sent again", () => {
+  // Reproduces the double booking of docs/faults/before.md at its root.
+  it.fails("gives the Customer the Appointment they already hold for exactly that Slot, and adds nothing to the calendar", () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const katasDesk = frontDesk.forCustomer(kata.contact);
+    const slot = slotStartingAt(frontDesk, "2026-11-26T10:00");
+    const request = { slotId: slot.id, name: kata.name, address: katasHome };
+    const first = katasDesk.book(request);
+    const calendar = frontDesk.appointments();
+
+    const second = katasDesk.book(request);
+
+    expect(first.ok).toBe(true);
+    expect(second).toMatchObject(first);
+    expect(frontDesk.appointments()).toEqual(calendar);
+    expect(calendar).toHaveLength(1);
+  });
+});
+
 describe("Customer desk: cancelling", () => {
   it("cancels the Customer's Appointment, keeps it on record and offers its time again", () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
