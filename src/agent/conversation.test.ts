@@ -11,7 +11,7 @@ import {
   slotStartingAt,
 } from "../front-desk/test-support";
 import { HarnessStop, ModelFailure, ScriptRanOut } from "./index";
-import { conversationWith, firstSlotIdIn, frontDeskRefusingFirstHandOff, lastToolResults } from "./test-support";
+import { conversationWith, firstSlotIdIn, frontDeskRefusingFirstHandOff, frontDeskThrowingOn, lastToolResults } from "./test-support";
 
 // "Now" is Tuesday 24 November 2026, 10:00, unless a test sets another clock.
 
@@ -429,6 +429,59 @@ describe("Conversation: a model call that fails", () => {
 
     expect(later).toEqual([{ kind: "system_message", text: closedReply }]);
     expect(model.inputs).toHaveLength(1);
+  });
+});
+
+describe("Conversation: a Tool call that gives no answer", () => {
+  const throwing = (call: Parameters<typeof frontDeskThrowingOn>[1], times?: number) =>
+    frontDeskThrowingOn(createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00")), call, times);
+  const search = { toolCalls: [findSocketSlotsOn("2026-11-26")] };
+
+  it("goes on, and tells the model that the result is unknown and to look before it tries again", async () => {
+    const { conversation, model } = conversationWith(
+      [search, (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input))] }), { text: "Egy pillanat, utánanézek." }],
+      { frontDesk: throwing("book", 1) },
+    );
+
+    const sent = await conversation.customerSays("Az első időpont jó lesz.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Egy pillanat, utánanézek." }]);
+    const [result] = lastToolResults(model.inputs[2]);
+    expect(result).toMatchObject({ toolCallId: "call-2", outcome: "no_answer" });
+    const told = (result?.output as { no_answer: string }).no_answer;
+    expect(told).toContain("its result is unknown");
+    expect(told).toContain("Call my_appointments");
+    expect(conversation.trace().events.filter((event) => event.type === "tool_result").at(-1)).toMatchObject(result ?? {});
+    expect(JSON.stringify(conversation.trace())).not.toContain("secret-host");
+  });
+
+  it("hands off when a second call for the same Customer message gives no answer, and tells the colleague to check the calendar", async () => {
+    const { conversation, model, frontDesk } = conversationWith(
+      [search, (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input), "call-2"), bookFor(firstSlotIdIn(input), "call-3")] })],
+      { frontDesk: throwing("book") },
+    );
+
+    const sent = await conversation.customerSays("Az első időpont jó lesz.");
+
+    expect(sent).toEqual([{ kind: "system_message", text: "A kérését továbbítottam a kollégánknak." }]);
+    expect(model.inputs).toHaveLength(2);
+    expect(frontDesk.handoffs()).toMatchObject([{ reason: "cannot_finish" }]);
+    expect(frontDesk.handoffs()[0]?.summary).toBe(
+      "Az asszisztens nem tudta befejezni a beszélgetést: a rendszer kétszer sem kapott választ egy műveletre, ezért nem tudni, hogy végrehajtódott-e. Kérjük, ellenőrizze a naptárban az ügyfél időpontjait. Az ügyfél utolsó üzenete: „Az első időpont jó lesz.”",
+    );
+  });
+
+  it("still hands off as an emergency, with the safety notice, when the Agent's emergency hand_off gives no answer", async () => {
+    const { conversation, frontDesk } = conversationWith(
+      [{ toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "Az ügyfélnél szikrázik a konnektor." } }] }],
+      { frontDesk: throwing("handOff", 1) },
+    );
+
+    const sent = await conversation.customerSays("Szikrázik a konnektor!");
+
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.text).toContain("hívja a 112-t");
+    expect(frontDesk.handoffs()).toMatchObject([{ reason: "emergency" }]);
   });
 });
 

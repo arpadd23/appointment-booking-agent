@@ -499,6 +499,15 @@ function invalidCall(problem: string): ToolRun {
   return { outcome: "invalid_call", output: { invalid_tool_call: `${problem} Nothing was done. Correct the call and try again.` } };
 }
 
+/** The result of a Tool call that threw or timed out. It says nothing about the error: only that the outcome is unknown. */
+export const unansweredToolRun: ToolRun = {
+  outcome: "no_answer",
+  output: {
+    no_answer:
+      "No answer came back from this Tool call, so its result is unknown: it may or may not have been carried out. Do not tell the Customer that it worked or that it failed. Call my_appointments to see what stands before you try again.",
+  },
+};
+
 /**
  * Carries out one Tool call. An unknown Tool or an input of the wrong shape is not an exception:
  * it gives a result saying what was wrong, so the model can try again.

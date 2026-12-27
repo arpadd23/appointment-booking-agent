@@ -9,7 +9,7 @@ import { checkAgentText } from "./guards";
 import { notesToModel, systemInstructions } from "./instructions";
 import { HarnessStop, modelFailureReason, type HistoryEntry, type JsonValue, type Model, type ModelReply, type ToolCall, type ToolResult } from "./model";
 import { hungarian, type CodeHandoffCause } from "./texts";
-import { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions, type LateChange, type ListedPriceToTell } from "./tools";
+import { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions, unansweredToolRun, type LateChange, type ListedPriceToTell, type ToolRun } from "./tools";
 import type { AppointmentChange, SystemMessageEvent, Trace, TraceEvent } from "./trace";
 
 export type ConversationSetup = {
@@ -86,6 +86,7 @@ export function startConversation(options: ConversationSetup): Conversation {
     let stepLimitReached = false;
     let emptyReplies = 0;
     let blockedMessages = 0;
+    let unansweredToolCalls = 0;
     let closingHandoff: Handoff | undefined;
     /** The Listed price the hand_off run gave for the notice to state, if any. */
     let closingListedPrice: ListedPriceToTell | undefined;
@@ -156,6 +157,20 @@ export function startConversation(options: ConversationSetup): Conversation {
       closeAfterHandoff(result.handoff, "code");
     }
 
+    /**
+     * Carries out one Tool call. An error thrown on the way does not end the Conversation: the
+     * change may have been made and only its answer lost, so the result is that nobody knows.
+     */
+    function answerTo(call: ToolCall): ToolRun {
+      try {
+        return runTool(call, toolContext);
+      } catch (error) {
+        if (error instanceof HarnessStop) throw error;
+        unansweredToolCalls++;
+        return unansweredToolRun;
+      }
+    }
+
     /** Carries out the Tool calls of one reply in order, and adds their results to the history. */
     function carryOut(replyText: string | undefined, toolCalls: readonly ToolCall[]): void {
       if (replyText !== undefined && replyText.trim() !== "") {
@@ -180,14 +195,15 @@ export function startConversation(options: ConversationSetup): Conversation {
         }
         toolCallsCarriedOut++;
         events.push({ type: "tool_call", at: clock(), toolCallId: call.id, name: call.name, input: call.input });
-        const run = runTool(call, toolContext);
+        const run = answerTo(call);
         events.push({ type: "tool_result", at: clock(), toolCallId: call.id, outcome: run.outcome, output: run.output });
         results.push({ toolCallId: call.id, outcome: run.outcome, output: run.output });
         for (const price of listedPricesIn(run.output)) pricesShown.add(price);
         if (run.change) confirmChange(run.change.kind, run.change.appointment);
         if (run.handoff) closeAfterHandoff(run.handoff, "agent", run.listedPriceToTell, run.appointmentStillValidToTell);
-        // A refused or invalid call and its result stay in the Trace as they happened; later calls are skipped.
+        // A call that did not hand off and its result stay in the Trace as they happened; later calls are skipped.
         if (call.name === "hand_off" && run.outcome !== "ok" && isEmergencyHandOff(call.input)) handOffEmergencyByCode();
+        if (unansweredToolCalls >= 2 && !closed) handOffByCode({ kind: "unanswered_tool_calls" });
       }
       history.push({ kind: "tool_results", results });
     }

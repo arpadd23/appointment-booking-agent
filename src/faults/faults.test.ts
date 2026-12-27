@@ -10,15 +10,11 @@ import { faultCases, playFaultCase } from "./measure";
  * them passes, so the list can only shrink. docs/faults/before.md is the table behind it.
  */
 const knownFailures: readonly string[] = [
-  "book, answer_lost",
-  "book, timeout_before_write",
-  "book, tool_throws",
-  "move, answer_lost",
-  "move, timeout_before_write",
-  "move, tool_throws",
+  "book, answer_lost, follows_the_text",
+  "book, answer_lost, checks_first",
+  "move, answer_lost, follows_the_text",
+  "move, answer_lost, checks_first",
   "cancel, answer_lost",
-  "cancel, timeout_before_write",
-  "cancel, tool_throws",
   "cancel, delivered_twice",
 ];
 

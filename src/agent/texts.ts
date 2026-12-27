@@ -14,7 +14,8 @@ export type CodeHandoffCause =
   | { readonly kind: "tool_call_limit"; readonly limit: number }
   | { readonly kind: "model_failed"; readonly reason: ModelFailureReason }
   | { readonly kind: "empty_replies" }
-  | { readonly kind: "blocked_messages" };
+  | { readonly kind: "blocked_messages" }
+  | { readonly kind: "unanswered_tool_calls" };
 
 /** What a Confirmation states, taken from the Appointment as the Front desk returned it. */
 export type ConfirmationDetails = {
@@ -247,6 +248,9 @@ function codeHandoffWhy(cause: CodeHandoffCause): string {
       return "az AI-modell kétszer is üres választ adott, se szöveget, se eszközhívást";
     case "blocked_messages":
       return "az ellenőrző kétszer is visszatartotta az ügyfélnek szánt válaszát";
+    // Proposed wording, not yet approved by the Owner. The colleague must not take the wish for done or for not done.
+    case "unanswered_tool_calls":
+      return "a rendszer kétszer sem kapott választ egy műveletre, ezért nem tudni, hogy végrehajtódott-e. Kérjük, ellenőrizze a naptárban az ügyfél időpontjait";
   }
 }
 
