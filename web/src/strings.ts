@@ -2,8 +2,8 @@
 // English (`en`, chosen with `?lang=en`), the same keys in both. Formal but plain; in Hungarian no
 // internal project terms (Front desk, Slot, Handoff, Trace, Guard) and no Tool names: those appear
 // only in the raw-data view. Recorded data (messages, Tool outputs, Personas, Handoff summaries) is
-// never translated. Scenario titles and summaries are demo data, translated in the Scenario files,
-// not here.
+// never translated; the English page names a Service by its id from `services` below, not from the
+// record. Scenario titles and summaries are demo data, translated in the Scenario files, not here.
 
 import type { HandoffReason, RefusalReason } from "../../src/front-desk";
 import type { ScenarioTag } from "../../src/scenarios";
@@ -75,6 +75,9 @@ export const hu = {
 
   /** A Service id the company does not have, shown as it is: „floor-heating”. */
   unknownService: (id: string) => `„${id}”`,
+
+  /** Service names by id. In Hungarian the company's own names are shown, as the record has them. */
+  services: {} as Readonly<Record<string, string>>,
 
   page: {
     title: "Időpontfoglaló asszisztens – visszajátszás",
@@ -570,6 +573,17 @@ export const en: Strings = {
 
   unknownService: (id) => `‘${id}’`,
 
+  services: {
+    "extra-socket": "New socket installation",
+    "light-fitting": "Light fitting replacement",
+    "rcd-installation": "RCD installation",
+    "outdoor-lighting": "Outdoor lighting installation",
+    "safety-inspection": "Electrical safety inspection",
+    "consumer-unit": "Consumer unit replacement",
+    "ev-charger": "EV charger installation",
+    "fault-finding": "Fault finding",
+  },
+
   page: {
     title: "Appointment booking assistant – replay",
     description:
@@ -967,6 +981,15 @@ export const en: Strings = {
     ofCustomer: (name) => `(${name})`,
   },
 };
+
+/**
+ * The words a shared link's preview adds to the English title and description (web/html-shell.ts).
+ * Kept apart from `en` so the page's bundle does not carry text the page never shows.
+ */
+export const enShare = {
+  imageAlt:
+    "The opening screen of the demo: the heading ‘An AI assistant books appointments – and cannot get around the rules’, and the recorded scenarios to choose from.",
+} as const;
 
 /** The page's texts in a language. */
 export function stringsFor(lang: Lang): Strings {

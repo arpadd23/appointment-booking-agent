@@ -5,6 +5,7 @@ import {
   dayAndTime,
   dayWithWeekday,
   daysWithAppointments,
+  serviceName,
   timeRange,
   type CalendarEntry,
   type Frame,
@@ -12,7 +13,7 @@ import {
 } from "../replay";
 import { useFollowCurrent } from "./useFollowCurrent";
 import type { Strings } from "../strings";
-import { recordedLang, useStrings } from "./useStrings";
+import { useStrings } from "./useStrings";
 
 const DEFAULT_FIRST_HOUR = 8;
 const DEFAULT_LAST_HOUR = 17;
@@ -34,11 +35,6 @@ function hoursOf(replay: Replay): { first: number; last: number } {
 }
 
 type Bar = { readonly key: string; readonly left: number; readonly width: number; readonly className: string; readonly label: string };
-
-function serviceName(replay: Replay, serviceId: string): string {
-  const service = replay.record.company.services.find((candidate) => candidate.id === serviceId);
-  return service ? service.name : serviceId;
-}
 
 function stateLabels(entry: CalendarEntry, strings: Strings): string[] {
   const labels: string[] = [entry.ofThisCustomer ? strings.calendar.thisCustomer : strings.calendar.otherCustomer];
@@ -161,8 +157,8 @@ export function CalendarPane({ replay, frame, active }: { replay: Replay; frame:
                         {timeRange(entry.appointment.start.slice(11), entry.appointment.end.slice(11), strings)}
                       </span>
                       <span className="agenda-what">
-                        <span className="agenda-service" lang={recordedLang(strings)}>
-                          {serviceName(replay, entry.appointment.serviceId)}
+                        <span className="agenda-service">
+                          {serviceName(replay.record.company.services, entry.appointment.serviceId, strings)}
                         </span>
                         <span className="agenda-who">
                           {strings.calendar.who(
@@ -192,8 +188,8 @@ export function CalendarPane({ replay, frame, active }: { replay: Replay; frame:
                           {timeRange(entry.movedFrom?.start.slice(11) ?? "", entry.movedFrom?.end.slice(11) ?? "", strings)}
                         </span>
                         <span className="agenda-what">
-                          <span className="agenda-service" lang={recordedLang(strings)}>
-                            {serviceName(replay, entry.appointment.serviceId)}
+                          <span className="agenda-service">
+                            {serviceName(replay.record.company.services, entry.appointment.serviceId, strings)}
                           </span>
                           <span className="agenda-who">
                             {strings.calendar.movedTo(dayAndTime(entry.appointment.start, strings))}

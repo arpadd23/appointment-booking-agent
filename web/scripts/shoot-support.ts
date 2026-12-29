@@ -7,8 +7,10 @@ import { mkdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname } from "node:path";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
+import { demoCompany } from "../../src/demo-company";
 import { demoScenarios } from "../../src/scenarios";
 import type { Lang } from "../src/embed";
+import { inSentence } from "../src/replay";
 import { hu, stringsFor, textsOf, type Strings } from "../src/strings";
 
 /**
@@ -253,11 +255,11 @@ export async function interfaceTextsVisible(page: Page, texts: readonly string[]
 
 /**
  * Recorded Hungarian data on the English page that does not carry lang="hu" (web/design/DECISIONS.md,
- * "Language from the host"): the calendar's Service names and the raw Tool outputs, by class name.
+ * "Language from the host"): the raw Tool outputs.
  */
 export async function recordedDataWithoutLang(page: Page): Promise<string[]> {
   return page.evaluate(() =>
-    [...document.querySelectorAll(".agenda-service, .raw pre")]
+    [...document.querySelectorAll(".raw pre")]
       .filter((element) => element.getAttribute("lang") !== "hu")
       .map((element) => `${element.className || element.tagName.toLowerCase()}: ${(element.textContent ?? "").slice(0, 40)}`),
   );
@@ -273,7 +275,7 @@ export type LanguageRun = {
   readonly filePrefix: string;
   /**
    * What is wrong with the visible wording, or null: internal English terms on the Hungarian page,
-   * Hungarian interface text or a Hungarian Scenario title or summary left on the English one.
+   * Hungarian interface text, Service name, Scenario title or summary left on the English one.
    */
   wordingProblem(page: Page): Promise<string | null>;
 };
@@ -294,9 +296,14 @@ function hungarianScenarioTexts(): string[] {
   ]);
 }
 
+/** The company's Hungarian Service names, alone (the calendar) and inside a sentence. */
+function hungarianServiceNames(): string[] {
+  return demoCompany.services.flatMap(({ name }) => [name, inSentence(name)]);
+}
+
 function languageRun(lang: Lang): LanguageRun {
   const own = lang === "en" ? ["lang=en"] : [];
-  const hungarianOnly = lang === "en" ? [...hungarianOnlyTexts(), ...hungarianScenarioTexts()] : [];
+  const hungarianOnly = lang === "en" ? [...hungarianOnlyTexts(), ...hungarianScenarioTexts(), ...hungarianServiceNames()] : [];
   return {
     lang,
     strings: stringsFor(lang),
@@ -311,7 +318,7 @@ function languageRun(lang: Lang): LanguageRun {
         return terms.length === 0 ? null : `internal terms visible: ${terms.join(", ")}`;
       }
       const left = await interfaceTextsVisible(page, hungarianOnly);
-      if (left.length > 0) return `Hungarian interface text or Scenario title or summary on the English page: ${left.join(" | ")}`;
+      if (left.length > 0) return `Hungarian interface text, Service name, Scenario title or summary on the English page: ${left.join(" | ")}`;
       const unmarked = await recordedDataWithoutLang(page);
       return unmarked.length === 0 ? null : `recorded data without lang="hu" on the English page: ${unmarked.join(" | ")}`;
     },
