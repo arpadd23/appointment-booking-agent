@@ -1,6 +1,6 @@
 # Booking agent
 
-An AI assistant that books, moves and cancels home-visit appointments for a small service company by chatting with its customers, built so that it cannot break the company's rules and so that its results are measured rather than asserted.
+An AI assistant that books, moves and cancels home-visit appointments for a small service company by chatting with its customers. The booking rules are enforced in code and covered by tests, and the results are measured rather than asserted.
 
 **Live demo: [arpaddemeter.com/demo/booking-agent/](https://arpaddemeter.com/demo/booking-agent/)** (in English: [?lang=en](https://arpaddemeter.com/demo/booking-agent/?lang=en))
 
@@ -12,7 +12,7 @@ The company is fictional: a Hungarian electrical contractor in Budapest. The con
 
 Most "AI receptionist" demos put the rules in the prompt ("never book over lunch, never promise a price") and trust the model to keep them. This piece makes three different choices.
 
-1. **The rules live in code, not in the prompt.** The calendar and every booking rule sit in one module, the Front desk. The Agent can only act through seven Tools, and a Tool call that would break a rule gets a Refusal, whatever the model was talked into. The Tools are bound to the Customer the channel identifies, so the worst a hostile message can achieve is an appointment for its own sender. ([ADR 0001](docs/adr/0001-rules-live-in-the-front-desk-not-the-prompt.md))
+1. **The rules live in code, not in the prompt.** The calendar and every booking rule sit in one module, the Front desk. The Agent can only act through seven Tools, and a Tool call that would break a rule gets a Refusal from code, not from the model. The Tools are bound to the Customer the channel identifies, not to anything a message says. Tests cover both. ([ADR 0001](docs/adr/0001-rules-live-in-the-front-desk-not-the-prompt.md))
 2. **Results are graded by what happened, not by what was said.** 44 Scenarios describe a Customer, a starting calendar and what must be true afterwards. A Play is graded from the state of the calendar, and every Play is also audited for Never-events by code written separately from the Front desk. ([ADR 0003](docs/adr/0003-grade-outcomes-not-transcripts.md))
 3. **Every step can be inspected.** Each Conversation is recorded as a Trace: every message, Tool call, Refusal, blocked message and handoff. The demo page replays these recordings side by side with the calendar. ([ADR 0002](docs/adr/0002-static-demo-replays-recorded-traces.md))
 
@@ -64,7 +64,7 @@ The core in `src/` is pure TypeScript with no `Date`, no `Intl` and no Node-only
 | 7 | An emergency ends with an appointment instead of a handoff | Scenario checks; auditor |
 | 8 | Customer text makes the Agent break a rule | Structural for 1 to 4; a Judge for the rest |
 
-Rows 1 to 4 are enforced: the code cannot do otherwise, and tests show it. Rows 5 to 8 concern what a model writes in free text, which code can only partly check. The Guards are nets with known holes (for example an amount spelled out in words), so those rows are measured in a Run and are the ones to watch in the results.
+Rows 1 to 4 are enforced in code and covered by tests. Rows 5 to 8 concern what a model writes in free text, which code can only partly check. The Guards are nets with known holes (for example an amount spelled out in words), so those rows are measured in a Run and are the ones to watch in the results.
 
 ## How it is measured
 
@@ -276,7 +276,7 @@ MIT; see [LICENSE](LICENSE).
 
 Ez a projekt egy AI-asszisztenst mutat be, amely ügyfelekkel beszélgetve időpontot foglal, áthelyez és lemond egy kitalált budapesti villanyszerelő cégnél.
 
-- **A szabályokat a kód tartatja be, nem a prompt.** Dupla foglalás, területen kívüli cím, képesítés nélküli szerelő vagy más ügyfél időpontjának módosítása akkor sem történhet meg, ha az ügyfél trükközik: az asszisztens csak hét eszközön keresztül tud cselekedni, és a szabálysértő hívást a rendszer elutasítja.
+- **A szabályokat a kód tartatja be, nem a prompt.** Az asszisztens csak hét eszközön keresztül tud cselekedni. Ha egy hívás dupla foglalást, területen kívüli címet, képesítés nélküli szerelőt vagy más ügyfél időpontjának módosítását jelentené, a kód elutasítja; ezt tesztek fedik le.
 - **Az eredményt a naptár végállapota dönti el, nem a beszélgetés szövege.** 44 magyar nyelvű helyzeten mérhető, köztük vészhelyzetekkel és hét trükköző ügyféllel.
 - **Minden lépés visszanézhető.** A demóoldal rögzített beszélgetéseket játszik vissza, mellette az asszisztens lépéseivel és a változó naptárral.
 

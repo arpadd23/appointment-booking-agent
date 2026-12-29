@@ -224,6 +224,20 @@ input {
   text-underline-offset: 3px;
 }
 
+/* The two ways out of the page on one line: back to the portfolio, and on to the case study. */
+.intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s5);
+}
+
+.study-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 .intro h1 {
   font-size: clamp(28px, 3.6vw, 42px);
   line-height: 1.15;
@@ -244,8 +258,17 @@ input {
   align-items: flex-start;
   padding-left: var(--s3);
   border-left: 3px solid var(--accent);
-  font-weight: 600;
   max-width: 68ch;
+}
+
+.no-model strong {
+  font-weight: 600;
+}
+
+/* What the numbers are not: quieter than the result, never far from it. */
+.result-meaning {
+  font-size: 14px;
+  color: var(--muted);
 }
 
 .no-model .icon {
@@ -290,7 +313,8 @@ input {
   text-underline-offset: 3px;
 }
 
-.lead--bottom {
+.lead--bottom,
+.result-meaning--bottom {
   display: none;
 }
 
@@ -1750,11 +1774,30 @@ input {
     gap: var(--s2);
   }
 
-  .lead--top {
+  /* Both links on one line, without the arrow; the padding makes the case study a 44 px target
+     without moving anything. */
+  .intro-links {
+    gap: 0 var(--s4);
+  }
+
+  .study-link {
+    margin: calc(-1 * var(--s3)) 0;
+    padding: var(--s3) 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .study-link [aria-hidden] {
     display: none;
   }
 
-  .lead--bottom {
+  .lead--top,
+  .result-meaning--top {
+    display: none;
+  }
+
+  .lead--bottom,
+  .result-meaning--bottom {
     display: block;
   }
 
@@ -1763,9 +1806,9 @@ input {
     padding-left: var(--s2);
   }
 
+  /* The left rule marks the box; without the icon the text takes one line less. */
   .no-model .icon {
-    width: 18px;
-    height: 18px;
+    display: none;
   }
 
   .notice-box {

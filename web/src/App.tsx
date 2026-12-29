@@ -5,7 +5,7 @@ import { MeasuredResults } from "./components/MeasuredResults";
 import { Player } from "./components/Player";
 import { RecordingChooser } from "./components/RecordingChooser";
 import { ScenarioPicker } from "./components/ScenarioPicker";
-import type { ModelResult } from "./measured";
+import { firstScreenResult, type ModelResult } from "./measured";
 import { buildCatalogue, playsOf, type RecordEntry } from "./replay";
 import { recordedLang, useStrings } from "./components/useStrings";
 
@@ -76,6 +76,7 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
     }
   };
 
+  const result = firstScreenResult(results, strings, { reviewBuild });
   const notice =
     catalogue.data === "stand-in" ? strings.page.standInNotice.body : catalogue.data === "mixed" ? strings.page.standInNotice.mixedBody : undefined;
 
@@ -83,24 +84,33 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
     <div className="page">
       <header className="intro">
         <div className="intro-main">
-          <BackToPortfolio />
+          <div className="intro-links">
+            <BackToPortfolio />
+            <a className="study-link" href={strings.page.caseStudyHref}>
+              {strings.page.caseStudy} <span aria-hidden="true">→</span>
+            </a>
+          </div>
           <h1>{strings.page.heading}</h1>
         </div>
         <div className="intro-side">
           <p className="lead lead--top">{strings.page.lead}</p>
-          <p className="no-model">
+          <div className="no-model">
             <InfoIcon />
-            <span>
-              {strings.page.noModelHere}
-              {strings.page.recordedLanguage !== null && <> {strings.page.recordedLanguage}</>}
-              {results.length > 0 && (
-                <>
-                  {" "}
-                  <a href="#meresek">{strings.page.toResults}</a>
-                </>
-              )}
-            </span>
-          </p>
+            <div>
+              <p>
+                <strong>{result?.outcome ?? strings.page.noModelHere}</strong>
+                {result?.handedOff && <> {result.handedOff}</>}
+                {strings.page.recordedLanguage !== null && <> {strings.page.recordedLanguage}</>}
+                {results.length > 0 && (
+                  <>
+                    {" "}
+                    <a href="#meresek">{strings.page.toResults}</a>
+                  </>
+                )}
+              </p>
+              {result && <p className="result-meaning result-meaning--top">{strings.page.result.meaning}</p>}
+            </div>
+          </div>
           {reviewBuild && (
             <aside className="notice-box notice-box--review" aria-labelledby="review-title">
               <WarningIcon />
@@ -162,6 +172,7 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
 
       <footer className="page-foot">
         <p className="lead lead--bottom">{strings.page.lead}</p>
+        {result && <p className="result-meaning result-meaning--bottom">{strings.page.result.meaning}</p>}
         {loaded?.record && <p className="company">{strings.page.companyIntro(loaded.record.company.companyName)}</p>}
         <p>{strings.page.footer}</p>
         <BackToPortfolio />
