@@ -20,6 +20,7 @@ describe("the Handoff summary code writes when the Agent cannot finish", () => {
     model_failed: (Object.keys(failureReasons) as ModelFailureReason[]).map((reason) => ({ kind: "model_failed", reason })),
     empty_replies: [{ kind: "empty_replies" }],
     blocked_messages: [{ kind: "blocked_messages" }],
+    unanswered_tool_calls: [{ kind: "unanswered_tool_calls" }],
   } satisfies { [Kind in CodeHandoffCause["kind"]]: readonly Extract<CodeHandoffCause, { kind: Kind }>[] };
   const causes: readonly CodeHandoffCause[] = Object.values(causesByKind).flat();
 

@@ -9,6 +9,7 @@
     "test": "vitest run",
     "test:recorded": "vitest run src/scenarios/recorded- --reporter=verbose",
     "typecheck": "tsc --noEmit && tsc --noEmit -p web/tsconfig.json",
+    "faults:measure": "tsx scripts/measure-faults.ts",
     "records:standin": "tsx scripts/record-standin.ts",
     "check:readme": "tsx scripts/check-readme.ts",
     "check:history": "tsx scripts/check-history.ts",

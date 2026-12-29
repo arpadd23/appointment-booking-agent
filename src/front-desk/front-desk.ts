@@ -302,6 +302,20 @@ export function createFrontDesk(
       return undefined;
     }
 
+    /** This Customer's booked Appointment for exactly this offered Slot: the same Service, Technician and start. */
+    function heldAlready(slotId: string): CalendarEntry | undefined {
+      const slot = offeredSlots.get(slotId);
+      if (!slot) return undefined;
+      return calendar.find(
+        (entry) =>
+          entry.status === "booked" &&
+          entry.customer.contact === contact &&
+          entry.serviceId === slot.serviceId &&
+          entry.technicianId === slot.technicianId &&
+          entry.start === slot.start,
+      );
+    }
+
     function book(request: BookRequest): AppointmentResult {
       if (handedOff) return refusals.handedOff();
       const { address } = request;
@@ -312,6 +326,11 @@ export function createFrontDesk(
       }
       const postcode = checkPostcode(address.postcode);
       if (typeof postcode !== "string") return postcode;
+      // Before the checks on the Slot, which would refuse it as taken (or, after midnight, as too
+      // soon): the answer to the first booking may have been lost, and a Refusal that says "offer
+      // another one" would then lead to a second Appointment.
+      const held = heldAlready(request.slotId);
+      if (held) return { ok: true, appointment: toAppointment(held), alreadyHeld: true };
       const bookable = bookableSlot(request.slotId);
       if ("ok" in bookable) return bookable;
 
@@ -359,6 +378,9 @@ export function createFrontDesk(
       if (handedOff) return refusals.handedOff();
       const entry = ownEntry(request.appointmentId);
       if ("ok" in entry) return entry;
+      // The answer to the first cancellation may have been lost, and what is asked for is already so.
+      // Accepted by the Owner's decision of 2026-12-27.
+      if (entry.status === "cancelled") return { ok: true, appointment: toAppointment(entry), alreadyCancelled: true };
       const refusal = changeRefusal(entry);
       if (refusal) return refusal;
       entry.status = "cancelled";

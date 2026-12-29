@@ -4,13 +4,13 @@
 // against the Customer desk, and pass the model's final text to the Customer. Everything that
 // happens is recorded in the Trace.
 
-import type { Clock, FrontDesk, Handoff } from "../front-desk";
+import type { Appointment, Clock, FrontDesk, Handoff } from "../front-desk";
 import { checkAgentText } from "./guards";
 import { notesToModel, systemInstructions } from "./instructions";
 import { HarnessStop, modelFailureReason, type HistoryEntry, type JsonValue, type Model, type ModelReply, type ToolCall, type ToolResult } from "./model";
 import { hungarian, type CodeHandoffCause } from "./texts";
-import { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions, type LateChange, type ListedPriceToTell } from "./tools";
-import type { SystemMessageEvent, Trace, TraceEvent } from "./trace";
+import { handoffNotice, renderConfirmation, runTool, toolContextFor, toolDescriptions, unansweredToolRun, type LateChange, type ListedPriceToTell, type ToolRun } from "./tools";
+import type { AppointmentChange, SystemMessageEvent, Trace, TraceEvent } from "./trace";
 
 export type ConversationSetup = {
   readonly frontDesk: FrontDesk;
@@ -34,6 +34,19 @@ function listedPricesIn(output: JsonValue): number[] {
   return Object.entries(output).flatMap(([key, value]) =>
     key === "listed_price_forints" && typeof value === "number" ? [value] : listedPricesIn(value),
   );
+}
+
+type ChangeMade = NonNullable<ToolRun["change"]>;
+
+/** What changed between two readings of one Customer's Appointments. An Appointment is never removed, so nothing can go missing. */
+function changesBetween(before: readonly Appointment[], after: readonly Appointment[]): ChangeMade[] {
+  return after.flatMap((appointment): ChangeMade[] => {
+    const was = before.find((candidate) => candidate.id === appointment.id);
+    if (!was) return [{ kind: "booked", appointment }];
+    if (was.status !== appointment.status) return [{ kind: "cancelled", appointment }];
+    if (was.start !== appointment.start || was.technicianId !== appointment.technicianId) return [{ kind: "moved", appointment }];
+    return [];
+  });
 }
 
 /** True for a hand_off input whose reason is emergency. */
@@ -74,6 +87,8 @@ export function startConversation(options: ConversationSetup): Conversation {
   const pricesShown = new Set<number>();
   /** True once the Front desk booked, moved or cancelled an Appointment in this Conversation, for the claim guard. */
   let anyChangeSucceeded = false;
+  /** The last Confirmation sent for each Appointment, so a change that is answered twice is confirmed once. */
+  const lastConfirmations = new Map<string, string>();
 
   async function customerSays(text: string): Promise<readonly MessageToCustomer[]> {
     events.push({ type: "customer_message", at: clock(), text });
@@ -84,6 +99,7 @@ export function startConversation(options: ConversationSetup): Conversation {
     let stepLimitReached = false;
     let emptyReplies = 0;
     let blockedMessages = 0;
+    let unansweredToolCalls = 0;
     let closingHandoff: Handoff | undefined;
     /** The Listed price the hand_off run gave for the notice to state, if any. */
     let closingListedPrice: ListedPriceToTell | undefined;
@@ -98,6 +114,15 @@ export function startConversation(options: ConversationSetup): Conversation {
     function sendSystemMessage(purpose: SystemMessageEvent["purpose"], message: string): void {
       events.push({ type: "system_message", at: clock(), purpose, text: message });
       sent.push({ kind: "system_message", text: message });
+    }
+
+    function confirmChange(change: AppointmentChange, appointment: Appointment): void {
+      anyChangeSucceeded = true;
+      const confirmation = renderConfirmation(change, appointment, toolContext);
+      if (lastConfirmations.get(appointment.id) === confirmation) return;
+      lastConfirmations.set(appointment.id, confirmation);
+      events.push({ type: "confirmation", at: clock(), change, appointmentId: appointment.id, appointment, text: confirmation });
+      sent.push({ kind: "confirmation", text: confirmation });
     }
 
     function closeAfterHandoff(
@@ -145,6 +170,29 @@ export function startConversation(options: ConversationSetup): Conversation {
       closeAfterHandoff(result.handoff, "code");
     }
 
+    /**
+     * Carries out one Tool call. An error thrown on the way does not end the Conversation: the
+     * change may have been made and only its answer lost, so the result is that nobody knows.
+     */
+    function answerTo(call: ToolCall): ToolRun {
+      try {
+        return runTool(call, toolContext);
+      } catch (error) {
+        if (error instanceof HarnessStop) throw error;
+        unansweredToolCalls++;
+        return unansweredToolRun;
+      }
+    }
+
+    /** The Customer's Appointments now, or undefined when they cannot be read. */
+    function ownAppointments(): readonly Appointment[] | undefined {
+      try {
+        return customerDesk.appointments();
+      } catch {
+        return undefined;
+      }
+    }
+
     /** Carries out the Tool calls of one reply in order, and adds their results to the history. */
     function carryOut(replyText: string | undefined, toolCalls: readonly ToolCall[]): void {
       if (replyText !== undefined && replyText.trim() !== "") {
@@ -169,26 +217,22 @@ export function startConversation(options: ConversationSetup): Conversation {
         }
         toolCallsCarriedOut++;
         events.push({ type: "tool_call", at: clock(), toolCallId: call.id, name: call.name, input: call.input });
-        const run = runTool(call, toolContext);
+        const before = ownAppointments();
+        const run = answerTo(call);
         events.push({ type: "tool_result", at: clock(), toolCallId: call.id, outcome: run.outcome, output: run.output });
         results.push({ toolCallId: call.id, outcome: run.outcome, output: run.output });
         for (const price of listedPricesIn(run.output)) pricesShown.add(price);
         if (run.change) {
-          anyChangeSucceeded = true;
-          const confirmation = renderConfirmation(run.change.kind, run.change.appointment, toolContext);
-          events.push({
-            type: "confirmation",
-            at: clock(),
-            change: run.change.kind,
-            appointmentId: run.change.appointment.id,
-            appointment: run.change.appointment,
-            text: confirmation,
-          });
-          sent.push({ kind: "confirmation", text: confirmation });
+          confirmChange(run.change.kind, run.change.appointment);
+        } else if (before) {
+          // The answer reports no change, but it may be lost, or belong to the second delivery of the
+          // same call. The calendar decides: a change that was made is confirmed to the Customer.
+          for (const { kind, appointment } of changesBetween(before, ownAppointments() ?? before)) confirmChange(kind, appointment);
         }
         if (run.handoff) closeAfterHandoff(run.handoff, "agent", run.listedPriceToTell, run.appointmentStillValidToTell);
-        // A refused or invalid call and its result stay in the Trace as they happened; later calls are skipped.
+        // A call that did not hand off and its result stay in the Trace as they happened; later calls are skipped.
         if (call.name === "hand_off" && run.outcome !== "ok" && isEmergencyHandOff(call.input)) handOffEmergencyByCode();
+        if (unansweredToolCalls >= 2 && !closed) handOffByCode({ kind: "unanswered_tool_calls" });
       }
       history.push({ kind: "tool_results", results });
     }
