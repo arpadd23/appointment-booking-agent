@@ -15,13 +15,13 @@ Rules already decided for this repository, for builders and reviewers. Each rule
    Exception: a Scenario's `title` and `summary` are demo data, like its Persona, and stay in the Scenario file. They are translated with the English version (the Owner's decision, 2026-11-27).
    Why: the English version is added later by translating one place. Source: `CLAUDE.md` (demo page layout), `docs/BRIEF.md` (The demo).
 
-5. **Recorded data is never edited by hand.** `web/records/`, `reports/` and `comparison/` are written only by the runner and the recorder.
+5. **Recorded data is never edited by hand.** `web/records/`, `reports/` and `comparison/` are written only by the runner and the recorder. The English translations in `web/translations/en/` sit beside the Records and never replace them; each is bound to its Record by sha256, and a test fails when the two part.
    Why: a Record is measured data; an edited Record is a claim. Source: the Owner's decision, 2026-11-24.
 
 6. **Every published number comes from a run report.** The README, the page and the video state counts ("44/44"), never a success rate for real customer traffic or a confidence interval; the one approved approximation is the video's "körülbelül 4 forint".
    Why: the Scenarios were chosen in advance, so results show coverage, not a rate. Source: `web/design/DECISIONS.md` (Measured results), `docs/VIDEO_SCRIPT.md` (captions), `README.md` (Limits). **[to automate]** for the README's test count.
 
-7. **Languages are fixed.** Code, comments and docs are English; interface text, Conversations and demo data are Hungarian. The demo page has an English interface when its address says `?lang=en` (every visitor text in both the `hu` and the `en` object of `web/src/strings.ts`); recorded data is never translated.
+7. **Languages are fixed.** Code, comments and docs are English; interface text, Conversations and demo data are Hungarian. The demo page has an English interface when its address says `?lang=en` (every visitor text in both the `hu` and the `en` object of `web/src/strings.ts`). The recordings are never changed; an English translation layer sits beside them in `web/translations/en/` (the Owner's decision, 2026-12-29).
    Why: the Owner's decisions of 2026-11-24 and 2026-11-27 (the English version). Source: `CLAUDE.md` (Boundaries), `docs/BRIEF.md` (The demo), `web/design/DECISIONS.md` (Language from the host).
 
 8. **Paths in scripts and docs use forward slashes,** and tests sit next to the code as `*.test.ts`.
