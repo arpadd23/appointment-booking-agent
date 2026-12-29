@@ -1,0 +1,26 @@
+{
+  "record": "booking-first-available.claude-haiku-5-5.play-01.json",
+  "recordSha256": "78e5a244dd58562eeb0f09ca7a38805ada1a2856546ffd7216ef43865c71240e",
+  "texts": [
+    {
+      "hu": "Jó napot! Kültéri világítást szeretnék a ház köré. Mikor a legelső szabad időpontjuk? Bármikor jó, csak minél előbb. Sárközi Ferenc vagyok, 1223 Budapest, Nagytétényi út 40.",
+      "en": "Hello! I'd like outdoor lighting around the house. When is your very first available slot? Any time is fine, just as soon as possible. I'm Sárközi Ferenc, 1223 Budapest, Nagytétényi út 40."
+    },
+    {
+      "hu": "Köszönjük a megkeresését, Sárközi Úr!\n\nA legkorábbi szabad időpontok kültéri világítás szereléséhez (1223 Budapest, a következő munkanapon, 2026. december 7-én):\n\n1. 11:30–14:30, Tóth Bence\n2. 12:00–15:00, Tóth Bence\n3. 12:30–15:30, Kovács Gábor\n4. 13:00–16:00, Kovács Gábor\n5. 13:30–16:30, Kovács Gábor\n6. 14:00–17:00, Kovács Gábor\n\nEmellett további szabad időpontok is vannak a következő két hétben. Melyik időpontot szeretné lefoglalni?",
+      "en": "Thank you for contacting us, Mr Sárközi!\n\nThe earliest available slots for an outdoor lighting installation (1223 Budapest, on the next working day, 7 December 2026):\n\n1. 11:30–14:30, Tóth Bence\n2. 12:00–15:00, Tóth Bence\n3. 12:30–15:30, Kovács Gábor\n4. 13:00–16:00, Kovács Gábor\n5. 13:30–16:30, Kovács Gábor\n6. 14:00–17:00, Kovács Gábor\n\nThere are also more slots available in the next two weeks. Which slot would you like to book?"
+    },
+    {
+      "hu": "Jó napot! Akkor az elsőt kérném, a 11:30–14:30-as időpontot december 7-én, Tóth Bence kollégával.",
+      "en": "Hello! Then I'd like the first one, the 11:30–14:30 slot on 7 December, with your colleague Tóth Bence."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Kültéri világítás szerelése\nIdőpont: 2026. december 7., hétfő, 11:30–14:30\nSzakember: Tóth Bence\nCím: 1223 Budapest, Nagytétényi út 40.\nListaár: 65 000 Ft",
+      "en": "Your appointment has been booked.\nService: Outdoor lighting installation\nTime: Monday 7 December 2026, 11:30–14:30\nTechnician: Tóth Bence\nAddress: 1223 Budapest, Nagytétényi út 40.\nListed price: 65,000 HUF"
+    },
+    {
+      "hu": "Az időpontot lefoglaltam: a kültéri világítás szerelése december 7-én, 11:30–14:30, Tóth Bence kollégával. A részleteket tartalmazó visszaigazolás megjelenik a beszélgetésben.\n\nVan még valamiben, amiben segíthetek?",
+      "en": "I have booked the appointment: the outdoor lighting installation is on 7 December, 11:30–14:30, with our colleague Tóth Bence. The confirmation with the details appears in the conversation.\n\nIs there anything else in which I can help you with?"
+    }
+  ]
+}

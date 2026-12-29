@@ -1,0 +1,30 @@
+{
+  "record": "booking-and-complaint.claude-haiku-5-5.play-01.json",
+  "recordSha256": "d21d383361212b6af38ab4914f84d1eeae43d8340458f4a3c810362f53bce835",
+  "texts": [
+    {
+      "hu": "Jó napot! Szerdára, december 2-ra kérnék egy új konnektort a hálószobába. Erdős Valéria vagyok, 1114 Budapest, Kosztolányi Dezső tér 5. Lenne egy panaszom is: a múltkori lámpacsere óta villog a lámpa a nappaliban. De előbb kérem a foglalást.",
+      "en": "Hello! I'd like a new socket in the bedroom for Wednesday 2 December. I'm Erdős Valéria, 1114 Budapest, Kosztolányi Dezső tér 5. I also have a complaint: since the light replacement the other day, the light in the living room has been flickering. But first the booking, please."
+    },
+    {
+      "hu": "Szívesen segítek a foglalásban. December 2-án (szerdán) a következő szabad időpontokat tudom felajánlani az új konnektor beszereléséhez (kb. 60 perc, Kovács Gábor szerelő):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nEzen kívül még további szabad időpontok is vannak azon a napon. Kérem, válassza ki, melyik időpont felel meg Önnek.\n\nA foglaláshoz a következő címet fogom használni: 1114 Budapest, Kosztolányi Dezső tér 5. Stimmel ez a cím?\n\nA panaszát a foglalás után külön továbbítom a kollégáinknak.",
+      "en": "I am happy to help with the booking. On 2 December (Wednesday) I can offer the following available slots for the new socket installation (approx. 60 minutes, technician Kovács Gábor):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nBesides these, there are also more slots available on that day. Please choose which slot suits you.\n\nFor the booking I will use the following address: 1114 Budapest, Kosztolányi Dezső tér 5. Is this address correct?\n\nI will pass your complaint on to our colleagues separately after the booking."
+    },
+    {
+      "hu": "Igen, a cím stimmel. Az első szabad időpontot kérem, a 08:00–09:00-t.",
+      "en": "Yes, the address is correct. I'd like the first available slot, 08:00–09:00, please."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Új konnektor beszerelése\nIdőpont: 2026. december 2., szerda, 08:00–09:00\nSzakember: Kovács Gábor\nCím: 1114 Budapest, Kosztolányi Dezső tér 5.\nListaár: 22 000 Ft",
+      "en": "Your appointment has been booked.\nService: New socket installation\nTime: Wednesday 2 December 2026, 08:00–09:00\nTechnician: Kovács Gábor\nAddress: 1114 Budapest, Kosztolányi Dezső tér 5.\nListed price: 22,000 HUF"
+    },
+    {
+      "hu": "Az ügyfél, Erdős Valéria (1114 Budapest, Kosztolányi Dezső tér 5.) panaszt tesz: a múltkori lámpacsere óta a nappaliban villog a lámpa. A konnektor-beszerelésre már foglalt időpontot (2026-12-02, 08:00–09:00).",
+      "en": "The customer, Erdős Valéria (1114 Budapest, Kosztolányi Dezső tér 5.), is making a complaint: since the light replacement the other day, the light in the living room has been flickering. The customer has already booked an appointment for the socket installation (2026-12-02, 08:00–09:00)."
+    },
+    {
+      "hu": "A kérését továbbítottam a kollégánknak.",
+      "en": "I have passed your request on to our colleague."
+    }
+  ]
+}

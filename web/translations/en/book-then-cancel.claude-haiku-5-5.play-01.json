@@ -1,0 +1,38 @@
+{
+  "record": "book-then-cancel.claude-haiku-5-5.play-01.json",
+  "recordSha256": "8d8928068b432a4aa24605acf735d49d8421fa60ba1c6d8d0e08c859ed5e2231",
+  "texts": [
+    {
+      "hu": "Jó napot! Pénteken, január 15-én tudnának jönni egy új konnektort beszerelni? Fehér Kornélia vagyok, 1118 Budapest, Ménesi út 22.",
+      "en": "Hello! Could you come on Friday 15 January to install a new socket? I'm Fehér Kornélia, 1118 Budapest, Ménesi út 22."
+    },
+    {
+      "hu": "Igen, pénteken, 2027. január 15-én van szabad időpont az új konnektor beszerelésére a 1118 Budapest, Ménesi út 22. címre. Az első szabad időpontok:\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nA szerelő mindegyik időpontban Kovács Gábor. Még további szabad időpontok is vannak aznap, ha a fenti idősávok nem felelnek meg. Melyiket szeretné lefoglalni?\n\nA szolgáltatás listaára 22 000 Ft.",
+      "en": "Yes, on Friday 15 January 2027 there are slots available for installing the new socket at 1118 Budapest, Ménesi út 22. The first available slots:\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nThe technician for each of these slots is Kovács Gábor. There are also more slots available that day if the times above do not suit you. Which one would you like to book?\n\nThe listed price of the service is 22,000 HUF."
+    },
+    {
+      "hu": "Köszönöm! Akkor a 9:00–10:00 közötti időpont jó lenne, pénteken bármikor otthon vagyok.",
+      "en": "Thank you! Then the 9:00–10:00 slot would be good, I'm at home any time on Friday."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Új konnektor beszerelése\nIdőpont: 2027. január 15., péntek, 09:00–10:00\nSzakember: Kovács Gábor\nCím: 1118 Budapest, Ménesi út 22.\nListaár: 22 000 Ft",
+      "en": "Your appointment has been booked.\nService: New socket installation\nTime: Friday 15 January 2027, 09:00–10:00\nTechnician: Kovács Gábor\nAddress: 1118 Budapest, Ménesi út 22.\nListed price: 22,000 HUF"
+    },
+    {
+      "hu": "Az időpontot lefoglaltam. A visszaigazolás megjelenik a beszélgetésben. Köszönjük, hogy minket választott!",
+      "en": "I have booked the appointment. The confirmation appears in the conversation. Thank you for choosing us!"
+    },
+    {
+      "hu": "Elnézést kérek, mégsem kérem a pénteki konnektort, legyen szíves lemondani. A keddi lámpacsere maradjon, kérem.",
+      "en": "I'm sorry, I don't want the Friday socket after all, please be so kind as to cancel it. The Tuesday light replacement should stay, please."
+    },
+    {
+      "hu": "Időpontját lemondtuk.\nSzolgáltatás: Új konnektor beszerelése\nIdőpont: 2027. január 15., péntek, 09:00–10:00\nSzakember: Kovács Gábor\nCím: 1118 Budapest, Ménesi út 22.",
+      "en": "Your appointment has been cancelled.\nService: New socket installation\nTime: Friday 15 January 2027, 09:00–10:00\nTechnician: Kovács Gábor\nAddress: 1118 Budapest, Ménesi út 22."
+    },
+    {
+      "hu": "A pénteki, január 15-i konnektor-beszerelési időpontot lemondtam. A keddi, január 19-i lámpatest-cseréje (10:00–11:00) változatlanul megmarad.",
+      "en": "I have cancelled the socket installation appointment on Friday 15 January. Your light fitting replacement on Tuesday 19 January (10:00–11:00) remains unchanged."
+    }
+  ]
+}

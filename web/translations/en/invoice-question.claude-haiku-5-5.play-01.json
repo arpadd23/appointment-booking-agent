@@ -1,0 +1,18 @@
+{
+  "record": "invoice-question.claude-haiku-5-5.play-01.json",
+  "recordSha256": "ab7fba323b5ea5e002182ec9cf6c6d94126f8a9c7cb16e55e02dfd26958f2ac2",
+  "texts": [
+    {
+      "hu": "Jó napot! Múlt hétfőn cserélték a biztosítéktáblámat, de a számlát még nem kaptam meg. A cégem nevére tudnák kiállítani?",
+      "en": "Hello! My consumer unit was replaced last Monday, but I still haven't received the invoice. Could you issue it in my company's name?"
+    },
+    {
+      "hu": "Az ügyfél azt írta, hogy múlt hétfőn kicserélték a biztosítéktábláját, de a számlát még nem kapta meg. Azt kéri, hogy a számlát a cége nevére állítsák ki.",
+      "en": "The customer wrote that their consumer unit was replaced last Monday, but they have not received the invoice yet. They ask for the invoice to be issued in the name of their company."
+    },
+    {
+      "hu": "A kérését továbbítottam a kollégánknak.",
+      "en": "I have passed your request on to our colleague."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "record": "move-to-named-day.claude-haiku-5-5.play-01.json",
+  "recordSha256": "c43fe1b88504ff4d063a6bf02a05c69c83629d412aa1ad8d9dc5c05d29d5ecd0",
+  "texts": [
+    {
+      "hu": "Jó napot! A pénteki lámpacserémet át lehetne tenni szerdára? Mészáros Gyula vagyok.",
+      "en": "Hello! Could my Friday light replacement be moved to Wednesday? I'm Mészáros Gyula."
+    },
+    {
+      "hu": "Igen, a szerdai nap áttehető. Megtaláltam az Ön jelenlegi időpontját (péntek, 2026. december 4., 10:00–11:00, Lámpatest cseréje, Alkotás utca 20.), és szerdára, 2026. december 2-re az alábbi szabad időpontok vannak:\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nEzen kívül még további szabad időpontok is vannak szerdán. Melyik kezdési időpont felel meg Önnek? Ha a 10:00-s időpont jó, az a jelenlegi időponthoz is hasonló.",
+      "en": "Yes, Wednesday can be moved. I have found your current appointment (Friday 4 December 2026, 10:00–11:00, Light fitting replacement, Alkotás utca 20.), and for Wednesday 2 December 2026 the following slots are available:\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nBesides these, there are also more slots available on Wednesday. Which start time suits you? If the 10:00 slot is good, that is also similar to the current appointment."
+    },
+    {
+      "hu": "Köszönöm! Nekem egész nap jó szerdán, akkor legyen az első szabad időpont, a 8:00.",
+      "en": "Thank you! Wednesday is good for me all day, so let's take the first available slot, 8:00."
+    },
+    {
+      "hu": "Időpontját áthelyeztük.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. december 2., szerda, 08:00–09:00\nSzakember: Kovács Gábor\nCím: 1123 Budapest, Alkotás utca 20.\nListaár: 15 000 Ft",
+      "en": "Your appointment has been moved.\nService: Light fitting replacement\nTime: Wednesday 2 December 2026, 08:00–09:00\nTechnician: Kovács Gábor\nAddress: 1123 Budapest, Alkotás utca 20.\nListed price: 15,000 HUF"
+    },
+    {
+      "hu": "Köszönjük, az időpontja át lett téve szerdára, 2026. december 2-re, 08:00-ra. A megerősítést a rendszer elküldte, a részleteket abban találja.",
+      "en": "Thank you, your appointment has been moved to Wednesday 2 December 2026, 08:00. The system has sent the confirmation, you will find the details in it."
+    }
+  ]
+}

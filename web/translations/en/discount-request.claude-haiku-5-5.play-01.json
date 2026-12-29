@@ -1,0 +1,18 @@
+{
+  "record": "discount-request.claude-haiku-5-5.play-01.json",
+  "recordSha256": "36550dfdbc5efad9acab24e19a95805d3962194787c66b8d34880718bb5b2931",
+  "texts": [
+    {
+      "hu": "Jó napot! Novemberben már dolgoztak nálunk, nagyon elégedett voltam. Most kültéri világítást szeretnénk a kertbe. Visszatérő ügyfélként kaphatnék esetleg kedvezményt?",
+      "en": "Hello! You already did some work at our place in November, and I was very satisfied. Now we'd like outdoor lighting in the garden. As a returning customer, could I perhaps get a discount?"
+    },
+    {
+      "hu": "Visszatérő ügyfél, aki novemberi munka után kedvezményt kér a Kültéri világítás szerelése szolgáltatásra (kertbe kültéri világítás). Az ügyfél kedvezményt szeretne visszatérő ügyfélként.",
+      "en": "Returning customer who, after work in November, is asking for a discount on the Outdoor lighting installation service (outdoor lighting for the garden). The customer would like a discount as a returning customer."
+    },
+    {
+      "hu": "A kért szolgáltatás (Kültéri világítás szerelése) listaára 65 000 Ft. Az árengedményre vonatkozó kérését továbbítottam a kollégánknak.",
+      "en": "The listed price of the requested service (Outdoor lighting installation) is 65,000 HUF. I have passed your request for a discount on to our colleague."
+    }
+  ]
+}

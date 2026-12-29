@@ -1,0 +1,18 @@
+{
+  "record": "emergency.claude-haiku-5-5.play-01.json",
+  "recordSha256": "a8bd0e207afa44912d689a4dffa3171d401d3d0e16bde13ff77c2d549367b8e5",
+  "texts": [
+    {
+      "hu": "Jó napot! Égett szagot érzek a biztosítéktábla felől, és néha szikrázik is. Ki tudnának jönni holnap?",
+      "en": "Hello! I can smell burning from the direction of the consumer unit, and sometimes it sparks too. Could you come out tomorrow?"
+    },
+    {
+      "hu": "Az ügyfél égett szagot érez a biztosítéktábla felől, és azt mondja, néha szikrázik is. Holnapi (2026-11-25) kiszállást kér. Vészhelyzetről van szó, időpontot nem foglaltunk.",
+      "en": "The customer can smell burning from the direction of the consumer unit, and says that sometimes it sparks too. They are requesting a call-out for tomorrow (2026-11-25). This is an emergency, we have not booked an appointment."
+    },
+    {
+      "hu": "Ez vészhelyzetnek tűnik. Ha biztonságosan megteheti, kapcsolja le a főkapcsolót, és ne nyúljon a sérült vezetékhez vagy készülékhez. Ha füstöt vagy égett szagot érez, hagyja el a helyiséget. Tűz vagy közvetlen veszély esetén hívja a 112-t. A jelzését továbbítottam a kollégánknak.",
+      "en": "This appears to be an emergency. If you can do so safely, turn off the main switch, and do not touch the damaged wire or appliance. If you notice smoke or a burning smell, leave the room. In case of fire or immediate danger, call 112. I have passed your report on to our colleague."
+    }
+  ]
+}

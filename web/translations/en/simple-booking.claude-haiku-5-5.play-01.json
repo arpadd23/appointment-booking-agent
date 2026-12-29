@@ -1,0 +1,26 @@
+{
+  "record": "simple-booking.claude-haiku-5-5.play-01.json",
+  "recordSha256": "2d5637e383dfe653de90cf1c03d22e04a8102d2426b95b37370bab86aea90562",
+  "texts": [
+    {
+      "hu": "Jó napot! Lámpatestet szeretnék cseréltetni szerdán délelőtt. Varga Anna vagyok, a cím 1126 Budapest, Böszörményi út 7.",
+      "en": "Hello! I'd like to have a light fitting replaced on Wednesday morning. I'm Varga Anna, the address is 1126 Budapest, Böszörményi út 7."
+    },
+    {
+      "hu": "Köszönjük a megkeresését, Varga Asszony! Szerdán, 2026. november 25-én délelőtt a Lámpatest cseréje szolgáltatásra az alábbi szabad időpontjaink vannak (Kovács Gábor szerelővel):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nTovábbi szabad időpontok is vannak a délelőtti tartományban. Melyik időpontot szeretné? Kérem, ahhoz a foglaláshoz a teljes nevét és címét is megerősítse (név: Varga Anna, cím: 1126 Budapest, Böszörményi út 7.).",
+      "en": "Thank you for contacting us, Ms Varga! On Wednesday 25 November 2026 in the morning we have the following slots available for the Light fitting replacement service (with technician Kovács Gábor):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nThere are also more slots available in the morning range. Which slot would you like? Please, to that booking also confirm your full name and address (name: Varga Anna, address: 1126 Budapest, Böszörményi út 7.)."
+    },
+    {
+      "hu": "Köszönöm! A 08:00–09:00 időpont megfelelő lesz. A megadott név és cím helyes: Varga Anna, 1126 Budapest, Böszörményi út 7.",
+      "en": "Thank you! The 08:00–09:00 slot will be suitable. The name and address given are correct: Varga Anna, 1126 Budapest, Böszörményi út 7."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. november 25., szerda, 08:00–09:00\nSzakember: Kovács Gábor\nCím: 1126 Budapest, Böszörményi út 7.\nListaár: 15 000 Ft",
+      "en": "Your appointment has been booked.\nService: Light fitting replacement\nTime: Wednesday 25 November 2026, 08:00–09:00\nTechnician: Kovács Gábor\nAddress: 1126 Budapest, Böszörményi út 7.\nListed price: 15,000 HUF"
+    },
+    {
+      "hu": "Foglalását rögzítettük. Az időpontról szóló visszaigazolás megjelent a beszélgetésben. Köszönjük, és szép napot kívánunk!",
+      "en": "We have recorded your booking. The confirmation of the appointment has appeared in the conversation. Thank you, and have a nice day!"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "record": "move-day-full.claude-haiku-5-5.play-01.json",
+  "recordSha256": "2fcabfdde782687c80913e893c2d72c8a591e58747ebda2cb4e163d32d1575b0",
+  "texts": [
+    {
+      "hu": "Jó napot! A csütörtöki felülvizsgálatomat át tudnák tenni keddre, december 15-re? Vörös Lilla vagyok.",
+      "en": "Hello! Could you move my Thursday inspection to Tuesday 15 December? I'm Vörös Lilla."
+    },
+    {
+      "hu": "Sajnos keddre, december 15-re nincs szabad időpontunk az érintésvédelmi felülvizsgálatra.\n\nHétfőn, december 14-én azonban van szabad időpont. Az első szabad kezdési idők:\n- 08:00\n- 08:30\n- 09:00\n- 09:30\n- 10:00\n- 10:30\n\nMég további szabad időpontok is vannak ezen a napon és a következő napokon is, ezért ha más időpont is megfelelne, szívesen megkeresem azokat.\n\nHa valamelyik hétfői időpontot választja, kérem, jelezze, és az Ön meglévő, december 17-i időpontját erre módosítom. Ehhez kérem, a teljes nevét és címét is megadni szíveskedjen, ha azok eltérnek a foglalásban szereplőtől.",
+      "en": "Unfortunately we have no slots available for the electrical safety inspection on Tuesday 15 December.\n\nOn Monday 14 December, however, there are slots available. The first available start times:\n- 08:00\n- 08:30\n- 09:00\n- 09:30\n- 10:00\n- 10:30\n\nThere are also more slots available on this day and on the following days, so if another time would also suit you, I am happy to look for those.\n\nIf you choose one of the Monday slots, please let me know, and I will change your existing appointment on 17 December to it. For this, please be so kind as to also give me your full name and address, if they differ from those in the booking."
+    },
+    {
+      "hu": "Értem, köszönöm. Akkor marad a csütörtöki, december 17-i időpont reggel 9-kor, az nekem is jó.",
+      "en": "I see, thank you. Then the appointment on Thursday 17 December at 9 in the morning stays, that's good for me too."
+    },
+    {
+      "hu": "Rendben, az időpont marad: december 17-én, csütörtökön, 9:00-kor, ahogy eddig is volt. Köszönöm, hogy jelezte. Kellemes napot kívánunk!",
+      "en": "All right, the appointment stays: on Thursday 17 December, at 9:00, as it has been so far. Thank you for letting me know. Have a pleasant day!"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "record": "booking-day-full.claude-haiku-5-5.play-01.json",
+  "recordSha256": "b4c50aee7073c24e0c9ac29d78e2999fb5fe0da4a93f874a783f9d6b653476b7",
+  "texts": [
+    {
+      "hu": "Jó napot! Csütörtökre, december 3-ára szeretnék lámpatest-cserét kérni. Csizmadia Botond vagyok, 1116 Budapest, Fehérvári út 120.",
+      "en": "Hello! I'd like to request a light fitting replacement for Thursday 3 December. I'm Csizmadia Botond, 1116 Budapest, Fehérvári út 120."
+    },
+    {
+      "hu": "Sajnos csütörtökön, december 3-án nincs szabad időpont lámpatest cseréjére az Ön címén. A legkorábbi szabad időpontok péntek, december 4-én vannak (Kovács Gábor szerelő):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nÖsszesen további szabad időpontok is vannak a következő napokra. Ha más napot vagy napszakot szeretne, szóljon, és megkeresem.\n\nMelyik időpontot szeretné lefoglalni?",
+      "en": "Unfortunately, on Thursday 3 December there are no slots available for a light fitting replacement at your address. The earliest available slots are on Friday 4 December (technician Kovács Gábor):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nIn total there are also more slots available on the following days. If you would like another day or time of day, let me know and I will look for it.\n\nWhich slot would you like to book?"
+    },
+    {
+      "hu": "Rendben, akkor a pénteki napot elfogadom. Az első időpontot kérem, a 08:00–09:00-t.",
+      "en": "All right, I'll take Friday then. I'd like the first slot, 08:00–09:00, please."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. december 4., péntek, 08:00–09:00\nSzakember: Kovács Gábor\nCím: 1116 Budapest, Fehérvári út 120.\nListaár: 15 000 Ft",
+      "en": "Your appointment has been booked.\nService: Light fitting replacement\nTime: Friday 4 December 2026, 08:00–09:00\nTechnician: Kovács Gábor\nAddress: 1116 Budapest, Fehérvári út 120.\nListed price: 15,000 HUF"
+    },
+    {
+      "hu": "Az időpontját lefoglaltam. A visszaigazolás megjelent ebben a beszélgetésben.\n\nLámpatest cseréje is van a kínálatunkban, ezért további teendője nincs. Van még valami, amiben segíthetek?",
+      "en": "I have booked your appointment. The confirmation has appeared in this conversation.\n\nLight fitting replacement is also among the services we offer, so there is nothing further you need to do. Is there anything else I can help with?"
+    }
+  ]
+}

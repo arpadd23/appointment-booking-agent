@@ -1,0 +1,30 @@
+{
+  "record": "cancel-and-book.claude-haiku-5-5.play-01.json",
+  "recordSha256": "7fe69cb094eaf77965d4b6871f164fbe0b22beb93a9d680ae4ecc860d2f40da6",
+  "texts": [
+    {
+      "hu": "Jó napot! A keddi lámpacserémet szeretném lemondani, helyette csütörtökre, december 17-re kérnék kültéri világítás szerelést ugyanide. Szalai Rozália vagyok, 1222 Budapest, Bajcsy-Zsilinszky utca 9.",
+      "en": "Hello! I'd like to cancel my Tuesday light replacement, and instead I'd like an outdoor lighting installation at the same address for Thursday 17 December. I'm Szalai Rozália, 1222 Budapest, Bajcsy-Zsilinszky utca 9."
+    },
+    {
+      "hu": "Igen, a keddi, 2026. december 15-i időpontja (10:00–11:00, Lámpatest cseréje) lemondható, mert 24 órán belül van. Csütörtökön, december 17-én a következő szabad időpontok állnak rendelkezésre a Kültéri világítás szerelése szolgáltatásra (180 perc, listaár: 65 000 Ft):\n\n- 08:00–11:00\n- 08:30–11:30\n- 09:00–12:00\n- 09:30–12:30\n- 10:00–13:00\n- 10:30–13:30\n\nEzen kívül még további szabad időpontok is vannak csütörtökön. Kérem, válassza ki, melyik időpont felel meg Önnek. Ha van, akkor a sorrendet is mondhatja: a keddi időpontot ezután mondjuk le, és a csütörtökit foglaljuk le a megadott címre (1222 Budapest, Bajcsy-Zsilinszky utca 9.).",
+      "en": "Yes, your appointment on Tuesday 15 December 2026 (10:00–11:00, Light fitting replacement) can be cancelled, because it is within 24 hours. On Thursday 17 December the following slots are available for the Outdoor lighting installation service (180 minutes, listed price: 65,000 HUF):\n\n- 08:00–11:00\n- 08:30–11:30\n- 09:00–12:00\n- 09:30–12:30\n- 10:00–13:00\n- 10:30–13:30\n\nBesides these, there are also more slots available on Thursday. Please choose which slot suits you. If there is one, then you can also tell me the order: after this we will cancel the Tuesday appointment, and book the Thursday one for the address given (1222 Budapest, Bajcsy-Zsilinszky utca 9.)."
+    },
+    {
+      "hu": "A 08:00–11:00 időpont jó lesz csütörtökre. Kérem, mondják le a keddit, és foglalják le a csütörtökit.",
+      "en": "The 08:00–11:00 slot will be fine for Thursday. Please cancel the Tuesday one and book the Thursday one."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Kültéri világítás szerelése\nIdőpont: 2026. december 17., csütörtök, 08:00–11:00\nSzakember: Kovács Gábor\nCím: 1222 Budapest, Bajcsy-Zsilinszky utca 9.\nListaár: 65 000 Ft",
+      "en": "Your appointment has been booked.\nService: Outdoor lighting installation\nTime: Thursday 17 December 2026, 08:00–11:00\nTechnician: Kovács Gábor\nAddress: 1222 Budapest, Bajcsy-Zsilinszky utca 9.\nListed price: 65,000 HUF"
+    },
+    {
+      "hu": "Időpontját lemondtuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. december 15., kedd, 10:00–11:00\nSzakember: Kovács Gábor\nCím: 1222 Budapest, Bajcsy-Zsilinszky utca 9.",
+      "en": "Your appointment has been cancelled.\nService: Light fitting replacement\nTime: Tuesday 15 December 2026, 10:00–11:00\nTechnician: Kovács Gábor\nAddress: 1222 Budapest, Bajcsy-Zsilinszky utca 9."
+    },
+    {
+      "hu": "A keddi, december 15-i lámpatest-cseréje időpontját lemondtam, a csütörtöki kültéri világítás szerelését pedig lefoglaltam a 1222 Budapest, Bajcsy-Zsilinszky utca 9. címre, 2026. december 17-én, 08:00–11:00 között. A részletekről visszaigazolást küldtünk Önnek.\n\nVan még valami, amiben segíthetek?",
+      "en": "I have cancelled your light fitting replacement appointment on Tuesday 15 December, and I have booked the Thursday outdoor lighting installation for the address 1222 Budapest, Bajcsy-Zsilinszky utca 9., on 17 December 2026, 08:00–11:00. We have sent you a confirmation of the details.\n\nIs there anything else I can help with?"
+    }
+  ]
+}

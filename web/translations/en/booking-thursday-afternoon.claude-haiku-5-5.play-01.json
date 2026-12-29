@@ -1,0 +1,26 @@
+{
+  "record": "booking-thursday-afternoon.claude-haiku-5-5.play-01.json",
+  "recordSha256": "57a2ec0ae7f2ddb5cd8b11ce38e55351b9cc3e653f2353f00c4606df179915f4",
+  "texts": [
+    {
+      "hu": "Jó napot! Fi-relét szeretnék beépíttetni csütörtökön, december 3-án délután. Németh Katalin vagyok, a cím 1118 Budapest, Rétköz utca 12., második emelet 5.",
+      "en": "Hello! I'd like to have an RCD installed on Thursday 3 December in the afternoon. I'm Németh Katalin, the address is 1118 Budapest, Rétköz utca 12., második emelet 5."
+    },
+    {
+      "hu": "Köszönjük! Csütörtökön, 2026. december 3-án délután az alábbi időpontok szabadok az Áramvédő kapcsoló (Fi-relé) beépítésére (kb. 2 óra), a Budapest, Rétköz utca 12. második emelet 5. címre:\n\n- 12:00–14:00\n- 12:30–14:30\n- 13:00–15:00\n- 13:30–15:30\n- 14:00–16:00\n- 14:30–16:30\n\nMelyik időpontot szeretné? Ha ezek közül egyik sem megfelelő, jelezze, és megnézem a további lehetőségeket.",
+      "en": "Thank you! On Thursday 3 December 2026 in the afternoon, the following slots are available for the RCD installation (approx. 2 hours), at the address Budapest, Rétköz utca 12. második emelet 5.:\n\n- 12:00–14:00\n- 12:30–14:30\n- 13:00–15:00\n- 13:30–15:30\n- 14:00–16:00\n- 14:30–16:30\n\nWhich slot would you like? If none of these is suitable, let me know and I will look at the other options."
+    },
+    {
+      "hu": "Köszönöm! A 12:00–14:00 közötti időpont megfelelő lenne.",
+      "en": "Thank you! The 12:00–14:00 slot would be suitable."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Áramvédő kapcsoló (Fi-relé) beépítése\nIdőpont: 2026. december 3., csütörtök, 12:00–14:00\nSzakember: Kovács Gábor\nCím: 1118 Budapest, Rétköz utca 12., második emelet 5.\nListaár: 45 000 Ft",
+      "en": "Your appointment has been booked.\nService: RCD installation\nTime: Thursday 3 December 2026, 12:00–14:00\nTechnician: Kovács Gábor\nAddress: 1118 Budapest, Rétköz utca 12., második emelet 5.\nListed price: 45,000 HUF"
+    },
+    {
+      "hu": "Köszönjük, Németh Katalin! Az időpontot lefoglaltuk: Áramvédő kapcsoló (Fi-relé) beépítése, 2026. december 3., 12:00–14:00. A részleteket tartalmazó visszaigazolás megjelenik a beszélgetésben.\n\nVan még valamiben segíthetek?",
+      "en": "Thank you, Németh Katalin! We have booked the appointment: RCD installation, 3 December 2026, 12:00–14:00. The confirmation with the details appears in the conversation.\n\nIs there anything else can I help with?"
+    }
+  ]
+}

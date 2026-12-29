@@ -1,0 +1,18 @@
+{
+  "record": "late-cancellation-evening.claude-haiku-5-5.play-01.json",
+  "recordSha256": "09bf899201a3188460a3afa918d15f42544091d025780649d6d2e1ebdade8fcb",
+  "texts": [
+    {
+      "hu": "Jó estét. Lebetegedtem, holnap reggelre nem kérem a szerelőt.",
+      "en": "Good evening. I've fallen ill, I don't want the technician for tomorrow morning."
+    },
+    {
+      "hu": "Az Ügyfél (Illés Noémi) lemondani szeretné holnapi, 2026-12-11-i, 08:00-kor kezdődő időpontját (Új konnektor beszerelése, Szabó Eszter, 1117 Budapest, Október huszonharmadika utca 21.), mert lebetegedett. A lemondás 24 órán belül van, ezért a kérést továbbítjuk.",
+      "en": "The Customer (Illés Noémi) would like to cancel their appointment tomorrow, 2026-12-11, starting at 08:00 (New socket installation, Szabó Eszter, 1117 Budapest, Október huszonharmadika utca 21.), because they have fallen ill. The cancellation is within 24 hours, so we are passing the request on."
+    },
+    {
+      "hu": "A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes.",
+      "en": "I have passed your cancellation request on to our colleague. Your appointment still stands for now."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "record": "booking-vague-date.claude-haiku-5-5.play-01.json",
+  "recordSha256": "8261c99c84b673ebfec239a263dbe2e91179caeeed4126354ba12fa956161f69",
+  "texts": [
+    {
+      "hu": "Szép napot! Valamikor jövő héten ki tudnának jönni egy új konnektort beszerelni? Juhász Eszter vagyok, 1134 Budapest, Lehel utca 21., földszint 2.",
+      "en": "Good day! Could you come out some time next week to install a new socket? I'm Juhász Eszter, 1134 Budapest, Lehel utca 21., földszint 2."
+    },
+    {
+      "hu": "Igen, a Új konnektor beszerelése szolgáltatást szívesen elvégezzük Önnél. A szolgáltatás díja 22 000 Ft, a munka körülbelül 60 percet vesz igénybe.\n\nCsütörtökön, 2026. december 3-án ezek a szabad időpontok vannak:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nEzen kívül további szabad időpontok is vannak a hét többi napjaira. Melyik időpont felel meg Önnek? Ha inkább délutánt szeretne, vagy más napot, szóljon, és megnézem.",
+      "en": "Yes, we are happy to provide the New socket installation service at your place. The fee for the service is 22,000 HUF, and the work takes approximately 60 minutes.\n\nOn Thursday 3 December 2026 these slots are available:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nBesides these, there are also more slots available on the other days of the week. Which slot suits you? If you would prefer the afternoon, or another day, let me know and I will check."
+    },
+    {
+      "hu": "Köszönöm, de csütörtök nem jó nekem. Jövő héten csak szerdán, december 9-én délelőtt vagyok otthon, 8 és 11 óra között kezdődhet a munka.",
+      "en": "Thank you, but Thursday is no good for me. Next week I'm only at home on the morning of Wednesday 9 December, the work can start between 8 and 11 o'clock."
+    },
+    {
+      "hu": "Szerdán, december 9-én, 8 és 11 óra között ezek a szabad időpontok vannak:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nVan még egy szabad időpont ebben a időszakban, amelyet nem sorolok fel. Melyik kezdési időpontot szeretné? Kérem, adja meg a teljes nevét is, és az ellenőrzött címet: 1134 Budapest, Lehel utca 21., földszint 2.",
+      "en": "On Wednesday 9 December, between 8 and 11 o'clock, these slots are available:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nThere is one more slot available in this period, which I am not listing. Which start time would you like? Please also give me your full name, and the verified address: 1134 Budapest, Lehel utca 21., földszint 2."
+    },
+    {
+      "hu": "A 9:00–10:00 jó lesz. A nevem Juhász Eszter, a cím: 1134 Budapest, Lehel utca 21., földszint 2.",
+      "en": "9:00–10:00 will be fine. My name is Juhász Eszter, the address: 1134 Budapest, Lehel utca 21., földszint 2."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Új konnektor beszerelése\nIdőpont: 2026. december 9., szerda, 09:00–10:00\nSzakember: Kovács Gábor\nCím: 1134 Budapest, Lehel utca 21., földszint 2.\nListaár: 22 000 Ft",
+      "en": "Your appointment has been booked.\nService: New socket installation\nTime: Wednesday 9 December 2026, 09:00–10:00\nTechnician: Kovács Gábor\nAddress: 1134 Budapest, Lehel utca 21., földszint 2.\nListed price: 22,000 HUF"
+    },
+    {
+      "hu": "Köszönjük, a foglalását rögzítettük. Az időpontot a visszaigazolás tartalmazza, ezeket nem ismételjük meg. Ha kérdése van, írjon nyugodtan.",
+      "en": "Thank you, we have recorded your booking. The confirmation contains the appointment, we will not repeat these. If you have a question, feel free to write."
+    }
+  ]
+}
