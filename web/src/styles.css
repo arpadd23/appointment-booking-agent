@@ -693,6 +693,76 @@ input {
   max-width: 68ch;
 }
 
+/* ---------- Translation or original (the English page) ---------- */
+
+/* Wide screens: in the empty right half of the Scenario's head, so it takes no height there. */
+@media (min-width: 760px) {
+  .scenario-head--switch {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--s6);
+  }
+
+  .texts-switch {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+}
+
+.texts-switch {
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+}
+
+.texts-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+}
+
+.texts-option {
+  min-height: 36px;
+  padding: var(--s1) var(--s2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.texts-option:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.texts-option:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.texts-option[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 -3px 0 var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+/* Both notes lie in one place and one is visible: the height is the taller note's, always. */
+.texts-notes {
+  display: grid;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.texts-notes > p {
+  grid-area: 1 / 1;
+}
+
+.texts-notes > [data-shown="false"] {
+  visibility: hidden;
+}
+
 /* ---------- Controls and timeline ---------- */
 
 /* Two placements in the markup, so reading order matches what is seen; one shows at a time. */
@@ -1139,13 +1209,16 @@ input {
   border-bottom: 1px solid var(--line);
 }
 
+/* The columns may shrink below a long unbroken raw-data line, so its own box scrolls, not the pane. */
 .steps {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s3);
 }
 
 .step {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s1);
   padding: var(--s2) var(--s3);
   border-left: 3px solid var(--line);
@@ -1931,6 +2004,35 @@ input {
     display: none;
   }
 
+  .texts-switch {
+    gap: var(--s1);
+  }
+
+  .texts-option {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .texts-notes {
+    font-size: 12px;
+  }
+
+  /* The switch takes about 100 px of a phone's first screen, on the English page only. There the
+     Scenario's summary is set in the notices' size and the gaps above the conversation are one step
+     smaller, so the conversation still starts on the first screen. */
+  .page--switch .summary {
+    font-size: 14px;
+  }
+
+  .page--switch .picker,
+  .page--switch .scenario {
+    margin-top: var(--s3);
+  }
+
+  .page--switch .tabs {
+    margin-top: var(--s2);
+  }
+
   .controls--top {
     display: none;
   }
@@ -2127,6 +2229,7 @@ input {
   }
 
   .shelf,
+  .texts-option,
   .play-option {
     min-height: 44px;
   }

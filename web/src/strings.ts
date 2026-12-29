@@ -1,9 +1,10 @@
 // Every text a visitor of the demo page reads, in one place: Hungarian (`hu`, the default) and
 // English (`en`, chosen with `?lang=en`), the same keys in both. Formal but plain; in Hungarian no
 // internal project terms (Front desk, Slot, Handoff, Trace, Guard) and no Tool names: those appear
-// only in the raw-data view. Recorded data (messages, Tool outputs, Personas, Handoff summaries) is
-// never translated; the English page names a Service by its id from `services` below, not from the
-// record. Scenario titles and summaries are demo data, translated in the Scenario files, not here.
+// only in the raw-data view. The recordings are never changed: the English translations of their
+// messages, Confirmations, notices and Handoff summaries are a layer beside them, in
+// web/translations/en, not here. The English page names a Service by its id from `services` below.
+// Scenario titles and summaries are demo data, translated in the Scenario files, not here.
 
 import type { HandoffReason, RefusalReason } from "../../src/front-desk";
 import type { ScenarioTag } from "../../src/scenarios";
@@ -53,6 +54,19 @@ const inNumber = (value: number): string => {
   const tens = value % 100;
   const backVowels = value === 0 || (tens === 0 ? value % 1000 !== 0 : tens % 10 === 0 ? [20, 30, 60, 80].includes(tens) : [3, 6, 8].includes(value % 10));
   return `${value}-${backVowels ? "ban" : "ben"}`;
+};
+
+/** The texts of the switch between a conversation's translation and the original (web/src/translation). */
+export type TranslationTexts = {
+  readonly label: string;
+  readonly translated: string;
+  readonly original: string;
+  /** Under the switch, for what is shown; `failedNote` when the translation could not be fetched. */
+  readonly translatedNote: string;
+  readonly originalNote: string;
+  readonly failedNote: string;
+  /** Over the raw data in translation, in place of steps.rawCaption. */
+  readonly rawCaption: string;
 };
 
 export const hu = {
@@ -106,8 +120,6 @@ export const hu = {
     /** Said instead of the result when the page has no single report to take it from. */
     noModelHere:
       "Ezen az oldalon nem fut AI-modell: korábban rögzített beszélgetéseket játszik vissza, lépésről lépésre.",
-    /** Said after noModelHere when the interface is not in the recordings' language; null in Hungarian. */
-    recordedLanguage: null as string | null,
     standInNotice: {
       title: "Fejlesztési adatok.",
       body: "A most látható felvételeket nem AI-modell készítette, hanem egy előre megírt forgatókönyv, a rendszer kipróbálására. A valódi felvételek később kerülnek ide.",
@@ -120,6 +132,8 @@ export const hu = {
     },
     companyIntro: (company: string) => `A cég: ${company} (kitalált budapesti villanyszerelő cég, kitalált ügyfelekkel).`,
     toResults: "Részletes eredmények",
+    /** The same on a phone. */
+    toResultsShort: "Részletek",
     /** The case study on the portfolio site; it is in English only. */
     caseStudy: "Esettanulmány (angolul)",
     caseStudyHref: "https://arpaddemeter.com/demo/booking-agent-case-study/",
@@ -134,6 +148,9 @@ export const hu = {
     /** web/index.html's text for a visitor without JavaScript (written in by web/html-shell.ts). */
     noScript: "Ez a bemutató JavaScriptet igényel.",
   },
+
+  /** The switch between a conversation's translation and the original; null here: the recordings are in Hungarian. */
+  translation: null as TranslationTexts | null,
 
   picker: {
     heading: "Válasszon helyzetet",
@@ -620,7 +637,6 @@ export const en: Strings = {
         "The company is fictional and the scenarios were written in advance: this is not real customer traffic. No AI model runs on this page; it replays the recordings.",
     },
     noModelHere: "No AI model runs on this page: it replays conversations recorded earlier, step by step.",
-    recordedLanguage: "The recorded conversations are in Hungarian.",
     standInNotice: {
       title: "Development data.",
       body: "The recordings shown here were not made by an AI model but by a pre-written script, to try out the system. The real recordings will be added later.",
@@ -633,6 +649,7 @@ export const en: Strings = {
     },
     companyIntro: (company) => `The company: ${company} (a fictional electrical contractor in Budapest, with fictional customers).`,
     toResults: "Detailed results",
+    toResultsShort: "Details",
     caseStudy: "Read the case study",
     caseStudyHref: "https://arpaddemeter.com/demo/booking-agent-case-study/",
     noRecords: "There is no recording to load.",
@@ -642,6 +659,17 @@ export const en: Strings = {
     backToPortfolio: "Back to the portfolio",
     backToPortfolioHref: "../../?lang=en#more-work",
     noScript: "This demo needs JavaScript.",
+  },
+
+  translation: {
+    label: "Language of the conversation",
+    translated: "English translation",
+    original: "Original Hungarian",
+    translatedNote: "Translated from the original Hungarian conversation. The tool calls and the results come from the recorded run.",
+    originalNote: "This is the conversation as it was recorded, in Hungarian.",
+    failedNote: "The English translation could not be loaded. This is the conversation as it was recorded, in Hungarian.",
+    rawCaption:
+      "The recorded events with their Hungarian sentences and service names translated. Choose ‘Original Hungarian’ above to see them exactly as recorded.",
   },
 
   picker: {

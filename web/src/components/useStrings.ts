@@ -12,11 +12,17 @@ export function useStrings(): Strings {
 }
 
 /**
- * The `lang` attribute for recorded data (messages and quotes), which is
- * Hungarian whatever the interface language: set only when the page is in another language, so a
- * screen reader reads it with Hungarian pronunciation. A text whose language is known (a Scenario's
- * title and summary) passes it as `textsLang`.
+ * The `lang` attribute of a text in `textsLang`: set only when the page is in another language, so a
+ * screen reader reads Hungarian text on the English page with Hungarian pronunciation.
  */
-export function recordedLang(strings: Strings, textsLang: Lang = "hu"): Lang | undefined {
+export function recordedLang(strings: Strings, textsLang: Lang): Lang | undefined {
   return strings.lang === textsLang ? undefined : textsLang;
+}
+
+/** The language the shown record's texts are in: Hungarian as recorded, English in translation (App.tsx). */
+export const RecordTextsContext = createContext<Lang>("hu");
+
+/** The `lang` attribute for the shown record's texts: messages, quotes and raw data. */
+export function useRecordTextsLang(): Lang | undefined {
+  return recordedLang(useStrings(), useContext(RecordTextsContext));
 }

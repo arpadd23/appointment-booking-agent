@@ -1,7 +1,7 @@
 import type { Moment, Replay, Stop } from "../replay";
 import { BackIcon, ForwardIcon, PauseIcon, PlayIcon, RestartIcon } from "./Icons";
 import type { Strings } from "../strings";
-import { useStrings } from "./useStrings";
+import { useRecordTextsLang, useStrings } from "./useStrings";
 
 type Props = {
   /** Above the panes on wide screens, below them on a phone; CSS shows the one that fits. */
@@ -13,20 +13,21 @@ type Props = {
   readonly onGoTo: (position: number) => void;
 };
 
-/** What just happened at this Stop, in one line. */
-function captionOf(stop: Stop | undefined, strings: Strings): { moment: Moment | undefined; text: string } {
+/** What just happened at this Stop, in one line: in the page's words, and the message itself (`said`) if it is one. */
+function captionOf(stop: Stop | undefined, strings: Strings): { moment: Moment | undefined; text: string; said?: string } {
   if (!stop) return { moment: undefined, text: strings.controls.atStart };
   // A Step's description says what happened by itself; a message needs who said it.
   if (stop.step) return { moment: stop.moment, text: stop.step.description.title };
   const line = stop.lines[0];
   if (line?.kind === "confirmation") return { moment: stop.moment, text: strings.conversation.confirmation[line.change] };
   if (line?.kind === "notice") return { moment: stop.moment, text: strings.conversation.notice[line.purpose] };
-  return { moment: stop.moment, text: `${strings.moments[stop.moment]}: ${line?.text ?? ""}` };
+  return { moment: stop.moment, text: `${strings.moments[stop.moment]}:`, said: line?.text ?? "" };
 }
 
 /** Play, pause, step, and the timeline: one mark per Stop, shaped by what kind of moment it is. */
 export function ControlBar({ placement, replay, position, playing, onTogglePlay, onGoTo }: Props) {
   const strings = useStrings();
+  const textsLang = useRecordTextsLang();
   const caption = captionOf(replay.stops[position - 1], strings);
   const atEnd = position >= replay.length;
 
@@ -83,7 +84,7 @@ export function ControlBar({ placement, replay, position, playing, onTogglePlay,
             value={position}
             onChange={(event) => onGoTo(Number(event.target.value))}
             aria-label={strings.controls.timeline}
-            aria-valuetext={`${strings.controls.positionLong(position, replay.length)} ${caption.text}`}
+            aria-valuetext={[strings.controls.positionLong(position, replay.length), caption.text, caption.said].filter(Boolean).join(" ")}
           />
         </div>
 
@@ -94,6 +95,12 @@ export function ControlBar({ placement, replay, position, playing, onTogglePlay,
 
       <p className={`caption${caption.moment ? ` caption--${caption.moment}` : ""}`} aria-live="polite">
         {caption.text}
+        {caption.said !== undefined && (
+          <>
+            {" "}
+            <span data-said lang={textsLang}>{caption.said}</span>
+          </>
+        )}
       </p>
     </div>
   );

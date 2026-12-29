@@ -7,7 +7,8 @@ import { demoData } from "./vite-data.ts";
 // The demo page. `base: "./"` makes every asset path relative, so the built files work from any
 // subfolder of a website and from a local static server.
 //
-// Data: the records in web/records and the Run reports in reports/ (the runner writes both).
+// Data: the records in web/records and the Run reports in reports/ (the runner writes both), and the
+// English translations of the records in web/translations/en (a review build has none).
 // A review build reads artificial data instead, from the folder in DEMO_REVIEW_DATA (its
 // `records` and `reports` subfolders), and writes into that folder's `dist`, never into web/dist.
 // That folder must lie outside the repository, so artificial data cannot be committed by accident.
@@ -29,9 +30,10 @@ if (reviewData !== undefined && (!isAbsolute(reviewData) || !outsideRepository(r
   throw new Error(`DEMO_REVIEW_DATA must be an absolute folder outside ${repository}, not "${reviewData}".`);
 }
 
+const translationsDir = join(web, "translations", "en");
 const folders =
   reviewData === undefined
-    ? { recordsDir: join(web, "records"), reportsDir: join(repository, "reports"), reviewBuild: false }
+    ? { recordsDir: join(web, "records"), reportsDir: join(repository, "reports"), translationsDir, reviewBuild: false }
     : { recordsDir: join(reviewData, "records"), reportsDir: join(reviewData, "reports"), reviewBuild: true };
 
 export default defineConfig({
@@ -43,6 +45,12 @@ export default defineConfig({
     emptyOutDir: true,
     // Fonts stay separate files; nothing is inlined as a data: URL that a strict CSP might refuse.
     assetsInlineLimit: 0,
+    rollupOptions: {
+      output: {
+        // A record and its translation share a file name; the prefix tells their built files apart.
+        chunkFileNames: (chunk) => `assets/${chunk.facadeModuleId?.includes("/translations/en/") ? "translation-en-" : ""}[name]-[hash].js`,
+      },
+    },
   },
   server: { port: 5173, strictPort: false, fs: { allow: reviewData === undefined ? [repository] : [repository, reviewData] } },
   preview: { port: 4173 },

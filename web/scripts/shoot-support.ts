@@ -3,15 +3,17 @@
 // stored data, internal English terms in the visible text), and run the page in each language.
 
 import { readFile } from "node:fs/promises";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { demoCompany } from "../../src/demo-company";
-import { demoScenarios } from "../../src/scenarios";
+import { demoScenarios, type ScenarioRecord } from "../../src/scenarios";
 import type { Lang } from "../src/embed";
-import { inSentence } from "../src/replay";
-import { hu, stringsFor, textsOf, type Strings } from "../src/strings";
+import { inSentence, isStandIn } from "../src/replay";
+import { en, hu, stringsFor, textsOf, type Strings } from "../src/strings";
+import { hungarianIn, namesOf } from "../src/translation/hungarian-test-support";
 
 /**
  * The page's folder on the portfolio site (https://arpaddemeter.com/demo/booking-agent/); the page
@@ -33,6 +35,8 @@ export type Session = {
   readonly origin: string;
   readonly pageUrl: string;
   readonly problems: string[];
+  /** Every address the pages requested so far. */
+  readonly requested: ReadonlySet<string>;
   open(options: OpenOptions): Promise<Page>;
   /** Checks for overflow, then saves the page, the whole page, or one element. */
   shoot(page: Page, name: string, fullPage?: boolean, selector?: string): Promise<void>;
@@ -161,7 +165,7 @@ export async function startSession(dist: string, out: string): Promise<Session> 
     return 0;
   }
 
-  return { browser, origin, pageUrl, problems, open, shoot, close, finish };
+  return { browser, origin, pageUrl, problems, requested, open, shoot, close, finish };
 }
 
 /**
@@ -253,16 +257,126 @@ export async function interfaceTextsVisible(page: Page, texts: readonly string[]
   return texts.filter((text) => flat.includes(text.replace(/\s+/g, " ")));
 }
 
+/** Where the page shows a recording's own texts: messages, held-back texts, slips, quotes, the caption's message, raw data. */
+const RECORD_TEXTS = ".said, .slip-body, .step-quote, .caption [data-said], .raw pre";
+
+/** The visible view of the English page's switch: "translation", "original", or "none" without a switch. */
+async function shownView(page: Page): Promise<"translation" | "original" | "none"> {
+  const pressed = page.locator('.texts-option[aria-pressed="true"]');
+  if ((await pressed.count()) === 0) return "none";
+  return (await pressed.innerText()) === en.translation?.translated ? "translation" : "original";
+}
+
 /**
- * Recorded Hungarian data on the English page that does not carry lang="hu" (web/design/DECISIONS.md,
- * "Language from the host"): the raw Tool outputs.
+ * Texts of the recording on the English page whose `lang` does not fit them: in translation none may
+ * say lang="hu"; as recorded all must, so that a screen reader reads them with Hungarian pronunciation.
  */
-export async function recordedDataWithoutLang(page: Page): Promise<string[]> {
-  return page.evaluate(() =>
-    [...document.querySelectorAll(".raw pre")]
-      .filter((element) => element.getAttribute("lang") !== "hu")
-      .map((element) => `${element.className || element.tagName.toLowerCase()}: ${(element.textContent ?? "").slice(0, 40)}`),
+export async function wrongTextsLang(page: Page): Promise<string[]> {
+  const expected = (await shownView(page)) === "translation" ? null : "hu";
+  return page.evaluate(
+    ([selector, lang]) =>
+      [...document.querySelectorAll(selector as string)]
+        .filter((element) => element.getAttribute("lang") !== lang)
+        .map((element) => `${element.className || element.tagName.toLowerCase()}: ${(element.textContent ?? "").slice(0, 40)}`),
+    [RECORD_TEXTS, expected] as const,
   );
+}
+
+const recordsFolder = fileURLToPath(new URL("../records/", import.meta.url));
+/** The real recording of each Scenario, for the names that may stand in a translation. */
+const recordOf = new Map<string, ScenarioRecord>();
+for (const file of readdirSync(recordsFolder)) {
+  const record = JSON.parse(readFileSync(`${recordsFolder}${file}`, "utf8")) as ScenarioRecord;
+  if (!isStandIn(record)) recordOf.set(record.scenario.id, record);
+}
+
+/** Hungarian left in the open recording's texts on the page, raw data included, but for the names in the record. */
+export async function hungarianLeft(page: Page): Promise<string[]> {
+  const scenarioId = await page.locator(".picker-narrow select").inputValue();
+  const record = recordOf.get(scenarioId);
+  if (!record) return [`no real recording of "${scenarioId}" to take the names from`];
+  const names = namesOf(record);
+  const texts = await page.locator(RECORD_TEXTS).evaluateAll((elements) => elements.map((element) => element.textContent ?? ""));
+  return [...new Set(texts.flatMap((text) => hungarianIn(text, names)))];
+}
+
+/** What the visitor sees of the recording and where, to compare before and after switching. */
+async function switchState(page: Page) {
+  return page.evaluate(() => {
+    const counter = [...document.querySelectorAll<HTMLElement>(".counter")].find((element) => element.offsetParent !== null);
+    return {
+      firstMessage: document.querySelector(".transcript .said")?.textContent ?? "",
+      rawCaption: document.querySelector(".raw-caption")?.textContent ?? "",
+      counter: counter?.textContent ?? "",
+      headHeight: Math.round(document.querySelector(".scenario-head")?.getBoundingClientRect().height ?? 0),
+      note: document.querySelector<HTMLElement>('.texts-notes [data-shown="true"]')?.textContent ?? "",
+    };
+  });
+}
+
+/**
+ * The English page's switch between the translation and the original, both ways, at the replay's
+ * present position (which must have a Step): the texts, their `lang`, the note and the raw data's
+ * caption follow it, the position and the head's height stay, and the choice holds for the next
+ * Scenario. Ends on the translation, on another Scenario. Returns what went wrong.
+ */
+export async function switchProblems(page: Page): Promise<string[]> {
+  const texts = en.translation;
+  if (texts === null) return ["the English strings have no texts for the switch"];
+  const found: string[] = [];
+  const button = (name: string) => page.getByRole("group", { name: texts.label }).getByRole("button", { name, exact: true });
+  const record = recordOf.get(await page.locator(".picker-narrow select").inputValue());
+  const recordedFirst = record?.trace.events.find((event) => event.type === "customer_message");
+  const recorded = recordedFirst?.type === "customer_message" ? recordedFirst.text : "";
+
+  if ((await shownView(page)) !== "translation") found.push("switch: the page does not open on the translation");
+  const translated = await switchState(page);
+  if (translated.firstMessage === recorded) found.push("switch: the first message is not translated");
+  if (translated.note !== texts.translatedNote || translated.rawCaption !== texts.rawCaption) found.push("switch: the translation's note or raw-data caption is wrong");
+
+  await button(texts.original).click();
+  const original = await switchState(page);
+  if (original.firstMessage !== recorded) found.push(`switch: the original view does not show the recorded message but "${original.firstMessage.slice(0, 40)}"`);
+  if (original.note !== texts.originalNote || original.rawCaption !== en.steps.rawCaption) found.push("switch: the original's note or raw-data caption is wrong");
+  if (original.counter !== translated.counter) found.push(`switch: the replay moved from ${translated.counter} to ${original.counter}`);
+  if (original.headHeight !== translated.headHeight) found.push(`switch: the head's height changed from ${translated.headHeight} to ${original.headHeight} px`);
+  for (const wrong of await wrongTextsLang(page)) found.push(`switch: in the original view without lang="hu": ${wrong}`);
+
+  // The choice holds for another Scenario, and the way back leads to the translation.
+  const other = page.locator('.pick[aria-pressed="false"]').first();
+  if (await other.isVisible()) await other.click();
+  else await page.locator(".picker-narrow select").selectOption({ index: 0 });
+  await page.waitForLoadState("networkidle");
+  await page.locator(".transcript .said").first().waitFor({ state: "attached" });
+  if ((await shownView(page)) !== "original") found.push("switch: the choice was lost with the next Scenario");
+  if ((await hungarianLeft(page)).length === 0) found.push("switch: the next Scenario is not in Hungarian in the original view");
+  await button(texts.translated).click();
+  const left = await hungarianLeft(page);
+  if (left.length > 0) found.push(`switch: back in translation, Hungarian left: ${left.join(", ")}`);
+  return found;
+}
+
+/**
+ * The first screen without scrolling: the heading, the measured result and the link to the case study
+ * (its address, in the same tab) all lie on it. Returns what went wrong.
+ */
+export async function firstScreenProblems(page: Page, strings: Strings): Promise<string[]> {
+  const found: string[] = [];
+  const seen = await page.evaluate(() =>
+    ["h1", ".no-model p", ".study-link"].map((selector) => {
+      const elements = [...document.querySelectorAll<HTMLElement>(selector)];
+      const box = elements[0]?.getBoundingClientRect();
+      return { selector, count: elements.length, onScreen: box !== undefined && box.height > 0 && box.top >= 0 && box.bottom <= window.innerHeight && window.scrollY === 0 };
+    }),
+  );
+  for (const { selector, count, onScreen } of seen) if (count === 0 || !onScreen) found.push(`first screen: "${selector}" is not on it`);
+  const link = page.locator(".study-link");
+  if ((await link.count()) !== 1) return [...found, `case study: ${await link.count()} links, not one`];
+  const href = await link.getAttribute("href");
+  if (href !== "https://arpaddemeter.com/demo/booking-agent-case-study/") found.push(`case study: the link leads to ${href}`);
+  if ((await link.getAttribute("target")) !== null) found.push("case study: the link has a target");
+  if (!(await link.innerText()).includes(strings.page.caseStudy)) found.push(`case study: the link reads "${await link.innerText()}"`);
+  return found;
 }
 
 /** How the screenshot scripts run the page in one language. */
@@ -275,7 +389,8 @@ export type LanguageRun = {
   readonly filePrefix: string;
   /**
    * What is wrong with the visible wording, or null: internal English terms on the Hungarian page,
-   * Hungarian interface text, Service name, Scenario title or summary left on the English one.
+   * Hungarian interface text, Service name, Scenario title or summary left on the English one, a
+   * wrong `lang`, or, in translation, any Hungarian in the recording's texts.
    */
   wordingProblem(page: Page): Promise<string | null>;
 };
@@ -319,8 +434,11 @@ function languageRun(lang: Lang): LanguageRun {
       }
       const left = await interfaceTextsVisible(page, hungarianOnly);
       if (left.length > 0) return `Hungarian interface text, Service name, Scenario title or summary on the English page: ${left.join(" | ")}`;
-      const unmarked = await recordedDataWithoutLang(page);
-      return unmarked.length === 0 ? null : `recorded data without lang="hu" on the English page: ${unmarked.join(" | ")}`;
+      const wrongLang = await wrongTextsLang(page);
+      if (wrongLang.length > 0) return `the recording's texts with a wrong lang on the English page: ${wrongLang.join(" | ")}`;
+      if ((await shownView(page)) !== "translation") return null;
+      const hungarian = await hungarianLeft(page);
+      return hungarian.length === 0 ? null : `Hungarian in the translated recording: ${hungarian.join(", ")}`;
     },
   };
 }

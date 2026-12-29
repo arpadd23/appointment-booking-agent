@@ -7,11 +7,16 @@ import { RecordingChooser } from "./components/RecordingChooser";
 import { ScenarioPicker } from "./components/ScenarioPicker";
 import { firstScreenResult, type ModelResult } from "./measured";
 import { buildCatalogue, playsOf, type RecordEntry } from "./replay";
-import { recordedLang, useStrings } from "./components/useStrings";
+import { TextsSwitch } from "./components/TextsSwitch";
+import { RecordTextsContext, recordedLang, useStrings } from "./components/useStrings";
+import { translatedRecord, type RecordTranslation } from "./translation";
 
 type Props = {
   readonly entries: readonly RecordEntry[];
   readonly loadRecord: (file: string) => Promise<ScenarioRecord>;
+  /** Whether a record has an English translation, and that translation, fetched when it is asked for. */
+  readonly hasTranslation: (file: string) => boolean;
+  readonly loadTranslation: (file: string) => Promise<RecordTranslation>;
   readonly results: readonly ModelResult[];
   readonly reviewBuild: boolean;
 };
@@ -20,20 +25,20 @@ function scenarioIdFromHash(): string {
   return decodeURIComponent(window.location.hash.replace(/^#/, ""));
 }
 
-/** The record of one file, loaded when the file changes. */
-function useRecord(file: string | undefined, loadRecord: Props["loadRecord"]) {
-  const [state, setState] = useState<{ file: string; record?: ScenarioRecord; failed?: boolean } | undefined>();
+/** What belongs to one file, loaded when the file changes: undefined while it loads. */
+function useLoaded<T>(file: string | undefined, load: (file: string) => Promise<T>) {
+  const [state, setState] = useState<{ file: string; value?: T; failed?: boolean } | undefined>();
   useEffect(() => {
     if (file === undefined) return;
     let current = true;
-    loadRecord(file).then(
-      (record) => current && setState({ file, record }),
+    load(file).then(
+      (value) => current && setState({ file, value }),
       () => current && setState({ file, failed: true }),
     );
     return () => {
       current = false;
     };
-  }, [file, loadRecord]);
+  }, [file, load]);
   return state?.file === file ? state : undefined;
 }
 
@@ -49,7 +54,7 @@ function BackToPortfolio() {
   );
 }
 
-export function App({ entries, loadRecord, results, reviewBuild }: Props) {
+export function App({ entries, loadRecord, hasTranslation, loadTranslation, results, reviewBuild }: Props) {
   const strings = useStrings();
   const catalogue = useMemo(() => buildCatalogue(entries, strings.lang), [entries, strings.lang]);
   const [scenarioId, setScenarioId] = useState(() => {
@@ -64,7 +69,21 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
   const scenario = catalogue.scenarios.find((candidate) => candidate.scenarioId === scenarioId) ?? catalogue.scenarios[0];
   const modelPlays = scenario ? playsOf(scenario, model) : undefined;
   const play = modelPlays?.plays[playIndex] ?? modelPlays?.plays[0];
-  const loaded = useRecord(play?.file, loadRecord);
+  const loaded = useLoaded(play?.file, loadRecord);
+  const record = loaded?.value;
+
+  // The English page shows a recording in translation unless the visitor asked for the original; the
+  // choice holds for every Scenario until the page is left. A translation that cannot be fetched
+  // leaves the recording as it is.
+  const [original, setOriginal] = useState(false);
+  const translationFile = strings.translation !== null && play && hasTranslation(play.file) ? play.file : undefined;
+  const translation = useLoaded(translationFile, loadTranslation);
+  const translated = useMemo(
+    () => (record && translation?.value ? translatedRecord(record, translation.value, strings) : undefined),
+    [record, translation, strings],
+  );
+  const inTranslation = translated !== undefined && !original;
+  const ready = translationFile === undefined || translation !== undefined;
 
   const selectScenario = (id: string) => {
     setScenarioId(id);
@@ -81,7 +100,7 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
     catalogue.data === "stand-in" ? strings.page.standInNotice.body : catalogue.data === "mixed" ? strings.page.standInNotice.mixedBody : undefined;
 
   return (
-    <div className="page">
+    <div className={translationFile === undefined ? "page" : "page page--switch"}>
       <header className="intro">
         <div className="intro-main">
           <div className="intro-links">
@@ -100,11 +119,13 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
               <p>
                 <strong>{result?.outcome ?? strings.page.noModelHere}</strong>
                 {result?.handedOff && <> {result.handedOff}</>}
-                {strings.page.recordedLanguage !== null && <> {strings.page.recordedLanguage}</>}
                 {results.length > 0 && (
                   <>
                     {" "}
-                    <a href="#meresek">{strings.page.toResults}</a>
+                    <a href="#meresek">
+                      <span className="wide-only">{strings.page.toResults}</span>
+                      <span className="narrow-only">{strings.page.toResultsShort}</span>
+                    </a>
                   </>
                 )}
               </p>
@@ -137,7 +158,7 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
           <ScenarioPicker catalogue={catalogue} selectedId={scenario.scenarioId} onSelect={selectScenario} />
 
           <section className="scenario" aria-labelledby="scenario-title">
-            <div className="scenario-head">
+            <div className={translationFile === undefined ? "scenario-head" : "scenario-head scenario-head--switch"}>
               <h2 id="scenario-title" lang={recordedLang(strings, scenario.textsLang)}>
                 {scenario.title}
               </h2>
@@ -155,10 +176,20 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
                 onPlay={setPlayIndex}
                 sayWhoRecorded={catalogue.data !== "stand-in"}
               />
+              {strings.translation !== null && translationFile !== undefined && (
+                <TextsSwitch
+                  texts={strings.translation}
+                  translated={translation?.failed ? false : !original}
+                  failed={translation?.failed === true}
+                  onChange={(translatedNow) => setOriginal(!translatedNow)}
+                />
+              )}
             </div>
 
-            {loaded?.record ? (
-              <Player key={play.file} record={loaded.record} />
+            {record && ready ? (
+              <RecordTextsContext.Provider value={inTranslation ? strings.lang : "hu"}>
+                <Player key={play.file} record={inTranslation ? translated : record} />
+              </RecordTextsContext.Provider>
             ) : (
               <p className="loading" role="status">
                 {loaded?.failed ? strings.page.loadFailed : strings.page.loading}
@@ -173,7 +204,7 @@ export function App({ entries, loadRecord, results, reviewBuild }: Props) {
       <footer className="page-foot">
         <p className="lead lead--bottom">{strings.page.lead}</p>
         {result && <p className="result-meaning result-meaning--bottom">{strings.page.result.meaning}</p>}
-        {loaded?.record && <p className="company">{strings.page.companyIntro(loaded.record.company.companyName)}</p>}
+        {record && <p className="company">{strings.page.companyIntro(record.company.companyName)}</p>}
         <p>{strings.page.footer}</p>
         <BackToPortfolio />
       </footer>

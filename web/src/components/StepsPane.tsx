@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import type { Frame, StepEntry, StepTone } from "../replay";
 import { BarrierIcon, CrossIcon, PersonIcon, SkipIcon, WithheldIcon } from "./Icons";
 import { useFollowCurrent } from "./useFollowCurrent";
-import { recordedLang, useStrings } from "./useStrings";
+import { RecordTextsContext, useRecordTextsLang, useStrings } from "./useStrings";
 
 const toneIcons: Readonly<Record<StepTone, ReactNode>> = {
   plain: null,
@@ -15,6 +15,8 @@ const toneIcons: Readonly<Record<StepTone, ReactNode>> = {
 
 function Step({ step, current }: { step: StepEntry; current: boolean }) {
   const strings = useStrings();
+  const textsLang = useRecordTextsLang();
+  const translated = useContext(RecordTextsContext) !== "hu";
   const { description, tone } = step;
   return (
     <li className={`step step--${tone}`} data-item data-current={current ? "true" : "false"}>
@@ -27,14 +29,14 @@ function Step({ step, current }: { step: StepEntry; current: boolean }) {
       <p className="step-title">{description.title}</p>
       {description.result !== undefined && <p className="step-result">{description.result}</p>}
       {description.quote !== undefined && (
-        <blockquote className="step-quote" lang={recordedLang(strings)}>
+        <blockquote className="step-quote" lang={textsLang}>
           <p>{description.quote}</p>
         </blockquote>
       )}
       <details className="raw">
         <summary>{strings.steps.showRaw}</summary>
-        <p className="raw-caption">{strings.steps.rawCaption}</p>
-        <pre lang={recordedLang(strings)}>{JSON.stringify(step.events, null, 2)}</pre>
+        <p className="raw-caption">{(translated && strings.translation?.rawCaption) || strings.steps.rawCaption}</p>
+        <pre lang={textsLang}>{JSON.stringify(step.events, null, 2)}</pre>
       </details>
     </li>
   );

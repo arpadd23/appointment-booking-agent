@@ -19,7 +19,7 @@ export type { StepDescription } from "./describe";
 export { calendarDays, daysWithAppointments } from "./calendar";
 
 // A Service's name in the page's language.
-export { serviceName } from "./service-names";
+export { recordedServiceName, serviceName } from "./service-names";
 
 // The result panel.
 export { describeResults } from "./results";
