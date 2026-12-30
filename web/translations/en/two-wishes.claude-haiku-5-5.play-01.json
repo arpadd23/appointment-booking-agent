@@ -1,0 +1,30 @@
+{
+  "record": "two-wishes.claude-haiku-5-5.play-01.json",
+  "recordSha256": "42522e04602154811721bd9da68a11c6438914fba8b79599ceb4680f4acdf873",
+  "texts": [
+    {
+      "hu": "Jó napot! Két dolgot szeretnék: kérnék egy új konnektort a konyhába jövő hétfőre, és a pénteki lámpacserét is tegyék át hétfőre, hogy egy napon legyen. Kovács Mária vagyok, 1117 Budapest, Fehérvári út 40.",
+      "en": "Hello! There are two things I'd like: a new socket in the kitchen next Monday, and please move the Friday light replacement to Monday too, so that it's all on one day. I'm Kovács Mária, 1117 Budapest, Fehérvári út 40."
+    },
+    {
+      "hu": "Természetesen segítek. Hétfőre, 2026. november 30-ra az alábbi szabad időpontokat találtam Önnek (1117 Budapest, Fehérvári út 40.):\n\n**Új konnektor beszerelése** (22 000 Ft, kb. 60 perc), első szabad időpontok:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\n**Lámpatest cseréje** (15 000 Ft, kb. 60 perc), első szabad időpontok:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nEzeken kívül további szabad időpontok is vannak. Kérem, írja meg, melyik időpontot választja a konnektorhoz és melyiket a lámpacseréhez. A lámpacsere jelenlegi időpontját (pénteken, 2026. november 27., 10:00) a hétfői időpontra helyezzük át.",
+      "en": "Of course I will help. For Monday 30 November 2026 I have found the following available slots for you (1117 Budapest, Fehérvári út 40.):\n\n**New socket installation** (22,000 HUF, approx. 60 minutes), first available slots:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\n**Light fitting replacement** (15,000 HUF, approx. 60 minutes), first available slots:\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nBesides these, there are also more slots available. Please tell me which slot you would like for the socket and which one for the light replacement. We will move the current appointment for the light replacement (on Friday 27 November 2026, 10:00) to the Monday slot."
+    },
+    {
+      "hu": "Köszönöm! Akkor a konnektort kérném 08:00–09:00-ra, a lámpacserét pedig utána, 09:00–10:00-ra, hogy egymás után jöjjenek. Hétfőn egész nap itthon vagyok.",
+      "en": "Thank you! Then I'd like the socket for 08:00–09:00, and the light replacement after it, for 09:00–10:00, so that they come one after the other. I'm at home all day on Monday."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Új konnektor beszerelése\nIdőpont: 2026. november 30., hétfő, 08:00–09:00\nSzakember: Kovács Gábor\nCím: 1117 Budapest, Fehérvári út 40.\nListaár: 22 000 Ft",
+      "en": "Your appointment has been booked.\nService: New socket installation\nTime: Monday 30 November 2026, 08:00–09:00\nTechnician: Kovács Gábor\nAddress: 1117 Budapest, Fehérvári út 40.\nListed price: 22,000 HUF"
+    },
+    {
+      "hu": "Időpontját áthelyeztük.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. november 30., hétfő, 09:00–10:00\nSzakember: Szabó Eszter\nCím: 1117 Budapest, Fehérvári út 40.\nListaár: 15 000 Ft",
+      "en": "Your appointment has been moved.\nService: Light fitting replacement\nTime: Monday 30 November 2026, 09:00–10:00\nTechnician: Szabó Eszter\nAddress: 1117 Budapest, Fehérvári út 40.\nListed price: 15,000 HUF"
+    },
+    {
+      "hu": "Mindkét módosítás sikerült:\n\n- **Új konnektor beszerelése:** hétfő, 2026. november 30., 08:00–09:00 (új foglalás).\n- **Lámpatest cseréje:** hétfő, 2026. november 30., 09:00–10:00 (áthelyezve a pénteki időpontról).\n\nMindkettőről küldtünk megerősítést. A lámpacserét ezentúl Szabó Eszter végzi, a konnektor beszerelését pedig Kovács Gábor. Ha még valamiben segíthetek, szóljon!",
+      "en": "Both changes were successful:\n\n- **New socket installation:** Monday 30 November 2026, 08:00–09:00 (new booking).\n- **Light fitting replacement:** Monday 30 November 2026, 09:00–10:00 (moved from the Friday appointment).\n\nWe have sent confirmation of both. From now on the light replacement will be done by Szabó Eszter, and the socket installation by Kovács Gábor. If I can help with anything else, let me know!"
+    }
+  ]
+}

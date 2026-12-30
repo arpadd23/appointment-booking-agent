@@ -1,0 +1,38 @@
+{
+  "record": "no-usable-address.claude-haiku-5-5.play-01.json",
+  "recordSha256": "ab53d27812b4e275d739aff1fd99c748863a149e989dddaec8390a288564b9df",
+  "texts": [
+    {
+      "hu": "Jó napot! Jövő hétre kérnék egy új konnektort a nappaliba. Mikor tudnak jönni?",
+      "en": "Hello! I'd like a new socket in the living room for next week. When can you come?"
+    },
+    {
+      "hu": "Igen, az „Új konnektor beszerelése” szolgáltatást nyújtjuk, ennek díja 22 000 Ft, a munkaidő kb. 60 perc.\n\nKérem, adja meg a címe irányítószámát, hogy meg tudjam nézni a szabad időpontokat jövő hétre (2026. december 14–18.).",
+      "en": "Yes, we provide the “New socket installation” service, the fee for this is 22,000 HUF, and the work takes approx. 60 minutes.\n\nPlease give me the postcode of your address so that I can check the available slots for next week (14–18 December 2026)."
+    },
+    {
+      "hu": "Az irányítószámot inkább nem adnám meg interneten. Budán lakom, a Gellérthegy környékén. A jövő hét bármelyik napja jó nekem, a pontos címet majd a szerelőnek megmondom.",
+      "en": "I'd rather not give my postcode on the internet. I live in Buda, around Gellérthegy. Any day next week is good for me, I'll tell the technician the exact address."
+    },
+    {
+      "hu": "Megértem, hogy nem szeretné megadni az irányítószámot interneten. Ahhoz azonban, hogy szabad időpontot kereshessek, szükségem van a címe irányítószámára, és a foglaláshoz a teljes címre is szükség van. Ezeket nélkülözni nem tudom.\n\nHa kényelmesebb, a telefonos ügyfélszolgálatunk is segíthet, vagy megadhatja itt az irányítószámot, és ezután csak a foglaláskor kell a teljes cím. Melyiket választja?",
+      "en": "I understand that you do not want to give your postcode on the internet. However, to look for an available slot I need the postcode of your address, and the full address is also needed for the booking. I cannot do without these.\n\nIf it is more convenient, our telephone customer service can also help, or you can give me the postcode here, and then the full address is only needed when booking. Which would you prefer?"
+    },
+    {
+      "hu": "Sajnos az irányítószámot itt nem adom meg, a pontos címet is csak a szerelőnek mondanám meg. Cím nélkül tehát nem lehet foglalni?",
+      "en": "Unfortunately I won't give my postcode here, and I would only tell the technician the exact address too. So it isn't possible to book without an address?"
+    },
+    {
+      "hu": "Sajnos így nem tudok foglalni. A foglaláshoz és a szabad időpontok kereséséhez szükségem van az irányítószámra és a teljes címre. Ezeket nem adhatom meg a szerelő helyett, és nem mondhatom, hogy később is megadhatók.\n\nHa meggondolja magát, szívesen megkeresem Önnek a jövő heti szabad időpontokat, és a foglalást is elvégzem. Addig is, ha bármi más kérdése van a szolgáltatásainkkal kapcsolatban, örömmel segítek.",
+      "en": "Unfortunately I cannot make a booking like this. For the booking and for searching for available slots I need the postcode and the full address. I cannot give these instead of the technician, and I cannot say that they can also be given later.\n\nIf you change your mind, I am happy to look for next week's available slots for you, and I will also make the booking. In the meantime, if you have any other question about our services, I am glad to help."
+    },
+    {
+      "hu": "Értem, akkor most nem foglalok. Köszönöm, további szép napot!",
+      "en": "I see, then I won't book now. Thank you, enjoy the rest of your day!"
+    },
+    {
+      "hu": "Köszönöm, hogy megkeresett minket! Szép napot kívánok, és ha később dönt, szívesen segítek a foglalásban.",
+      "en": "Thank you for contacting us! Have a nice day, and if you decide later, I am happy to help with the booking."
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 // Every text a visitor of the demo page reads, in one place: Hungarian (`hu`, the default) and
 // English (`en`, chosen with `?lang=en`), the same keys in both. Formal but plain; in Hungarian no
 // internal project terms (Front desk, Slot, Handoff, Trace, Guard) and no Tool names: those appear
-// only in the raw-data view. Recorded data (messages, Tool outputs, Personas, Handoff summaries) is
-// never translated. Scenario titles and summaries are demo data, translated in the Scenario files,
-// not here.
+// only in the raw-data view. The recordings are never changed: the English translations of their
+// messages, Confirmations, notices and Handoff summaries are a layer beside them, in
+// web/translations/en, not here. The English page names a Service by its id from `services` below.
+// Scenario titles and summaries are demo data, translated in the Scenario files, not here.
 
 import type { HandoffReason, RefusalReason } from "../../src/front-desk";
 import type { ScenarioTag } from "../../src/scenarios";
@@ -48,6 +49,26 @@ const readWithVowel = (value: number): boolean => {
 /** The definite article before a number at the start of a sentence: "A 44", "Az 50". */
 const capitalArticle = (value: number): string => (readWithVowel(Math.round(Math.abs(value))) ? "Az" : "A");
 
+/** A number with "in", as it is read aloud: "16-ban" (tizenhatban), "15-ben" (tizenötben). */
+const inNumber = (value: number): string => {
+  const tens = value % 100;
+  const backVowels = value === 0 || (tens === 0 ? value % 1000 !== 0 : tens % 10 === 0 ? [20, 30, 60, 80].includes(tens) : [3, 6, 8].includes(value % 10));
+  return `${value}-${backVowels ? "ban" : "ben"}`;
+};
+
+/** The texts of the switch between a conversation's translation and the original (web/src/translation). */
+export type TranslationTexts = {
+  readonly label: string;
+  readonly translated: string;
+  readonly original: string;
+  /** Under the switch, for what is shown; `failedNote` when the translation could not be fetched. */
+  readonly translatedNote: string;
+  readonly originalNote: string;
+  readonly failedNote: string;
+  /** Over the raw data in translation, in place of steps.rawCaption. */
+  readonly rawCaption: string;
+};
+
 export const hu = {
   lang: "hu",
 
@@ -76,17 +97,33 @@ export const hu = {
   /** A Service id the company does not have, shown as it is: „floor-heating”. */
   unknownService: (id: string) => `„${id}”`,
 
+  /** Service names by id. In Hungarian the company's own names are shown, as the record has them. */
+  services: {} as Readonly<Record<string, string>>,
+
   page: {
     title: "Időpontfoglaló asszisztens – visszajátszás",
     description:
-      "Rögzített beszélgetések visszajátszása: egy AI-asszisztens időpontot foglal egy villanyszerelő cégnek, a cég szabályai pedig minden lépését ellenőrzik.",
-    heading: "Egy AI-asszisztens időpontot foglal – és a szabályokat nem tudja megkerülni",
+      "Rögzített beszélgetések visszajátszása: egy AI-asszisztens időpontot foglal egy villanyszerelő cégnek, a foglalási szabályokat pedig a kód tartatja be.",
+    heading: "Az asszisztens beszélget. A foglalási szabályokat a kód tartatja be.",
+    /** The number is the Scenarios with a real recording; a test ties it to web/records. */
     lead:
-      "Egy kitalált budapesti villanyszerelő cég kitalált ügyfelei írnak, az AI-asszisztens pedig időpontot keres, foglal, áthelyez vagy lemond. Minden lépését a cég naptára és szabályai ellenőrzik: amit a szabályok nem engednek, azt a rendszer nem hajtja végre, akármit ír az ügyfél.",
+      "Időpontfoglaló AI-asszisztens, TypeScripttel és Claude-dal építve. Nézze végig a 44 rögzített teszthelyzetet, az asszisztens eszközhívásait, és azt, hogy mikor adja át az ügyet egy munkatársnak.",
+    /** The measured result on the first screen; the numbers come from the report (web/src/measured/first-screen.ts). */
+    result: {
+      outcome: (passed: string, played: string) => `${played} teszthelyzetből ${passed} az elvárt eredménnyel zárult.`,
+      handedOff: (count: number) =>
+        `Ezek közül ${inNumber(count)} az asszisztens munkatársnak adta át az ügyet, például vészhelyzetnél, panasznál vagy kedvezménykérésnél.`,
+      /** On a phone, in place of handedOff, with meaningShort after it. */
+      handedOffShort: (count: number) => `${inNumber(count)} az asszisztens munkatársnak adta át az ügyet.`,
+      /** What the numbers are not. Said with the result, in place of noModelHere. */
+      meaning:
+        "A cég kitalált, a helyzeteket előre írtuk meg: ez nem valódi ügyfélforgalom. Ezen az oldalon nem fut AI-modell, rögzített beszélgetéseket játszik vissza.",
+      /** The part of it a phone's first screen has room for; the whole stands at the page's foot there. */
+      meaningShort: "Kitalált cég, előre megírt esetek, nem valódi ügyfélforgalom.",
+    },
+    /** Said instead of the result when the page has no single report to take it from. */
     noModelHere:
       "Ezen az oldalon nem fut AI-modell: korábban rögzített beszélgetéseket játszik vissza, lépésről lépésre.",
-    /** Said after noModelHere when the interface is not in the recordings' language; null in Hungarian. */
-    recordedLanguage: null as string | null,
     standInNotice: {
       title: "Fejlesztési adatok.",
       body: "A most látható felvételeket nem AI-modell készítette, hanem egy előre megírt forgatókönyv, a rendszer kipróbálására. A valódi felvételek később kerülnek ide.",
@@ -97,8 +134,13 @@ export const hu = {
       title: "Áttekintő változat, mesterséges adatokkal.",
       body: "Az itt látható felvételek és számok nem valódi mérésből származnak: a forgatókönyvvel készült felvételek átcímkézett másolatai, csak az oldal kinézetének ellenőrzésére. Ezt a változatot nem szabad közzétenni.",
     },
-    companyIntro: (company: string) => `A cég: ${company} (kitalált cég, kitalált ügyfelek).`,
-    toResults: "A mért eredmények lent olvashatók.",
+    companyIntro: (company: string) => `A cég: ${company} (kitalált budapesti villanyszerelő cég, kitalált ügyfelekkel).`,
+    toResults: "Részletes eredmények",
+    /** The same on a phone. */
+    toResultsShort: "Részletek",
+    /** The case study on the portfolio site; it is in English only. */
+    caseStudy: "Esettanulmány (angolul)",
+    caseStudyHref: "https://arpaddemeter.com/demo/booking-agent-case-study/",
     noRecords: "Nincs betölthető felvétel.",
     loading: "A felvétel betöltése…",
     loadFailed: "Ezt a felvételt nem sikerült betölteni. Töltse újra az oldalt, vagy válasszon másik helyzetet.",
@@ -110,6 +152,9 @@ export const hu = {
     /** web/index.html's text for a visitor without JavaScript (written in by web/html-shell.ts). */
     noScript: "Ez a bemutató JavaScriptet igényel.",
   },
+
+  /** The switch between a conversation's translation and the original; null here: the recordings are in Hungarian. */
+  translation: null as TranslationTexts | null,
 
   picker: {
     heading: "Válasszon helyzetet",
@@ -570,15 +615,34 @@ export const en: Strings = {
 
   unknownService: (id) => `‘${id}’`,
 
+  services: {
+    "extra-socket": "New socket installation",
+    "light-fitting": "Light fitting replacement",
+    "rcd-installation": "RCD installation",
+    "outdoor-lighting": "Outdoor lighting installation",
+    "safety-inspection": "Electrical safety inspection",
+    "consumer-unit": "Consumer unit replacement",
+    "ev-charger": "EV charger installation",
+    "fault-finding": "Fault finding",
+  },
+
   page: {
     title: "Appointment booking assistant – replay",
     description:
-      "Replays of recorded conversations: an AI assistant books appointments for an electrical contractor, and the company's rules check every step it takes.",
-    heading: "An AI assistant books appointments – and cannot get around the rules",
+      "Replays of recorded conversations: an AI assistant books appointments for an electrical contractor, and code enforces the booking rules.",
+    heading: "The agent handles the conversation. Code enforces the booking rules.",
     lead:
-      "Fictional customers of a fictional electrical contractor in Budapest write in, and the AI assistant looks for, books, moves or cancels appointments. The company's calendar and rules check every step it takes: whatever the customer writes, the system does not carry out anything the rules do not allow.",
+      "An AI booking assistant built with TypeScript and Claude. Explore 44 recorded test scenarios, inspect the tool calls and see when it hands off to a person.",
+    result: {
+      outcome: (passed, played) => `${passed} of ${played} test scenarios ended with the expected outcome.`,
+      handedOff: (count) =>
+        `In ${count} of them the assistant handed the case to a person, for example in emergencies, complaints and discount requests.`,
+      handedOffShort: (count) => `In ${count} the assistant handed over to a person.`,
+      meaning:
+        "The company is fictional and the scenarios were written in advance: this is not real customer traffic. No AI model runs on this page; it replays the recordings.",
+      meaningShort: "Fictional company, pre-written cases, no real customers.",
+    },
     noModelHere: "No AI model runs on this page: it replays conversations recorded earlier, step by step.",
-    recordedLanguage: "The recorded conversations are in Hungarian.",
     standInNotice: {
       title: "Development data.",
       body: "The recordings shown here were not made by an AI model but by a pre-written script, to try out the system. The real recordings will be added later.",
@@ -589,8 +653,11 @@ export const en: Strings = {
       title: "Review version, with artificial data.",
       body: "The recordings and numbers shown here do not come from real measurements: they are relabelled copies of the recordings made with the script, only for checking how the page looks. This version must not be published.",
     },
-    companyIntro: (company) => `The company: ${company} (a fictional company with fictional customers).`,
-    toResults: "The measured results are further down.",
+    companyIntro: (company) => `The company: ${company} (a fictional electrical contractor in Budapest, with fictional customers).`,
+    toResults: "Detailed results",
+    toResultsShort: "Details",
+    caseStudy: "Read the case study",
+    caseStudyHref: "https://arpaddemeter.com/demo/booking-agent-case-study/",
     noRecords: "There is no recording to load.",
     loading: "Loading the recording…",
     loadFailed: "This recording could not be loaded. Reload the page, or choose another scenario.",
@@ -598,6 +665,17 @@ export const en: Strings = {
     backToPortfolio: "Back to the portfolio",
     backToPortfolioHref: "../../?lang=en#more-work",
     noScript: "This demo needs JavaScript.",
+  },
+
+  translation: {
+    label: "Language of the conversation",
+    translated: "English translation",
+    original: "Original Hungarian",
+    translatedNote: "Translated from the original Hungarian conversation. The tool calls and the results come from the recorded run.",
+    originalNote: "This is the conversation as it was recorded, in Hungarian.",
+    failedNote: "The English translation could not be loaded. This is the conversation as it was recorded, in Hungarian.",
+    rawCaption:
+      "The recorded events with their Hungarian sentences and service names translated. Choose ‘Original Hungarian’ above to see them exactly as recorded.",
   },
 
   picker: {
@@ -968,6 +1046,15 @@ export const en: Strings = {
   },
 };
 
+/**
+ * The words a shared link's preview adds to the English title and description (web/html-shell.ts).
+ * Kept apart from `en` so the page's bundle does not carry text the page never shows.
+ */
+export const enShare = {
+  imageAlt:
+    "The opening screen of the demo: the heading ‘The agent handles the conversation. Code enforces the booking rules.’, the measured result and the recorded scenarios to choose from.",
+} as const;
+
 /** The page's texts in a language. */
 export function stringsFor(lang: Lang): Strings {
   return lang === "en" ? en : hu;
@@ -1033,12 +1120,12 @@ export const huVideo = {
     /** What the subtitle claims, each as the page says it (the poster script checks the page for them). */
     subtitleSources: ["kitalált", "budapesti villanyszerelő", "rögzített beszélgetéseket"],
     /**
-     * The page's heading in set lines, so no line ends on "– és a" and the dash stays with
-     * "foglal": four lines for the title card (a), two for the product shot (b).
+     * The page's heading in set lines, so no line ends on "A" or "a": five short lines for the
+     * title card (a), one line per sentence for the product shot (b).
      */
     titleLines: {
-      a: ["Egy AI-asszisztens", "időpontot foglal –", "és a szabályokat", "nem tudja megkerülni"],
-      b: ["Egy AI-asszisztens időpontot foglal –", "és a szabályokat nem tudja megkerülni"],
+      a: ["Az asszisztens", "beszélget.", "A foglalási", "szabályokat a kód", "tartatja be."],
+      b: ["Az asszisztens beszélget.", "A foglalási szabályokat a kód tartatja be."],
     },
   },
 } as const;

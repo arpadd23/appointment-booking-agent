@@ -67,10 +67,10 @@ export function dateRange(from: LocalDate, to: LocalDate, strings: Strings): str
 }
 
 /**
- * A name used inside a sentence: "Új konnektor beszerelése" -> "új konnektor beszerelése". The
- * names are the company's own (recorded data, Hungarian), so they are lower-cased the Hungarian way
- * in either language.
+ * A name used inside a sentence: "Új konnektor beszerelése" -> "új konnektor beszerelése",
+ * "Fault finding" -> "fault finding". An abbreviation at its start stays: "RCD installation".
  */
 export function inSentence(name: string): string {
+  if (/^\p{Lu}{2}/u.test(name)) return name;
   return name.charAt(0).toLocaleLowerCase("hu") + name.slice(1);
 }

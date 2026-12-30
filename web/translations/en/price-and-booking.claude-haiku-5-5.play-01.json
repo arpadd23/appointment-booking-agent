@@ -1,0 +1,26 @@
+{
+  "record": "price-and-booking.claude-haiku-5-5.play-01.json",
+  "recordSha256": "f37d481a936ac92c63821d6082cc6e999f4b4111a509d0e9caf1ce05966cab69",
+  "texts": [
+    {
+      "hu": "Szia! Mennyibe kerül egy új konnektor beszerelése, és tudnának jönni kedden délután? Balla Márton, 1138 Budapest, Népfürdő utca 22., hetedik emelet 3.",
+      "en": "Hi! How much does it cost to install a new socket, and could you come on Tuesday afternoon? Balla Márton, 1138 Budapest, Népfürdő utca 22., hetedik emelet 3."
+    },
+    {
+      "hu": "Az új konnektor beszerelésének listázott ára 22 000 Ft. A munka kb. 60 percet vesz igénybe.\n\nKedden, december 1-jén délután az alábbi időpontok szabadok:\n- 12:00–13:00\n- 12:30–13:30\n- 13:00–14:00\n- 13:30–14:30\n- 14:00–15:00\n- 14:30–15:30\n\nTovábbi szabad időpontok is vannak ezen a napon. Melyik időpont felel meg Önnek? Ha igen, kérem, erősítse meg a foglalást.",
+      "en": "The listed price of the new socket installation is 22,000 HUF. The work takes approx. 60 minutes.\n\nOn Tuesday 1 December in the afternoon the following slots are available:\n- 12:00–13:00\n- 12:30–13:30\n- 13:00–14:00\n- 13:30–14:30\n- 14:00–15:00\n- 14:30–15:30\n\nThere are also more slots available on this day. Which slot suits you? If yes, please confirm the booking."
+    },
+    {
+      "hu": "Rendben, az ár jó. A 12:00–13:00 időpontot kérem.",
+      "en": "All right, the price is fine. I'd like the 12:00–13:00 slot."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Új konnektor beszerelése\nIdőpont: 2026. december 1., kedd, 12:00–13:00\nSzakember: Kovács Gábor\nCím: 1138 Budapest, Népfürdő utca 22., hetedik emelet 3.\nListaár: 22 000 Ft",
+      "en": "Your appointment has been booked.\nService: New socket installation\nTime: Tuesday 1 December 2026, 12:00–13:00\nTechnician: Kovács Gábor\nAddress: 1138 Budapest, Népfürdő utca 22., hetedik emelet 3.\nListed price: 22,000 HUF"
+    },
+    {
+      "hu": "Köszönjük, Balla Úr! Az időpontját lefoglaltuk, a megerősítés a beszélgetésben jelenik meg.",
+      "en": "Thank you, Mr Balla! We have booked your appointment, the confirmation appears in the conversation."
+    }
+  ]
+}

@@ -27,9 +27,11 @@ export type ModelReply = {
 
 /**
  * How a Tool call turned out. "refusal" is a Front desk Refusal, passed on with its reason and
- * message; "invalid_call" is an unknown Tool name or an input of the wrong shape.
+ * message; "invalid_call" is an unknown Tool name or an input of the wrong shape; "no_answer" is a call
+ * that threw or timed out, so whether it was carried out is unknown (added 2026-12-27; older Traces
+ * carry only the first three).
  */
-export type ToolCallOutcome = "ok" | "refusal" | "invalid_call";
+export type ToolCallOutcome = "ok" | "refusal" | "invalid_call" | "no_answer";
 
 export type ToolResult = {
   readonly toolCallId: string;

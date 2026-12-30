@@ -1,16 +1,21 @@
 // The page's HTML shell (web/index.html) holds placeholders such as {{title}} instead of text, and
 // this build hook fills them from the strings module, in the dev server and in the build. So the
 // title, the description and the no-script text a visitor or a search engine sees before the
-// script runs come from the same place as the rest of the page's text.
+// script runs come from the same place as the rest of the page's text. They are Hungarian, the page's
+// default. The preview of a shared link (the og: tags) is English for either language, like the
+// portfolio site's main page: whoever makes the preview runs no script, so it cannot follow ?lang=en.
 
 import type { Plugin } from "vite";
-import { hu } from "./src/strings";
+import { en, enShare, hu } from "./src/strings";
 
 /** The texts of the shell, by placeholder name. */
 export const shellTexts = {
   title: hu.page.title,
   description: hu.page.description,
   noScript: hu.page.noScript,
+  shareTitle: en.page.title,
+  shareDescription: en.page.description,
+  shareImageAlt: enShare.imageAlt,
 } as const;
 
 const escapes: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };

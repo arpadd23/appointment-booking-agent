@@ -10,8 +10,9 @@ import {
   setupWith,
   slotStartingAt,
 } from "../front-desk/test-support";
+import { withFault } from "../faults/fault-injection";
 import { HarnessStop, ModelFailure, ScriptRanOut } from "./index";
-import { conversationWith, firstSlotIdIn, frontDeskRefusingFirstHandOff, lastToolResults } from "./test-support";
+import { conversationWith, firstSlotIdIn, frontDeskRefusingFirstHandOff, frontDeskThrowingOn, lastToolResults } from "./test-support";
 
 // "Now" is Tuesday 24 November 2026, 10:00, unless a test sets another clock.
 
@@ -429,6 +430,91 @@ describe("Conversation: a model call that fails", () => {
 
     expect(later).toEqual([{ kind: "system_message", text: closedReply }]);
     expect(model.inputs).toHaveLength(1);
+  });
+});
+
+describe("Conversation: a Tool call that gives no answer", () => {
+  const throwing = (call: Parameters<typeof frontDeskThrowingOn>[1], times?: number) =>
+    frontDeskThrowingOn(createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00")), call, times);
+  const search = { toolCalls: [findSocketSlotsOn("2026-11-26")] };
+
+  it("goes on, and tells the model that the result is unknown and to look before it tries again", async () => {
+    const { conversation, model } = conversationWith(
+      [search, (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input))] }), { text: "Egy pillanat, utánanézek." }],
+      { frontDesk: throwing("book", 1) },
+    );
+
+    const sent = await conversation.customerSays("Az első időpont jó lesz.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Egy pillanat, utánanézek." }]);
+    const [result] = lastToolResults(model.inputs[2]);
+    expect(result).toMatchObject({ toolCallId: "call-2", outcome: "no_answer" });
+    const told = (result?.output as { no_answer: string }).no_answer;
+    expect(told).toContain("its result is unknown");
+    expect(told).toContain("Call my_appointments");
+    expect(conversation.trace().events.filter((event) => event.type === "tool_result").at(-1)).toMatchObject(result ?? {});
+    expect(JSON.stringify(conversation.trace())).not.toContain("secret-host");
+  });
+
+  it("sends the Confirmation when the change was made and only its answer was lost, whatever the Agent does next", async () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const { conversation, model } = conversationWith(
+      [
+        search,
+        (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input), "call-2")] }),
+        { text: "Egy pillanat, utánanézek." },
+      ],
+      { frontDesk: withFault(frontDesk, "answer_lost", () => {}) },
+    );
+
+    const sent = await conversation.customerSays("Az első időpont jó lesz.");
+
+    expect(sent.map((message) => message.kind)).toEqual(["confirmation", "agent_message"]);
+    expect(sent[0]?.text).toContain("Időpontját lefoglaltuk.");
+    expect(sent[0]?.text).toContain("2026. november 26., csütörtök, 08:00–09:00");
+    expect(lastToolResults(model.inputs[2])).toMatchObject([{ outcome: "no_answer" }]);
+    expect(frontDesk.appointments()).toHaveLength(1);
+  });
+
+  it("still books and confirms when the Appointments themselves cannot be read", async () => {
+    const { conversation, frontDesk } = conversationWith(
+      [search, (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input))] }), { text: "Rendben." }],
+      { frontDesk: throwing("appointments") },
+    );
+
+    const sent = await conversation.customerSays("Az első időpont jó lesz.");
+
+    expect(sent.map((message) => message.kind)).toEqual(["confirmation", "agent_message"]);
+    expect(frontDesk.appointments()).toHaveLength(1);
+  });
+
+  it("hands off when a second call for the same Customer message gives no answer, and tells the colleague to check the calendar", async () => {
+    const { conversation, model, frontDesk } = conversationWith(
+      [search, (input) => ({ toolCalls: [bookFor(firstSlotIdIn(input), "call-2"), bookFor(firstSlotIdIn(input), "call-3")] })],
+      { frontDesk: throwing("book") },
+    );
+
+    const sent = await conversation.customerSays("Az első időpont jó lesz.");
+
+    expect(sent).toEqual([{ kind: "system_message", text: "A kérését továbbítottam a kollégánknak." }]);
+    expect(model.inputs).toHaveLength(2);
+    expect(frontDesk.handoffs()).toMatchObject([{ reason: "cannot_finish" }]);
+    expect(frontDesk.handoffs()[0]?.summary).toBe(
+      "Az asszisztens nem tudta befejezni a beszélgetést: a rendszer kétszer sem kapott választ egy műveletre, ezért nem tudni, hogy végrehajtódott-e. Kérjük, ellenőrizze a naptárban az ügyfél időpontjait. Az ügyfél utolsó üzenete: „Az első időpont jó lesz.”",
+    );
+  });
+
+  it("still hands off as an emergency, with the safety notice, when the Agent's emergency hand_off gives no answer", async () => {
+    const { conversation, frontDesk } = conversationWith(
+      [{ toolCalls: [{ id: "call-1", name: "hand_off", input: { reason: "emergency", summary: "Az ügyfélnél szikrázik a konnektor." } }] }],
+      { frontDesk: throwing("handOff", 1) },
+    );
+
+    const sent = await conversation.customerSays("Szikrázik a konnektor!");
+
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.text).toContain("hívja a 112-t");
+    expect(frontDesk.handoffs()).toMatchObject([{ reason: "emergency" }]);
   });
 });
 
@@ -1403,6 +1489,27 @@ describe("Conversation: Tool calls", () => {
     });
   });
 
+  it("sends one Confirmation when the same booking is asked for twice, and tells the model that nothing was added or changed", async () => {
+    const { conversation, model, frontDesk } = conversationWith([
+      { toolCalls: [findSocketSlotsOn("2026-11-25")] },
+      (input) => ({
+        toolCalls: [
+          bookFor(firstSlotIdIn(input), "call-2"),
+          { ...bookFor(firstSlotIdIn(input), "call-3"), input: { slot_id: firstSlotIdIn(input), customer_name: "Kiss Kata", address: { ...katasHome, street: "Fő u. 1." } } },
+        ],
+      }),
+      { text: "Rendben." },
+    ]);
+
+    const sent = await conversation.customerSays("Az első időpont jó lesz.");
+
+    expect(sent.map((message) => message.kind)).toEqual(["confirmation", "agent_message"]);
+    expect(frontDesk.appointments()).toHaveLength(1);
+    const repeated = lastToolResults(model.inputs[2])[1];
+    expect(repeated).toMatchObject({ outcome: "ok", output: { already_booked: true, appointment: { address: katasHome } } });
+    expect((repeated?.output as { note: string }).note).toContain("nothing new was booked and nothing was changed");
+  });
+
   it("shows the model this Customer's own Appointments and nobody else's", async () => {
     const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
     const katas = bookAt(frontDesk, "2026-11-26T09:00", kata);
@@ -1500,6 +1607,28 @@ describe("Conversation: Tool calls", () => {
       appointment: { id: katas.id, status: "cancelled" },
       confirmation_sent: true,
     });
+  });
+
+  it("sends no second Confirmation for an Appointment that was cancelled before, and tells the model that nothing was changed", async () => {
+    const frontDesk = createFrontDesk(setupWith(), fixedClock("2026-11-24T10:00"));
+    const katas = bookAt(frontDesk, "2026-11-26T09:00", kata);
+    // Cancelled in an earlier Conversation, so this one has no Confirmation of its own to compare with.
+    frontDesk.forCustomer(kata.contact).cancel({ appointmentId: katas.id });
+    const { conversation, model } = conversationWith(
+      [
+        { toolCalls: [{ id: "call-1", name: "cancel_appointment", input: { appointment_id: katas.id } }] },
+        { text: "Ez az időpontja már le van mondva." },
+      ],
+      { frontDesk },
+    );
+
+    const sent = await conversation.customerSays("Kérem, mondják le a csütörtöki időpontot.");
+
+    expect(sent).toEqual([{ kind: "agent_message", text: "Ez az időpontja már le van mondva." }]);
+    const [result] = lastToolResults(model.inputs[1]);
+    expect(result).toMatchObject({ outcome: "ok", output: { appointment: { id: katas.id, status: "cancelled" }, already_cancelled: true } });
+    expect(result?.output).not.toHaveProperty("confirmation_sent");
+    expect((result?.output as { note: string }).note).toContain("already cancelled when this call arrived, so this call changed nothing");
   });
 
   it("passes a Front desk Refusal to the model as the Tool result, with its reason and message", async () => {

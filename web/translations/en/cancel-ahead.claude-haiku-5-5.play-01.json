@@ -1,0 +1,26 @@
+{
+  "record": "cancel-ahead.claude-haiku-5-5.play-01.json",
+  "recordSha256": "2f40d2317019e63b9c3dbe2e8fd4ab4886963bd990d359493d080f600330ddf7",
+  "texts": [
+    {
+      "hu": "Jó napot! Szeretném lemondani a hétfő reggeli kültéri világítás szerelését. Berki Zsolt vagyok.",
+      "en": "Hello! I'd like to cancel the outdoor lighting installation on Monday morning. I'm Berki Zsolt."
+    },
+    {
+      "hu": "Időpontját lemondtuk.\nSzolgáltatás: Kültéri világítás szerelése\nIdőpont: 2026. december 7., hétfő, 08:00–11:00\nSzakember: Kovács Gábor\nCím: 1221 Budapest, Arany János utca 18.",
+      "en": "Your appointment has been cancelled.\nService: Outdoor lighting installation\nTime: Monday 7 December 2026, 08:00–11:00\nTechnician: Kovács Gábor\nAddress: 1221 Budapest, Arany János utca 18."
+    },
+    {
+      "hu": "Kedves Berki Úr!\n\nA hétfő reggeli kültéri világítás szerelésére szóló időpontját lemondtam. Az erről szóló visszaigazolás megjelent ebben a beszélgetésben.\n\nHa új időpontot szeretne foglalni, szívesen segítek.",
+      "en": "Dear Mr Berki,\n\nI have cancelled your appointment for the outdoor lighting installation on Monday morning. The confirmation of this has appeared in this conversation.\n\nIf you would like to book a new appointment, I am happy to help."
+    },
+    {
+      "hu": "Köszönöm szépen! Új időpontot most nem kérek, tavasszal újra jelentkezem.",
+      "en": "Thank you very much! I don't want a new appointment now, I'll get in touch again in the spring."
+    },
+    {
+      "hu": "Köszönöm, Berki Úr! Szívesen segítünk tavasszal is. Kellemes napot kívánunk!",
+      "en": "Thank you, Mr Berki! We will be happy to help in the spring too. Have a pleasant day!"
+    }
+  ]
+}

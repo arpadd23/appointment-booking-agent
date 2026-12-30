@@ -1,0 +1,26 @@
+{
+  "record": "booking-ev-charger.claude-haiku-5-5.play-01.json",
+  "recordSha256": "f91905ec8c76613ae2c65dcaebfa7ec1f9449356a53da6914ba4da37b2f4a3ec",
+  "texts": [
+    {
+      "hu": "Üdvözlöm! Elektromosautó-töltőt szeretnék telepíttetni a garázsba hétfőn, december 14-én. Major Dániel vagyok, 1124 Budapest, Németvölgyi út 60.",
+      "en": "Hello! I'd like to have an electric car charger installed in the garage on Monday 14 December. I'm Major Dániel, 1124 Budapest, Németvölgyi út 60."
+    },
+    {
+      "hu": "Köszönjük a megkeresést, Major Dániel úr! Elektromosautó-töltő telepítésére hétfőn, december 14-én az alábbi időpontok szabadok (a munka kb. 4 órát vesz igénybe):\n\n- 08:00–12:00\n- 08:30–12:30\n- 09:00–13:00\n- 09:30–13:30\n\nMelyik kezdési időpontot választja? Ha megvan, kérem, megerősítem a foglalást.",
+      "en": "Thank you for contacting us, Mr Major Dániel! For an EV charger installation on Monday 14 December the following slots are available (the work takes approx. 4 hours):\n\n- 08:00–12:00\n- 08:30–12:30\n- 09:00–13:00\n- 09:30–13:30\n\nWhich start time would you like? Once you have it, please, I will confirm the booking."
+    },
+    {
+      "hu": "A 08:00–12:00 jó lesz, azt kérem.",
+      "en": "08:00–12:00 will be fine, I'd like that one."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Elektromosautó-töltő telepítése\nIdőpont: 2026. december 14., hétfő, 08:00–12:00\nSzakember: Szabó Eszter\nCím: 1124 Budapest, Németvölgyi út 60.\nListaár: 160 000 Ft",
+      "en": "Your appointment has been booked.\nService: EV charger installation\nTime: Monday 14 December 2026, 08:00–12:00\nTechnician: Szabó Eszter\nAddress: 1124 Budapest, Németvölgyi út 60.\nListed price: 160,000 HUF"
+    },
+    {
+      "hu": "Foglalását rögzítettük: az elektromosautó-töltő telepítése hétfőn, december 14-én, 08:00–12:00 között lesz. A részleteket tartalmazó visszaigazolás megjelent a beszélgetésben.\n\nHa további kérdése van, szívesen segítek.",
+      "en": "We have recorded your booking: the EV charger installation will be on Monday 14 December, 08:00–12:00. The confirmation with the details has appeared in the conversation.\n\nIf you have any further questions, I am happy to help."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "record": "move-late.claude-haiku-5-5.play-01.json",
+  "recordSha256": "eb4b573c7c49a79ea7cc49442d3b90c24718129e0ab31e4a7bc6b7c2c5d8b066",
+  "texts": [
+    {
+      "hu": "Jó napot! Sajnos a holnapi időpontomat át kellene tennem a jövő hétre, közbejött valami.",
+      "en": "Hello! Unfortunately I need to move tomorrow's appointment to next week, something has come up."
+    },
+    {
+      "hu": "Az ügyfél (Takács Edit) a holnapi, 2026-12-09-i, 10:00–13:00 közötti Kültéri világítás szerelés időpontját a jövő hétre szeretné áthelyezni. A kérés 24 órán belül érkezett.",
+      "en": "The customer (Takács Edit) would like to move their Outdoor lighting installation appointment tomorrow, 2026-12-09, 10:00–13:00, to next week. The request arrived within 24 hours."
+    },
+    {
+      "hu": "Az áthelyezési kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes.",
+      "en": "I have passed your request to move the appointment on to our colleague. Your appointment still stands for now."
+    }
+  ]
+}

@@ -166,6 +166,16 @@ describe("The booking MCP server", () => {
       }),
     );
     expect(changes).toBe(2);
+
+    // Sent again: the cancelled Appointment, no second Confirmation to pass on and nothing to save.
+    const again = await client.callTool({ name: "cancel_appointment", arguments: { appointment_id: "appointment-1" } });
+    expect(again.isError).toBeUndefined();
+    expect(again.structuredContent).toEqual({
+      appointment: expect.objectContaining({ id: "appointment-1", status: "cancelled" }),
+      already_cancelled: true,
+      note: expect.stringContaining("this call changed nothing"),
+    });
+    expect(changes).toBe(2);
   });
 
   it("passes on the Front desk's Refusal for a postcode outside the Service area as an error result", async () => {

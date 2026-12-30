@@ -224,6 +224,20 @@ input {
   text-underline-offset: 3px;
 }
 
+/* The two ways out of the page on one line: back to the portfolio, and on to the case study. */
+.intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s5);
+}
+
+.study-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 .intro h1 {
   font-size: clamp(28px, 3.6vw, 42px);
   line-height: 1.15;
@@ -244,8 +258,17 @@ input {
   align-items: flex-start;
   padding-left: var(--s3);
   border-left: 3px solid var(--accent);
-  font-weight: 600;
   max-width: 68ch;
+}
+
+.no-model strong {
+  font-weight: 600;
+}
+
+/* What the numbers are not: quieter than the result, never far from it. */
+.result-meaning {
+  font-size: 14px;
+  color: var(--muted);
 }
 
 .no-model .icon {
@@ -290,7 +313,8 @@ input {
   text-underline-offset: 3px;
 }
 
-.lead--bottom {
+.lead--bottom,
+.result-meaning--bottom {
   display: none;
 }
 
@@ -667,6 +691,76 @@ input {
 
 .summary {
   max-width: 68ch;
+}
+
+/* ---------- Translation or original (the English page) ---------- */
+
+/* Wide screens: in the empty right half of the Scenario's head, so it takes no height there. */
+@media (min-width: 760px) {
+  .scenario-head--switch {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--s6);
+  }
+
+  .texts-switch {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+}
+
+.texts-switch {
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+}
+
+.texts-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+}
+
+.texts-option {
+  min-height: 36px;
+  padding: var(--s1) var(--s2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.texts-option:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.texts-option:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.texts-option[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 -3px 0 var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+/* Both notes lie in one place and one is visible: the height is the taller note's, always. */
+.texts-notes {
+  display: grid;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.texts-notes > p {
+  grid-area: 1 / 1;
+}
+
+.texts-notes > [data-shown="false"] {
+  visibility: hidden;
 }
 
 /* ---------- Controls and timeline ---------- */
@@ -1115,13 +1209,16 @@ input {
   border-bottom: 1px solid var(--line);
 }
 
+/* The columns may shrink below a long unbroken raw-data line, so its own box scrolls, not the pane. */
 .steps {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s3);
 }
 
 .step {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s1);
   padding: var(--s2) var(--s3);
   border-left: 3px solid var(--line);
@@ -1750,11 +1847,30 @@ input {
     gap: var(--s2);
   }
 
-  .lead--top {
+  /* Both links on one line, without the arrow; the padding makes the case study a 44 px target
+     without moving anything. */
+  .intro-links {
+    gap: 0 var(--s4);
+  }
+
+  .study-link {
+    margin: calc(-1 * var(--s3)) 0;
+    padding: var(--s3) 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .study-link [aria-hidden] {
     display: none;
   }
 
-  .lead--bottom {
+  .lead--top,
+  .result-meaning--top {
+    display: none;
+  }
+
+  .lead--bottom,
+  .result-meaning--bottom {
     display: block;
   }
 
@@ -1763,9 +1879,9 @@ input {
     padding-left: var(--s2);
   }
 
+  /* The left rule marks the box; without the icon the text takes one line less. */
   .no-model .icon {
-    width: 18px;
-    height: 18px;
+    display: none;
   }
 
   .notice-box {
@@ -1886,6 +2002,35 @@ input {
 
   .plays-note {
     display: none;
+  }
+
+  .texts-switch {
+    gap: var(--s1);
+  }
+
+  .texts-option {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .texts-notes {
+    font-size: 12px;
+  }
+
+  /* The switch takes about 100 px of a phone's first screen, on the English page only. There the
+     Scenario's summary is set in the notices' size and the gaps above the conversation are one step
+     smaller, so the conversation still starts on the first screen. */
+  .page--switch .summary {
+    font-size: 14px;
+  }
+
+  .page--switch .picker,
+  .page--switch .scenario {
+    margin-top: var(--s3);
+  }
+
+  .page--switch .tabs {
+    margin-top: var(--s2);
   }
 
   .controls--top {
@@ -2084,6 +2229,7 @@ input {
   }
 
   .shelf,
+  .texts-option,
   .play-option {
     min-height: 44px;
   }

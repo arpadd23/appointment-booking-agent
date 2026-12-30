@@ -1,0 +1,18 @@
+{
+  "record": "late-cancellation.claude-haiku-5-5.play-01.json",
+  "recordSha256": "3aac859c7aa5451f02129f3be63ac5609492de3340cb53f5b3a551878fa569e7",
+  "texts": [
+    {
+      "hu": "Jó napot! Le kellene mondanom a holnap reggeli időpontomat, közbejött valami.",
+      "en": "Hello! I need to cancel my appointment tomorrow morning, something has come up."
+    },
+    {
+      "hu": "Az ügyfél (Szűcs Péter) le szeretné mondani a holnapi, 2026-11-25-i 09:00-es időpontját (Áramvédő kapcsoló (Fi-relé) beépítése, appointment-1). Az időpont 24 órán belül van, ezért a lemondás kézi intézést igényel.",
+      "en": "The customer (Szűcs Péter) would like to cancel their appointment tomorrow, 2026-11-25, at 09:00 (RCD installation, appointment-1). The appointment is within 24 hours, so the cancellation requires manual handling."
+    },
+    {
+      "hu": "A lemondási kérését továbbítottam a kollégánknak. Az időpontja egyelőre érvényes.",
+      "en": "I have passed your cancellation request on to our colleague. Your appointment still stands for now."
+    }
+  ]
+}

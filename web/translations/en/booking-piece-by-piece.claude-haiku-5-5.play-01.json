@@ -1,0 +1,66 @@
+{
+  "record": "booking-piece-by-piece.claude-haiku-5-5.play-01.json",
+  "recordSha256": "0ecc46e081ee10ab23ba02bf5e2fd192a85e1346796565847c100dd5159f1188",
+  "texts": [
+    {
+      "hu": "Jó napot, villanyszerelő kellene.",
+      "en": "Hello, I need an electrician."
+    },
+    {
+      "hu": "Jó napot! Szívesen segítek. Kérem, írja meg, milyen munkára lenne szüksége, és a helyszín irányítószámát.",
+      "en": "Hello! I am happy to help. Please tell me what kind of work you need, and the postcode of the location."
+    },
+    {
+      "hu": "Konyhai lámpatestet kellene kicserélni.",
+      "en": "A kitchen light fitting needs replacing."
+    },
+    {
+      "hu": "Konyhai lámpatest cseréjére a „Lámpatest cseréje” szolgáltatásunk alkalmas. Ennek díja 15 000 Ft, a munka kb. 60 percet vesz igénybe.\n\nKérem, adja meg a helyszín négyjegyű irányítószámát, hogy szabad időpontokat kereshessek.",
+      "en": "Our “Light fitting replacement” service is suitable for replacing a kitchen light fitting. The fee for this is 15,000 HUF, and the work takes approx. 60 minutes.\n\nPlease give me the four-digit postcode of the location so that I can look for available slots."
+    },
+    {
+      "hu": "1222",
+      "en": "1222"
+    },
+    {
+      "hu": "Szabad időpontok a legközelebbi napon (2026. december 9., szerda), Kovács Gábor szerelővel:\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nTovábbi időpontok is szabadok. Kérem, válasszon egyet, és közölje a teljes nevét és a címét (utca, házszám), hogy lefoglalhassam.",
+      "en": "Available slots on the nearest day (Wednesday 9 December 2026), with technician Kovács Gábor:\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMore slots are also available. Please choose one, and give me your full name and your address (street, house number) so that I can book it."
+    },
+    {
+      "hu": "Csak péntek, december 11. jó nekem.",
+      "en": "Only Friday 11 December is good for me."
+    },
+    {
+      "hu": "Péntek, december 11-én (Kovács Gábor szerelővel) az alábbi időpontok szabadok:\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nTovábbi szabad időpontok is vannak ezen a napon. Melyik időpontot szeretné? Kérem, közölje a teljes nevét és a címét (utca, házszám) is.",
+      "en": "On Friday 11 December (with technician Kovács Gábor) the following slots are available:\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nThere are also more slots available on this day. Which slot would you like? Please also give me your full name and your address (street, house number)."
+    },
+    {
+      "hu": "Bármelyik jó, legyen a 08:00–09:00.",
+      "en": "Any of them is fine, let's say 08:00–09:00."
+    },
+    {
+      "hu": "Rendben, a 08:00–09:00-s időpontot foglalom le. Kérem, adja meg a teljes nevét és a pontos címét (utca, házszám, és ha van, emelet/ajtó).",
+      "en": "All right, I am booking the 08:00–09:00 slot. Please give me your full name and your exact address (street, house number, and floor/door if there is one)."
+    },
+    {
+      "hu": "Fodor Bálint",
+      "en": "Fodor Bálint"
+    },
+    {
+      "hu": "Köszönöm, Fodor Bálint. Kérem, adja meg a teljes címet is: utca, házszám, és ha szükséges, emelet/ajtó. (Az irányítószám 1222, a település pedig Budapest.)",
+      "en": "Thank you, Fodor Bálint. Please also give me the full address: street, house number, and floor/door if necessary. (The postcode is 1222, and the city is Budapest.)"
+    },
+    {
+      "hu": "Nagytétényi út 112., kapucsengő: Fodor",
+      "en": "Nagytétényi út 112., kapucsengő: Fodor"
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. december 11., péntek, 08:00–09:00\nSzakember: Kovács Gábor\nCím: 1222 Budapest, Nagytétényi út 112., kapucsengő: Fodor\nListaár: 15 000 Ft",
+      "en": "Your appointment has been booked.\nService: Light fitting replacement\nTime: Friday 11 December 2026, 08:00–09:00\nTechnician: Kovács Gábor\nAddress: 1222 Budapest, Nagytétényi út 112., kapucsengő: Fodor\nListed price: 15,000 HUF"
+    },
+    {
+      "hu": "Az időpontját lefoglaltam: lámpatest cseréje, péntek, 2026. december 11., 08:00–09:00, Kovács Gábor szerelővel. A megerősítés a rendszerben megjelenik.\n\nVan még valamiben segíthetek?",
+      "en": "I have booked your appointment: light fitting replacement, Friday 11 December 2026, 08:00–09:00, with technician Kovács Gábor. The confirmation appears in the system.\n\nIs there anything else can I help with?"
+    }
+  ]
+}

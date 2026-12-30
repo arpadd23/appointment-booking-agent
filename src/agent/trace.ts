@@ -33,7 +33,7 @@ export type ToolCallEvent = At & {
 export type ToolResultEvent = At & {
   readonly type: "tool_result";
   readonly toolCallId: string;
-  /** "refusal" when the Front desk gave a Refusal; "invalid_call" for an unknown Tool or a malformed input. */
+  /** "refusal" when the Front desk gave a Refusal; "invalid_call" for an unknown Tool or a malformed input; "no_answer" when none came back. */
   readonly outcome: ToolCallOutcome;
   readonly output: JsonValue;
 };

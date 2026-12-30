@@ -54,6 +54,28 @@ export function frontDeskRefusingFirstHandOff(frontDesk: FrontDesk, refusal: Ref
   };
 }
 
+/**
+ * A Front desk whose Customer desks throw on `call`: the first `times` calls, before anything is done.
+ * What the injected error says must reach neither the model nor the Trace.
+ */
+export function frontDeskThrowingOn(frontDesk: FrontDesk, call: "appointments" | "book" | "handOff", times = Infinity): FrontDesk {
+  let thrown = 0;
+  return {
+    ...frontDesk,
+    forCustomer: (contact) => {
+      const customerDesk = frontDesk.forCustomer(contact);
+      const original = customerDesk[call] as (...input: readonly unknown[]) => unknown;
+      return {
+        ...customerDesk,
+        [call]: (...input: readonly unknown[]) => {
+          if (thrown++ < times) throw new Error("secret-host:5432 did not answer");
+          return original(...input);
+        },
+      };
+    },
+  };
+}
+
 export type ConversationOptions = {
   readonly setup?: CompanySetup;
   readonly clock?: Clock;

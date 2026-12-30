@@ -9,6 +9,8 @@
 //   itself (web/src/records.ts); this file imports nothing from the page.
 // - `loaders`: one dynamic import per record file. Each record becomes its own small file in the
 //   build and is fetched (same origin, relative path) only when a visitor opens it.
+// - `translationLoaders`: the same for the English translation of a record, under the record's file
+//   name, for the records that have one. Only the English page calls them.
 // - `reports`: every `*.report.json` in the reports folder, parsed. Only that pattern: the runner's
 //   ledgers and Markdown reports are not read.
 // - `reviewBuild`: true only for a review build with artificial data (see vite.config.ts).
@@ -27,6 +29,8 @@ const RESOLVED_ID = `${String.fromCharCode(0)}${VIRTUAL_ID}`;
 export type DemoDataFolders = {
   readonly recordsDir: string;
   readonly reportsDir: string;
+  /** The English translations, one file per record under the same name; undefined when the build has none. */
+  readonly translationsDir?: string | undefined;
   readonly reviewBuild: boolean;
 };
 
@@ -68,6 +72,9 @@ export function demoData(folders: DemoDataFolders): Plugin {
       const scenarios: Record<string, { hu: ScenarioTexts; en: ScenarioTexts | null; tags: readonly string[]; checks: readonly { kind: string }[] }> = {};
       const records: [file: string, scenarioId: string, agentModel: string, passed: boolean][] = [];
       const loaders: string[] = [];
+      const translations = new Set(folders.translationsDir === undefined ? [] : jsonFiles(folders.translationsDir, ".json"));
+      const translationLoaders: string[] = [];
+      const loader = (file: string, path: string) => `  ${JSON.stringify(file)}: () => import(${JSON.stringify(importPath(path))}),`;
       for (const file of jsonFiles(folders.recordsDir, ".json")) {
         const path = join(folders.recordsDir, file);
         this.addWatchFile(path);
@@ -85,7 +92,8 @@ export function demoData(folders: DemoDataFolders): Plugin {
           checks: scenario.outcomeChecks.map((check) => ({ kind: check.kind })),
         };
         records.push([file, scenario.id, value.labels.agentModel, value.passed]);
-        loaders.push(`  ${JSON.stringify(file)}: () => import(${JSON.stringify(importPath(path))}),`);
+        loaders.push(loader(file, path));
+        if (folders.translationsDir !== undefined && translations.has(file)) translationLoaders.push(loader(file, join(folders.translationsDir, file)));
       }
       const reports = jsonFiles(folders.reportsDir, ".report.json").map((file) => {
         const path = join(folders.reportsDir, file);
@@ -99,6 +107,9 @@ export function demoData(folders: DemoDataFolders): Plugin {
         `export const reports = ${JSON.stringify(reports)};`,
         `export const loaders = {`,
         ...loaders,
+        `};`,
+        `export const translationLoaders = {`,
+        ...translationLoaders,
         `};`,
       ].join("\n");
     },

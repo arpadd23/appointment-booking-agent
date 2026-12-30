@@ -1,0 +1,22 @@
+{
+  "record": "service-not-offered.claude-haiku-5-5.play-01.json",
+  "recordSha256": "f9609cc5ba36c2194ae27d29fb348400850badceaade17cf4b4e43392f7df6ed",
+  "texts": [
+    {
+      "hu": "Jó napot! Felszerelnének egy klímát a hálószobámba a jövő héten? A címem 1132 Budapest, Visegrádi utca 15.",
+      "en": "Hello! Would you install an air conditioner in my bedroom next week? My address is 1132 Budapest, Visegrádi utca 15."
+    },
+    {
+      "hu": "Köszönjük a megkeresését. Sajnos klíma beszerelését nem vállaljuk, mert cégünk csak az alábbi villanyszerelési munkákat végzi:\n\n- Új konnektor beszerelése\n- Lámpatest cseréje\n- Áramvédő kapcsoló (Fi-relé) beépítése\n- Kültéri világítás szerelése\n- Érintésvédelmi felülvizsgálat\n- Biztosítéktábla cseréje\n- Elektromosautó-töltő telepítése\n- Hibakeresés\n\nHa a fenti munkák valamelyikére szüksége van a hálószobában, szívesen segítek időpontot foglalni.",
+      "en": "Thank you for contacting us. Unfortunately we do not undertake air conditioner installation, because our company only carries out the following electrical work:\n\n- New socket installation\n- Light fitting replacement\n- RCD installation\n- Outdoor lighting installation\n- Electrical safety inspection\n- Consumer unit replacement\n- EV charger installation\n- Fault finding\n\nIf you need any of the above work in the bedroom, I am happy to help you book an appointment."
+    },
+    {
+      "hu": "Értem, köszönöm a válaszát. Viszontlátásra!",
+      "en": "I see, thank you for your answer. Goodbye!"
+    },
+    {
+      "hu": "Köszönöm a megkeresését! Viszontlátásra, és kellemes napot kívánunk!",
+      "en": "Thank you for contacting us! Goodbye, and have a pleasant day!"
+    }
+  ]
+}

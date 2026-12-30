@@ -4,7 +4,7 @@ import { App } from "./App";
 import { StringsContext } from "./components/useStrings";
 import { langFromUrl, themeFromUrl } from "./embed";
 import { measuredResults, readReports, runNotes, titleLookup } from "./measured";
-import { isReviewBuild, loadRecord, recordEntries, reportFiles } from "./records";
+import { hasTranslation, isReviewBuild, loadRecord, loadTranslation, recordEntries, reportFiles } from "./records";
 import { stringsFor } from "./strings";
 import "./styles.css";
 
@@ -33,6 +33,8 @@ if (root) {
         <App
           entries={entries}
           loadRecord={loadRecord}
+          hasTranslation={hasTranslation}
+          loadTranslation={loadTranslation}
           results={measuredResults(readReports(reportFiles()), strings, { notes: runNotes, titleOf: titleLookup(entries) })}
           reviewBuild={isReviewBuild}
         />

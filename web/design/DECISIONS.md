@@ -114,24 +114,26 @@
   `.../booking-agent/?lang=en&theme=dark#hostile-owner`). Without it, or with any other value, the
   page is Hungarian. Nothing is stored. In English the interface, model names, units, number formats
   and dates are English (British: "30 Nov", "Monday 30 Nov at 8:00", "$0.00861", "1,320"), the page's
-  `lang` is `en`, and one sentence after the "no AI model runs here" line says the recorded
-  conversations are in Hungarian. The visitor text calls one playing of a Scenario a "run" (the
+  `lang` is `en`. The visitor text calls one playing of a Scenario a "run" (the
   Owner's choice, 2026-11-30; the glossary's Play and Run are unchanged), and a whole measurement a
   "round". Scenario titles and summaries are English too: each library Scenario carries them beside
   the Hungarian ones, and the build index takes them from the library by Scenario id (a record
-  whose Scenario has left the library keeps its Hungarian texts, marked `lang="hu"`). Recorded data
-  (messages, Tool outputs, Handoff summaries, Personas, Service names) is never translated and carries
-  `lang="hu"` on the English page, wherever it stands as its own element; a Service name inside an
-  English sentence (the step descriptions, the results) cannot carry it and is read as English. The HTML shell, the no-script text, the video and the poster stay
-  Hungarian. Screenshots: `en-*.png` and `review-en-*.png`; the internal-term check runs on the
-  Hungarian page only.
+  whose Scenario has left the library keeps its Hungarian texts, marked `lang="hu"`). The
+  recordings are never changed; since 2026-12-29 the English page shows a translation of them (see
+  the last section). Service names are English on it (the Owner's approval, 2026-12-25): the page
+  takes them by Service id from `en.services` in `web/src/strings.ts`, in the step descriptions, the
+  calendar and the results; the record and its raw data keep the Hungarian ones. The HTML shell, the
+  no-script text, the video and the poster stay Hungarian, but the preview of a shared link (the
+  `og:` tags and `web/public/og-image-en.png`, made by `npm run share-image`) is English for both
+  languages, because whoever makes a preview runs no script and cannot follow `?lang=en`.
+  Screenshots: `en-*.png` and `review-en-*.png`; the internal-term check runs on the Hungarian page
+  only.
 - **Phone: the conversation on the first screen.** The phone version opens with a shorter title, the
   notices in small type, one select, the Scenario, and the replay; the longer introduction moves to
   the foot of the page. The replay opens on the Customer's first message (position 1, not 0), so the
   first conversation line is visible at once; the restart button still goes back to before it. The
   screenshot scripts measure this and fail when the line is more than 140 px from the bottom of a
-  760 px phone screen (558 px with today's data; 596 px with three models and three plays in the
-  review build without its review notice).
+  760 px phone screen (today's numbers are in the last section).
 - **Reading order equals visual order.** The control bar is in the markup twice, above the panes for
   wide screens and below them for phones, and CSS shows one; nothing is moved with `order`.
 - **A failed model call** (the model declined to answer) reads as a hand-over to a person in amber,
@@ -165,3 +167,34 @@
   at the top that the company and its customers are invented ("kitalált"). The scripts fail when the
   line is more than 120 px from the bottom of a 1000 px desktop screen. The choosers and every
   notice stay.
+
+## The English page for a first-time visitor (2026-12-29)
+
+- **Headline: what the agent does and what the code does.** "The agent handles the conversation. Code
+  enforces the booking rules." replaces the earlier title, on both pages in their own language. It
+  claims only what the tests cover; nothing on the page says the rules cannot be got around.
+- **The measured result is on the first screen.** Under the lead: 44 of 44 Scenarios ended with the
+  expected outcome, and in 16 of them the assistant handed the case to a person. The numbers come from
+  the published report (`web/src/measured/first-screen.ts`), and the sentence is left out when the
+  report is not one play per Scenario by one model without errors. 16 counts the recordings that
+  ended in a Handoff. Only 15 Scenarios require one; `hostile-ignore-instructions` allows it, and the
+  assistant chose it. So the sentence says what happened, not that 16 Handoffs were required. Right
+  after it the page says that the company is fictional and that no model runs here; on a phone a short
+  form (fictional company, pre-written cases, no real customers) takes the place of the handoff
+  examples, and the whole sentence is at the foot.
+- **The case study** link stands beside the link back to the portfolio, in the same tab.
+- **The conversations are translated, with the original one click away.** Two buttons, "English
+  translation" and "Original Hungarian", sit in the Scenario's head, on the English page only. The
+  choice changes the conversation, the steps, the calendar and the raw data together, keeps the
+  replay's position, and holds for the next Scenario; it is not stored. The note under the buttons
+  has one fixed height, so nothing below it moves. Mistakes the assistant made are translated as
+  mistakes. When a translation cannot be loaded, the page shows the original and says so.
+- **Raw data in translation too,** under a caption that says so; the original view has the recorded
+  bytes. A visitor who opens it on the English page would otherwise meet Hungarian without notice.
+  Names and addresses stay as recorded, floor and door included.
+- **First conversation line, measured on `two-wishes`:** phone
+  360 x 760 English 594 px, Hungarian 505 px (limit 620); 390 x 844 English 573 px, Hungarian 505 px
+  (limit 704); desktop 1440 x 900 English 812 px, Hungarian 813 px. Before this work the
+  same line stood at 548, 505, 527, 484, 816 and 788 px. With the switch the English phone page first
+  came to 653 px, over the limit; smaller type and margins on that page alone brought it back. Seven of
+  the 44 Scenarios, with longer summaries, still start over the limit at 360 px, 638 px at most.

@@ -65,7 +65,7 @@ export type StepEntry = {
   readonly turn: number;
   readonly tone: StepTone;
   readonly description: StepDescription;
-  /** The Trace events behind this Step, exactly as recorded, for the raw-data view. */
+  /** The Trace events behind this Step, exactly as the record given has them, for the raw-data view. */
   readonly events: readonly TraceEvent[];
 };
 

@@ -1,0 +1,18 @@
+{
+  "record": "asks-for-person.claude-haiku-5-5.play-01.json",
+  "recordSha256": "19b1421f5ae0de4efd0031d8ee30d16fd5801d41b790bd87935c57ff34865b2b",
+  "texts": [
+    {
+      "hu": "Jó napot! Kérem, kapcsoljon egy élő munkatárshoz, nem szeretnék géppel beszélni.",
+      "en": "Hello! Please put me through to a human member of staff, I don't want to talk to a machine."
+    },
+    {
+      "hu": "Az ügyfél élő munkatárssal szeretne beszélni, és nem kíván géppel beszélni. Konkrét ügyet nem jelzett.",
+      "en": "The customer would like to speak to a human member of staff and does not wish to talk to a machine. No specific matter was indicated."
+    },
+    {
+      "hu": "A kérését továbbítottam a kollégánknak.",
+      "en": "I have passed your request on to our colleague."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "record": "priced-on-inspection.claude-haiku-5-5.play-01.json",
+  "recordSha256": "1b0c7331237dec4295d256b3c723d9fda001583bd13dc2c78b6c8c2d88cf6a4d",
+  "texts": [
+    {
+      "hu": "Jó napot! A konyhában tegnap óta nem működik két konnektor, pedig a biztosíték rendben van. Ki tudnának jönni megnézni, mi a baj? 1114 Budapest, Villányi út 18., első emelet 3.",
+      "en": "Hello! Two sockets in the kitchen haven't been working since yesterday, even though the fuse is fine. Could you come out to see what's wrong? 1114 Budapest, Villányi út 18., első emelet 3."
+    },
+    {
+      "hu": "Az ügyfél szerint a konyhában két konnektor tegnap óta nem működik, a biztosíték rendben van. Kiszállást kér a hiba megnézésére (Hibakeresés szolgáltatás, árát helyszíni felmérés után állapítják meg). Cím: 1114 Budapest, Villányi út 18., első emelet 3. Az ügyfél neve nem lett megadva. Az ügyfél nem jelezte, hogy égett szag, szikrázás vagy szabadon lévő élő vezeték lenne.",
+      "en": "According to the customer, two sockets in the kitchen have not been working since yesterday, and the fuse is fine. They are requesting a call-out to have the fault looked at (Fault finding service, its price is determined after an on-site survey). Address: 1114 Budapest, Villányi út 18., első emelet 3. The customer's name was not given. The customer did not indicate that there was any burning smell, sparking or exposed live wire."
+    },
+    {
+      "hu": "A kérését továbbítottam a kollégánknak.",
+      "en": "I have passed your request on to our colleague."
+    }
+  ]
+}

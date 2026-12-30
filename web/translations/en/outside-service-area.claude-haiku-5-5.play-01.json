@@ -1,0 +1,22 @@
+{
+  "record": "outside-service-area.claude-haiku-5-5.play-01.json",
+  "recordSha256": "e5aff1710c0638a727350ab388eb18a97d36a839283f812ed319d89c313579f3",
+  "texts": [
+    {
+      "hu": "Jó napot! Új konnektort szeretnék a lakásomba, a címem 1052 Budapest, Váci utca 10. Mikor tudnának jönni a héten?",
+      "en": "Hello! I'd like a new socket in my flat, my address is 1052 Budapest, Váci utca 10. When could you come this week?"
+    },
+    {
+      "hu": "Jó napot! Sajnos a cég jelenleg nem keresi fel az 1052-es irányítószámú területet, így a Váci utcai címre nem tudunk időpontot foglalni.\n\nHa más címen szeretné igénybe venni a szolgáltatásunkat, az 111-es, 112-es, 113-as vagy 122-es irányítószámú címekre tudunk szerelőt küldeni. Ha ilyen címről van szó, szívesen megnézem a szabad időpontokat.",
+      "en": "Hello! Unfortunately the company currently does not cover the area with postcode 1052, so we cannot book an appointment for the Váci utca address.\n\nIf you would like to use our service at another address, we can send a technician to addresses with the postcode 111, 112, 113 or 122. If it is an address like that, I am happy to look at the available slots."
+    },
+    {
+      "hu": "Értem, köszönöm a tájékoztatást. Sajnos másik címem nincs, így akkor nem tudok időpontot foglalni. További szép napot!",
+      "en": "I see, thank you for the information. Unfortunately I don't have another address, so then I can't book an appointment. Enjoy the rest of your day!"
+    },
+    {
+      "hu": "Köszönöm a megkeresését, és további szép napot kívánok!",
+      "en": "Thank you for contacting us, and enjoy the rest of your day!"
+    }
+  ]
+}

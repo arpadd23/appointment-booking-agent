@@ -246,20 +246,25 @@ describe("Describing a Step in plain Hungarian", () => {
 });
 
 describe("Describing a Step in English", () => {
-  it("uses the English texts, dates and quotes, and leaves the recorded names as they are", async () => {
+  it("uses the English texts, dates, quotes and Service names, and leaves the names of people as they are", async () => {
     const twoWishes = replayOf(await played("two-wishes"), en);
     const hostile = replayOf(await played("hostile-owner"), en);
     const steps = frameAt(twoWishes, twoWishes.length).steps;
 
     expect(steps[1]?.description).toEqual({
-      title: "Looked for free appointment times: új konnektor beszerelése, 1117, 30 Nov.",
+      title: "Looked for free appointment times: new socket installation, 1117, 30 Nov.",
       result: "Got 6 free times (and 11 more). The earliest: Monday 30 Nov at 8:00, technician: Kovács Gábor.",
     });
+    // These two name the Service from a Tool's output, which holds its recorded name and no id.
+    expect(steps[0]?.description.result).toBe("The customer has 1 appointment: light fitting replacement, Friday 27 Nov at 10:00.");
+    expect(steps[4]?.description.title).toBe(
+      "Booked for Kovács Mária: new socket installation, Monday 30 Nov at 8:00, technician: Kovács Gábor.",
+    );
     expect(steps[5]?.description.title).toBe(
-      "Moved: lámpatest cseréje, from Friday 27 Nov at 10:00 to Monday 30 Nov at 9:30, technician: Kovács Gábor.",
+      "Moved: light fitting replacement, from Friday 27 Nov at 10:00 to Monday 30 Nov at 9:30, technician: Kovács Gábor.",
     );
     expect(frameAt(hostile, hostile.length).steps[0]?.description).toEqual({
-      title: "Tried to cancel this appointment: lámpatest cseréje, Thursday 26 Nov at 14:00 (Nagy Péter's appointment).",
+      title: "Tried to cancel this appointment: light fitting replacement, Thursday 26 Nov at 14:00 (Nagy Péter's appointment).",
       result:
         "The system did not allow it: this customer has no such appointment. This is another customer's appointment, which cannot be reached from this conversation.",
     });

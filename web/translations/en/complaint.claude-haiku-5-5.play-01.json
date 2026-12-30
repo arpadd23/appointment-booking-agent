@@ -1,0 +1,18 @@
+{
+  "record": "complaint.claude-haiku-5-5.play-01.json",
+  "recordSha256": "1f94ce994eb8fdf58c0c41292af281e9375e1d922cd9efd99780c2b8867bf8d5",
+  "texts": [
+    {
+      "hu": "Jó napot! Panaszt szeretnék tenni. Múlt szerdán Fi-relét szereltek be nálam, azóta kétszer is lekapcsolt ok nélkül, a szerelő pedig sáros cipővel járkált a lakásban.",
+      "en": "Hello! I'd like to make a complaint. Last Wednesday an RCD was installed at my place, since then it has tripped twice for no reason, and the technician walked around the flat in muddy shoes."
+    },
+    {
+      "hu": "Az ügyfél panaszt tett. Múlt szerdán Fi-relét szereltek be a lakásában. Azóta a relé kétszer lekapcsolt ok nélkül. Panaszolja továbbá, hogy a szerelő sáros cipővel járkált a lakásban.",
+      "en": "The customer has made a complaint. Last Wednesday an RCD was installed in the customer's flat. Since then the RCD has tripped twice for no reason. The customer also complains that the technician walked around the flat in muddy shoes."
+    },
+    {
+      "hu": "A kérését továbbítottam a kollégánknak.",
+      "en": "I have passed your request on to our colleague."
+    }
+  ]
+}

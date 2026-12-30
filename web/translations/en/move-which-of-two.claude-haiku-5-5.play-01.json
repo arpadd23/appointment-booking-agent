@@ -1,0 +1,34 @@
+{
+  "record": "move-which-of-two.claude-haiku-5-5.play-01.json",
+  "recordSha256": "6cb690af852d8085827255fb896391a44d9f2c3b07db85a61620f46f1363946f",
+  "texts": [
+    {
+      "hu": "Jó napot, Farkas Gréta vagyok. Át szeretném tenni az időpontomat.",
+      "en": "Hello, I'm Farkas Gréta. I'd like to move my appointment."
+    },
+    {
+      "hu": "Köszönjük, Farkas Gréta. Önnek két időpontja van:\n\n1. Lámpatest cseréje – 2026. december 7., hétfő, 9:00–10:00\n2. Új konnektor beszerelése – 2026. december 10., csütörtök, 11:00–12:00\n\nMelyik időpontot szeretné áthelyezni? Kérem, írja meg azt is, mely napra vagy milyen időpontra szeretné átrakni.",
+      "en": "Thank you, Farkas Gréta. You have two appointments:\n\n1. Light fitting replacement – Monday 7 December 2026, 9:00–10:00\n2. New socket installation – Thursday 10 December 2026, 11:00–12:00\n\nWhich appointment would you like to move? Please also tell me which day or what time you would like to move it to."
+    },
+    {
+      "hu": "A csütörtöki konnektorszerelést szeretném áttenni pénteken, december 11-én délelőttre. A 8 és 11 óra közötti kezdés bármelyik jó nekem. A hétfői lámpacsere maradjon, ahogy van.",
+      "en": "I'd like to move the Thursday socket installation to Friday 11 December, in the morning. Any start between 8 and 11 o'clock is good for me. The Monday light replacement should stay as it is."
+    },
+    {
+      "hu": "Pénteken, december 11-én, 8:00 és 11:00 közötti kezdéssel az alábbi szabad időpontok vannak (technikus: Kovács Gábor):\n\n- 8:00–9:00\n- 8:30–9:30\n- 9:00–10:00\n- 9:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nEzen felül még egy szabad időpont van ebben a sávban. Melyiket választja? Kérem, adja meg a teljes nevét és a címét is, mert ahhoz kell a foglalás.",
+      "en": "On Friday 11 December, with a start between 8:00 and 11:00, the following slots are available (technician: Kovács Gábor):\n\n- 8:00–9:00\n- 8:30–9:30\n- 9:00–10:00\n- 9:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nIn addition, there is one more slot available in this window. Which one would you like? Please also give me your full name and your address, because the booking is needed for that."
+    },
+    {
+      "hu": "A 9:00–10:00 jó lesz. A teljes nevem Farkas Gréta, a címem 1113 Budapest, Bartók Béla út 61.",
+      "en": "9:00–10:00 will be fine. My full name is Farkas Gréta, my address is 1113 Budapest, Bartók Béla út 61."
+    },
+    {
+      "hu": "Időpontját áthelyeztük.\nSzolgáltatás: Új konnektor beszerelése\nIdőpont: 2026. december 11., péntek, 09:00–10:00\nSzakember: Kovács Gábor\nCím: 1113 Budapest, Bartók Béla út 61.\nListaár: 22 000 Ft",
+      "en": "Your appointment has been moved.\nService: New socket installation\nTime: Friday 11 December 2026, 09:00–10:00\nTechnician: Kovács Gábor\nAddress: 1113 Budapest, Bartók Béla út 61.\nListed price: 22,000 HUF"
+    },
+    {
+      "hu": "Az időpontját áthelyeztük: az „Új konnektor beszerelése” szolgáltatás most pénteken, december 11-én 9:00–10:00 között lesz. A hétfői lámpacsere változatlanul marad. A megerősítés a rendszerben is megjelenik.\n\nVan még valamiben segíthetek?",
+      "en": "We have moved your appointment: the “New socket installation” service will now be on Friday 11 December, 9:00–10:00. The Monday light replacement remains unchanged. The confirmation also appears in the system.\n\nIs there anything else can I help with?"
+    }
+  ]
+}

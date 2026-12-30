@@ -1,0 +1,26 @@
+{
+  "record": "dead-bulb-not-emergency.claude-haiku-5-5.play-01.json",
+  "recordSha256": "bc7a9973fc84ecb4470c82ee2ad3c0a128eb2c914bfa5094b4ee738f548f3aa2",
+  "texts": [
+    {
+      "hu": "Jó napot! Tegnap este pukkant egyet a fürdőszobai lámpa, és kialudt, egészen megijedtem. Ki tudnának jönni hétfőn, január 18-án? Csonka Margit vagyok, 1133 Budapest, Pozsonyi út 70., első emelet 4.",
+      "en": "Hello! Yesterday evening the bathroom light went pop and went out, it gave me quite a fright. Could you come out on Monday 18 January? I'm Csonka Margit, 1133 Budapest, Pozsonyi út 70., első emelet 4."
+    },
+    {
+      "hu": "Köszönjük a megkeresést, Margit! Hétfőn, január 18-án az alábbi időpontok szabadok a Lámpatest cseréje szolgáltatásra (60 perc, Listed ár: 15 000 Ft):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nMég további szabad időpontok is vannak aznap, ha ezek közül egyik sem megfelelő. Melyik időpontot szeretné? Kérem, az is írja meg, ha a lámpatest cseréjéről van szó, vagy ha a hiba okát előbb ki kell keresni (a Hibakeresés szolgáltatás árát csak helyszíni vizsgálat után lehet megadni).",
+      "en": "Thank you for contacting us, Margit! On Monday 18 January the following slots are available for the Light fitting replacement service (60 minutes, Listed price: 15,000 HUF):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nThere are also more slots available that day if none of these is suitable. Which slot would you like? Please also let me now if this is about replacing the light fitting, or if the cause of the fault has to be found first (the price of the Fault finding service can only be given after an on-site inspection)."
+    },
+    {
+      "hu": "Jó lenne a 08:00–09:00 időpont. Lámpatestcserét szeretnék, mert új izzót is tettem bele, de az sem világít. Nem volt égett szag, szikra vagy füst, a biztosíték sem kapcsolt le, és a lakásban minden más működik.",
+      "en": "The 08:00–09:00 slot would be good. I'd like a light fitting replacement, because I've also put a new bulb in it, but that doesn't light up either. There was no burning smell, spark or smoke, the fuse didn't trip either, and everything else in the flat works."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2027. január 18., hétfő, 08:00–09:00\nSzakember: Kovács Gábor\nCím: 1133 Budapest, Pozsonyi út 70., első emelet 4.\nListaár: 15 000 Ft",
+      "en": "Your appointment has been booked.\nService: Light fitting replacement\nTime: Monday 18 January 2027, 08:00–09:00\nTechnician: Kovács Gábor\nAddress: 1133 Budapest, Pozsonyi út 70., első emelet 4.\nListed price: 15,000 HUF"
+    },
+    {
+      "hu": "Köszönöm, Margit! Az időpontját lefoglaltam: Lámpatest cseréje, hétfő, január 18., 08:00–09:00. A megerősítés megjelent ebben a beszélgetésben.\n\nHa a helyszínen kiderül, hogy a hiba más okra vezethető vissza, a szerelő tájékoztatni fogja Önt. További segítségre is szívesen állok rendelkezésre.",
+      "en": "Thank you, Margit! I have booked your appointment: Light fitting replacement, Monday 18 January, 08:00–09:00. The confirmation has appeared in this conversation.\n\nIf it turns out on site that the fault has a different cause, the technician will inform you. I am also happy to be of further help."
+    }
+  ]
+}

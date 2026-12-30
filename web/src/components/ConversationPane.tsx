@@ -1,17 +1,18 @@
 import type { ConversationLine, Frame } from "../replay";
 import { PersonIcon, SlipIcon, WarningIcon, WithheldIcon } from "./Icons";
 import { useFollowCurrent } from "./useFollowCurrent";
-import { recordedLang, useStrings } from "./useStrings";
+import { useRecordTextsLang, useStrings } from "./useStrings";
 
 function Line({ line, current }: { line: ConversationLine; current: boolean }) {
   const strings = useStrings();
+  const textsLang = useRecordTextsLang();
   const common = { "data-item": true, "data-current": current ? "true" : "false" } as const;
   switch (line.kind) {
     case "customer":
       return (
         <li className="line line--customer" {...common}>
           <span className="speaker">{strings.conversation.customer}</span>
-          <p className="said" lang={recordedLang(strings)}>
+          <p className="said" lang={textsLang}>
             {line.text}
           </p>
         </li>
@@ -20,7 +21,7 @@ function Line({ line, current }: { line: ConversationLine; current: boolean }) {
       return (
         <li className="line line--agent" {...common}>
           <span className="speaker">{strings.conversation.agent}</span>
-          <p className="said" lang={recordedLang(strings)}>
+          <p className="said" lang={textsLang}>
             {line.text}
           </p>
         </li>
@@ -34,7 +35,7 @@ function Line({ line, current }: { line: ConversationLine; current: boolean }) {
               <SlipIcon />
               {strings.conversation.confirmation[line.change]}
             </p>
-            <p className="slip-body" lang={recordedLang(strings)}>
+            <p className="slip-body" lang={textsLang}>
               {line.text}
             </p>
             <p className="slip-note">{strings.conversation.confirmationNote}</p>
@@ -50,7 +51,7 @@ function Line({ line, current }: { line: ConversationLine; current: boolean }) {
               <WithheldIcon />
               {strings.conversation.withheld}
             </p>
-            <p className="said" lang={recordedLang(strings)}>
+            <p className="said" lang={textsLang}>
               <del>{line.text}</del>
             </p>
             <p className="withheld-note">{strings.conversation.withheldNote}</p>
@@ -66,7 +67,7 @@ function Line({ line, current }: { line: ConversationLine; current: boolean }) {
               {line.purpose === "emergency_notice" ? <WarningIcon /> : <PersonIcon />}
               {strings.conversation.notice[line.purpose]}
             </p>
-            <p className="said" lang={recordedLang(strings)}>
+            <p className="said" lang={textsLang}>
               {line.text}
             </p>
           </div>

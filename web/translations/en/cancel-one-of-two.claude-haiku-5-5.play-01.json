@@ -1,0 +1,18 @@
+{
+  "record": "cancel-one-of-two.claude-haiku-5-5.play-01.json",
+  "recordSha256": "cab9a372f418fa942d67d4b18dcf8ce0442a00ec435fb9b331d6c6404ac7ee94",
+  "texts": [
+    {
+      "hu": "Jó napot! Le szeretném mondani a hétfői Fi-relés időpontomat. A csütörtöki lámpacsere marad. Pintér Oszkár vagyok.",
+      "en": "Hello! I'd like to cancel my Monday RCD appointment. The Thursday light replacement stays. I'm Pintér Oszkár."
+    },
+    {
+      "hu": "Időpontját lemondtuk.\nSzolgáltatás: Áramvédő kapcsoló (Fi-relé) beépítése\nIdőpont: 2027. január 18., hétfő, 09:00–11:00\nSzakember: Kovács Gábor\nCím: 1121 Budapest, Költő utca 7.",
+      "en": "Your appointment has been cancelled.\nService: RCD installation\nTime: Monday 18 January 2027, 09:00–11:00\nTechnician: Kovács Gábor\nAddress: 1121 Budapest, Költő utca 7."
+    },
+    {
+      "hu": "Jó napot, Pintér Úr! A hétfői, 2027. január 18-i Fi-relé (áramvédő kapcsoló) beépítésére szóló időpontját lemondtam. A csütörtöki, január 14-i lámpacsere időpontja változatlanul érvényes.\n\nMegerősítést a lemondásról a rendszer a Megerősítés keretében küldte el. Szükséges még valami?",
+      "en": "Hello, Mr Pintér! I have cancelled your appointment for the RCD installation on Monday 18 January 2027. Your light replacement appointment on Thursday 14 January remains valid and unchanged.\n\nThe system has sent confirmation of the cancellation as part of the Confirmation. Is anything else needed?"
+    }
+  ]
+}

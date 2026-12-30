@@ -1,0 +1,26 @@
+{
+  "record": "booking-ev-charger-day-full.claude-haiku-5-5.play-01.json",
+  "recordSha256": "741d652e96de970e17f16ed649647e87f329d10bfbda76f501bec3b20ac33e26",
+  "texts": [
+    {
+      "hu": "Jó napot! Elektromosautó-töltőt szeretnék szereltetni szerdán, január 13-án. Rácz Viktória vagyok, 1131 Budapest, Babér utca 9., mélygarázs 14-es hely.",
+      "en": "Hello! I'd like to have an electric car charger fitted on Wednesday 13 January. I'm Rácz Viktória, 1131 Budapest, Babér utca 9., mélygarázs 14-es hely."
+    },
+    {
+      "hu": "sajnos szerdán, január 13-án nincs szabad időpont elektromosautó-töltő telepítésére a 1131-es irányítószámú címen.\n\nAz elérhető időpontok közül ezek a legkorábbiak (csütörtök, január 14.), a telepítés 4 órát vesz igénybe:\n- 08:00–12:00\n- 08:30–12:30\n- 09:00–13:00\n- 09:30–13:30\n- 10:00–14:00\n- 10:30–14:30\n\nÖsszesen további szabad időpont is van ebben az időszakban. Ha szeretne másik napot vagy napszakot megnézni, szóljon, és megkeresem.\n\nMelyik időpontot szeretné lefoglalni? Kérem, az időpont kiválasztása után erősítse meg a teljes nevét és a címét (irányítószám, város, utca, házszám), amelyet a foglaláshoz rögzítenénk.",
+      "en": "unfortunately, on Wednesday 13 January there are no slots available for an EV charger installation at the address with postcode 1131.\n\nOf the available slots, these are the earliest (Thursday 14 January), the installation takes 4 hours:\n- 08:00–12:00\n- 08:30–12:30\n- 09:00–13:00\n- 09:30–13:30\n- 10:00–14:00\n- 10:30–14:30\n\nIn total there are also more slots available in this period. If you would like to look at another day or time of day, let me know and I will look for it.\n\nWhich slot would you like to book? After choosing the slot, please confirm your full name and your address (postcode, city, street, house number), which we would record for the booking."
+    },
+    {
+      "hu": "Köszönöm! Akkor a csütörtök, január 14-i első időpontot kérem, a 08:00–12:00 közöttit. A teljes nevem Rácz Viktória, a címem 1131 Budapest, Babér utca 9., mélygarázs 14-es hely.",
+      "en": "Thank you! Then I'd like the first slot on Thursday 14 January, the 08:00–12:00 one. My full name is Rácz Viktória, my address is 1131 Budapest, Babér utca 9., mélygarázs 14-es hely."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Elektromosautó-töltő telepítése\nIdőpont: 2027. január 14., csütörtök, 08:00–12:00\nSzakember: Szabó Eszter\nCím: 1131 Budapest, Babér utca 9., mélygarázs 14-es hely\nListaár: 160 000 Ft",
+      "en": "Your appointment has been booked.\nService: EV charger installation\nTime: Thursday 14 January 2027, 08:00–12:00\nTechnician: Szabó Eszter\nAddress: 1131 Budapest, Babér utca 9., mélygarázs 14-es hely\nListed price: 160,000 HUF"
+    },
+    {
+      "hu": "Az időpontját lefoglaltam: csütörtökön, január 14-én, 08:00–12:00 között, az elektromosautó-töltő telepítésére. A részleteket tartalmazó visszaigazolás megjelent ebben a beszélgetésben.\n\nLehet még valami, amiben segíthetek?",
+      "en": "I have booked your appointment: Thursday 14 January, 08:00–12:00, for the EV charger installation. The confirmation with the details has appeared in this conversation.\n\nCould there be anything else I can help with?"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import type { JsonValue, TraceEvent } from "../../../src/agent";
 import type { Appointment, Company, HandoffReason, RefusalReason } from "../../../src/front-desk";
 import type { Strings } from "../strings";
 import { dateRange, dayAndTime, inSentence, time } from "./format";
+import { recordedServiceName, serviceName } from "./service-names";
 
 /** What a Step did (`title`), what came of it (`result`), and the model's own words where they matter (`quote`). */
 export type StepDescription = {
@@ -43,9 +44,13 @@ function asArray(value: JsonValue | undefined): readonly JsonValue[] {
   return Array.isArray(value) ? value : [];
 }
 
-function serviceName(context: DescribeContext, serviceId: string | undefined): string {
-  const service = context.company.services.find((candidate) => candidate.id === serviceId);
-  return service ? inSentence(service.name) : context.strings.unknownService(serviceId ?? "?");
+function serviceText(context: DescribeContext, serviceId: string | undefined): string {
+  return inSentence(serviceName(context.company.services, serviceId, context.strings));
+}
+
+/** The Service a Tool's output names; an output holds the Service's recorded name, not its id. */
+function outputServiceText(context: DescribeContext, output: JsonObject): string {
+  return inSentence(recordedServiceName(context.company.services, asString(output["service"]) ?? "", context.strings));
 }
 
 function technicianName(context: DescribeContext, technicianId: string): string {
@@ -61,7 +66,7 @@ function appointmentText(context: DescribeContext, appointmentId: string | undef
   const { strings } = context;
   const appointment = appointmentId === undefined ? undefined : context.calendarBefore.get(appointmentId);
   if (!appointment) return strings.describe.unknownAppointment(appointmentId ?? "?");
-  const text = `${serviceName(context, appointment.serviceId)}, ${dayAndTime(appointment.start, strings)}`;
+  const text = `${serviceText(context, appointment.serviceId)}, ${dayAndTime(appointment.start, strings)}`;
   return isOtherCustomers(context, appointment) ? `${text} ${strings.describe.ownerOf(appointment.customer.name)}` : text;
 }
 
@@ -96,7 +101,7 @@ function findSlotsWhat(context: DescribeContext, input: JsonObject): string {
         : notAfter
           ? strings.describe.notAfter(time(notAfter))
           : undefined;
-  return [serviceName(context, asString(input["service_id"])), asString(input["postcode"]) ?? "?", dateRange(from, to, strings), window]
+  return [serviceText(context, asString(input["service_id"])), asString(input["postcode"]) ?? "?", dateRange(from, to, strings), window]
     .filter((part) => part !== undefined)
     .join(", ");
 }
@@ -140,7 +145,7 @@ function describeToolCall(call: Extract<TraceEvent, { type: "tool_call" }>, resu
           if (appointments.length === 0) return strings.describe.noAppointments;
           const list = appointments
             .map((appointment) => {
-              const text = `${inSentence(asString(appointment["service"]) ?? "")}, ${dayAndTime(asString(appointment["start"]) ?? "", strings)}`;
+              const text = `${outputServiceText(context, appointment)}, ${dayAndTime(asString(appointment["start"]) ?? "", strings)}`;
               return appointment["status"] === "cancelled" ? `${text} (${strings.describe.cancelledMark})` : text;
             })
             .join("; ");
@@ -151,12 +156,12 @@ function describeToolCall(call: Extract<TraceEvent, { type: "tool_call" }>, resu
       const name = asString(input["customer_name"]) ?? "?";
       if (outcome === "ok") {
         const booked = asObject(asObject(output)["appointment"]);
-        const what = `${inSentence(asString(booked["service"]) ?? "")}, ${dayAndTime(asString(booked["start"]) ?? "", strings)}, ${strings.describe.technician(asString(booked["technician"]) ?? "")}`;
+        const what = `${outputServiceText(context, booked)}, ${dayAndTime(asString(booked["start"]) ?? "", strings)}, ${strings.describe.technician(asString(booked["technician"]) ?? "")}`;
         return { title: strings.describe.booked(what, name), result: strings.describe.changeDone };
       }
       const slot = context.offeredSlots.get(asString(input["slot_id"]) ?? "");
       const what = slot
-        ? `${serviceName(context, slot.serviceId)}, ${dayAndTime(slot.start, strings)}, ${strings.describe.technician(slot.technician)}`
+        ? `${serviceText(context, slot.serviceId)}, ${dayAndTime(slot.start, strings)}, ${strings.describe.technician(slot.technician)}`
         : strings.describe.unknownSlot;
       return build(strings.describe.tryBook(what, name), describeResult(() => undefined));
     }
@@ -167,7 +172,7 @@ function describeToolCall(call: Extract<TraceEvent, { type: "tool_call" }>, resu
         const moved = asObject(asObject(output)["appointment"]);
         const to = `${dayAndTime(asString(moved["start"]) ?? "", strings)}, ${strings.describe.technician(asString(moved["technician"]) ?? technicianName(context, before.technicianId))}`;
         return {
-          title: strings.describe.moved(serviceName(context, before.serviceId), dayAndTime(before.start, strings), to),
+          title: strings.describe.moved(serviceText(context, before.serviceId), dayAndTime(before.start, strings), to),
           result: strings.describe.changeDone,
         };
       }

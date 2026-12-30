@@ -95,7 +95,10 @@ export function handoffNotice(
 export type ToolRun = {
   readonly outcome: ToolCallOutcome;
   readonly output: JsonValue;
-  /** Set when an Appointment was booked, moved or cancelled: the Conversation sends a Confirmation for it. */
+  /**
+   * Set when an Appointment was booked, moved or cancelled, and when a booking sent again found the
+   * Appointment already there: the Conversation sends a Confirmation for it, once.
+   */
   readonly change?: { readonly kind: AppointmentChange; readonly appointment: Appointment };
   /** Set when hand_off succeeded: the Conversation is closed. */
   readonly handoff?: Handoff;
@@ -177,6 +180,36 @@ function changed(kind: AppointmentChange, appointment: Appointment, context: Too
     outcome: "ok",
     output: { appointment: appointmentView(appointment, context), confirmation_sent: true, note: CONFIRMATION_NOTE },
     change: { kind, appointment },
+  };
+}
+
+/** A booking sent again: the Appointment this Customer holds already. The model must not take the call's name or address as saved. */
+function heldAlready(appointment: Appointment, context: ToolContext): ToolRun {
+  return {
+    outcome: "ok",
+    output: {
+      appointment: appointmentView(appointment, context),
+      already_booked: true,
+      confirmation_sent: true,
+      note: `This Customer already held this Appointment, so nothing new was booked and nothing was changed: the name and address that count are the ones shown here, not the ones in this call. ${CONFIRMATION_NOTE}`,
+    },
+    change: { kind: "booked", appointment },
+  };
+}
+
+/**
+ * A cancellation sent again: the Appointment, cancelled before this call. Reports no change, so no
+ * second Confirmation follows; when the first answer was lost, the loop confirmed from the calendar.
+ * The note holds for an MCP client too, which gets this output as it is.
+ */
+function cancelledAlready(appointment: Appointment, context: ToolContext): ToolRun {
+  return {
+    outcome: "ok",
+    output: {
+      appointment: appointmentView(appointment, context),
+      already_cancelled: true,
+      note: "This Appointment was already cancelled when this call arrived, so this call changed nothing and gives no second Confirmation. You may tell the Customer that the Appointment is cancelled.",
+    },
   };
 }
 
@@ -312,6 +345,7 @@ const tools: readonly Tool[] = [
         address: input["address"] as Address,
       });
       if (!result.ok) return refused(result);
+      if (result.alreadyHeld) return heldAlready(result.appointment, context);
       return changed("booked", result.appointment, context);
     },
   },
@@ -360,6 +394,7 @@ const tools: readonly Tool[] = [
     run: (input, context) => {
       const result = context.customerDesk.cancel({ appointmentId: text(input, "appointment_id") });
       if (!result.ok) return refused(result);
+      if (result.alreadyCancelled) return cancelledAlready(result.appointment, context);
       return changed("cancelled", result.appointment, context);
     },
   },
@@ -480,6 +515,15 @@ function problemWith(shape: InputShape, input: JsonValue, toolName: string, pref
 function invalidCall(problem: string): ToolRun {
   return { outcome: "invalid_call", output: { invalid_tool_call: `${problem} Nothing was done. Correct the call and try again.` } };
 }
+
+/** The result of a Tool call that threw or timed out. It says nothing about the error: only that the outcome is unknown. */
+export const unansweredToolRun: ToolRun = {
+  outcome: "no_answer",
+  output: {
+    no_answer:
+      "No answer came back from this Tool call, so its result is unknown: it may or may not have been carried out. Do not tell the Customer that it worked or that it failed. Call my_appointments to see what stands before you try again. If a change was made, the system sends the Customer its Confirmation.",
+  },
+};
 
 /**
  * Carries out one Tool call. An unknown Tool or an input of the wrong shape is not an exception:

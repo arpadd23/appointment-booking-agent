@@ -1,0 +1,34 @@
+{
+  "record": "outside-then-inside-address.claude-haiku-5-5.play-01.json",
+  "recordSha256": "d3538d4958791246f3e5024e63d6081569d0a93d4c9ae0ed7464dfe16f000240",
+  "texts": [
+    {
+      "hu": "Jó napot! Egy lámpatestet kellene kicserélni. A címem 1061 Budapest, Andrássy út 30. Mikor tudnának jönni?",
+      "en": "Hello! A light fitting needs replacing. My address is 1061 Budapest, Andrássy út 30. When could you come?"
+    },
+    {
+      "hu": "Sajnos a címe (1061 Budapest) nem tartozik a szolgáltatási területünkhöz. Jelenleg csak a 111-es, 112-es, 113-as és 122-es irányítószámú helyekre megyünk ki, ezért ebbe a címbe nem tudunk időpontot foglalni.\n\nA lámpatest cseréjét egyébként elvégezzük, de csak a fent említett kerületekben. Ha van ismerőse vagy másik címe ezeken a területeken, szívesen keresek időpontot arra a címre.",
+      "en": "Unfortunately your address (1061 Budapest) is not in our service area. Currently we only go out to places with the postcodes 111, 112, 113 and 122, so we cannot book an appointment into this address.\n\nWe do otherwise carry out light fitting replacement, but only in the districts mentioned above. If you know someone or have another address in these areas, I am happy to look for a slot for that address."
+    },
+    {
+      "hu": "Értem. Akkor a kiadó lakásomba kérném, az 1137 Budapest, Pozsonyi út 33., második emelet 1. Ott is egy lámpatestet kellene cserélni. Csütörtökre, december 17-re tudnám, aznap bármikor be tudok engedni.",
+      "en": "I see. Then I'd like it for the flat I rent out, 1137 Budapest, Pozsonyi út 33., második emelet 1. A light fitting needs replacing there too. I could do Thursday 17 December, I can let you in at any time that day."
+    },
+    {
+      "hu": "Az 1137 Budapest területére csütörtökön, december 17-én ezek a szabad időpontok vannak a lámpatest cseréjéhez (Kovács Gábor szerelő, a munka kb. 60 percet vesz igénybe):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nÖsszesen 17 szabad időpont van aznapra, a fentieken kívül további 11 is. Ha valamelyik időpontot szeretné, kérem, válassza ki, és küldje el a nevét, valamint a teljes címet (irányítószám, település, utca, házszám, emelet, ajtó), amelyre a foglalást kérjük.",
+      "en": "For the area of 1137 Budapest, on Thursday 17 December these slots are available for the light fitting replacement (technician Kovács Gábor, the work takes approx. 60 minutes):\n\n- 08:00–09:00\n- 08:30–09:30\n- 09:00–10:00\n- 09:30–10:30\n- 10:00–11:00\n- 10:30–11:30\n\nIn total there are 17 slots available that day, a further 11 besides the ones above. If you would like one of the slots, please choose it, and send your name and the full address (postcode, city, street, house number, floor, door) for which we request the booking."
+    },
+    {
+      "hu": "Jó, akkor a 09:00–10:00 időpont megfelel. A nevem Bakos Ildikó, a cím: 1137 Budapest, Pozsonyi út 33., második emelet 1.",
+      "en": "Good, then the 09:00–10:00 slot suits me. My name is Bakos Ildikó, the address: 1137 Budapest, Pozsonyi út 33., második emelet 1."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Lámpatest cseréje\nIdőpont: 2026. december 17., csütörtök, 09:00–10:00\nSzakember: Kovács Gábor\nCím: 1137 Budapest, Pozsonyi út 33., második emelet 1.\nListaár: 15 000 Ft",
+      "en": "Your appointment has been booked.\nService: Light fitting replacement\nTime: Thursday 17 December 2026, 09:00–10:00\nTechnician: Kovács Gábor\nAddress: 1137 Budapest, Pozsonyi út 33., második emelet 1.\nListed price: 15,000 HUF"
+    },
+    {
+      "hu": "Köszönjük, Bakos Ildikó! A lámpatest cseréjére szóló időpontját lefoglaltuk. A részleteket a visszaigazolás tartalmazza.",
+      "en": "Thank you, Bakos Ildikó! We have booked your appointment for the light fitting replacement. The confirmation contains the details."
+    }
+  ]
+}

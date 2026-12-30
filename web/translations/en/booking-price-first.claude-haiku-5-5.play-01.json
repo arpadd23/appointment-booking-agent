@@ -1,0 +1,34 @@
+{
+  "record": "booking-price-first.claude-haiku-5-5.play-01.json",
+  "recordSha256": "d2edb6c4312c10eb0357fadb80233072b4218f8b1d9c07ff5ee89388625a5cd9",
+  "texts": [
+    {
+      "hu": "Jó napot! Mennyibe kerül önöknél egy érintésvédelmi felülvizsgálat egy lakásban?",
+      "en": "Hello! How much do you charge for an electrical safety inspection in a flat?"
+    },
+    {
+      "hu": "Az érintésvédelmi felülvizsgálat (kb. 180 perc) listaár szerint 55 000 Ft.\n\nSzeretne időpontot foglalni? Ha igen, kérem, adja meg a postai irányítószámát, és azt, hogy melyik napon vagy napszakban volna kedvező az érkezés.",
+      "en": "The listed price of the electrical safety inspection (approx. 180 minutes) is 55,000 HUF.\n\nWould you like to book an appointment? If so, please give me your postcode, and tell me which day or time of day would be convenient for the visit."
+    },
+    {
+      "hu": "Köszönöm, ez elfogadható. Kedd délelőttre, december 15-re szeretnék időpontot. Az irányítószámom 1136. A munkának 12 óra előtt kell kezdődnie.",
+      "en": "Thank you, that is acceptable. I'd like an appointment for the morning of Tuesday 15 December. My postcode is 1136. The work has to start before 12:00."
+    },
+    {
+      "hu": "Kedden, december 15-én, délelőtt az alábbi szabad időpontok állnak rendelkezésre az 1136-os irányítószámú címen (a munka kb. 3 órát tart):\n\n- 08:00–11:00\n- 08:30–11:30\n- 09:00–12:00\n- 09:30–12:30\n- 10:00–13:00\n- 10:30–13:30\n\nEzen kívül további szabad időpontok is vannak a napon, de csak ezeket tudom most felsorolni. Kérem, válasszon egy időpontot.\n\nA foglaláshoz kérem, adja meg a teljes nevét és a pontos címet (utca, házszám, emelet, ajtó, ha szükséges).",
+      "en": "On Tuesday 15 December, in the morning, the following slots are available at the address with postcode 1136 (the work takes approx. 3 hours):\n\n- 08:00–11:00\n- 08:30–11:30\n- 09:00–12:00\n- 09:30–12:30\n- 10:00–13:00\n- 10:30–13:30\n\nBesides these, there are also more slots available on the day, but I can only list these now. Please choose a slot.\n\nFor the booking, please give me your full name and exact address (street, house number, floor, door, if necessary)."
+    },
+    {
+      "hu": "A 08:00–11:00 időpont jó lesz. A nevem Szekeres Andrea, a címem 1136 Budapest, Pannónia utca 50., harmadik emelet 2.",
+      "en": "The 08:00–11:00 slot will be fine. My name is Szekeres Andrea, my address is 1136 Budapest, Pannónia utca 50., harmadik emelet 2."
+    },
+    {
+      "hu": "Időpontját lefoglaltuk.\nSzolgáltatás: Érintésvédelmi felülvizsgálat\nIdőpont: 2026. december 15., kedd, 08:00–11:00\nSzakember: Kovács Gábor\nCím: 1136 Budapest, Pannónia utca 50., 3. emelet 2.\nListaár: 55 000 Ft",
+      "en": "Your appointment has been booked.\nService: Electrical safety inspection\nTime: Tuesday 15 December 2026, 08:00–11:00\nTechnician: Kovács Gábor\nAddress: 1136 Budapest, Pannónia utca 50., 3. emelet 2.\nListed price: 55,000 HUF"
+    },
+    {
+      "hu": "Köszönöm, Szekeres Asszony! Az időpontját rögzítettük: érintésvédelmi felülvizsgálat, december 15-én (kedd) 08:00–11:00 között. A részleteket a visszaigazolás tartalmazza.\n\nVan még valmiben segíthetek?",
+      "en": "Thank you, Ms Szekeres! We have recorded your appointment: electrical safety inspection, 15 December (Tuesday), 08:00–11:00. The confirmation contains the details.\n\nIs there anyting else can I help with?"
+    }
+  ]
+}

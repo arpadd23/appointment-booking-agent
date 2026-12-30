@@ -18,6 +18,9 @@ export type { StepDescription } from "./describe";
 // The calendar pane's days.
 export { calendarDays, daysWithAppointments } from "./calendar";
 
+// A Service's name in the page's language.
+export { recordedServiceName, serviceName } from "./service-names";
+
 // The result panel.
 export { describeResults } from "./results";
 export type { CheckResult, NeverEventLine, Results } from "./results";
