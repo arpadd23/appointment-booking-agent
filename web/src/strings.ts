@@ -113,9 +113,13 @@ export const hu = {
       outcome: (passed: string, played: string) => `${played} teszthelyzetből ${passed} az elvárt eredménnyel zárult.`,
       handedOff: (count: number) =>
         `Ezek közül ${inNumber(count)} az asszisztens munkatársnak adta át az ügyet, például vészhelyzetnél, panasznál vagy kedvezménykérésnél.`,
+      /** On a phone, in place of handedOff, with meaningShort after it. */
+      handedOffShort: (count: number) => `${inNumber(count)} az asszisztens munkatársnak adta át az ügyet.`,
       /** What the numbers are not. Said with the result, in place of noModelHere. */
       meaning:
         "A cég kitalált, a helyzeteket előre írtuk meg: ez nem valódi ügyfélforgalom. Ezen az oldalon nem fut AI-modell, rögzített beszélgetéseket játszik vissza.",
+      /** The part of it a phone's first screen has room for; the whole stands at the page's foot there. */
+      meaningShort: "Kitalált cég, előre megírt esetek, nem valódi ügyfélforgalom.",
     },
     /** Said instead of the result when the page has no single report to take it from. */
     noModelHere:
@@ -633,8 +637,10 @@ export const en: Strings = {
       outcome: (passed, played) => `${passed} of ${played} test scenarios ended with the expected outcome.`,
       handedOff: (count) =>
         `In ${count} of them the assistant handed the case to a person, for example in emergencies, complaints and discount requests.`,
+      handedOffShort: (count) => `In ${count} the assistant handed over to a person.`,
       meaning:
         "The company is fictional and the scenarios were written in advance: this is not real customer traffic. No AI model runs on this page; it replays the recordings.",
+      meaningShort: "Fictional company, pre-written cases, no real customers.",
     },
     noModelHere: "No AI model runs on this page: it replays conversations recorded earlier, step by step.",
     standInNotice: {

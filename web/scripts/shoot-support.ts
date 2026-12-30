@@ -357,8 +357,9 @@ export async function switchProblems(page: Page): Promise<string[]> {
 }
 
 /**
- * The first screen without scrolling: the heading, the measured result and the link to the case study
- * (its address, in the same tab) all lie on it. Returns what went wrong.
+ * The first screen without scrolling: the heading, the measured result, what it is not (a fictional
+ * company, no real customers; in few words on a phone) and the link to the case study (its address, in
+ * the same tab) all lie on it. Returns what went wrong.
  */
 export async function firstScreenProblems(page: Page, strings: Strings): Promise<string[]> {
   const found: string[] = [];
@@ -370,6 +371,15 @@ export async function firstScreenProblems(page: Page, strings: Strings): Promise
     }),
   );
   for (const { selector, count, onScreen } of seen) if (count === 0 || !onScreen) found.push(`first screen: "${selector}" is not on it`);
+  const caveats = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>(".no-model .result-meaning, .no-model .result-caveat")]
+      .filter((element) => element.offsetParent !== null)
+      .map((element) => ({ text: element.innerText, onScreen: element.getBoundingClientRect().bottom <= window.innerHeight })),
+  );
+  const { meaning, meaningShort } = strings.page.result;
+  const [caveat, ...more] = caveats;
+  if (caveat === undefined || more.length > 0) found.push(`first screen: ${caveats.length} sentences visible saying what the result is not, not one`);
+  else if (!caveat.onScreen || (caveat.text !== meaning && caveat.text !== meaningShort)) found.push(`first screen: what the result is not reads "${caveat.text}" or is not on it`);
   const link = page.locator(".study-link");
   if ((await link.count()) !== 1) return [...found, `case study: ${await link.count()} links, not one`];
   const href = await link.getAttribute("href");

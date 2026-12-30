@@ -20,10 +20,12 @@ describe("The result on the first screen", () => {
     expect(firstScreenResult(shown(en), en, { reviewBuild: false })).toEqual({
       outcome: "44 of 44 test scenarios ended with the expected outcome.",
       handedOff: "In 16 of them the assistant handed the case to a person, for example in emergencies, complaints and discount requests.",
+      handedOffShort: "In 16 the assistant handed over to a person.",
     });
     expect(firstScreenResult(shown(hu), hu, { reviewBuild: false })).toEqual({
       outcome: "44 teszthelyzetből 44 az elvárt eredménnyel zárult.",
       handedOff: "Ezek közül 16-ban az asszisztens munkatársnak adta át az ügyet, például vészhelyzetnél, panasznál vagy kedvezménykérésnél.",
+      handedOffShort: "16-ban az asszisztens munkatársnak adta át az ügyet.",
     });
   });
 
@@ -49,7 +51,13 @@ describe("The result on the first screen", () => {
     expect(firstScreenResult([{ ...onlyShown(), passed: 43 }], en, { reviewBuild: false })).toEqual({
       outcome: "43 of 44 test scenarios ended with the expected outcome.",
       handedOff: null,
+      handedOffShort: null,
     });
+  });
+
+  it("says in the phone's few words too that the company and the cases are invented", () => {
+    expect(en.page.result.meaningShort).toBe("Fictional company, pre-written cases, no real customers.");
+    expect(hu.page.result.meaningShort).toBe("Kitalált cég, előre megírt esetek, nem valódi ügyfélforgalom.");
   });
 
   it("gives the Hungarian number the ending it is read with", () => {

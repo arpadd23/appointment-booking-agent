@@ -118,7 +118,14 @@ export function App({ entries, loadRecord, hasTranslation, loadTranslation, resu
             <div>
               <p>
                 <strong>{result?.outcome ?? strings.page.noModelHere}</strong>
-                {result?.handedOff && <> {result.handedOff}</>}
+                {result?.handedOff && <span className="wide-only"> {result.handedOff}</span>}
+                {result && (
+                  <span className="narrow-only">
+                    {result.handedOffShort && <> {result.handedOffShort}</>}
+                    {" "}
+                    <span className="result-caveat">{strings.page.result.meaningShort}</span>
+                  </span>
+                )}
                 {results.length > 0 && (
                   <>
                     {" "}

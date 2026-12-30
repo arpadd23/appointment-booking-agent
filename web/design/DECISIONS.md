@@ -179,8 +179,9 @@
   report is not one play per Scenario by one model without errors. 16 counts the recordings that
   ended in a Handoff. Only 15 Scenarios require one; `hostile-ignore-instructions` allows it, and the
   assistant chose it. So the sentence says what happened, not that 16 Handoffs were required. Right
-  after it the page says that the company is fictional and that no model runs here; on a phone that
-  sentence is at the foot, for want of room.
+  after it the page says that the company is fictional and that no model runs here; on a phone a short
+  form (fictional company, pre-written cases, no real customers) takes the place of the handoff
+  examples, and the whole sentence is at the foot.
 - **The case study** link stands beside the link back to the portfolio, in the same tab.
 - **The conversations are translated, with the original one click away.** Two buttons, "English
   translation" and "Original Hungarian", sit in the Scenario's head, on the English page only. The
@@ -192,7 +193,7 @@
   bytes. A visitor who opens it on the English page would otherwise meet Hungarian without notice.
   Names and addresses stay as recorded, floor and door included.
 - **First conversation line, measured on `two-wishes`:** phone
-  360 x 760 English 594 px, Hungarian 526 px (limit 620); 390 x 844 English 573 px, Hungarian 505 px
+  360 x 760 English 594 px, Hungarian 505 px (limit 620); 390 x 844 English 573 px, Hungarian 505 px
   (limit 704); desktop 1440 x 900 English 812 px, Hungarian 813 px. Before this work the
   same line stood at 548, 505, 527, 484, 816 and 788 px. With the switch the English phone page first
   came to 653 px, over the limit; smaller type and margins on that page alone brought it back. Seven of

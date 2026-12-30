@@ -8,6 +8,8 @@ export type FirstScreenResult = {
   readonly outcome: string;
   /** How many were handed to a person; null when that sentence would be wrong or empty. */
   readonly handedOff: string | null;
+  /** The same without the examples, for a phone. */
+  readonly handedOffShort: string | null;
 };
 
 /**
@@ -22,8 +24,10 @@ export function firstScreenResult(results: readonly ModelResult[], strings: Stri
   if (reviewBuild || result === undefined || others.length > 0) return null;
   if (result.playsPerScenario !== 1 || result.played !== result.scenarios || result.errors > 0) return null;
   const handedOff = result.endings.find((row) => row.ending === "handed_off")?.plays ?? 0;
+  const says = result.passed === result.played && handedOff > 0;
   return {
     outcome: strings.page.result.outcome(wholeNumber(result.passed, strings), wholeNumber(result.played, strings)),
-    handedOff: result.passed === result.played && handedOff > 0 ? strings.page.result.handedOff(handedOff) : null,
+    handedOff: says ? strings.page.result.handedOff(handedOff) : null,
+    handedOffShort: says ? strings.page.result.handedOffShort(handedOff) : null,
   };
 }
